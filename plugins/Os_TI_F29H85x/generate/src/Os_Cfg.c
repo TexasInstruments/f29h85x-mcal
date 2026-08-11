@@ -103,7 +103,7 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define OS_START_SEC_CONFIG_DATA
+#define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 [!SELECT "as:modconf('Os')[as:path(node:dtos(.))='/AUTOSAR/EcucDefs/Os']"!]
 [!LOOP "OsIsr/*"!][!//
@@ -114,6 +114,12 @@ MCAL_LIB_INT_ISR(Os_Isr[!"InterruptId"!])
 }
 [!ENDIF!][!//
 [!ENDLOOP!][!//
+
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CONFIG_DATA
+#include "Os_MemMap.h"
 
 /* Os configuration structure */
 [!LOOP "Os_ConfigSet"!][!//
@@ -129,6 +135,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)[!"OsIsrCategory"!],
             .int_funcptr = (Os_IsrFuncPtrType)[!IF "OsIsrCategory = 'CATEGORY_1'"!][!"ISRFunc"!][!ELSE!]Os_Isr[!"InterruptId"!][!ENDIF!],
             .isr_funcptr = (Os_IsrFuncPtrType)[!IF "OsIsrCategory = 'CATEGORY_1'"!][!"ISRFunc"!][!ELSE!]ISR_[!"ISRFunc"!][!ENDIF!],
+            .link_owner = (uint8)[!"OsIsrLinkOwner"!]U,
         }[!IF "not(node:islast())"!],[!CR!][!ELSE!][!ENDIF!][!ENDLOOP!]
     },
 [!IF "as:modconf('Os')[as:path(node:dtos(.))='/AUTOSAR/EcucDefs/Os']/OsCounter/*[1]/OsCounterEnable = 'true'"!]
@@ -141,11 +148,20 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .counter_id = (Os_CounterIdType)[!"OsCounterId"!]U,
             .counter_type = (Os_CounterType)OS_HARDWARE_COUNTER,
         }[!IF "not(node:islast())"!],[!CR!][!ELSE!][!ENDIF!][!ENDLOOP!]
-    },    
+    },
 [!ENDIF!]
     .threshold = (Os_ThresholdType)[!"OsRtIntThreshold"!]U,
-};   
+    .nmi_cfg = &Os_NmiConfig,
+};
 [!ENDLOOP!][!//
+[!IF "node:exists(OsNmi) and not(node:empty(OsNmi/OsNmiCallbackFunction)) and not(text:match(OsNmi/OsNmiCallbackFunction,'NULL_PTR'))"!][!//
+extern void [!"OsNmi/OsNmiCallbackFunction"!](void);
+[!ENDIF!][!//
+
+const Os_NmiCfgType Os_NmiConfig =
+{
+    .nmi_callback = (Os_NmiCallbackType)[!IF "node:exists(OsNmi) and not(node:empty(OsNmi/OsNmiCallbackFunction))"!][!"OsNmi/OsNmiCallbackFunction"!][!ELSE!]NULL_PTR[!ENDIF!]
+};
 [!ENDSELECT!][!//
 
 #define OS_STOP_SEC_CONFIG_DATA

@@ -90,6 +90,28 @@ extern "C" {
  * Exported Preprocessor #define Constants
  *********************************************************************************************************************/
 
+/** \brief Value indicating a channel is not configured in the lookup table */
+#define CDD_DMA_CHANNEL_INDEX_INVALID (0xFFU)
+
+/** \brief Number of bits used per channel in the software priority registers (SWPRI1/SWPRI2) */
+#define CDD_DMA_PRIORITY_BITS_PER_CHANNEL (4U)
+
+/** \brief Nibble mask for extracting a single channel priority from the priority register */
+#define CDD_DMA_PRIORITY_NIBBLE_MASK (0x0FU)
+
+/** \brief Bit shift to extract the hardware instance index from a MpuRegionId value */
+#define CDD_DMA_MPU_REGION_ID_INST_SHIFT (8U)
+
+/** \brief Byte mask for extracting the lower byte of a MpuRegionId value */
+#define CDD_DMA_MPU_REGION_ID_BYTE_MASK (0xFFU)
+
+/** \brief Channel index offset for SWPRI2 register (channels 9-10 map to enum values 8-9,
+ *         so CH9 starts at bit 0 of SWPRI2, requiring subtraction of this offset) */
+#define CDD_DMA_SWPRI2_CHANNEL_OFFSET (8U)
+
+/** \brief Minimum data size in bits (8-bit is the smallest supported DMA data size) */
+#define CDD_DMA_MIN_DATASIZE_BITS (8U)
+
 /*********************************************************************************************************************
  * Exported Preprocessor #define Macros
  *********************************************************************************************************************/
@@ -106,7 +128,7 @@ typedef struct Cdd_Dma_DriverObjTag
      * - First dimension: DMA instance (0=RTDMA1, 1=RTDMA2)
      * - Second dimension: DMA channel (0=CH1, 1=CH2, ... 9=CH10)
      * - Value: Index into Cdd_Dma_ConfigPtr->chcfg[] array
-     * - 0xFF indicates channel is not configured
+     * - CDD_DMA_CHANNEL_INDEX_INVALID indicates channel is not configured
      */
     uint8 channelindex[CDD_DMA_HW_INSTANCE_MAX][CDD_DMA_CHANNEL_MAX];
 } Cdd_Dma_DriverObjType;

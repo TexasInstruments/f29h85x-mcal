@@ -88,7 +88,6 @@
 #include "DeviceSupport.h"
 #include "Cdd_Dma.h"
 #include "Mcal_Lib.h"
-#include "hw_pipe.h"
 #include "hw_esm_cpu.h"
 
 /*********************************************************************************************************************
@@ -104,8 +103,6 @@
 #define WORD_SIZE_BYTES    4U
 #define MAX_WRAP_SIZE      65535U
 #define WRAP_STEP_DISABLED 0U
-
-#define SSU_LINK_2 2U
 
 /* ESM Configuration */
 #define ESM_GLOBAL_ENABLE_KEY  0x0FU
@@ -139,9 +136,8 @@ Std_VersionInfoType Cdd_Dma_VersionInfo;
 /*********************************************************************************************************************
  *  Local Function Prototypes
  *********************************************************************************************************************/
-static inline void                       Register_NMI_Handler(void (*handler)(void));
-static inline void                       ESM_configureForNMI(void);
-__attribute__((interrupt("RTINT"))) void CPU1_Custom_NMIHandler(void);
+static inline void ESM_configureForNMI(void);
+void               CPU1_NmiCallback(void);
 
 /*********************************************************************************************************************
  *  Local Inline Function Definitions and Function-Like Macros
@@ -187,9 +183,6 @@ FUNC(int, AUTOMATIC) main(void)
 
     /* Initialize Cdd_Dma driver with configuration from EB Tresos */
     Cdd_Dma_Init(NULL_PTR);
-
-    /* Configure custom NMI handler for CPU1 */
-    Register_NMI_Handler(&CPU1_Custom_NMIHandler);
 
     /* Configure ESM to trigger NMI on RTDMA1 MPU violations */
     ESM_configureForNMI();
@@ -283,19 +276,6 @@ FUNC(int, AUTOMATIC) main(void)
     return 0;
 }
 
-/** \brief Registers an NMI interrupt handler
- *
- * \param[in] handler is the pointer to the interrupt handler.
- * \return None
- *
- *********************************************************************************************************************/
-static inline void Register_NMI_Handler(void (*handler)(void))
-{
-    /* Configure NMI vector and link owner */
-    HWREG(PIPE_BASE + PIPE_O_NMI_VECT)        = (uint32)handler;
-    HWREGB(PIPE_BASE + PIPE_O_NMI_LINK_OWNER) = SSU_LINK_2;
-}
-
 /** \brief ESM configuration to trigger NMI on RTDMA1 MPU violation
  *
  * \return None
@@ -318,12 +298,13 @@ static inline void ESM_configureForNMI(void)
     HWREGB(ESMCPU1_BASE + ESM_CPU_O_HI_PRI_WD_CFG) = 0U;
 }
 
-/** \brief Custom NMI handler for CPU1 to handle MPU violations and other critical errors
+/** \brief NMI callback for CPU1 to handle MPU violations and other critical errors.
+ *         Called by the OS default NMI handler after the NMI flag is cleared.
  *
  * \return None
  *
  *********************************************************************************************************************/
-__attribute__((interrupt("RTINT"))) void CPU1_Custom_NMIHandler(void)
+void CPU1_NmiCallback(void)
 {
     /* Increment NMI counter */
     g_nmiCount++;

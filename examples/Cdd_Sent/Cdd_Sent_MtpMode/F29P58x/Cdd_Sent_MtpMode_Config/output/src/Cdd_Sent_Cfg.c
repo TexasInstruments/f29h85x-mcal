@@ -135,7 +135,6 @@ CONST(Cdd_Sent_MTPConfigType, CDD_SENT_CONFIG_DATA) CddSentConfig_CddSentControl
     .CddSentMTPSensorCompare9 = (uint16 )0U,  
     .CddSentMTPSensorCompare10 = (uint16 )10U,
     .CddSentMTPSensorPduID = Cdd_SentConf_CddSentExternalDeviceConfig_CddSentExternalDeviceConfig_0,
-
 };
 
 /* List of MTP Config structures per instance */

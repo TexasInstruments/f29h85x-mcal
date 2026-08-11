@@ -112,6 +112,15 @@ extern "C" {
  * Exported Type Declarations
  *********************************************************************************************************************/
 
+/** \brief NMI callback function pointer type. */
+typedef void (*Os_NmiCallbackType)(void);
+
+/** \brief NMI configuration type. */
+typedef struct
+{
+    Os_NmiCallbackType nmi_callback; /**< Optional user callback invoked during NMI handling. NULL_PTR if not used. */
+} Os_NmiCfgType;
+
 /*********************************************************************************************************************
  * Exported Object Declarations
  *********************************************************************************************************************/
@@ -128,6 +137,7 @@ MCAL_LIB_RTINT_ISR(Cdd_Pwm_Epwm2_IntIsr);
  *********************************************************************************************************************/
 
 extern const struct Os_ConfigType_s Os_Config;
+extern const Os_NmiCfgType Os_NmiConfig;
 
 #ifdef __cplusplus
 }

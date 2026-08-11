@@ -140,7 +140,7 @@ CONST(Cdd_Uart_ConfigType, CDD_UART_CONFIG_DATA) Cdd_Uart_Config =
         [0]=
         {
 
-            .Cdd_Uart_Instance = (Cdd_Uart_Instance)CDD_UART_INSTANCE_UARTB,
+            .Cdd_Uart_InstanceId = (Cdd_Uart_Instance)CDD_UART_INSTANCE_UARTB,
             .Cdd_Uart_BaseAddr = (uint32)UARTB_BASE_FRAME(0U),
             .Cdd_Uart_HWUnitId = (uint8 )0U,
             .Cdd_Uart_HighSpeedEnable = (boolean)FALSE,			
@@ -148,9 +148,10 @@ CONST(Cdd_Uart_ConfigType, CDD_UART_CONFIG_DATA) Cdd_Uart_Config =
             .Cdd_Uart_WriteEnable = (boolean)TRUE,
             .Cdd_Uart_ReadEnable = (boolean)TRUE,
             .Cdd_Uart_ClockFreq = (uint32)200000000U,
-            .Cdd_Uart_WordLength = (Cdd_Uart_WordLength)CDD_UART_WORD_LENGTH_8,
-            .Cdd_Uart_StopBits = (Cdd_Uart_StopBits)CDD_UART_STOP_BITS_1,
+            .Cdd_Uart_WordLengthCfg = (Cdd_Uart_WordLength)CDD_UART_WORD_LENGTH_8,
+            .Cdd_Uart_StopBitsCfg = (Cdd_Uart_StopBits)CDD_UART_STOP_BITS_1,
             .Cdd_Uart_ParityEnable = (boolean)FALSE,
+            .Cdd_Uart_ParityMode = (Cdd_Uart_ParityType)CDD_UART_PARITY_ODD,
             .Cdd_Uart_FifoEnable = (boolean)TRUE,
             .Cdd_Uart_IoMode = (Cdd_Uart_Mode)CDD_UART_MODE_INTERRUPT,
             .Cdd_Uart_LoopbackEnable = (boolean)TRUE,

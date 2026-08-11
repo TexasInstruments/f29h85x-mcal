@@ -413,11 +413,16 @@ FUNC(void, WDG_CODE) Wdg_SetTriggerConditionPriv(VAR(uint16, AUTOMATIC) Time_out
 
         /* In case the counter value stored inside watchdog has the value "255",
            the service Wdg_SetTriggerCondition shall do nothing */
-        /* TI_COVERAGE_GAP_START [Branch Coverage] The false branch (counter == 255) cannot be covered
-           by software testing. The watchdog counter (WDCNTR) is a hardware register that increments
-           automatically based on the watchdog clock. To cover this branch, the test would need to call
-           Wdg_SetTriggerCondition(0U) at the exact moment when the counter equals 255, which is
-           infeasible to synchronize in software due to timing constraints and hardware behavior. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: The false branch (counter == 255) cannot be covered by software testing. The
+         * watchdog counter (WDCNTR) is a hardware register that increments automatically based on
+         * the watchdog clock. To cover this branch, the test would need to call
+         * Wdg_SetTriggerCondition(0U) at the exact moment when the counter equals 255, which is
+         * infeasible to synchronize in software due to timing constraints and hardware behavior.
+         * Effect on this Unit: The true branch (counter != 255) is fully covered and tested. The
+         * Wdg_GenerateImmediateEvent() function is verified to work correctly. The only uncovered
+         * path is the "do nothing" case which has no side effects. */
         if (current_wdg_cntr_value != WDG_MAX_8BIT_CNTR_VALUE)
         /* TI_COVERAGE_GAP_STOP */
         {

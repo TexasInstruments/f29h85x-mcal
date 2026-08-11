@@ -241,7 +241,7 @@ void CddSent_Callback(PduIdType id, const PduInfoType *PduInfoPtr)
     {
         AppUtils_Printf("Id received  from Fast channel : %d\n", id);
         AppUtils_Printf("Timestamp received  from Fast channel : %u\n", *data);
-        AppUtils_Printf("Data received  from Fast channel : %u\n", *(data + 1));
+        AppUtils_Printf("Data received  from Fast channel : %u (0x%x)\n", *(data + 1), *(data + 1));
     }
     else
     {

@@ -235,6 +235,32 @@ typedef enum
     CDD_UART_FIFO_LEVEL_7_8 = 4U
 } Cdd_Uart_FifoLevel;
 
+/** \brief UART Parity Type */
+/**
+ * \brief UART Parity Type
+ *
+ * Each enum value encodes the EPS (bit 2) and SPS (bit 7) field values of the
+ * UARTLCRH register directly. This allows the parity configuration to be applied
+ * with a single masked write:
+ *   LCRH = (LCRH & ~(SPS|EPS)) | UART_LCRH_PEN | (uint32)ParityType
+ *
+ * Bit layout (UARTLCRH):
+ *   bit 7 = SPS (Stick Parity Select)
+ *   bit 2 = EPS (Even Parity Select)
+ *   bit 1 = PEN (Parity Enable) — always set when parity is enabled, not encoded here
+ */
+typedef enum
+{
+    /** \brief Odd parity  (EPS=0, SPS=0) */
+    CDD_UART_PARITY_ODD = 0x00U,
+    /** \brief Even parity (EPS=1, SPS=0) */
+    CDD_UART_PARITY_EVEN = 0x04U,
+    /** \brief Stick parity zero (EPS=1, SPS=1): parity bit always transmitted/checked as 0 */
+    CDD_UART_PARITY_STICK_ZERO = 0x84U,
+    /** \brief Stick parity one  (EPS=0, SPS=1): parity bit always transmitted/checked as 1 */
+    CDD_UART_PARITY_STICK_ONE = 0x80U
+} Cdd_Uart_ParityType;
+
 /*********************************************************************************************************************
  * Exported Object Declarations
  *********************************************************************************************************************/
@@ -256,15 +282,15 @@ typedef struct Cdd_Uart_CfgTag
     /**< Uart baud rate */
     uint32                Cdd_Uart_BaudRateCfg;
     /**< Uart word length */
-    Cdd_Uart_WordLength   Cdd_Uart_WordLength;
+    Cdd_Uart_WordLength   Cdd_Uart_WordLengthCfg;
     /**< Uart stop bits */
-    Cdd_Uart_StopBits     Cdd_Uart_StopBits;
+    Cdd_Uart_StopBits     Cdd_Uart_StopBitsCfg;
     /**< Uart Write fifo level */
     Cdd_Uart_FifoLevel    Cdd_Uart_WriteFifoLvl;
     /**< Uart Read fifo level */
     Cdd_Uart_FifoLevel    Cdd_Uart_ReadFifoLvl;
     /**< Uart Instance */
-    Cdd_Uart_Instance     Cdd_Uart_Instance;
+    Cdd_Uart_Instance     Cdd_Uart_InstanceId;
     /**< Uart Base Address */
     uint32                Cdd_Uart_BaseAddr;
     /**< Uart hw unit id */
@@ -279,6 +305,8 @@ typedef struct Cdd_Uart_CfgTag
     boolean               Cdd_Uart_FifoEnable;
     /**< Uart parity enable */
     boolean               Cdd_Uart_ParityEnable;
+    /**< Uart parity type: ODD, EVEN, STICK_ZERO (SPS=1,EPS=1), or STICK_ONE (SPS=1,EPS=0) */
+    Cdd_Uart_ParityType   Cdd_Uart_ParityMode;
     /**< Uart Loopback enable */
     boolean               Cdd_Uart_LoopbackEnable;
     /**< Uart Write Done Callback */

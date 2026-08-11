@@ -627,10 +627,13 @@ FUNC(Std_ReturnType, FLS_CODE) Fls_SSU_claimFlashSemaphore(void)
     }
 
     /* Check if the semaphore is assigned to the current CPU and LINK */
-    /* TI_COVERAGE_GAP_START [Branch Coverage] Semaphore claim by other CPU/LINK: The
-     * FLSEMSTAT_MATCH bit is not set only when the SSU semaphore is not assigned to the current
-     * CPU/LINK, requiring a hardware fault or multi-CPU semaphore conflict. Not present in TI
-     * validation tests. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: Semaphore claim by other CPU/LINK: The FLSEMSTAT_MATCH bit is not set only when the SSU semaphore
+     * is not assigned to the current CPU/LINK, requiring a hardware fault or multi-CPU semaphore conflict. Not
+     * present in TI validation tests.
+     * Effect on this Unit: Condition occurs if another CPU or LINK has claimed the Flash semaphore already.
+     * Results in job failure. */
     if ((HWREG(FLS_SSUGEN_BASE + FLS_SSU_O_FLSEMSTAT) & FLS_SSU_FLSEMSTAT_MATCH) != 0U)
     /* TI_COVERAGE_GAP_STOP */
     {

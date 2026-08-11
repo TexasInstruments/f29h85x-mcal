@@ -1276,8 +1276,12 @@ static FUNC(void, SPI_CODE) Spi_ConfigChannel(P2CONST(Spi_HwUnitObjType, AUTOMAT
         chObj->curTxBufPtr = (volatile const uint8 *)&chObj->txIb[0U];
         chObj->curRxBufPtr = (volatile uint8 *)&chObj->rxIb[0U];
     }
-    /* TI_COVERAGE_GAP_START [Branch Coverage, Statement Coverage] Default check added as MISRA
--       required. channelBufType can only be SPI_IB or SPI_EB in valid configurations */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: Default check added as MISRA - required. channelBufType can only be SPI_IB or
+     * SPI_EB in valid configurations
+     * Effect on this Unit: No impact on functionality, as the uncovered branch is an else
+     * statement to do nothing. Its added to fix MISRA violation */
     else
     {
         /* do nothing */

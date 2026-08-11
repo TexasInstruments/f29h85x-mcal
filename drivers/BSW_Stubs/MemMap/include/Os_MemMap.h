@@ -69,14 +69,10 @@
  *                This source code is for reference only, it should not be used as-is in a
  *                typical customer applications                                                    
  *********************************************************************************************************************/
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*********************************************************************************************************************
  * Header Files
  *********************************************************************************************************************/
- 
+
 /*********************************************************************************************************************
  * Version Check (if required)
  *********************************************************************************************************************/
@@ -100,25 +96,123 @@ extern "C" {
 /*********************************************************************************************************************
  *  Exported Function Prototypes
  *********************************************************************************************************************/
-/** \brief Brief function description
- *
- * Extended function description
- *
- * \param[in] input_parameter_name Input Parameter description
- * \param[out] output_parameter_name Output Parameter description
- * \pre Preconditions
- * \post Postconditions
- * \return Return general description
- * \retval Description of specific return values (for example enum values)
- *
- *********************************************************************************************************************/
 
 /*********************************************************************************************************************
  *  Exported Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
 
-#ifdef __cplusplus
-}
+#if defined OS_START_SEC_CODE
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Using OS_START_SEC_CODE is not possible as a memory section \
+            has already been opened. Nesting is not supported."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define OS_CODE_OPEN
+#pragma clang section text = ".OS_CODE"
+#undef OS_START_SEC_CODE
+#undef MEMMAP_ERROR
+
+#elif defined OS_STOP_SEC_CODE
+#ifndef MEMMAP_SECTION_OPEN
+    #error "Using OS_STOP_SEC_CODE is not possible as no memory section \
+            has been opened."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef OS_CODE_OPEN
+    #error "Using OS_STOP_SEC_CODE is not possible as the corresponding \
+            memory section has not been opened."
+#endif
+#undef OS_CODE_OPEN
+#pragma clang section text = ""
+#undef OS_STOP_SEC_CODE
+#undef MEMMAP_ERROR
+
+#elif defined OS_START_SEC_CONFIG_DATA
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Memory section CONFIG_DATA is already opened, Cannot reopen section using \
+           OS_START_SEC_CONFIG_DATA ."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define OS_CONFIG_DATA_OPEN
+#pragma clang section rodata = ".OS_CONFIG_DATA"
+#undef OS_START_SEC_CONFIG_DATA
+#undef MEMMAP_ERROR
+
+#elif defined OS_STOP_SEC_CONFIG_DATA
+#ifndef MEMMAP_SECTION_OPEN
+#error "Memory section CONFIG_DATA is not open, Cannot close section using \
+         OS_STOP_SEC_CONFIG_DATA."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef OS_CONFIG_DATA_OPEN
+    #error "Memory section CONFIG_DATA is not open ,Cannot close section using \
+           OS_STOP_SEC_CONFIG_DATA."
+#endif
+#undef OS_CONFIG_DATA_OPEN
+#pragma clang section rodata = ""
+#undef OS_STOP_SEC_CONFIG_DATA
+#undef MEMMAP_ERROR
+
+#elif defined OS_START_SEC_VAR_INIT_UNSPECIFIED
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Using OS_START_SEC_VAR_INIT_UNSPECIFIED is not possible as a memory section \
+            has already been opened. Nesting is not supported."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define OS_VAR_INIT_UNSPECIFIED_OPEN
+#pragma clang section data = ".OS_VAR_INIT_UNSPECIFIED"
+#pragma clang section bss = ".OS_VAR_NO_INIT_UNSPECIFIED"
+#undef OS_START_SEC_VAR_INIT_UNSPECIFIED
+#undef MEMMAP_ERROR
+
+#elif defined OS_STOP_SEC_VAR_INIT_UNSPECIFIED
+#ifndef MEMMAP_SECTION_OPEN
+    #error "Using OS_STOP_SEC_VAR_INIT_UNSPECIFIED is not possible as no memory section \
+            has been opened."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef OS_VAR_INIT_UNSPECIFIED_OPEN
+    #error "Using OS_STOP_SEC_VAR_INIT_UNSPECIFIED is not possible as the corresponding \
+            memory section has not been opened."
+#endif
+#undef OS_VAR_INIT_UNSPECIFIED_OPEN
+#pragma clang section data = ""
+#pragma clang section bss = ""
+#undef OS_STOP_SEC_VAR_INIT_UNSPECIFIED
+#undef MEMMAP_ERROR
+
+#endif
+
+
+/**********************************************************************************************************************
+ *  MEMMAP ERROR CHECKS
+ *********************************************************************************************************************/
+
+#ifdef OS_START_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           OS_START_SEC_CODE."
+#endif
+#ifdef OS_STOP_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           OS_STOP_SEC_CODE."
+#endif
+
+#ifdef OS_START_SEC_CONFIG_DATA
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           OS_START_SEC_CONFIG_DATA."
+#endif
+#ifdef OS_STOP_SEC_CONFIG_DATA
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           OS_STOP_SEC_CONFIG_DATA."
+#endif
+
+#ifdef OS_START_SEC_VAR_INIT_UNSPECIFIED
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           OS_START_SEC_VAR_INIT_UNSPECIFIED."
+#endif
+#ifdef OS_STOP_SEC_VAR_INIT_UNSPECIFIED
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           OS_STOP_SEC_VAR_INIT_UNSPECIFIED."
 #endif
 
 /*********************************************************************************************************************

@@ -4381,11 +4381,19 @@ FUNC(Cdd_Pwm_SfoStatusType, CDD_PWM_CODE) Cdd_Pwm_PrivSfo(Cdd_Pwm_HrpwmCalInstan
         status = CDD_PWM_SFO_ERROR;
 
         /* Update status & assign scale factor value to HRMSTEP register */
-        /* TI_COVERAGE_GAP_START [Branch/MC-DC Coverage] The False branch of (Cdd_Pwm_MEP_ScaleFactor <= 255U)
-         * occurs when HRPWM hardware calibration fails.
-         * This fault cannot be injected through software, and therefore cannot be covered in functional software
-         * testing.
-         */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/MC-DC
+         * Rationale: The False branch of (Cdd_Pwm_MEP_ScaleFactor <= 255U) occurs when HRPWM hardware calibration
+         * fails. This fault cannot be injected through software, and therefore cannot be covered in functional
+         * software testing.
+         * Effect on this Unit: When MEP_ScaleFactor > 255, the unit detects an HRPWM calibration failure where the
+         * calculated scale factor exceeds the 8-bit HRMSTEP register's maximum value of 255, and prevents writing
+         * this invalid value to hardware by skipping the register update and returning CDD_PWM_SFO_ERROR status to
+         * the application, thereby protecting the system from hardware truncation (e.g., 300->44) that would cause
+         * PWM timing errors, duty cycle corruption, and system malfunction leading to safety hazards in critical
+         * applications. This hardware fault detection path implements fail-safe behavior. If CDD_PWM_SFO_ERROR is
+         * returned, the application can retry HRPWM calibration and verify operating conditions (like EPWMCLK,
+         * temperature and voltage in spec). */
         if (Cdd_Pwm_MEP_ScaleFactor <= 255U)
         /* TI_COVERAGE_GAP_STOP */
         {

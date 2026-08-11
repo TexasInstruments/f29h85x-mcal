@@ -70,14 +70,10 @@
  *                typical customer applications                                                    
  *********************************************************************************************************************/
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*********************************************************************************************************************
  * Header Files
  *********************************************************************************************************************/
- 
+
 /*********************************************************************************************************************
  * Version Check (if required)
  *********************************************************************************************************************/
@@ -101,25 +97,123 @@ extern "C" {
 /*********************************************************************************************************************
  *  Exported Function Prototypes
  *********************************************************************************************************************/
-/** \brief Brief function description
- *
- * Extended function description
- *
- * \param[in] input_parameter_name Input Parameter description
- * \param[out] output_parameter_name Output Parameter description
- * \pre Preconditions
- * \post Postconditions
- * \return Return general description
- * \retval Description of specific return values (for example enum values)
- *
- *********************************************************************************************************************/
 
 /*********************************************************************************************************************
  *  Exported Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
 
-#ifdef __cplusplus
-}
+#if defined ECUM_START_SEC_CODE
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Using ECUM_START_SEC_CODE is not possible as a memory section \
+            has already been opened. Nesting is not supported."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define ECUM_CODE_OPEN
+#pragma clang section text = ".ECUM_CODE"
+#undef ECUM_START_SEC_CODE
+#undef MEMMAP_ERROR
+
+#elif defined ECUM_STOP_SEC_CODE
+#ifndef MEMMAP_SECTION_OPEN
+    #error "Using ECUM_STOP_SEC_CODE is not possible as no memory section \
+            has been opened."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef ECUM_CODE_OPEN
+    #error "Using ECUM_STOP_SEC_CODE is not possible as the corresponding \
+            memory section has not been opened."
+#endif
+#undef ECUM_CODE_OPEN
+#pragma clang section text = ""
+#undef ECUM_STOP_SEC_CODE
+#undef MEMMAP_ERROR
+
+#elif defined ECUM_START_SEC_CONFIG_DATA
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Memory section CONFIG_DATA is already opened, Cannot reopen section using \
+           ECUM_START_SEC_CONFIG_DATA ."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define ECUM_CONFIG_DATA_OPEN
+#pragma clang section rodata = ".ECUM_CONFIG_DATA"
+#undef ECUM_START_SEC_CONFIG_DATA
+#undef MEMMAP_ERROR
+
+#elif defined ECUM_STOP_SEC_CONFIG_DATA
+#ifndef MEMMAP_SECTION_OPEN
+#error "Memory section CONFIG_DATA is not open, Cannot close section using \
+         ECUM_STOP_SEC_CONFIG_DATA."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef ECUM_CONFIG_DATA_OPEN
+    #error "Memory section CONFIG_DATA is not open ,Cannot close section using \
+           ECUM_STOP_SEC_CONFIG_DATA."
+#endif
+#undef ECUM_CONFIG_DATA_OPEN
+#pragma clang section rodata = ""
+#undef ECUM_STOP_SEC_CONFIG_DATA
+#undef MEMMAP_ERROR
+
+#elif defined ECUM_START_SEC_VAR_INIT_UNSPECIFIED
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Memory section VAR_INIT_UNSPECIFIED is already opened, Cannot reopen section using \
+           ECUM_START_SEC_VAR_INIT_UNSPECIFIED ."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define ECUM_VAR_INIT_UNSPECIFIED_OPEN
+#pragma clang section data = ".ECUM_VAR_INIT_UNSPECIFIED"
+#pragma clang section bss = ".ECUM_VAR_NO_INIT_UNSPECIFIED"
+#undef ECUM_START_SEC_VAR_INIT_UNSPECIFIED
+#undef MEMMAP_ERROR
+
+#elif defined ECUM_STOP_SEC_VAR_INIT_UNSPECIFIED
+#ifndef MEMMAP_SECTION_OPEN
+#error "Memory section VAR_INIT_UNSPECIFIED is not open, Cannot close section using \
+         ECUM_STOP_SEC_VAR_INIT_UNSPECIFIED."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef ECUM_VAR_INIT_UNSPECIFIED_OPEN
+    #error "Memory section VAR_INIT_UNSPECIFIED is not open ,Cannot close section using \
+           ECUM_STOP_SEC_VAR_INIT_UNSPECIFIED."
+#endif
+#undef ECUM_VAR_INIT_UNSPECIFIED_OPEN
+#pragma clang section data = ""
+#pragma clang section bss = ""
+#undef ECUM_STOP_SEC_VAR_INIT_UNSPECIFIED
+#undef MEMMAP_ERROR
+
+#endif
+
+
+/**********************************************************************************************************************
+ *  MEMMAP ERROR CHECKS
+ *********************************************************************************************************************/
+
+#ifdef ECUM_START_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           ECUM_START_SEC_CODE."
+#endif
+#ifdef ECUM_STOP_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           ECUM_STOP_SEC_CODE."
+#endif
+
+#ifdef ECUM_START_SEC_CONFIG_DATA
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           ECUM_START_SEC_CONFIG_DATA."
+#endif
+#ifdef ECUM_STOP_SEC_CONFIG_DATA
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           ECUM_STOP_SEC_CONFIG_DATA."
+#endif
+
+#ifdef ECUM_START_SEC_VAR_INIT_UNSPECIFIED
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           ECUM_START_SEC_VAR_INIT_UNSPECIFIED."
+#endif
+#ifdef ECUM_STOP_SEC_VAR_INIT_UNSPECIFIED
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           ECUM_STOP_SEC_VAR_INIT_UNSPECIFIED."
 #endif
 
 /*********************************************************************************************************************

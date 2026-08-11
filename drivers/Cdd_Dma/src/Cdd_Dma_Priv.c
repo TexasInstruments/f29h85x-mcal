@@ -207,7 +207,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPriority2(uint32 Base, uint32 S
  *********************************************************************************************************************/
 LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnable(uint32 Base);
 
-/** \brief Enables MPU instance
+/** \brief Disables MPU instance
  *
  * \param[in]  Base Base address of the DMA MPU instance
  * \pre None
@@ -226,7 +226,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuDisable(uint32 Base);
  *********************************************************************************************************************/
 LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnableLockConfiguration(uint32 Base);
 
-/** \brief Unocks DMA MPU instance configurations
+/** \brief Unlocks DMA MPU instance configurations
  *
  * \param[in]  Base Base address of the DMA MPU instance
  * \pre None
@@ -295,7 +295,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_DrvObjInit(P2CONST(Cdd_Dma_ConfigType, AUTOMATI
     {
         for (ch_idx = 0U; ch_idx < CDD_DMA_CHANNEL_MAX; ch_idx++)
         {
-            Cdd_Dma_DrvObj.channelindex[inst_idx][ch_idx] = 0xFFU;
+            Cdd_Dma_DrvObj.channelindex[inst_idx][ch_idx] = CDD_DMA_CHANNEL_INDEX_INVALID;
         }
     }
 
@@ -686,9 +686,9 @@ Cdd_Dma_UpdateChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, VAR(uint8, AUTOMA
     if (channel <= CDD_DMA_CH8)
     {
         /* Channels 1-8: Update SWPRI1 register */
-        /* Each channel uses 4 bits, CDD_DMA_CH1 (0) starts at bit 0 */
-        priority_shift = ((uint8)channel) * 4U;
-        priority_mask  = (uint32)0x0FU << priority_shift;
+        /* Each channel uses CDD_DMA_PRIORITY_BITS_PER_CHANNEL bits, CDD_DMA_CH1 (0) starts at bit 0 */
+        priority_shift = ((uint8)channel) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
+        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
 
         /* Read current SWPRI1 value */
         swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI1);
@@ -702,9 +702,9 @@ Cdd_Dma_UpdateChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, VAR(uint8, AUTOMA
     else
     {
         /* Channels 9-10: Update SWPRI2 register */
-        /* CDD_DMA_CH9 (8) starts at bit 0, CDD_DMA_CH10 (9) at bit 4 */
-        priority_shift = ((uint8)channel - 8U) * 4U;
-        priority_mask  = (uint32)0x0FU << priority_shift;
+        /* CDD_DMA_CH9 (8) starts at bit 0, CDD_DMA_CH10 (9) at bit CDD_DMA_PRIORITY_BITS_PER_CHANNEL */
+        priority_shift = ((uint8)channel - CDD_DMA_SWPRI2_CHANNEL_OFFSET) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
+        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
 
         /* Read current SWPRI2 value */
         swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI2);
@@ -737,9 +737,9 @@ Cdd_Dma_ReadChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, VAR(uint8, AUTOMATI
     if (channel <= CDD_DMA_CH8)
     {
         /* Channels 1-8: Read from SWPRI1 register */
-        /* Each channel uses 4 bits, CDD_DMA_CH1 (0) starts at bit 0 */
-        priority_shift = ((uint8)channel) * 4U;
-        priority_mask  = (uint32)0x0FU << priority_shift;
+        /* Each channel uses CDD_DMA_PRIORITY_BITS_PER_CHANNEL bits, CDD_DMA_CH1 (0) starts at bit 0 */
+        priority_shift = ((uint8)channel) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
+        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
 
         /* Read current SWPRI1 value */
         swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI1);
@@ -750,9 +750,9 @@ Cdd_Dma_ReadChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, VAR(uint8, AUTOMATI
     else
     {
         /* Channels 9-10: Read from SWPRI2 register */
-        /* CDD_DMA_CH9 (8) starts at bit 0, CDD_DMA_CH10 (9) at bit 4 */
-        priority_shift = ((uint8)channel - 8U) * 4U;
-        priority_mask  = (uint32)0x0FU << priority_shift;
+        /* CDD_DMA_CH9 (8) starts at bit 0, CDD_DMA_CH10 (9) at bit CDD_DMA_PRIORITY_BITS_PER_CHANNEL */
+        priority_shift = ((uint8)channel - CDD_DMA_SWPRI2_CHANNEL_OFFSET) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
+        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
 
         /* Read current SWPRI2 value */
         swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI2);
@@ -835,8 +835,13 @@ FUNC(Cdd_Dma_OverflowStatusType, CDD_DMA_CODE) Cdd_Dma_GetOverflowStatusFlag(uin
     VAR(Cdd_Dma_OverflowStatusType, AUTOMATIC) status;
 
     /* Read the overflow flag from CONTROL register */
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] DMA overflow error cannot be recreated in test environment as
-     * the overflow flag is asserted only by an actual DMA overflow event on the target device */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch / Statement
+     * Rationale: DMA overflow error cannot be recreated in test environment as the overflow flag is asserted only by an
+     * actual DMA overflow event on the target device.
+     * Effect on this Unit: The Cdd_Dma_GetOverflowStatusFlag() function has been verified by code review to correctly
+     * read the RTDMA_CONTROL_OVRFLG bit of the RTDMA_O_CONTROL hardware register. The unit will detect a DMA overflow
+     * condition and return CDD_DMA_OVERFLOW_DETECTED as intended when a real overflow event occurs. */
     if ((HWREG(Base + RTDMA_O_CONTROL) & RTDMA_CONTROL_OVRFLG) != 0U)
     {
         status = CDD_DMA_OVERFLOW_DETECTED;
@@ -850,8 +855,13 @@ FUNC(Cdd_Dma_OverflowStatusType, CDD_DMA_CODE) Cdd_Dma_GetOverflowStatusFlag(uin
     return status;
 }
 
-/* TI_COVERAGE_GAP_START [Statement Gap] DMA overflow error cannot be recreated in test environment as the
- * overflow flag is asserted only by an actual DMA overflow event on the target device */
+/* TI_COVERAGE_GAP_START
+ * Gap Type: Statement
+ * Rationale: DMA overflow error cannot be recreated in test environment as the overflow flag is asserted only by an
+ * actual DMA overflow event on the target device.
+ * Effect on this Unit: The Cdd_Dma_ClearErrorFlag_Priv() function has been verified by code review to correctly set
+ * the RTDMA_CONTROL_ERRCLR bit to clear error conditions. This is a single-statement hardware write with no branching
+ * logic. The unit will clear the DMA error flag as intended when invoked by a real overflow event. */
 FUNC(void, CDD_DMA_CODE) Cdd_Dma_ClearErrorFlag_Priv(uint32 Base)
 {
     /* Set the error clear bit to clear error conditions */
@@ -913,8 +923,15 @@ Cdd_Dma_ProcessIsr(Cdd_Dma_InstanceType InstanceId, Cdd_Dma_ChannelType ChannelI
         /* Check if overflow flag is set */
         overflow_status = Cdd_Dma_GetOverflowStatusFlag(Cdd_Dma_ConfigPtr->chcfg[ch_idx].baseaddress);
 
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] DMA overflow error cannot be recreated in test environment
-         * as the overflow flag is asserted only by an actual DMA overflow event on the target device */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch / Statement
+         * Rationale: DMA overflow error cannot be recreated in test environment as the overflow flag is asserted only
+         * by an actual DMA overflow event on the target device.
+         * Effect on this Unit: The Cdd_Dma_ProcessIsr() overflow notification path has been verified by code review
+         * to correctly invoke the user-configured overflow notification callback when a DMA overflow event is
+         * detected. The non-overflow ISR path is fully covered and validated by tests. When a real hardware overflow
+         * event occurs, the unit will correctly route the interrupt to the overflow notification handler as
+         * intended. */
         if (CDD_DMA_OVERFLOW_DETECTED == overflow_status)
         {
             /* Call the overflow interrupt notification callback if configured */

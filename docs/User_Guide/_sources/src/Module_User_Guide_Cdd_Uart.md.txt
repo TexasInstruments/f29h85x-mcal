@@ -95,9 +95,6 @@ None
 * DMA
 * 9-bit mode data transfer
 * IrDA
-* Polling mode read
-* Stick parity
-* Even parity (parity type selection — driver always uses odd parity when parity is enabled)
 
 #### Non compliance
 
@@ -415,7 +412,7 @@ This container contains the configuration parameters of the CddUart HW units.
 | Item ||
 |--------|---------------|
 | **Name** | CddUartParityBit |
-| **Description** | type of parity bit in the frame |
+| **Description** | Selects the parity type for the UART frame. CDD_UART_PARITY_ODD: Odd parity; the parity bit is set so the total number of 1s in the data and parity bits is odd. CDD_UART_PARITY_EVEN: Even parity; the parity bit is set so the total number of 1s in the data and parity bits is even. CDD_UART_PARITY_STICK_ZERO: Stick parity; the parity bit is always transmitted and checked as 0. CDD_UART_PARITY_STICK_ONE: Stick parity; the parity bit is always transmitted and checked as 1. This parameter is enabled only when CddUartParityModeEnable is true. |
 | **Multiplicity-Configuration-Class** | -- |
 | Pre-Compile Time | VARIANT-PRE-COMPILE |
 | **Origin** | Texas Instruments |
@@ -423,8 +420,8 @@ This container contains the configuration parameters of the CddUart HW units.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CDD_UART_PARITY_EVEN |
-| **Range** | CDD_UART_PARITY_EVEN<br>CDD_UART_PARITY_ODD |
+| **Default-value** | CDD_UART_PARITY_ODD |
+| **Range** | CDD_UART_PARITY_EVEN<br>CDD_UART_PARITY_ODD<br>CDD_UART_PARITY_STICK_ZERO<br>CDD_UART_PARITY_STICK_ONE |
 
 ###### CddUartStopBit
 

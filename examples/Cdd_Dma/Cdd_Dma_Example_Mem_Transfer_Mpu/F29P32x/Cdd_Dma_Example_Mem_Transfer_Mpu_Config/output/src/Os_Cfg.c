@@ -103,9 +103,15 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define OS_START_SEC_CONFIG_DATA
+#define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 
+
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CONFIG_DATA
+#include "Os_MemMap.h"
 
 /* Os configuration structure */
 CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
@@ -116,7 +122,14 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
     },
 
     .threshold = (Os_ThresholdType)20U,
-};   
+    .nmi_cfg = &Os_NmiConfig,
+};
+extern void CPU1_NmiCallback(void);
+
+const Os_NmiCfgType Os_NmiConfig =
+{
+    .nmi_callback = (Os_NmiCallbackType)CPU1_NmiCallback
+};
 
 #define OS_STOP_SEC_CONFIG_DATA
 #include "Os_MemMap.h"

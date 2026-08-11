@@ -1255,8 +1255,10 @@ FUNC(void, CAN_CODE) Can_EccLoadRegister(uint32 baseAddr, uint32 regOffset)
     {
         McalLib_Delay(1);
         elapsedCount += (uint32)15U;
-        /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-         * Hardware IP Errors */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Statement/Region/Branch
+         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Effect on this Unit: The timeout path is defensive code and does not affect normal operation. */
         if (CAN_CFG_TIMEOUT_DURATION_CYCLES <= elapsedCount)
         {
 #if (CAN_CFG_DEM_ENABLE == STD_ON)
@@ -1556,8 +1558,11 @@ Can_HwUnitSleepPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) contr
     {
         (void)McalLib_GetElapsedValue(&startCount, &elapsedCount);
 
-        /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-         * Hardware IP Errors */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Statement/Region/Branch
+         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Effect on this Unit: The timeout path is defensive code and does not affect normal
+         * operation. */
         if (CAN_CFG_TIMEOUT_DURATION <= elapsedCount)
         {
             timeout = TRUE;
@@ -1570,11 +1575,15 @@ Can_HwUnitSleepPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) contr
         }
     } while (CAN_CLOCK_STOP_ACK != Can_GetClkStopAckPriv(canInstance));
 
-    /* TI_COVERAGE_GAP_START [Branch/MC-DC Coverage] The False branch of (FALSE == timeout) is
-     * logically unreachable in tests. The timeout variable is only set to TRUE inside the
-     * TI_COVERAGE_GAP_START block above (CAN_CFG_TIMEOUT_DURATION <= elapsedCount), which
-     * cannot be simulated as it requires a hardware IP error. Therefore the False branch of
-     * this condition (timeout == TRUE path) is a false positive reported by the coverage tool. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/MC-DC
+     * Rationale: The False branch of (FALSE == timeout) is logically unreachable in tests. The
+     * timeout variable is only set to TRUE inside the TI_COVERAGE_GAP_START block above
+     * (CAN_CFG_TIMEOUT_DURATION <= elapsedCount), which cannot be simulated as it requires a
+     * hardware IP error. Therefore the False branch of this condition (timeout == TRUE path) is a
+     * false positive reported by the coverage tool.
+     * Effect on this Unit: The timeout variable cannot become TRUE under normal operation. The
+     * FALSE branch is simply a safe fallback for real hardware issues. */
     if (FALSE == timeout)
     /* TI_COVERAGE_GAP_STOP */
     {
@@ -1585,8 +1594,11 @@ Can_HwUnitSleepPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) contr
         returnValue                            = E_OK;
         canIfIndication->sleepIndication       = TRUE;
     }
-    /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-     * Hardware IP Errors */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Statement/Region/Branch
+     * Rationale: This cannot be covered can't simulate Hardware IP Errors
+     * Effect on this Unit: The path is a protective measure and does not alter functional flow
+     * unless a real fault is present. */
     else
     {
         /*  Timeout */
@@ -1621,8 +1633,11 @@ Can_HwUnitWakeupPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) cont
     do
     {
         (void)McalLib_GetElapsedValue(&startCount, &elapsedCount);
-        /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-         * Hardware IP Errors */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Statement/Region/Branch
+         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Effect on this Unit: The timeout path is defensive code and does not affect normal
+         * operation. */
         if (CAN_CFG_TIMEOUT_DURATION <= elapsedCount)
         {
             timeout = TRUE;
@@ -1635,11 +1650,15 @@ Can_HwUnitWakeupPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) cont
         }
     } while (CAN_CLOCK_STOP_NO_ACK != Can_GetClkStopAckPriv(canInstance));
 
-    /* TI_COVERAGE_GAP_START [Branch/MC-DC Coverage] The False branch of (FALSE == timeout) is
-     * logically unreachable in tests. The timeout variable is only set to TRUE inside the
-     * TI_COVERAGE_GAP_START block above (CAN_CFG_TIMEOUT_DURATION <= elapsedCount), which
-     * cannot be simulated as it requires a hardware IP error. Therefore the False branch of
-     * this condition (timeout == TRUE path) is a false positive reported by the coverage tool. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/MC-DC
+     * Rationale: The False branch of (FALSE == timeout) is logically unreachable in tests. The
+     * timeout variable is only set to TRUE inside the TI_COVERAGE_GAP_START block above
+     * (CAN_CFG_TIMEOUT_DURATION <= elapsedCount), which cannot be simulated as it requires a
+     * hardware IP error. Therefore the False branch of this condition (timeout == TRUE path) is a
+     * false positive reported by the coverage tool.
+     * Effect on this Unit: The timeout variable cannot become TRUE under normal operation. The
+     * FALSE branch is simply a safe fallback for real hardware issues. */
     if (FALSE == timeout)
     /* TI_COVERAGE_GAP_STOP */
     {
@@ -1649,8 +1668,11 @@ Can_HwUnitWakeupPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) cont
         returnValue                     = E_OK;
         canIfIndication->stopIndication = TRUE;
     }
-    /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-     * Hardware IP Errors*/
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Statement/Region/Branch
+     * Rationale: This cannot be covered can't simulate Hardware IP Errors
+     * Effect on this Unit: The path is a protective measure and does not alter functional flow
+     * unless a real fault is present. */
     else
     {
         /*  Timeout */
@@ -2018,8 +2040,13 @@ Can_ProcessLine0ISR(Can_ControllerInstance canInstance, uint32 lineSelect)
         /* Check bus off*/
         Can_CheckBusOffPriv(intrStatus, baseAddr, canController);
 
-        /* TI_COVERAGE_GAP_START [Branch/MC-DC Coverage] This cannot be covered can't simulate
-         * Hardware IP Errors */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/MC-DC
+         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Effect on this Unit: These interrupt conditions represent hardware malfunctions. In real
+         * deployments, they are rare and outside normal functional execution. Even if these branches
+         * were taken at runtime (due to real hardware faults), they only log/report errors to the
+         * diagnostic layer, which is exactly the expected handling. */
 #if (CAN_CFG_DEM_BEU_ENABLE == STD_ON)
         /* Process Bit Error Uncorrecetd interrupt*/
         if (MCAN_IR_BEU_MASK == (intrStatus & MCAN_IR_BEU_MASK))
@@ -2226,11 +2253,19 @@ Can_ProcessWakeUpPrv(Can_ControllerInstance instance,
         /* Clear the wake status */
         MCAL_LIB_REG_WRITE32(CPUSYS_BASE + SYSCTL_O_MCANWAKESTATUSCLR, clearStatus);
         /* Clear the wake status if not cleared*/
-        /* TI_COVERAGE_GAP_START [Branch Coverage] The True branch of this condition cannot be
-         * covered. SYSCTL_O_MCANWAKESTATUS is a hardware-set read-only register; the first write
-         * to SYSCTL_O_MCANWAKESTATUSCLR always clears the bit immediately. Reaching this branch
-         * requires the hardware status bit to remain set after a clear write, which is a hardware
-         * fault condition that cannot be simulated in tests. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: The True branch of this condition cannot be covered. SYSCTL_O_MCANWAKESTATUS
+         * is a hardware-set read-only register; the first write to SYSCTL_O_MCANWAKESTATUSCLR
+         * always clears the bit immediately. Reaching this branch requires the hardware status bit
+         * to remain set after a clear write, which is a hardware fault condition that cannot be
+         * simulated in tests.
+         * Effect on this Unit: The uncovered branch is a defensive retry write to
+         * SYSCTL_O_MCANWAKESTATUSCLR that fires only if the first clear write fails — a hardware
+         * fault where the wakeup status bit remains set. The hardware always clears the bit
+         * immediately in normal operation, so this path cannot be reached in tests. If reached in
+         * the field, it would issue a second clear write with no side-effects on driver state. The
+         * normal wakeup path (first clear succeeds, EcuM_CheckWakeup called) is fully covered. */
         if (MCAN_WAKEUP != (MCAL_LIB_REG_READ32(CPUSYS_BASE + SYSCTL_O_MCANWAKESTATUS) & wakeStatus))
         {
             MCAL_LIB_REG_WRITE32(CPUSYS_BASE + SYSCTL_O_MCANWAKESTATUSCLR, clearStatus);
@@ -2386,14 +2421,24 @@ Can_ReadMsgRamPriv(uint32 baseAddr, Can_MemType memType, uint8 bufNum,
     elemAddr += ((uint32)4U);
     loopCnt   = ((uint32)0U);
     /* Reading words from message RAM and forming payload bytes out of it */
-    /* TI_COVERAGE_GAP_START [Branch/MC-DC Coverage] False branch of second while condition unreachable:
-     * first condition (4U <= dataSize-loopCnt) already implies (0U != dataSize-loopCnt) */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/MC-DC
+     * Rationale: False branch of second while condition unreachable: first condition
+     * (4U <= dataSize-loopCnt) already implies (0U != dataSize-loopCnt)
+     * Effect on this Unit: The second condition is redundant and only reinforces the loop's safety.
+     * Data copying is fully validated by covering the primary loop condition. */
     while ((4U <= (((uint32)Can_DataSize[elem->dataLength]) - loopCnt)) &&
            (0U != (((uint32)Can_DataSize[elem->dataLength]) - loopCnt)))
     /* TI_COVERAGE_GAP_STOP */
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] False branch unreachable: loopCnt is always in
-         * {0,4,...,60} inside the loop body (max dataSize=64), so loopCnt+3 <= 63 < 64 always */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: False branch unreachable: loopCnt is always in {0,4,...,60} inside the loop
+         * body (max dataSize=64), so loopCnt+3 <= 63 < 64 always
+         * Effect on this Unit: The condition is a defensive boundary check to prevent overrun.
+         * Under all valid configurations, it always evaluates to true, and the false branch does
+         * not represent a real execution path. Payload extraction behavior is fully validated
+         * through the main loop logic. */
         if ((loopCnt + (uint8)3U) < (uint8)64U)
         {
             regVal                                = MCAL_LIB_REG_READ32(baseAddr + elemAddr);
@@ -2611,7 +2656,14 @@ Can_WriteMsgRamPriv(uint32 baseAddr, uint8 bufNum, P2CONST(Can_TxBufElementType,
 
 static FUNC(void, CAN_CODE) Can_Loopcountincreaseby4Prv(P2VAR(uint8, AUTOMATIC, CAN_APPL_DATA) loopCnt)
 {
-    /* TI_COVERAGE_GAP_START [Branch Coverage] This cannot be covered. Added to resolve MISRA */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: This cannot be covered. Added to resolve MISRA
+     * Effect on this Unit: The condition does not influence control flow: it always allows the
+     * increment. It exists only to meet MISRA's requirement for checking arithmetic operations for
+     * potential wraparound. The logic inside the branch (incrementing loopCnt) is fully validated
+     * through normal execution paths. The unreachable false branch does not correspond to any real
+     * or theoretical functional scenario. */
     if ((*loopCnt + ((uint8)4U)) < MAX_UINT8)
     {
         *loopCnt += ((uint8)4U);
@@ -2635,7 +2687,14 @@ static FUNC(uint32, CAN_CODE)
         {
             regVal |= ((uint32)Paddingvalue << ((uint32)innerLoopCount * 8U));
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] This cannot be covered. Added to resolve MISRA */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: This cannot be covered. Added to resolve MISRA
+         * Effect on this Unit: The condition does not influence control flow: it always allows the
+         * increment. It exists only to meet MISRA's requirement for checking arithmetic operations for
+         * potential wraparound. The logic inside the branch (incrementing loopCnt) is fully validated
+         * through normal execution paths. The unreachable false branch does not correspond to any real
+         * or theoretical functional scenario. */
         if (*loopCnt < MAX_UINT8)
         {
             *loopCnt = *loopCnt + (uint8)1U;
@@ -3156,8 +3215,11 @@ static FUNC(void, CAN_CODE) Can_WaitForMemoryInitPriv(uint32 baseAddr)
     {
         McalLib_Delay(1);
         elapsedCount += (uint32)15U;
-        /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-         * Hardware IP Errors */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Statement/Region/Branch
+         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Effect on this Unit: The timeout path is defensive code and does not affect normal
+         * operation. */
         if (CAN_CFG_TIMEOUT_DURATION_CYCLES <= elapsedCount)
         {
 #if (CAN_CFG_DEM_ENABLE == STD_ON)
@@ -3204,8 +3266,11 @@ static FUNC(void, CAN_CODE) Can_SetOpModePriv(uint32 baseAddr, Can_ControllerOpe
     McalLib_GetCounterValue(&startCount);
     do
     {
-        /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-         * Hardware IP Errors */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Statement/Region/Branch
+         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Effect on this Unit: The timeout path is defensive code and does not affect normal
+         * operation. */
         McalLib_GetElapsedValue(&startCount, &elapsedCount);
         if (CAN_CFG_TIMEOUT_DURATION_CYCLES <= elapsedCount)
         {
@@ -3857,7 +3922,7 @@ static FUNC(void, CAN_CODE) Can_CancelPendingMsgPriv(uint32 baseAddr)
 }
 
 /*
- *Design: MCAL-28428
+ *Design: MCAL-23051
  */
 static FUNC(void, CAN_CODE) Can_WaitForTxBufCancelReqPriv(uint32 bitPos, uint32 baseAddr)
 {
@@ -3869,8 +3934,11 @@ static FUNC(void, CAN_CODE) Can_WaitForTxBufCancelReqPriv(uint32 bitPos, uint32 
     do
     {
         (void)McalLib_GetElapsedValue(&startCount, &elapsedCnt);
-        /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] This cannot be covered can't simulate
-         * Hardware IP Errors */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Statement/Region/Branch
+         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Effect on this Unit: The timeout path is defensive code and does not affect normal
+         * operation. */
         if (CAN_CFG_TIMEOUT_DURATION <= elapsedCnt)
         {
             /*  Timeout */
@@ -3884,11 +3952,18 @@ static FUNC(void, CAN_CODE) Can_WaitForTxBufCancelReqPriv(uint32 bitPos, uint32 
         {
             /*  Do Nothing */
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] The True branch of the while condition cannot be
-         * covered. Can_GetTxBufCancelStatusPriv() returns the cancellation-acknowledged bit
-         * (TXBCF) which is always set by hardware before the first loop iteration completes.
-         * Reaching the True branch (bit not yet set, loop continues) requires the hardware to
-         * delay acknowledgement beyond one loop iteration, which cannot be simulated in tests. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: The True branch of the while condition cannot be covered.
+         * Can_GetTxBufCancelStatusPriv() returns the cancellation-acknowledged bit (TXBCF) which
+         * is always set by hardware before the first loop iteration completes. Reaching the True
+         * branch (bit not yet set, loop continues) requires the hardware to delay acknowledgement
+         * beyond one loop iteration, which cannot be simulated in tests.
+         * Effect on this Unit: The uncovered True branch is the loop-continuation path of the TXBCF
+         * polling loop. The TXBCF bit is always set by hardware before the first iteration
+         * completes, so the loop never iterates more than once in normal operation and this branch
+         * cannot be reached in tests. If reached in the field, the loop would simply poll again
+         * until the bit is set or the timeout fires — both outcomes are handled correctly. */
     } while ((uint32)bitPos != ((Can_GetTxBufCancelStatusPriv(baseAddr))&bitPos));
     /* TI_COVERAGE_GAP_STOP */
 

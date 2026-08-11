@@ -116,17 +116,17 @@
 /* This function is defined outside of MCAL_LIB_START_SEC_CODE/MCAL_LIB_STOP_SEC_CODE because
  * it is intended to be stored in TI.ramfunc section (controlled by DELAY_ATTR). */
 
-DELAY_ATTR FUNC(void, MCAL_LIB_CODE) McalLib_Delay(VAR(uint32, MCAL_LIB_DATA) count)
+DELAY_ATTR FUNC(void, MCAL_LIB_CODE) McalLib_Delay(VAR(uint32, MCAL_LIB_DATA) delayCount)
 {
     /* volatile: prevents the compiler from optimising away this block because it
      * produces no observable side-effects other than consuming CPU cycles. */
     __asm volatile(
-        "  MV    A14, %[count] \n" /* Move count from D-class register into A14      */
-        "  SDECB A14, 1        \n" /* Decrement A14 by 1, branch back until zero;    */
-                                   /* each SDECB iteration takes 4 CPU clock cycles  */
-        :                          /* No output operands                              */
-        : [count] "D"(count)       /* Input: count tied to D register class           */
-        : "a14"                    /* Clobber: A14 is written by the asm block        */
+        "  MV    A14, %[delayCount] \n" /* Move delayCount from D-class register into A14 */
+        "  SDECB A14, 1             \n" /* Decrement A14 by 1, branch back until zero;    */
+                                        /* each SDECB iteration takes 4 CPU clock cycles  */
+        :                               /* No output operands                             */
+        : [delayCount] "D"(delayCount)  /* Input: delayCount tied to D register class     */
+        : "a14"                         /* Clobber: A14 is written by the asm block       */
     );
 }
 

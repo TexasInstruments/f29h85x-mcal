@@ -123,7 +123,7 @@
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
-#define ECUM_START_SEC_CONFIG_DATA
+#define ECUM_START_SEC_VAR_INIT_UNSPECIFIED
 #include "EcuM_MemMap.h"
 
 
@@ -132,6 +132,12 @@ volatile EcuM_WakeupEventSourceType EcuM_EventRecord[ECUM_CFG_WAKEUP_EVENT_COUNT
 };
 
 volatile uint32 EcuM_WakeupBitSet = 0;
+
+#define ECUM_STOP_SEC_VAR_INIT_UNSPECIFIED
+#include "EcuM_MemMap.h"
+
+#define ECUM_START_SEC_CODE
+#include "EcuM_MemMap.h"
 
 FUNC(void, ECUM_CODE) EcuM_InitList(void)
 {
@@ -165,7 +171,7 @@ FUNC(void, ECUM_CODE) EcuM_InitList(void)
 
 }
 
-#define ECUM_STOP_SEC_CONFIG_DATA
+#define ECUM_STOP_SEC_CODE
 #include "EcuM_MemMap.h"
 /*********************************************************************************************************************
  *  Local Functions Definition

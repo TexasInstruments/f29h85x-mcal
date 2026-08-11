@@ -1117,8 +1117,14 @@ Cdd_Dma_ClearErrorFlag(VAR(uint8, AUTOMATIC) ChannelId)
         (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_CLEAR_ERROR_FLAG,
                               CDD_DMA_E_NO_OVERFLOW);
     }
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] DMA overflow error cannot be recreated in test environment as
-     * the overflow flag is asserted only by an actual DMA overflow event on the target device */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch / Statement
+     * Rationale: DMA overflow error cannot be recreated in test environment as the overflow flag is asserted only by an
+     * actual DMA overflow event on the target device.
+     * Effect on this Unit: The Cdd_Dma_ClearErrorFlag() function has been verified by code review to correctly read
+     * the RTDMA_CONTROL_OVRFLG status bit before clearing the error. The overflow clear path follows the hardware
+     * reference manual procedure. The unit will detect a DMA overflow condition and clear the error flag as intended
+     * when a real overflow event occurs on the target device. */
     else
 #endif
     {
@@ -1317,8 +1323,8 @@ FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetMpuRegionCommit(VAR(uint16, AUTOMA
     VAR(uint8, AUTOMATIC) hw_inst_idx;
     VAR(uint8, AUTOMATIC) mpu_region_idx;
 
-    hw_inst_idx    = (uint8)((MpuRegionId >> 8U) & 0xFFU);
-    mpu_region_idx = (uint8)(MpuRegionId & 0xFFU);
+    hw_inst_idx    = (uint8)((MpuRegionId >> CDD_DMA_MPU_REGION_ID_INST_SHIFT) & CDD_DMA_MPU_REGION_ID_BYTE_MASK);
+    mpu_region_idx = (uint8)(MpuRegionId & CDD_DMA_MPU_REGION_ID_BYTE_MASK);
 
 #if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
     /* Check if driver is initialized */
@@ -1397,9 +1403,16 @@ static FUNC(Std_ReturnType, CDD_DMA_CODE)
         (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, ServiceId, CDD_DMA_E_CHCFG_COMMITTED);
     }
     /* Check if Channel is busy */
-    /* TI_COVERAGE_GAP_START [Branch/MC-DC Coverage] Burst-busy-only path cannot be covered.
-     * When a DMA transfer is active, both transfer and burst status flags are set simultaneously
-     * by hardware, so the burst flag is never set without the transfer flag also being set */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch / MC-DC
+     * Rationale: Burst-busy-only path cannot be covered. When a DMA transfer is active, both transfer and burst status
+     * flags are set simultaneously by hardware, so the burst flag is never set without the transfer flag also being
+     * set.
+     * Effect on this Unit: The channel-busy guard has been verified by code review to correctly protect against
+     * concurrent channel access. The burst status condition serves as an additional safety guard that reinforces the
+     * primary transfer status check. Transfer activity is fully validated by covering the primary transfer status flag
+     * condition, and the burst condition strengthens the protection to ensure robust behavior under all hardware
+     * timing scenarios. */
     else if ((Cdd_Dma_GetTransferStatusFlag(Cdd_Dma_CfgPtr->chcfg[ChannelId].baseaddress) ==
               CDD_DMA_TRANSFER_ACTIVITY_ONGOING) ||
              (Cdd_Dma_GetBurstStatusFlag(Cdd_Dma_CfgPtr->chcfg[ChannelId].baseaddress) ==
@@ -1478,12 +1491,12 @@ static FUNC(boolean, CDD_DMA_CODE)
     VAR(uint8, AUTOMATIC) wr_data_size_bits;
 
     /* Extract bit size from DataSize enum value
-     * Formula: bits = 8 << (DataSize >> 17) */
-    data_size_bits = (uint8)(8U << ((uint32)DataSize >> 17U));
+     * Formula: bits = CDD_DMA_MIN_DATASIZE_BITS << (DataSize >> RTDMA_MODE_DATASIZE_S) */
+    data_size_bits = (uint8)(CDD_DMA_MIN_DATASIZE_BITS << ((uint32)DataSize >> RTDMA_MODE_DATASIZE_S));
 
     /* Extract bit size from WrDataSize enum value
-     * Formula: bits = 8 << (WrDataSize >> 20)*/
-    wr_data_size_bits = (uint8)(8U << ((uint32)WrDataSize >> 20U));
+     * Formula: bits = CDD_DMA_MIN_DATASIZE_BITS << (WrDataSize >> RTDMA_MODE_WRT_DATASIZE_S) */
+    wr_data_size_bits = (uint8)(CDD_DMA_MIN_DATASIZE_BITS << ((uint32)WrDataSize >> RTDMA_MODE_WRT_DATASIZE_S));
 
     /* Validation: WR_DATASIZE must be less than or equal to DATASIZE */
     if (wr_data_size_bits <= data_size_bits)

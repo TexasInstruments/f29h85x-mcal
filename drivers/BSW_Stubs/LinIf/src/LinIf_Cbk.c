@@ -112,6 +112,9 @@
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
+#define LINIF_START_SEC_CODE
+#include "LinIf_MemMap.h"
+
 void LinIf_WakeupConfirmation(EcuM_WakeupSourceType WakeupSource)
 {
     /* Do Nothing */
@@ -136,6 +139,9 @@ Std_ReturnType LinIf_CheckWakeup(EcuM_WakeupSourceType WakeupSource)
 
     return return_value;
 }
+
+#define LINIF_STOP_SEC_CODE
+#include "LinIf_MemMap.h"
 
 /*********************************************************************************************************************
  *  Local Functions Definition

@@ -211,13 +211,8 @@ Cdd_I2c_ChannelResultType Cdd_I2c_HwTxPolling(Cdd_I2c_ChObjType *chObj)
     }
     else
     {
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] False branch (doBusyCheck=FALSE) is
-         * taken for non-first channels in a NOSTOP sequence. This requires a NOSTOP sequence
-         * with more than one channel to be configured and executed, which is not covered in the
-         * current polled-mode test configurations. */
         /* Start with setup state directly */
         chObj->state = CDD_I2C_STATE_SETUP;
-        /* TI_COVERAGE_GAP_STOP */
     }
     chResult = Cdd_I2c_HwTxPollingContinue(chObj);
 
@@ -236,12 +231,19 @@ Cdd_I2c_ChannelResultType Cdd_I2c_HwTxPollingContinue(Cdd_I2c_ChObjType *chObj)
      */
     if (TRUE == chObj->isCancelInProgress)
     {
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Requires cancel to race with state=SETUP
-         * in polled mode: Cdd_I2c_HwTxPolling() sets state=SETUP then immediately calls
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: Requires cancel to race with state=SETUP in polled mode:
+         * Cdd_I2c_HwTxPolling() sets state=SETUP then immediately calls
          * Cdd_I2c_HwTxPollingContinue() synchronously, so isCancelInProgress cannot be TRUE at
          * this point in a normal polled transfer. This path is only reachable if cancel is called
          * from a concurrent context between the two calls, which cannot be reproduced in the
-         * single-threaded polled test environment. */
+         * single-threaded polled test environment.
+         * Effect on this Unit: The uncovered branch sets the channel state to COMPLETE and returns
+         * CDD_I2C_CH_RESULT_OK when cancel is requested before the transfer has started
+         * (state <= SETUP). This is a safe early-exit path that prevents the driver from initiating
+         * a transfer that has already been cancelled. The normal transfer path (False branch) is
+         * fully covered. */
         if (chObj->state <= CDD_I2C_STATE_SETUP)
         {
             chResult     = CDD_I2C_CH_RESULT_OK;
@@ -327,21 +329,28 @@ Cdd_I2c_ChannelResultType Cdd_I2c_HwRxPollingContinue(Cdd_I2c_ChObjType *chObj)
     /*
      * If not started yet and is cancelled, just return
      */
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Requires cancel to race with state=SETUP
-     * in polled mode: Cdd_I2c_HwRxPolling() sets state=SETUP then immediately calls
-     * Cdd_I2c_HwRxPollingContinue() synchronously, so isCancelInProgress cannot be TRUE at
-     * this point in a normal polled transfer. This path is only reachable if cancel is called
-     * from a concurrent context between the two calls, which cannot be reproduced in the
-     * single-threaded polled test environment. */
     if (TRUE == chObj->isCancelInProgress)
     {
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: Requires cancel to race with state=SETUP in polled mode:
+         * Cdd_I2c_HwRxPolling() sets state=SETUP then immediately calls
+         * Cdd_I2c_HwRxPollingContinue() synchronously, so isCancelInProgress cannot be TRUE at
+         * this point in a normal polled transfer. This path is only reachable if cancel is called
+         * from a concurrent context between the two calls, which cannot be reproduced in the
+         * single-threaded polled test environment.
+         * Effect on this Unit: The uncovered branch sets the channel state to COMPLETE and returns
+         * CDD_I2C_CH_RESULT_OK when cancel is requested before the transfer has started
+         * (state <= SETUP). This is a safe early-exit path that prevents the driver from initiating
+         * a transfer that has already been cancelled. The normal transfer path (False branch) is
+         * fully covered. */
         if (chObj->state <= CDD_I2C_STATE_SETUP)
         {
             chResult     = CDD_I2C_CH_RESULT_OK;
             chObj->state = CDD_I2C_STATE_COMPLETE;
         }
+        /* TI_COVERAGE_GAP_STOP */
     }
-    /* TI_COVERAGE_GAP_STOP */
 
     if (CDD_I2C_STATE_WAIT_FOR_BUS_FREE == chObj->state)
     {
@@ -362,10 +371,6 @@ Cdd_I2c_ChannelResultType Cdd_I2c_HwRxPollingContinue(Cdd_I2c_ChObjType *chObj)
     if (CDD_I2C_STATE_DATA_TRANSFER == chObj->state)
     {
         /* Incase of cancel, wait for a RX event to exit the transfer gracefully */
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Requires cancel to be called while
-         * the RX channel is already in DATA_TRANSFER state in polled mode. This precise timing
-         * (cancel mid-transfer in polled mode) cannot be reproduced reliably in the test
-         * environment. */
         if (TRUE == chObj->isCancelInProgress)
         {
             Cdd_I2c_HwUnitObjType    *hwUnitObj = chObj->hwUnitObj;
@@ -379,7 +384,6 @@ Cdd_I2c_ChannelResultType Cdd_I2c_HwRxPollingContinue(Cdd_I2c_ChObjType *chObj)
                 Cdd_I2c_HwStop(baseAddr);
             }
         }
-        /* TI_COVERAGE_GAP_STOP */
         else
         {
             /* Read the remaining bytes */
@@ -686,8 +690,15 @@ static Cdd_I2c_ChannelResultType Cdd_I2c_HwStateDoWaitForBusFree(Cdd_I2c_ChObjTy
     uint16                    intrStatus;
 
     intrStatus = Cdd_I2c_HwGetIntrStatus(baseAddr);
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Bus busy cannot be recreated in test environment as we don't
-     * have multi-master setup */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: Bus busy cannot be recreated in test environment as we don't have multi-master
+     * setup.
+     * Effect on this Unit: The uncovered True branch advances the channel state to SETUP when the
+     * bus is free. The False branch (bus still busy) simply keeps the channel in WAIT_FOR_BUS_FREE
+     * and retries on the next polling cycle. Both paths lead to the same eventual outcome (transfer
+     * proceeds when bus is free). The True branch behaviour is exercised indirectly by all
+     * successful transfers. */
     if ((intrStatus & I2C_STR_BB) != I2C_STR_BB)
     {
         /* Bus is free - Move to next state */
@@ -769,13 +780,18 @@ static Cdd_I2c_ChannelResultType Cdd_I2c_HwStateDoTransferTxIntr(Cdd_I2c_ChObjTy
     /* Check for access ready condition */
     if ((intrStatus & I2C_IER_ARDY) != 0U)
     {
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap]
-         * False branch (curLength < length) cannot be recreated in the test environment.
-         * I2C_STR_ARDY (I2C_O_STR[2]) is set by hardware only after the last byte of a
-         * transfer is acknowledged by the target. At that point curLength always equals
-         * length because XRDY interrupts have already incremented it for every byte sent.
-         * A scenario where ARDY fires with curLength < length would require the target to
-         * assert ARDY mid-transfer, which is not possible with a standard I2C target device. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: False branch (curLength < length) cannot be recreated in the test environment.
+         * I2C_STR_ARDY (I2C_O_STR[2]) is set by hardware only after the last byte of a transfer is
+         * acknowledged by the target. At that point curLength always equals length because XRDY
+         * interrupts have already incremented it for every byte sent. A scenario where ARDY fires
+         * with curLength < length would require the target to assert ARDY mid-transfer, which is
+         * not possible with a standard I2C target device.
+         * Effect on this Unit: The uncovered False branch (curLength < length when ARDY fires) is a
+         * hardware anomaly path that cannot occur with a conformant I2C target. The True branch
+         * (curLength == length, normal completion) is fully covered. The driver's response to the
+         * anomaly — not advancing state — is the safe default, preventing data corruption. */
         if (chObj->curLength == chObj->length)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -863,16 +879,10 @@ static Cdd_I2c_ChannelResultType Cdd_I2c_HwStateDoTransferRxPolling(Cdd_I2c_ChOb
         }
         else
         {
-            /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] False branch (isStopRequired=FALSE)
-             * is taken for non-last channels in a NOSTOP sequence where no stop condition is
-             * generated between channels. This requires a NOSTOP sequence with more than one
-             * channel to be configured and executed in polled mode, which is not covered in the
-             * current polled-mode test configurations. */
             Cdd_I2c_HwClearAllStatus(baseAddr);
             /* Use any error code that is already detected */
             chResult     = chObj->chErrorCode;
             chObj->state = CDD_I2C_STATE_COMPLETE;
-            /* TI_COVERAGE_GAP_STOP */
         }
     }
 
@@ -888,22 +898,31 @@ static Cdd_I2c_ChannelResultType Cdd_I2c_HwStateDoTransferRxIntr(Cdd_I2c_ChObjTy
     uint32                    baseAddr  = hwUnitObj->baseAddr;
     Cdd_I2c_ChannelResultType chResult  = CDD_I2C_CH_RESULT_PENDING;
 
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] False branch (I2C_STR_RRDY not set) is
-     * a spurious-interrupt defensive path entered when Cdd_I2c_HwStateDoTransferRxIntr() is
-     * called but no byte is ready in the receive register. On a well-behaved I2C bus the RRDY
-     * interrupt is only raised when a byte is available, so this branch cannot be reproduced
-     * in the test environment. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: False branch (I2C_STR_RRDY not set) is a spurious-interrupt defensive path
+     * entered when Cdd_I2c_HwStateDoTransferRxIntr() is called but no byte is ready in the
+     * receive register. On a well-behaved I2C bus the RRDY interrupt is only raised when a byte
+     * is available, so this branch cannot be reproduced in the test environment.
+     * Effect on this Unit: The uncovered False branch skips all receive processing when RRDY is
+     * not set, leaving chResult as CDD_I2C_CH_RESULT_PENDING and returning without modifying any
+     * channel state. This is a safe no-op defensive guard against spurious interrupts. */
     if ((intrStatus & I2C_STR_RRDY) != 0U)
     /* TI_COVERAGE_GAP_STOP */
     {
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap]
-         * False branch (curLength >= length) cannot be recreated in the test environment.
-         * I2C_STR_RRDY (I2C_O_STR[3]) is set by hardware each time a new byte is placed in
-         * the receive shift register. The driver reads and clears it on every RRDY interrupt,
-         * incrementing curLength until it equals length, at which point RRDY is disabled.
-         * A scenario where RRDY fires with curLength >= length would require the target to
-         * send an extra byte after the expected count, which cannot be reproduced in the
-         * test environment without a real I2C bus and a misbehaving target device. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: False branch (curLength >= length) cannot be recreated in the test environment.
+         * I2C_STR_RRDY (I2C_O_STR[3]) is set by hardware each time a new byte is placed in the
+         * receive shift register. The driver reads and clears it on every RRDY interrupt,
+         * incrementing curLength until it equals length, at which point RRDY is disabled. A
+         * scenario where RRDY fires with curLength >= length would require the target to send an
+         * extra byte after the expected count, which cannot be reproduced in the test environment
+         * without a real I2C bus and a misbehaving target device.
+         * Effect on this Unit: The uncovered False branch skips the data read when an unexpected
+         * extra RRDY fires after the buffer is full, preventing a buffer overrun. This is a
+         * defensive guard against a misbehaving target. The normal data-reception path (True
+         * branch) is fully covered. The guard itself has no impact on correct transfers. */
         if (chObj->curLength < chObj->length)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -1088,8 +1107,14 @@ static Cdd_I2c_ChannelResultType Cdd_I2c_HwGetErrorCode(uint16 intrStatus, boole
 {
     Cdd_I2c_ChannelResultType chErrorCode = CDD_I2C_CH_RESULT_OK;
 
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Arbitration loss error cannot be recreated in test environment
-     */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: Arbitration loss error cannot be recreated in test environment.
+     * Effect on this Unit: The uncovered branch sets the channel error code to
+     * CDD_I2C_CH_RESULT_ARBFAIL when the hardware reports an arbitration loss. This error code is
+     * then propagated up to the sequence result and the application error callback, which is the
+     * correct error-handling behaviour. The error propagation path from channel to sequence level
+     * is exercised by the NACK error tests. */
     if ((intrStatus & I2C_STR_ARBL) != 0U)
     {
         chErrorCode = CDD_I2C_CH_RESULT_ARBFAIL;
@@ -1099,7 +1124,13 @@ static Cdd_I2c_ChannelResultType Cdd_I2c_HwGetErrorCode(uint16 intrStatus, boole
     {
         chErrorCode = CDD_I2C_CH_RESULT_NACKFAIL;
     }
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Address zero error cannot be recreated in test environment */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: Address zero error cannot be recreated in test environment.
+     * Effect on this Unit: The uncovered branch sets the channel error code to
+     * CDD_I2C_CH_RESULT_NOT_OK when a general-call address event is detected. This is a defensive
+     * error path; the driver correctly records the error and the transfer will be terminated via
+     * the existing error-handling flow. */
     if ((intrStatus & I2C_STR_AD0) != 0U)
     {
         chErrorCode = CDD_I2C_CH_RESULT_NOT_OK;
@@ -1110,7 +1141,13 @@ static Cdd_I2c_ChannelResultType Cdd_I2c_HwGetErrorCode(uint16 intrStatus, boole
      * the transfer end */
     if (TRUE == checkStopStatus)
     {
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Bus fail error cannot be recreated in test environment */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: Bus fail error cannot be recreated in test environment.
+         * Effect on this Unit: The uncovered branch sets the channel error code to
+         * CDD_I2C_CH_RESULT_BUSFAIL when the hardware reports a bus failure in polled mode. This
+         * error code is then handled by the existing error-propagation path, which is exercised by
+         * other error scenarios. */
         if ((intrStatus & I2C_STR_SCD) != 0U)
         {
             chErrorCode = CDD_I2C_CH_RESULT_BUSFAIL;

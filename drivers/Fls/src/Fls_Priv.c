@@ -181,9 +181,11 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_TimeoutVerification(McalLib_TickType s
         time1 = FLS_MAX_WRITE_TIME * (FLS_CPU_CLOCK_FREQ / FLS_CONV_TO_MHZ);
     }
 
-    /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] Hardware fault: elapsedCount exceeds
-     * time1 (timeout occurred). In test hardware the flash FSM always completes within the
-     * configured deadline, so the timeout branch is never taken. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Statement/Region/Branch
+     * Rationale: Hardware fault: elapsedCount exceeds time1 (timeout occurred). In test hardware the flash FSM
+     * always completes within the configured deadline, so the timeout branch is never taken.
+     * Effect on this Unit: Condition occurs on a true Flash hardware fault. Results in timeout failure. */
     if (elapsedCount > time1)
     {
         timeoutCheck = E_NOT_OK;
@@ -200,9 +202,13 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_TimeoutVerification(McalLib_TickType s
 */
 static FUNC(void, FLS_CODE) Fls_PostProcessAndInitiateNextJob(Fls_JobType processJobCheck, uint32 processChunkSize)
 {
-    /* TI_COVERAGE_GAP_START [Branch Coverage] Defensive coding: Fls_PostProcessAndInitiateNextJob()
-     * is always called with a valid job type (FLS_JOB_WRITE, FLS_JOB_ERASE, FLS_JOB_BLANKCHECK,
-     * or FLS_JOB_COMPARE). Passing FLS_JOB_NONE is a misuse of the internal API. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: Defensive coding: Fls_PostProcessAndInitiateNextJob() is always called with a valid job type
+     * (FLS_JOB_WRITE, FLS_JOB_ERASE, FLS_JOB_BLANKCHECK, or FLS_JOB_COMPARE). Passing FLS_JOB_NONE is a
+     * misuse of the internal API.
+     * Effect on this Unit: Condition only occurs if an incorrect job ID is passed. This results in an error
+     * with initiating the next job. */
     if (processJobCheck != FLS_JOB_NONE)
     /* TI_COVERAGE_GAP_STOP */
     {
@@ -237,10 +243,12 @@ static FUNC(void, FLS_CODE) Fls_PostProcessAndReportError(uint8 ApiId, uint8 pro
 {
     Fls_DrvObj.status  = MEMIF_IDLE;
     Fls_DrvObj.jobType = FLS_JOB_NONE;
-    /* TI_COVERAGE_GAP_START [MC/DC Coverage] Hardware fault: FLS_E_VERIFY_WRITE_FAILED is the
-     * first operand of the || expression. For it to independently determine the outcome (True
-     * while FLS_E_COMPARE_FAILED is False), a write-verify mismatch must occur without a compare
-     * failure. This independent effect is not coverable by the existing test suite. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: MC-DC
+     * Rationale: Hardware fault: FLS_E_VERIFY_WRITE_FAILED is the first operand of the || expression. For it to
+     * independently determine the outcome (True while FLS_E_COMPARE_FAILED is False), a write-verify mismatch
+     * must occur without a compare failure. This independent effect is not coverable by the existing test suite.
+     * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
     if ((processFailureType == FLS_E_VERIFY_WRITE_FAILED) || (processFailureType == FLS_E_COMPARE_FAILED))
     /* TI_COVERAGE_GAP_STOP */
     {
@@ -251,10 +259,12 @@ static FUNC(void, FLS_CODE) Fls_PostProcessAndReportError(uint8 ApiId, uint8 pro
         Fls_DrvObj.jobResultType = MEMIF_JOB_FAILED;
     }
 
-    /* TI_COVERAGE_GAP_START [MC/DC Coverage] Hardware fault: FLS_E_VERIFY_WRITE_FAILED is the
-     * first operand of the || expression (with FLS_E_COMPARE_FAILED and FLS_E_TIMEOUT as
-     * subsequent operands). For it to independently determine the outcome, a write-verify
-     * mismatch without a compare failure or timeout must be injected. Not coverable. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: MC-DC
+     * Rationale: Hardware fault: FLS_E_VERIFY_WRITE_FAILED is the first operand of the || expression (with
+     * FLS_E_COMPARE_FAILED and FLS_E_TIMEOUT as subsequent operands). For it to independently determine the
+     * outcome, a write-verify mismatch without a compare failure or timeout must be injected. Not coverable.
+     * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
     if ((processFailureType == FLS_E_VERIFY_WRITE_FAILED) || (processFailureType == FLS_E_COMPARE_FAILED) ||
         (processFailureType == FLS_E_TIMEOUT))
     /* TI_COVERAGE_GAP_STOP */
@@ -310,10 +320,12 @@ FUNC(void, FLS_CODE) Fls_processJob(Fls_JobType job)
         case FLS_JOB_BLANKCHECK:
             Fls_Process_JobBlankCheck(chunkSize);
             break;
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Default case in the job-dispatch switch
-         * inside Fls_DispatchAsyncOp(). The switch covers all valid AUTOSAR job types
-         * (FLS_JOB_WRITE, FLS_JOB_ERASE, FLS_JOB_BLANKCHECK). Reaching default requires an
-         * invalid jobType value, which cannot occur through the defined Fls API. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Default case in the job-dispatch switch inside Fls_DispatchAsyncOp(). The switch covers all
+         * valid AUTOSAR job types (FLS_JOB_WRITE, FLS_JOB_ERASE, FLS_JOB_BLANKCHECK). Reaching default requires
+         * an invalid jobType value, which cannot occur through the defined Fls API.
+         * Effect on this Unit: Condition cannot occur with the current design and call tree. */
         default:
             /* TI_COVERAGE_GAP_STOP */
             break;
@@ -382,35 +394,29 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
 
     /* To claim the flash semaphore */
     retVal = Fls_SSU_claimFlashSemaphore();
-    /* TI_COVERAGE_GAP_START [Branch Coverage] Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns
-     * E_NOT_OK only if another CPU or LINK holds the flash semaphore. This condition cannot occur in a single-CPU
-     * validation environment. */
-    if (retVal != E_OK)
-    /* TI_COVERAGE_GAP_STOP */
-    {
-        failureType = FLS_E_ERASE_FAILED;
-        Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
-    }
-    else
-    {
+
 #if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-        /* Capture the start time once per erase FSM operation. While polling POSTCHECK across multiple
-         * Fls_MainFunction calls, both stage variables remain at FLS_S_ERASE_POSTCHECK so the start
-         * time is preserved, giving a cumulative elapsed time for that single sector/bank erase cycle.
-         */
-        if ((Fls_DrvObj.sectorEraseStage != FLS_S_ERASE_POSTCHECK) &&
-            (Fls_DrvObj.bankEraseStage != FLS_S_ERASE_POSTCHECK))
-        {
-            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
-        }
+    /* Capture the start time once per erase FSM operation. While polling POSTCHECK across multiple
+     * Fls_MainFunction calls, both stage variables remain at FLS_S_ERASE_POSTCHECK so the start
+     * time is preserved, giving a cumulative elapsed time for that single sector/bank erase cycle.
+     */
+    if ((Fls_DrvObj.sectorEraseStage != FLS_S_ERASE_POSTCHECK) && (Fls_DrvObj.bankEraseStage != FLS_S_ERASE_POSTCHECK))
+    {
+        (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
+    }
 #endif
 
+    if (retVal == E_OK)
+    {
         SchM_Enter_Fls_FLS_EXCLUSIVE_AREA_0();
         retVal = Fls_Callf29Erase();
         SchM_Exit_Fls_FLS_EXCLUSIVE_AREA_0();
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: Fls_Callf29Erase() returns E_NOT_OK, indicating the
-         * sector erase command could not be issued to the flash controller. Requires a hardware fault (e.g., flash
-         * controller unresponsive); not triggered in normal operation. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Hardware fault: Fls_Callf29Erase() returns E_NOT_OK, indicating the sector erase command
+         * could not be issued to the flash controller. Requires a hardware fault (e.g., flash controller
+         * unresponsive); not triggered in normal operation.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (retVal == E_NOT_OK)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -421,12 +427,14 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
 #if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
         else
         {
-            /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] Hardware fault:
-             * Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK. Callf29Erase returned E_OK so the
-             * early E_NOT_OK release block above was skipped. The verification block below is also skipped when retVal
-             * is E_NOT_OK, so the semaphore must be released here before propagating the timeout failure. Requires a
-             * hardware programming failure (e.g., over-programmed cell, ECC fault); not triggered in normal operation.
-             */
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Statement/Region/Branch
+             * Rationale: Hardware fault: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK.
+             * Callf29Erase returned E_OK so the early E_NOT_OK release block above was skipped. The verification
+             * block below is also skipped when retVal is E_NOT_OK, so the semaphore must be released here before
+             * propagating the timeout failure. Requires a hardware programming failure (e.g., over-programmed cell,
+             * ECC fault); not triggered in normal operation.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -441,18 +449,24 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
         }
 #endif
 
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: retVal != E_OK after Fls_Callf29Erase().
-         * This occurs when the erase operation fails (FLS_E_ERASE_FAILED) or times out (FLS_E_TIMEOUT).
-         * Both error conditions require hardware faults and are not triggered in normal operation. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Hardware fault: retVal != E_OK after Fls_Callf29Erase(). This occurs when the erase
+         * operation fails (FLS_E_ERASE_FAILED) or times out (FLS_E_TIMEOUT). Both error conditions require
+         * hardware faults and are not triggered in normal operation.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (retVal == E_OK)
         /* TI_COVERAGE_GAP_STOP */
         {
             /* Erase chunk size would be one sector (2048 bytes) but blank check chunk size
              *  would be 8 bytes, so running blank check command for (2048/8) times
              */
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: Fls_DrvObj.erasePostFapiFsmDone != 0x1U.
-             * This flag is set to 0x1U only when the FSM completes the erase operation successfully.
-             * Requires a hardware programming failure; not triggered in normal operation. */
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: Fls_DrvObj.erasePostFapiFsmDone != 0x1U. This flag is set to 0x1U only
+             * when the FSM completes the erase operation successfully. Requires a hardware programming failure;
+             * not triggered in normal operation.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (Fls_DrvObj.erasePostFapiFsmDone == 0x1U)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -465,9 +479,12 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
 #if (STD_ON == FLS_ERASE_VERIFICATION_ENABLED)
 
                 retVal = Fls_F29BlankCheck(chunkSize);
-                /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: Fls_F29BlankCheck() returns E_NOT_OK after
-                 * erase. Indicates blank-check verification failed (FLS_ERASE_VERIFICATION_ENABLED=STD_ON path).
-                 * Requires a hardware erase failure; not triggered in normal operation. */
+                /* TI_COVERAGE_GAP_START
+                 * Gap Type: Branch
+                 * Rationale: Hardware fault: Fls_F29BlankCheck() returns E_NOT_OK after erase. Indicates blank-check
+                 * verification failed (FLS_ERASE_VERIFICATION_ENABLED=STD_ON path). Requires a hardware erase
+                 * failure; not triggered in normal operation.
+                 * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
                 if (retVal != E_OK)
                 /* TI_COVERAGE_GAP_STOP */
                 {
@@ -477,9 +494,12 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
             }
         }
 
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: retVal != E_OK after blank check.
-         * Occurs when blank-check verification fails (FLS_E_VERIFY_ERASE_FAILED) after a successful
-         * erase operation. Requires a hardware erase failure; not triggered in normal operation. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Hardware fault: retVal != E_OK after blank check. Occurs when blank-check verification fails
+         * (FLS_E_VERIFY_ERASE_FAILED) after a successful erase operation. Requires a hardware erase failure; not
+         * triggered in normal operation.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (retVal == E_OK)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -487,14 +507,42 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
         }
         else
         {
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: Fls_PostProcessAndInitiateNextJob()
-             * not called due to job failure. This path is taken when retVal != E_OK after blank check
-             * (FLS_E_VERIFY_ERASE_FAILED) or when the erase operation itself failed or timed out.
-             * Requires hardware faults in erase or blank-check operations; not triggered in normal operation. */
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: Fls_PostProcessAndInitiateNextJob() not called due to job failure. This
+             * path is taken when retVal != E_OK after blank check (FLS_E_VERIFY_ERASE_FAILED) or when the erase
+             * operation itself failed or timed out. Requires hardware faults in erase or blank-check operations;
+             * not triggered in normal operation.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
             /* TI_COVERAGE_GAP_STOP */
         }
-    } /* end else (semaphore claimed) */
+    }
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns E_NOT_OK only if
+     * another CPU or LINK holds the flash semaphore.
+     * Effect on this Unit: Condition occurs if another CPU or LINK has claimed the Flash semaphore already.
+     * Return without updates, so MainFunction can reinitiate the job */
+    else
+    /* TI_COVERAGE_GAP_STOP */
+    {
+/* Flash semaphore not claimed, retry */
+#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK
+         * when a timeout occurs. This happens when the Flash semaphore is not claimed
+         * and the application continuously tries to run the Erase job
+         * Effect on this Unit: Condition occurs when Flash semaphore is not claimed. Timeout occurs */
+        if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
+        /* TI_COVERAGE_GAP_STOP */
+        {
+            failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
+            Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
+        }
+#endif
+    }
 }
 
 /*
@@ -507,16 +555,19 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
 
     /* To claim the flash semaphore */
     retVal = Fls_SSU_claimFlashSemaphore();
-    /* TI_COVERAGE_GAP_START [Branch Coverage] Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns
-     * E_NOT_OK only if another CPU or LINK holds the flash semaphore. This condition cannot occur in a single-CPU
-     * validation environment. */
-    if (retVal != E_OK)
-    /* TI_COVERAGE_GAP_STOP */
+
+#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
+    /* Capture the start time once per programming FSM operation. PostFapiFsmReady is 0 when
+     * starting a new chunk and 1 while polling POSTCHECK, so the start time is preserved across
+     * the polling calls, giving cumulative elapsed time for that single programming cycle.
+     */
+    if (Fls_DrvObj.writePostFapiFsmBusy != 0x1U)
     {
-        failureType = FLS_E_WRITE_FAILED;
-        Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
+        (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
     }
-    else
+#endif
+
+    if (retVal == E_OK)
     {
         /* Before writing data to flash memory, the flash driver shall verify if the addressed
          *  memory area has been erased.
@@ -526,16 +577,6 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
          *
          *  SRS_Fls_12158
          */
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-        /* Capture the start time once per programming FSM operation. PostFapiFsmReady is 0 when
-         * starting a new chunk and 1 while polling POSTCHECK, so the start time is preserved across
-         * the polling calls, giving cumulative elapsed time for that single programming cycle.
-         */
-        if (Fls_DrvObj.writePostFapiFsmBusy != 0x1U)
-        {
-            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
-        }
-#endif
 
 #if (STD_ON == FLS_ERASE_VERIFICATION_ENABLED)
         /* When writePostFapiFsmBusy=1, the data has been programmed to flash, but FSM is still busy*/
@@ -555,9 +596,12 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
             retVal = Fls_F29AsyncWrite();
             SchM_Exit_Fls_FLS_EXCLUSIVE_AREA_0();
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: Fls_F29AsyncWrite() returns E_NOT_OK, indicating the
-         * write command could not be issued to the flash controller. Requires a hardware fault (e.g., write-protected
-         * sector or flash controller error); not triggered in normal operation.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Hardware fault: Fls_F29AsyncWrite() returns E_NOT_OK, indicating the write command could not
+         * be issued to the flash controller. Requires a hardware fault (e.g., write-protected sector or flash
+         * controller error); not triggered in normal operation.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (retVal == E_NOT_OK)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -566,8 +610,10 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
         else
         {
 #if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-            /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage] Hardware fault:
-             * Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK. */
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Statement/Region/Branch
+             * Rationale: Hardware fault: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -595,8 +641,11 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
         {
             retVal = Fls_F29Compare(chunkSize);
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: retVal == E_COMPARE_MISMATCH after write completion:
-         * write-verify failure (FLS_WRITE_VERIFICATION_ENABLED=STD_ON). Not reachable in normal operation */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Hardware fault: retVal == E_COMPARE_MISMATCH after write completion: write-verify failure
+         * (FLS_WRITE_VERIFICATION_ENABLED=STD_ON). Not reachable in normal operation.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (retVal == E_COMPARE_MISMATCH)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -620,7 +669,33 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
             Fls_SSU_releaseFlashSemaphore();
             Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
         }
-    } /* end else (semaphore claimed) */
+    }
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns E_NOT_OK only if
+     * another CPU or LINK holds the flash semaphore. This condition cannot occur in a single-CPU validation
+     * environment.
+     * Effect on this Unit: Condition occurs if another CPU or LINK has claimed the Flash semaphore already.
+     * Return without updates, so MainFunction can reinitiate the job */
+    else
+    /* TI_COVERAGE_GAP_STOP */
+    {
+        /* Flash semaphore not claimed, retry */
+#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK
+         * when a timeout occurs. This happens when the Flash semaphore is not claimed
+         * and the application continuously tries to run the Write job
+         * Effect on this Unit: Condition occurs when Flash semaphore is not claimed. Timeout occurs */
+        if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
+        /* TI_COVERAGE_GAP_STOP */
+        {
+            failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
+            Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
+        }
+#endif
+    }
 }
 /*
  *  Function Name: Fls_F29Compare
@@ -767,15 +842,21 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncWrite(void)
 
     if (Fls_DrvObj.flashWriteStage == FLS_S_WRITE_PRECHECK)
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: writePreCheck !=
-         * FLS_WRITE_FSM_READY_CHECK when entering write PRECHECK. Only possible after a hardware FSM error in PRECHECK
-         * STATUS_CHECK leaves the sub-state advanced. Flash FSM always succeeds during PRECHECK in test hardware.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: writePreCheck != FLS_WRITE_FSM_READY_CHECK when entering
+         * write PRECHECK. Only possible after a hardware FSM error in PRECHECK STATUS_CHECK leaves the sub-state
+         * advanced. Flash FSM always succeeds during PRECHECK in test hardware.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (Fls_DrvObj.writePreCheck == FLS_WRITE_FSM_READY_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: Fls_Fapi_checkFsmForReady()
-             * returns E_NOT_OK at write PRECHECK READY_CHECK: flash FSM is busy at the start of a new PRECHECK stage.
-             * In test hardware, the flash FSM is always idle at PRECHECK entry.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Sequential state machine design: Fls_Fapi_checkFsmForReady() returns E_NOT_OK at write
+             * PRECHECK READY_CHECK: flash FSM is busy at the start of a new PRECHECK stage. In test hardware, the
+             * flash FSM is always idle at PRECHECK entry.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (Fls_Fapi_checkFsmForReady() == E_OK)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -787,25 +868,34 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncWrite(void)
                                                     operations*/
             }
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: writePreCheck !=
-         * FLS_WRITE_FSM_ISSUE_CMD on sequential-if check within write PRECHECK. Not reached because the READY_CHECK
-         * block always advances writePreCheck to ISSUE_CMD in the same MainFunction call.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: writePreCheck != FLS_WRITE_FSM_ISSUE_CMD on sequential-if
+         * check within write PRECHECK. Not reached because the READY_CHECK block always advances writePreCheck to
+         * ISSUE_CMD in the same MainFunction call.
+         * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
         if (Fls_DrvObj.writePreCheck == FLS_WRITE_FSM_ISSUE_CMD)
         /* TI_COVERAGE_GAP_STOP */
         {
             Fls_DrvObj.writePreCheck = FLS_WRITE_FSM_STATUS_CHECK;
             Fls_Fapi_issueAsyncCommand();
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: writePreCheck !=
-         * FLS_WRITE_FSM_STATUS_CHECK on sequential-if check within write PRECHECK. Not reached because the ISSUE_CMD
-         * block always advances writePreCheck to STATUS_CHECK in the same MainFunction call.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: writePreCheck != FLS_WRITE_FSM_STATUS_CHECK on sequential-if
+         * check within write PRECHECK. Not reached because the ISSUE_CMD block always advances writePreCheck to
+         * STATUS_CHECK in the same MainFunction call.
+         * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
         if (Fls_DrvObj.writePreCheck == FLS_WRITE_FSM_STATUS_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
             oFlashStatus = Fls_Fapi_getFsmStatus();
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: oFlashStatus != 0x0 in write PRECHECK
-             * STATUS_CHECK: flash FSM reported an error immediately after the sector-unlock command. Requires a
-             * hardware fault in the flash pre-program setup sequence.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: oFlashStatus != 0x0 in write PRECHECK STATUS_CHECK: flash FSM reported an
+             * error immediately after the sector-unlock command. Requires a hardware fault in the flash pre-program
+             * setup sequence.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (oFlashStatus == 0x0U) /* FLS_FAPI_STATUS_SUCCESS*/
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -832,15 +922,21 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncWrite(void)
         Fls_DrvObj.flashWriteStage = FLS_S_WRITE_POSTCHECK;
         Fls_DrvObj.writePostCheck  = FLS_WRITE_FSM_READY_CHECK;
     }
-    /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: flashWriteStage != FLS_S_WRITE_POSTCHECK
-     * when evaluated in Fls_F29AsyncWrite(). Since the flash FSM is always idle at PRECHECK entry, all PRECHECK
-     * sub-states complete in one call, advancing flashWriteStage directly to POSTCHECK before this check is reached.*/
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: Sequential state machine design: flashWriteStage != FLS_S_WRITE_POSTCHECK when evaluated in
+     * Fls_F29AsyncWrite(). Since the flash FSM is always idle at PRECHECK entry, all PRECHECK sub-states complete
+     * in one call, advancing flashWriteStage directly to POSTCHECK before this check is reached.
+     * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
     if (Fls_DrvObj.flashWriteStage == FLS_S_WRITE_POSTCHECK)
     /* TI_COVERAGE_GAP_STOP */
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: writePostCheck !=
-         * FLS_WRITE_FSM_READY_CHECK on entry to write POSTCHECK. Only occurs after a hardware FSM error at POSTCHECK
-         * STATUS_CHECK leaves writePostCheck at STATUS_CHECK (see line 759).*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: writePostCheck != FLS_WRITE_FSM_READY_CHECK on entry to
+         * write POSTCHECK. Only occurs after a hardware FSM error at POSTCHECK STATUS_CHECK leaves writePostCheck
+         * at STATUS_CHECK.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (Fls_DrvObj.writePostCheck == FLS_WRITE_FSM_READY_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -861,9 +957,12 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncWrite(void)
         {
             /*  fsm status polling */
             Fls_FapiFlashStatus retFsmStatus = Fls_Fapi_getFsmStatus();
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: retFsmStatus != 0x3 in write POSTCHECK
-             * STATUS_CHECK: flash FSM reported an error after the programming command. Requires a hardware programming
-             * failure (e.g., over-programmed cell, ECC fault); not triggered in normal operation.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: retFsmStatus != 0x3 in write POSTCHECK STATUS_CHECK: flash FSM reported an
+             * error after the programming command. Requires a hardware programming failure (e.g., over-programmed
+             * cell, ECC fault); not triggered in normal operation.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (retFsmStatus != 0x3U)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -905,10 +1004,13 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_Callf29Erase(void)
      * against memory corruption or direct external writes to Fls_DrvObj.typeoferase. */
     else
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Defensive coding: typeoferase is neither FLS_SECTOR_ERASE nor
-         * FLS_BANK_ERASE in Fls_Callf29Erase(). Statically unreachable: Fls_DrvObj.typeoferase is only ever set to
-         * FLS_SECTOR_ERASE or FLS_BANK_ERASE by the driver. Source comment confirms it is retained as a defensive
-         * measure against memory corruption.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Defensive coding: typeoferase is neither FLS_SECTOR_ERASE nor FLS_BANK_ERASE in
+         * Fls_Callf29Erase(). Statically unreachable: Fls_DrvObj.typeoferase is only ever set to FLS_SECTOR_ERASE
+         * or FLS_BANK_ERASE by the driver. Source comment confirms it is retained as a defensive measure against
+         * memory corruption.
+         * Effect on this Unit: Condition cannot occur with the current design and call tree. */
         retVal = E_NOT_OK;
         /* TI_COVERAGE_GAP_STOP */
     }
@@ -942,9 +1044,12 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncSectorErase(void)
 
     if (Fls_DrvObj.sectorEraseStage == FLS_S_ERASE_PRECHECK) /* FLS_S_ERASE_PRECHECK=1*/
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: sectorErasePreCheck !=
-         * FLS_ERASE_FSM_READY_CHECK when entering sector erase PRECHECK. Only possible after a hardware FSM error
-         * leaves the sub-state advanced. Analogous to write PRECHECK */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: sectorErasePreCheck != FLS_ERASE_FSM_READY_CHECK when
+         * entering sector erase PRECHECK. Only possible after a hardware FSM error leaves the sub-state advanced.
+         * Analogous to write PRECHECK.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (Fls_DrvObj.sectorErasePreCheck == FLS_ERASE_FSM_READY_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -960,25 +1065,34 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncSectorErase(void)
                 retVal    = E_OK;
             }
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: sectorErasePreCheck !=
-         * FLS_ERASE_FSM_ISSUE_CMD on sequential-if check within sector erase PRECHECK. READY_CHECK always advances the
-         * sub-state to ISSUE_CMD in the same call.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: sectorErasePreCheck != FLS_ERASE_FSM_ISSUE_CMD on
+         * sequential-if check within sector erase PRECHECK. READY_CHECK always advances the sub-state to ISSUE_CMD
+         * in the same call.
+         * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
         if (Fls_DrvObj.sectorErasePreCheck == FLS_ERASE_FSM_ISSUE_CMD)
         /* TI_COVERAGE_GAP_STOP */
         {
             Fls_Fapi_issueAsyncCommand();
             Fls_DrvObj.sectorErasePreCheck = FLS_ERASE_FSM_STATUS_CHECK; /**  next is FSM status checking*/
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: sectorErasePreCheck !=
-         * FLS_ERASE_FSM_STATUS_CHECK on sequential-if check within sector erase PRECHECK. ISSUE_CMD always advances the
-         * sub-state to STATUS_CHECK in the same call.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: sectorErasePreCheck != FLS_ERASE_FSM_STATUS_CHECK on
+         * sequential-if check within sector erase PRECHECK. ISSUE_CMD always advances the sub-state to
+         * STATUS_CHECK in the same call.
+         * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
         if (Fls_DrvObj.sectorErasePreCheck == FLS_ERASE_FSM_STATUS_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
             oFlashStatus = Fls_Fapi_getFsmStatus();
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: oFlashStatus != 0x0 in sector erase PRECHECK
-             * STATUS_CHECK: flash FSM reported an error after the sector-unlock command. Requires a hardware fault in
-             * the sector erase setup sequence.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: oFlashStatus != 0x0 in sector erase PRECHECK STATUS_CHECK: flash FSM
+             * reported an error after the sector-unlock command. Requires a hardware fault in the sector erase
+             * setup sequence.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (oFlashStatus == 0x0U)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -1004,15 +1118,21 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncSectorErase(void)
         Fls_DrvObj.sectorEraseStage     = FLS_S_ERASE_POSTCHECK;
         Fls_DrvObj.sectorErasePostCheck = FLS_ERASE_FSM_READY_CHECK;
     }
-    /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: sectorEraseStage !=
-     * FLS_S_ERASE_POSTCHECK when evaluated in Fls_F29AsyncSectorErase(). PRECHECK always completes all sub-states in
-     * one call, advancing the stage directly to POSTCHECK before this check is reached.*/
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: Sequential state machine design: sectorEraseStage != FLS_S_ERASE_POSTCHECK when evaluated in
+     * Fls_F29AsyncSectorErase(). PRECHECK always completes all sub-states in one call, advancing the stage
+     * directly to POSTCHECK before this check is reached.
+     * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
     if (Fls_DrvObj.sectorEraseStage == FLS_S_ERASE_POSTCHECK)
     /* TI_COVERAGE_GAP_STOP */
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: sectorErasePostCheck !=
-         * FLS_ERASE_FSM_READY_CHECK on entry to sector erase POSTCHECK. Only occurs after a hardware FSM error at
-         * POSTCHECK STATUS_CHECK leaves the sub-state at STATUS_CHECK (see line 897).*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: sectorErasePostCheck != FLS_ERASE_FSM_READY_CHECK on entry
+         * to sector erase POSTCHECK. Only occurs after a hardware FSM error at POSTCHECK STATUS_CHECK leaves the
+         * sub-state at STATUS_CHECK.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (Fls_DrvObj.sectorErasePostCheck == FLS_ERASE_FSM_READY_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -1032,9 +1152,12 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncSectorErase(void)
         {
             /*  fsm status polling */
             Fls_FapiFlashStatus retFsmStatus = Fls_Fapi_getFsmStatus();
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: retFsmStatus != 0x3 in sector erase POSTCHECK
-             * STATUS_CHECK: flash FSM reported an error after the erase command. Requires a hardware erase failure
-             * (e.g., sector erase fault, ECC error); not triggered in normal operation.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: retFsmStatus != 0x3 in sector erase POSTCHECK STATUS_CHECK: flash FSM
+             * reported an error after the erase command. Requires a hardware erase failure (e.g., sector erase
+             * fault, ECC error); not triggered in normal operation.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (retFsmStatus != 0x3U)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -1079,17 +1202,23 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncBankErase(void)
 
     if (Fls_DrvObj.bankEraseStage == FLS_S_ERASE_PRECHECK) /* FLS_S_ERASE_PRECHECK=1*/
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: bankErasePreCheck !=
-         * FLS_ERASE_FSM_READY_CHECK when entering bank erase PRECHECK. Only possible after a hardware FSM error leaves
-         * the sub-state advanced. Analogous to sector erase PRECHECK (line 830).*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: bankErasePreCheck != FLS_ERASE_FSM_READY_CHECK when entering
+         * bank erase PRECHECK. Only possible after a hardware FSM error leaves the sub-state advanced. Analogous
+         * to sector erase PRECHECK.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (Fls_DrvObj.bankErasePreCheck == FLS_ERASE_FSM_READY_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
             /* FSM is ready to accept new command*/
             retVal = Fls_Fapi_checkFsmForReady(); /* return FapiFlashStatus */
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: Fls_Fapi_checkFsmForReady()
-             * returns E_NOT_OK at bank erase PRECHECK READY_CHECK: flash FSM is busy at PRECHECK entry. In test
-             * hardware, the flash FSM is always idle at PRECHECK entry.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Sequential state machine design: Fls_Fapi_checkFsmForReady() returns E_NOT_OK at bank
+             * erase PRECHECK READY_CHECK: flash FSM is busy at PRECHECK entry. In test hardware, the flash FSM is
+             * always idle at PRECHECK entry.
+             * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
             if (retVal == E_OK)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -1101,25 +1230,34 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncBankErase(void)
                 retVal    = E_OK;
             }
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: bankErasePreCheck !=
-         * FLS_ERASE_FSM_ISSUE_CMD on sequential-if check within bank erase PRECHECK. READY_CHECK always advances the
-         * sub-state to ISSUE_CMD in the same call.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: bankErasePreCheck != FLS_ERASE_FSM_ISSUE_CMD on
+         * sequential-if check within bank erase PRECHECK. READY_CHECK always advances the sub-state to ISSUE_CMD
+         * in the same call.
+         * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
         if (Fls_DrvObj.bankErasePreCheck == FLS_ERASE_FSM_ISSUE_CMD)
         /* TI_COVERAGE_GAP_STOP */
         {
             Fls_Fapi_issueAsyncCommand();
             Fls_DrvObj.bankErasePreCheck = FLS_ERASE_FSM_STATUS_CHECK; /* next is FSM status checking*/
         }
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: bankErasePreCheck !=
-         * FLS_ERASE_FSM_STATUS_CHECK on sequential-if check within bank erase PRECHECK. ISSUE_CMD always advances the
-         * sub-state to STATUS_CHECK in the same call.*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: bankErasePreCheck != FLS_ERASE_FSM_STATUS_CHECK on
+         * sequential-if check within bank erase PRECHECK. ISSUE_CMD always advances the sub-state to STATUS_CHECK
+         * in the same call.
+         * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
         if (Fls_DrvObj.bankErasePreCheck == FLS_ERASE_FSM_STATUS_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
             oFlashStatus = Fls_Fapi_getFsmStatus();
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: oFlashStatus != 0x0 in bank erase PRECHECK
-             * STATUS_CHECK: flash FSM reported an error after the bank-enable command. Requires a hardware fault in the
-             * bank erase setup sequence.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: oFlashStatus != 0x0 in bank erase PRECHECK STATUS_CHECK: flash FSM
+             * reported an error after the bank-enable command. Requires a hardware fault in the bank erase setup
+             * sequence.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (oFlashStatus == 0x0U)
             /* TI_COVERAGE_GAP_STOP */
             {
@@ -1146,15 +1284,21 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncBankErase(void)
         Fls_DrvObj.bankEraseStage     = FLS_S_ERASE_POSTCHECK;
         Fls_DrvObj.bankErasePostCheck = FLS_ERASE_FSM_READY_CHECK;
     }
-    /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: bankEraseStage != FLS_S_ERASE_POSTCHECK
-     * when evaluated in Fls_F29AsyncBankErase(). PRECHECK always completes all sub-states in one call, advancing the
-     * stage directly to POSTCHECK before this check is reached.*/
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: Sequential state machine design: bankEraseStage != FLS_S_ERASE_POSTCHECK when evaluated in
+     * Fls_F29AsyncBankErase(). PRECHECK always completes all sub-states in one call, advancing the stage directly
+     * to POSTCHECK before this check is reached.
+     * Effect on this Unit: Condition cannot occur with the current design and flow logic. */
     if (Fls_DrvObj.bankEraseStage == FLS_S_ERASE_POSTCHECK)
     /* TI_COVERAGE_GAP_STOP */
     {
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Sequential state machine design: bankErasePostCheck !=
-         * FLS_ERASE_FSM_READY_CHECK on entry to bank erase POSTCHECK. Only occurs after a hardware FSM error at
-         * POSTCHECK STATUS_CHECK leaves the sub-state at STATUS_CHECK (see line 1007).*/
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Sequential state machine design: bankErasePostCheck != FLS_ERASE_FSM_READY_CHECK on entry to
+         * bank erase POSTCHECK. Only occurs after a hardware FSM error at POSTCHECK STATUS_CHECK leaves the
+         * sub-state at STATUS_CHECK.
+         * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (Fls_DrvObj.bankErasePostCheck == FLS_ERASE_FSM_READY_CHECK)
         /* TI_COVERAGE_GAP_STOP */
         {
@@ -1175,9 +1319,12 @@ static FUNC(Std_ReturnType, FLS_CODE) Fls_F29AsyncBankErase(void)
         {
             /*  fsm status polling */
             Fls_FapiFlashStatus retFsmStatus = Fls_Fapi_getFsmStatus();
-            /* TI_COVERAGE_GAP_START [Branch Coverage] Hardware fault: retFsmStatus != 0x3 in bank erase POSTCHECK
-             * STATUS_CHECK: flash FSM reported an error after the bank erase command. Requires a hardware bank erase
-             * failure; not triggered in normal operation.*/
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch
+             * Rationale: Hardware fault: retFsmStatus != 0x3 in bank erase POSTCHECK STATUS_CHECK: flash FSM
+             * reported an error after the bank erase command. Requires a hardware bank erase failure; not triggered
+             * in normal operation.
+             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
             if (retFsmStatus != 0x3U)
             /* TI_COVERAGE_GAP_STOP */
             {

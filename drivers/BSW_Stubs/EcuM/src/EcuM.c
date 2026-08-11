@@ -113,7 +113,7 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define ECUM_STOP_SEC_CODE
+#define ECUM_START_SEC_CODE
 #include "EcuM_MemMap.h"
 
 FUNC(void, ECUM_CODE) EcuM_CheckWakeup(EcuM_WakeupSourceType wakeupSource)
@@ -121,7 +121,7 @@ FUNC(void, ECUM_CODE) EcuM_CheckWakeup(EcuM_WakeupSourceType wakeupSource)
     uint8 i;
     for(i=0;i<ECUM_CFG_WAKEUP_EVENT_COUNT;i++)
     {
-        if(EcuM_EventRecord[i].source_id & wakeupSource)
+        if((EcuM_EventRecord[i].source_id & wakeupSource) != 0U)
         {
             /* Clear the wakeup source bit corresponding to each wakeup source. */
             EcuM_WakeupBitSet &= ~(EcuM_EventRecord[i].source_id);

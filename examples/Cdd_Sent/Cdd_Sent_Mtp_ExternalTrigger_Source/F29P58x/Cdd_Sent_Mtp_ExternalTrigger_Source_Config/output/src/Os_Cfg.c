@@ -103,9 +103,15 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define OS_START_SEC_CONFIG_DATA
+#define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 
+
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CONFIG_DATA
+#include "Os_MemMap.h"
 
 /* Os configuration structure */
 CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
@@ -120,6 +126,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Gpt_Ch0Isr,
             .isr_funcptr = (Os_IsrFuncPtrType)Gpt_Ch0Isr,
+            .link_owner = (uint8)2U,
         },
 
         [1] =
@@ -129,11 +136,18 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Sent_4_ISR,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Sent_4_ISR,
+            .link_owner = (uint8)2U,
         }
     },
 
     .threshold = (Os_ThresholdType)0U,
-};   
+    .nmi_cfg = &Os_NmiConfig,
+};
+
+const Os_NmiCfgType Os_NmiConfig =
+{
+    .nmi_callback = (Os_NmiCallbackType)NULL_PTR
+};
 
 #define OS_STOP_SEC_CONFIG_DATA
 #include "Os_MemMap.h"

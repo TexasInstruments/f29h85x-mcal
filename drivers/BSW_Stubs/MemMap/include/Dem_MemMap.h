@@ -69,14 +69,10 @@
  *                This source code is for reference only, it should not be used as-is in a
  *                typical customer applications
  *********************************************************************************************************************/
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*********************************************************************************************************************
  * Header Files
  *********************************************************************************************************************/
- 
+
 /*********************************************************************************************************************
  * Version Check (if required)
  *********************************************************************************************************************/
@@ -105,8 +101,118 @@ extern "C" {
  *  Exported Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
 
-#ifdef __cplusplus
-}
+#if defined DEM_START_SEC_CODE
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Using DEM_START_SEC_CODE is not possible as a memory section \
+            has already been opened. Nesting is not supported."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define DEM_CODE_OPEN
+#pragma clang section text = ".DEM_CODE"
+#undef DEM_START_SEC_CODE
+#undef MEMMAP_ERROR
+
+#elif defined DEM_STOP_SEC_CODE
+#ifndef MEMMAP_SECTION_OPEN
+    #error "Using DEM_STOP_SEC_CODE is not possible as no memory section \
+            has been opened."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef DEM_CODE_OPEN
+    #error "Using DEM_STOP_SEC_CODE is not possible as the corresponding \
+            memory section has not been opened."
+#endif
+#undef DEM_CODE_OPEN
+#pragma clang section text = ""
+#undef DEM_STOP_SEC_CODE
+#undef MEMMAP_ERROR
+
+#elif defined DEM_START_SEC_CONFIG_DATA
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Memory section CONFIG_DATA is already opened, Cannot reopen section using \
+           DEM_START_SEC_CONFIG_DATA ."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define DEM_CONFIG_DATA_OPEN
+#pragma clang section rodata = ".DEM_CONFIG_DATA"
+#undef DEM_START_SEC_CONFIG_DATA
+#undef MEMMAP_ERROR
+
+#elif defined DEM_STOP_SEC_CONFIG_DATA
+#ifndef MEMMAP_SECTION_OPEN
+#error "Memory section CONFIG_DATA is not open, Cannot close section using \
+         DEM_STOP_SEC_CONFIG_DATA."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef DEM_CONFIG_DATA_OPEN
+    #error "Memory section CONFIG_DATA is not open ,Cannot close section using \
+           DEM_STOP_SEC_CONFIG_DATA."
+#endif
+#undef DEM_CONFIG_DATA_OPEN
+#pragma clang section rodata = ""
+#undef DEM_STOP_SEC_CONFIG_DATA
+#undef MEMMAP_ERROR
+            
+#elif defined DEM_START_SEC_VAR_INIT_UNSPECIFIED
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Memory section VAR_INIT_UNSPECIFIED is already opened, Cannot reopen section using \
+           DEM_START_SEC_VAR_INIT_UNSPECIFIED ."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define DEM_VAR_INIT_UNSPECIFIED_OPEN
+#pragma clang section data = ".DEM_VAR_INIT_UNSPECIFIED"
+#pragma clang section bss = ".DEM_VAR_NO_INIT_UNSPECIFIED"
+#undef DEM_START_SEC_VAR_INIT_UNSPECIFIED
+#undef MEMMAP_ERROR
+
+#elif defined DEM_STOP_SEC_VAR_INIT_UNSPECIFIED
+#ifndef MEMMAP_SECTION_OPEN
+#error "Memory section VAR_INIT_UNSPECIFIED is not open, Cannot close section using \
+         DEM_STOP_SEC_VAR_INIT_UNSPECIFIED."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef DEM_VAR_INIT_UNSPECIFIED_OPEN
+    #error "Memory section VAR_INIT_UNSPECIFIED is not open ,Cannot close section using \
+           DEM_STOP_SEC_VAR_INIT_UNSPECIFIED."
+#endif
+#undef DEM_VAR_INIT_UNSPECIFIED_OPEN
+#pragma clang section data = ""
+#pragma clang section bss = ""
+#undef DEM_STOP_SEC_VAR_INIT_UNSPECIFIED
+#undef MEMMAP_ERROR
+            
+#endif
+
+
+/**********************************************************************************************************************
+ *  MEMMAP ERROR CHECKS
+ *********************************************************************************************************************/
+
+#ifdef DEM_START_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DEM_START_SEC_CODE."
+#endif
+#ifdef DEM_STOP_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DEM_STOP_SEC_CODE."
+#endif
+
+#ifdef DEM_START_SEC_CONFIG_DATA
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DEM_START_SEC_CONFIG_DATA."
+#endif
+#ifdef DEM_STOP_SEC_CONFIG_DATA
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DEM_STOP_SEC_CONFIG_DATA."
+#endif
+
+#ifdef DEM_START_SEC_VAR_INIT_UNSPECIFIED
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DEM_START_SEC_VAR_INIT_UNSPECIFIED."
+#endif
+#ifdef DEM_STOP_SEC_VAR_INIT_UNSPECIFIED
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DEM_STOP_SEC_VAR_INIT_UNSPECIFIED."
 #endif
 
 /*********************************************************************************************************************

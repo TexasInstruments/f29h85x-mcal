@@ -434,8 +434,11 @@ FUNC(Gpt_ValueType, GPT_CODE) Gpt_GetTimeRemaining(Gpt_ChannelType Channel)
                  * state */
                 ret_val = ((Gpt_ValueType)0U);
                 break;
-            /* TI_COVERAGE_GAP_START [Branch/Line Gap] All the states of the channel are already
-               added in Switch hence this default case can't be validated. */
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch/Statement
+             * Rationale: All the states of the channel are already added in the switch hence this default case
+             * cannot be validated.
+             * Effect on this Unit: No effect. The default case will never occur. */
             default:
                 break;
                 /* TI_COVERAGE_GAP_STOP*/
@@ -776,8 +779,11 @@ static FUNC(uint32, GPT_CODE) Gpt_ChannelStateCheckPriv(Gpt_ValueType Channel_In
             /* Read & return the period register of the channel. */
             returnValue = Gpt_GetPrdCountPriv(&(Gpt_DrvObj.Gpt_CfgPtr->ChannelCfgPtr[Channel_Index]));
             break;
-        /* TI_COVERAGE_GAP_START [Branch/Line Gap] All the states of the channel are already
-               added in Switch hence this default case can't be validated. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: All the states of the channel are already added in the switch hence this default case
+         * cannot be validated.
+         * Effect on this Unit: No effect. The default case will never occur. */
         default:
             break;
             /* TI_COVERAGE_GAP_STOP*/

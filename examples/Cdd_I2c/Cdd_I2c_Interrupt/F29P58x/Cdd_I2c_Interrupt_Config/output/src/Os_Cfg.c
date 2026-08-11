@@ -103,7 +103,7 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define OS_START_SEC_CONFIG_DATA
+#define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 
 MCAL_LIB_INT_ISR(Os_Isr149)
@@ -114,6 +114,12 @@ MCAL_LIB_INT_ISR(Os_Isr151)
 {
     Os_IsrCat2((Os_IntIdType)151);
 }
+
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CONFIG_DATA
+#include "Os_MemMap.h"
 
 /* Os configuration structure */
 CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
@@ -128,6 +134,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_2,
             .int_funcptr = (Os_IsrFuncPtrType)Os_Isr149,
             .isr_funcptr = (Os_IsrFuncPtrType)ISR_Cdd_I2c_I2CA_ISR,
+            .link_owner = (uint8)2U,
         },
 
         [1] =
@@ -137,11 +144,18 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_2,
             .int_funcptr = (Os_IsrFuncPtrType)Os_Isr151,
             .isr_funcptr = (Os_IsrFuncPtrType)ISR_Cdd_I2c_I2CB_ISR,
+            .link_owner = (uint8)2U,
         }
     },
 
     .threshold = (Os_ThresholdType)0U,
-};   
+    .nmi_cfg = &Os_NmiConfig,
+};
+
+const Os_NmiCfgType Os_NmiConfig =
+{
+    .nmi_callback = (Os_NmiCallbackType)NULL_PTR
+};
 
 #define OS_STOP_SEC_CONFIG_DATA
 #include "Os_MemMap.h"

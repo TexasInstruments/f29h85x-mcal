@@ -96,8 +96,15 @@
 /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-    
+
+#define SCHM_START_SEC_VAR_INIT_8
+#include "SchM_MemMap.h"
+
 volatile uint8 Cdd_Pwm_Exclusive_Count = 0U;
+
+#define SCHM_STOP_SEC_VAR_INIT_8
+#include "SchM_MemMap.h"
+
 /*********************************************************************************************************************
  * Local Object Definitions
  *********************************************************************************************************************/
@@ -114,7 +121,10 @@ volatile uint8 Cdd_Pwm_Exclusive_Count = 0U;
 /*********************************************************************************************************************
  * External Functions Definition
  *********************************************************************************************************************/
-    
+
+#define SCHM_START_SEC_CODE
+#include "SchM_MemMap.h"
+
 void  SchM_Enter_Cdd_Pwm_CDD_PWM_EXCLUSIVE_AREA_0(void)
 {
     MCAL_LIB_DINT;
@@ -125,6 +135,9 @@ void  SchM_Exit_Cdd_Pwm_CDD_PWM_EXCLUSIVE_AREA_0(void)
     MCAL_LIB_EINT;
     Cdd_Pwm_Exclusive_Count--;
 }
+
+#define SCHM_STOP_SEC_CODE
+#include "SchM_MemMap.h"
 
 /*********************************************************************************************************************
  *  Local Functions Definition

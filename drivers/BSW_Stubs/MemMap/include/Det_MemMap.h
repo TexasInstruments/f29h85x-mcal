@@ -69,14 +69,10 @@
  *                This source code is for reference only, it should not be used as-is in a
  *                typical customer applications                                                      
  *********************************************************************************************************************/
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*********************************************************************************************************************
  * Header Files
  *********************************************************************************************************************/
- 
+
 /*********************************************************************************************************************
  * Version Check (if required)
  *********************************************************************************************************************/
@@ -105,8 +101,46 @@ extern "C" {
  *  Exported Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
 
-#ifdef __cplusplus
-}
+#if defined DET_START_SEC_CODE
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Using DET_START_SEC_CODE is not possible as a memory section \
+            has already been opened. Nesting is not supported."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define DET_CODE_OPEN
+#pragma clang section text = ".DET_CODE"
+#undef DET_START_SEC_CODE
+#undef MEMMAP_ERROR
+
+#elif defined DET_STOP_SEC_CODE
+#ifndef MEMMAP_SECTION_OPEN
+    #error "Using DET_STOP_SEC_CODE is not possible as no memory section \
+            has been opened."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef DET_CODE_OPEN
+    #error "Using DET_STOP_SEC_CODE is not possible as the corresponding \
+            memory section has not been opened."
+#endif
+#undef DET_CODE_OPEN
+#pragma clang section text = ""
+#undef DET_STOP_SEC_CODE
+#undef MEMMAP_ERROR
+
+#endif
+
+
+/**********************************************************************************************************************
+ *  MEMMAP ERROR CHECKS
+ *********************************************************************************************************************/
+
+#ifdef DET_START_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DET_START_SEC_CODE."
+#endif
+#ifdef DET_STOP_SEC_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           DET_STOP_SEC_CODE."
 #endif
 
 /*********************************************************************************************************************

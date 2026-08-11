@@ -261,8 +261,47 @@
                               <a:tst expr="not(node:empty(.))" false="Empty Function-name"/>
                          </a:da>
                       </v:var>
+                      <v:var name="OsIsrLinkOwner" type="INTEGER">
+                         <a:a name="DESC"
+                              value="EN: Link owner ID for this ISR (0-15). Default is 2 (SROOT_LINK/SSU_LINK2)."/>
+                         <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                              type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                         </a:a>
+                         <a:a name="ORIGIN" value="Texas Instruments"/>
+                         <a:a name="SCOPE" value="LOCAL"/>
+                         <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                         <a:a name="UUID"
+                              value="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/>
+                         <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=15"/>
+                              <a:tst expr="&gt;=0"/>
+                         </a:da>
+                         <a:da name="DEFAULT" value="2"/>
+                      </v:var>
                     </v:ctr>
                   </v:lst>
+                  <v:ctr name="OsNmi" type="IDENTIFIABLE">
+                    <a:a name="DESC"
+                         value="EN: Optional NMI configuration. Allows registration of a user callback invoked during NMI handling."/>
+                    <a:a name="UUID"
+                         value="b2c3d4e5-f6a7-8901-bcde-f12345678901"/>
+                    <v:var name="OsNmiCallbackFunction" type="FUNCTION-NAME">
+                       <a:a name="DESC"
+                            value="EN: Optional user callback function invoked during NMI handling."/>
+                       <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                            type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                       </a:a>
+                       <a:a name="OPTIONAL" value="true"/>
+                       <a:a name="ORIGIN" value="Texas Instruments"/>
+                       <a:a name="SCOPE" value="LOCAL"/>
+                       <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                       <a:a name="UUID"
+                            value="c3d4e5f6-a7b8-9012-cdef-123456789012"/>
+                       <a:da name="DEFAULT" value="NULL_PTR"/>
+                    </v:var>
+                  </v:ctr>
                 </v:ctr>
               </d:chc>
             </d:lst>

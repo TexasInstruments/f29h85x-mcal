@@ -463,9 +463,13 @@ Cdd_Sent_MTPInitPrv(P2CONST(Cdd_Sent_HWUnitType, AUTOMATIC, CDD_SENT_CONST) Conf
                     Cdd_Sent_enableInterrupt(ConfigPtr->CddSentBaseAddress, SENT_REINT_RFAST_S4DV_E);
                     break;
 
-                /* TI_COVERAGE_GAP_START [Branch Coverage/ Statement Coverage] The default branch is unreachable. The
-                 * switch value is derived from an enum set by the configurator and cannot take an
-                 * invalid value. */
+                /* TI_COVERAGE_GAP_START
+                 * Gap Type: Branch / Statement
+                 * Rationale: The default branch is unreachable. The switch value is derived from an enum set by the
+                 * configurator and cannot take an invalid value.
+                 * Effect on this Unit: No effect on this unit. The default branch contains only a break statement
+                 * and is never executed. MTP channel configuration (Cdd_Sent_MTPInitPrv) completes correctly for
+                 * all valid sensor types; no initialization step is skipped or incorrectly applied. */
                 default:
                     break;
                     /* TI_COVERAGE_GAP_STOP */
@@ -631,7 +635,7 @@ LOCAL_INLINE FUNC(void, CDD_SENT_CODE)
 {
     VAR(uint32, AUTOMATIC) sensorOffset;
 
-    sensorOffset = (SENT_MTP_TIMEOUT_STEP * (uint32)sensorNum) + SENT_O_S1_MTP_TO;
+    sensorOffset = (SENT_MTP_TIMEOUT_STEP * ((uint32)sensorNum - 1U)) + SENT_O_S1_MTP_TO;
 
     HWREG(mtpBase + sensorOffset) = sensorTimeout;
 }
@@ -1062,7 +1066,7 @@ static FUNC(void, CDD_SENT_CODE)
         {
             /* Do Nothing*/
         }
-        Offset_MTP     = SENT_O_MDATA(0U);
+        Offset_MTP     = SENT_O_MDATA(Channel_id * 4U);
         Info.SduLength = 8U;
         if (Sent_Instance_Object->CddSentEnableTimeStamp == TRUE)
         {
@@ -1239,9 +1243,13 @@ static FUNC(void, CDD_SENT_CODE)
                 Cdd_Sent_DriverObj->CddSent_Fast_Channel_PduID[loop_count][3U] =
                     (uint16)Sent_Hw_Unit->CddSentChannelConfigList[Channel_count]->CddSentPduID;
                 break;
-            /* TI_COVERAGE_GAP_START [Branch Coverage/ Statement Coverage] The default branch is unreachable. The
-             * switch value is derived from an enum set by the configurator and cannot take an
-             * invalid value. */
+            /* TI_COVERAGE_GAP_START
+             * Gap Type: Branch / Statement
+             * Rationale: The default branch is unreachable. The switch value is derived from an enum set by the
+             * configurator and cannot take an invalid value.
+             * Effect on this Unit: No effect on this unit. The default branch contains only a break statement and
+             * is never executed. PDU ID assignment for all fast-channel sensors proceeds correctly; no handle ID
+             * mapping is missed or corrupted. */
             default:
                 break;
                 /* TI_COVERAGE_GAP_STOP */

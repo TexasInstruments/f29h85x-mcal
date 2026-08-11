@@ -84,7 +84,7 @@
                          <a:da name="REF"
                               value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Sent/Cdd_SentAllocatedInstance"/>
                          <a:da name="RANGE" type="XPath">
-                         <a:tst expr="node:paths(//Cdd_SentAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                         <a:tst expr="node:when(count(//Cdd_SentAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//Cdd_SentAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                          </a:da>
                          <a:da name="INVALID" type="XPath">
                               <a:tst expr="text:uniq((../../..//*[@name='CddSentInstanceRef']),node:value(.))" false="CddSentInstanceRef selection has to be unique across all containers."/>
@@ -865,7 +865,7 @@
                                    <a:a name="SCOPE" value="LOCAL"/>
                                    <a:a name="UUID" 
                                         value="b2187d9b-b045-494d-9147-ba98ac4062c8"/>
-                                   <a:da name="ENABLE" type="XPath" expr="((../../../../../../CddSentGeneral/CddSentIntegrationWithAsrComStackEnable = 'true') and not(../CddSentMTPSensorType = 'CDD_SENT_CHANNEL_BROADCAST'))"/> 
+                                   <a:da name="ENABLE" type="XPath" expr="(../../../../../../CddSentGeneral/CddSentIntegrationWithAsrComStackEnable = 'true')"/>
                                    <a:da name="INVALID" type="XPath">
                                         <a:tst expr="text:uniq((../..//*[@name='CddSentMTPSensorPduID']),node:value(.)) and not(node:empty(.))" false="CddSentMTPSensorPduID selection has to be unique across all containers"/>
                                    </a:da>	
@@ -952,8 +952,9 @@
                       </v:ctr>   
                       <v:ctr name="CddSentSlowChannelInterrupts" type="IDENTIFIABLE">
                         <a:a name="DESC" value="EN: Valid data interrupts"/>
-                        <a:a name="UUID" 
+                        <a:a name="UUID"
                              value="ECUC:a79e276f-cf20-496c-8557-edf5d9d2f01b"/>
+                        <a:da name="ENABLE" type="XPath" expr="(../CddSentMTP = 'false')"/>
                         <a:a name="TAB" value="CddSentInterruptSources"/>
                         <v:var name="Slow_Channel" type="BOOLEAN">
                               <a:a name="DESC" 

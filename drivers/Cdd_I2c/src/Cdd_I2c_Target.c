@@ -356,7 +356,13 @@ static void Cdd_I2c_ProcessTargetEvents(Cdd_I2c_HwUnitObjType *hwUnitObj)
     /* Note: NULL check is added first to get better code coverage */
     if (hwUnitObj->hwUnitCfg->targetErrorNotification != NULL_PTR)
     {
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] Target Nack error cannot be recreated in test environment */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: Target NACK error cannot be recreated in the test environment.
+         * Effect on this Unit: The uncovered branch invokes the targetErrorNotification callback
+         * with CDD_I2C_TARGET_EVENT_NACK when the hardware signals a NACK in target mode. This is
+         * a defensive notification path. The callback mechanism itself is exercised by other
+         * target-mode event notifications. */
         if (intCode == CDD_I2C_ISRC_INTCODE_NACK)
         {
             hwUnitObj->hwUnitCfg->targetErrorNotification(hwUnitObj->hwUnitCfg->hwUnitId, CDD_I2C_TARGET_EVENT_NACK);

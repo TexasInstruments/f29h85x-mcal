@@ -16,6 +16,7 @@ title: Cdd Uart
 |enum| **[Cdd_Uart_StopBits](../Modules/group__CDD__UART.md#enum-cdd_uart_stopbits)** | UART Stop Bits.  | 
 |enum| **[Cdd_Uart_Mode](../Modules/group__CDD__UART.md#enum-cdd_uart_mode)** | UART Mode.  | 
 |enum| **[Cdd_Uart_FifoLevel](../Modules/group__CDD__UART.md#enum-cdd_uart_fifolevel)** | UART FIFO Level.  | 
+|enum| **[Cdd_Uart_ParityType](../Modules/group__CDD__UART.md#enum-cdd_uart_paritytype)** | UART Parity Type.  | 
 |typedef void(*)(void)  | **[Cdd_Uart_CallbackType](../Modules/group__CDD__UART.md#typedef-cdd_uart_callbacktype)** | Cdd Uart Callback type.  | 
 |typedef uint8  | **[Cdd_Uart_DataBufferType](../Modules/group__CDD__UART.md#typedef-cdd_uart_databuffertype)** | Typedef for the data buffer elements.  | 
 
@@ -97,6 +98,29 @@ UART Mode.
 
 **Brief**: 
 UART FIFO Level. 
+
+
+
+### enum Cdd_Uart_ParityType
+| Enumerator | Value | Description |
+| ---------- | ----- | ----------- |
+| CDD_UART_PARITY_ODD | 0x00U| Odd parity (EPS=0, SPS=0)   |
+| CDD_UART_PARITY_EVEN | 0x04U| Even parity (EPS=1, SPS=0)   |
+| CDD_UART_PARITY_STICK_ZERO | 0x84U| Stick parity zero (EPS=1, SPS=1): parity bit always transmitted/checked as 0.   |
+| CDD_UART_PARITY_STICK_ONE | 0x80U| Stick parity one (EPS=0, SPS=1): parity bit always transmitted/checked as 1.   |
+
+
+
+
+**Brief**: 
+UART Parity Type. 
+
+UART Parity Type
+
+Each enum value encodes the EPS (bit 2) and SPS (bit 7) field values of the UARTLCRH register directly. This allows the parity configuration to be applied with a single masked write: LCRH = (LCRH & ~(SPS|EPS)) | UART_LCRH_PEN | (uint32)ParityType
+
+Bit layout (UARTLCRH): bit 7 = SPS (Stick Parity Select) bit 2 = EPS (Even Parity Select) bit 1 = PEN (Parity Enable) — always set when parity is enabled, not encoded here 
+
 
 
 

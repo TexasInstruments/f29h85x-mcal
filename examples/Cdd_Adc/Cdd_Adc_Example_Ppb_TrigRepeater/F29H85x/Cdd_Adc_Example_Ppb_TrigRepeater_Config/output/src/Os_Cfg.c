@@ -103,13 +103,19 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define OS_START_SEC_CONFIG_DATA
+#define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 
 MCAL_LIB_INT_ISR(Os_Isr89)
 {
     Os_IsrCat2((Os_IntIdType)89);
 }
+
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CONFIG_DATA
+#include "Os_MemMap.h"
 
 /* Os configuration structure */
 CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
@@ -124,6 +130,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_PpbEvtIntIsr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_PpbEvtIntIsr,
+            .link_owner = (uint8)2U,
         },
 
         [1] =
@@ -133,6 +140,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_Int1Isr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_Int1Isr,
+            .link_owner = (uint8)2U,
         },
 
         [2] =
@@ -142,6 +150,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_Int2Isr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_Int2Isr,
+            .link_owner = (uint8)2U,
         },
 
         [3] =
@@ -151,6 +160,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_2,
             .int_funcptr = (Os_IsrFuncPtrType)Os_Isr89,
             .isr_funcptr = (Os_IsrFuncPtrType)ISR_Cdd_Adc_ADCA_Int3Isr,
+            .link_owner = (uint8)2U,
         },
 
         [4] =
@@ -160,6 +170,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_Int4Isr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCA_Int4Isr,
+            .link_owner = (uint8)2U,
         },
 
         [5] =
@@ -169,6 +180,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Gpt_Ch0Isr,
             .isr_funcptr = (Os_IsrFuncPtrType)Gpt_Ch0Isr,
+            .link_owner = (uint8)2U,
         },
 
         [6] =
@@ -178,6 +190,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCD_Int1Isr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCD_Int1Isr,
+            .link_owner = (uint8)2U,
         },
 
         [7] =
@@ -187,11 +200,18 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCD_Int2Isr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Adc_ADCD_Int2Isr,
+            .link_owner = (uint8)2U,
         }
     },
 
     .threshold = (Os_ThresholdType)20U,
-};   
+    .nmi_cfg = &Os_NmiConfig,
+};
+
+const Os_NmiCfgType Os_NmiConfig =
+{
+    .nmi_callback = (Os_NmiCallbackType)NULL_PTR
+};
 
 #define OS_STOP_SEC_CONFIG_DATA
 #include "Os_MemMap.h"

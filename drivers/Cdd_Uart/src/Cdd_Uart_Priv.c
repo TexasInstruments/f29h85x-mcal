@@ -522,7 +522,7 @@ Cdd_Uart_ErrorInterruptHandler(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_AP
     uint32 uartBaseAddr = UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_BaseAddr;
 
     /* Clear error status */
-    HWREG(uartBaseAddr + UART_O_ECR) = 0xFFU;
+    HWREG(uartBaseAddr + UART_O_ECR) = CDD_UART_ECR_CLEAR_ALL;
 
     /* Cancel current read transaction  */
     Cdd_Uart_ConfigReadTrans(&UartHwUnitObj->Cdd_Uart_ReadTransaction, NULL_PTR, 0U);
@@ -643,11 +643,14 @@ static FUNC(void, CDD_UART_CODE)
 {
     uint32 uartBaseAddr = UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_BaseAddr;
 
-    /* Fifo enable */
+    /* Read current LCRH value once; all bit manipulations use the local
+     * variable and a single register write is performed at the end. */
+    uint32 lcrh = HWREG(uartBaseAddr + UART_O_LCRH);
+
+    /* Fifo enable/disable */
     if (TRUE == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_FifoEnable)
     {
-        /* Enable fifo */
-        HWREG(uartBaseAddr + UART_O_LCRH) |= UART_LCRH_FEN;
+        lcrh |= UART_LCRH_FEN;
 
         /* Write and Read fifo level */
         HWREG(uartBaseAddr + UART_O_IFLS) =
@@ -658,34 +661,54 @@ static FUNC(void, CDD_UART_CODE)
     }
     else
     {
-        /* Disable fifo */
-        HWREG(uartBaseAddr + UART_O_LCRH) &= ~(UART_LCRH_FEN);
+        lcrh &= ~(UART_LCRH_FEN);
     }
 
-    /* Configure parity */
+    /*
+     * Configure parity (PEN, EPS, SPS bits of UARTLCRH).
+     *
+     * The Cdd_Uart_ParityMode enum encodes the EPS (bit 2) and SPS (bit 7)
+     * register values directly, so all four parity modes are applied with a
+     * single masked write — no if/else chain needed:
+     *
+     *   lcrh = (lcrh & ~(SPS|EPS)) | PEN | (uint32)ParityMode
+     *
+     * Mode mapping:
+     *   ODD        (0x00): EPS=0, SPS=0 — normal odd parity
+     *   EVEN       (0x04): EPS=1, SPS=0 — normal even parity
+     *   STICK_ZERO (0x84): EPS=1, SPS=1 — parity bit always 0
+     *   STICK_ONE  (0x80): EPS=0, SPS=1 — parity bit always 1
+     *
+     * PEN is always set separately via UART_LCRH_PEN when parity is enabled.
+     */
     if (TRUE == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_ParityEnable)
     {
-        HWREG(uartBaseAddr + UART_O_LCRH) |= UART_LCRH_PEN;
+        lcrh = (lcrh & ~(UART_LCRH_SPS | UART_LCRH_EPS)) | UART_LCRH_PEN |
+               (uint32)UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_ParityMode;
     }
     else
     {
-        HWREG(uartBaseAddr + UART_O_LCRH) &= ~(UART_LCRH_PEN);
+        /* Parity disabled: clear PEN, EPS and SPS */
+        lcrh &= ~(UART_LCRH_PEN | UART_LCRH_SPS | UART_LCRH_EPS);
     }
 
     /* Word length */
-    HWREG(uartBaseAddr + UART_O_LCRH) &= ~(UART_LCRH_WLEN_M);
-    HWREG(uartBaseAddr + UART_O_LCRH) |=
-        (((uint32)UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_WordLength << UART_LCRH_WLEN_S) & UART_LCRH_WLEN_M);
+    lcrh &= ~(UART_LCRH_WLEN_M);
+    lcrh |=
+        (((uint32)UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_WordLengthCfg << UART_LCRH_WLEN_S) & UART_LCRH_WLEN_M);
 
     /* Stop bits */
-    if (CDD_UART_STOP_BITS_1 == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_StopBits)
+    if (CDD_UART_STOP_BITS_1 == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_StopBitsCfg)
     {
-        HWREG(uartBaseAddr + UART_O_LCRH) &= ~(UART_LCRH_STP2);
+        lcrh &= ~(UART_LCRH_STP2);
     }
     else
     {
-        HWREG(uartBaseAddr + UART_O_LCRH) |= UART_LCRH_STP2;
+        lcrh |= UART_LCRH_STP2;
     }
+
+    /* Write all LCRH bits in a single register write */
+    HWREG(uartBaseAddr + UART_O_LCRH) = lcrh;
 }
 
 static FUNC(uint8, CDD_UART_CODE) Cdd_Uart_GetHwUnitId(Cdd_Uart_Instance UartInstId)
@@ -698,7 +721,7 @@ static FUNC(uint8, CDD_UART_CODE) Cdd_Uart_GetHwUnitId(Cdd_Uart_Instance UartIns
     {
         UartHwUnitObj = &Cdd_Uart_ObjPtr[hwUnit];
 
-        if (UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_Instance == UartInstId)
+        if (UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_InstanceId == UartInstId)
         {
             HwUnitId = hwUnit;
             break;

@@ -747,8 +747,11 @@ void Cdd_Ecap_ConfigEcap(uint32 baseAddr, Cdd_Ecap_ActivationType activation, Cd
                                               (uint32)CDD_ECAP_RISING_EDGE, (uint32)CDD_ECAP_FALLING_EDGE);
         }
     }
-    /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage/MC-DC Coverage] This cannot be covered when HR mode is ON
-     *  Basically HR mode only supports ABSOLUTE MODE so the else part will never be true for that*/
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Statement/Region/Branch/MC-DC
+     * Rationale: This cannot be covered when HR mode is ON. HR mode only supports ABSOLUTE MODE so
+     * the else part will never be true for that.
+     * Effect on this Unit: This condition will never be reached. */
     if (cntRst == CDD_ECAP_ABSOLUTE_MODE)
     {
         Cdd_Ecap_captureEvtCntrRstConfig(baseAddr, 0, 0, 0, 0); /* using absolute mode */
@@ -847,8 +850,11 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_Timestamp_ISR(Cdd_Ecap_ChannelType Channel)
     baseAddr = Cdd_Ecap_CfgPtr->chCfg[Channel].base_addr;
 
     /* BufferPtr null check */
-    /* TI_COVERAGE_GAP_START [Branch Coverage] This cannot be covered as the pointer
-    will never be null(AUTOSAR requirement) */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch
+     * Rationale: This cannot be covered as the pointer will never be null (AUTOSAR requirement).
+     * Effect on this Unit: If buffer pointer is passed as NULL then DET error would be thrown by
+     * the driver. */
     if (Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndexPtr != NULL)
     {
         Cdd_Ecap_Timestamp_ISRProcess(Channel);
@@ -858,8 +864,11 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_Timestamp_ISR(Cdd_Ecap_ChannelType Channel)
     Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndex++;
 
     /* Handling for end of buffer */
-    /* TI_COVERAGE_GAP_START [Branch Coverage/MC-DC Coverage] This cannot be covered as the pointer
-    will never be null(AUTOSAR requirement) */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/MC-DC
+     * Rationale: This cannot be covered as the pointer will never be null (AUTOSAR requirement).
+     * Effect on this Unit: If buffer pointer is passed as NULL then DET error would be thrown by
+     * the driver. */
     if ((Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndex >= Cdd_Ecap_ObjPtr->chObj[Channel].TimeStampBufferSize) &&
         (Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndexPtr != NULL_PTR))
     {
@@ -1378,8 +1387,11 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_CheckHrOverFlowStatus(uint8 chNum)
     }
     else
     {
-        /* TI_COVERAGE_GAP_START [Line/Region/Branch Coverage/MC-DC Coverage] This cannot be covered can't simulate
-         * this condition. Cannot make SYSCLK and HRCLK equal as HRCLK changes with PVT and from device to device */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Statement/Region/Branch/MC-DC
+         * Rationale: This cannot be covered. Cannot simulate this condition as HRCLK changes with PVT
+         * and from device to device, making SYSCLK and HRCLK equal is not possible.
+         * Effect on this Unit: It will have no effect on the driver as it is taken care in the driver. */
 
         /* Both SYSCLK and HRCLK have overflowed */
         Cdd_Ecap_ObjPtr->chObj[chNum].scaleFactor = 1.0f;

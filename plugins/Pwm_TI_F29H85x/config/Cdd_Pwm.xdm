@@ -92,7 +92,7 @@
                          <a:da name="REF"
                               value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Pwm/Cdd_PwmAllocatedInstance"/>
                          <a:da name="RANGE" type="XPath">
-                         <a:tst expr="node:paths(//Cdd_PwmAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                         <a:tst expr="node:when(count(//Cdd_PwmAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//Cdd_PwmAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                          </a:da>
                          <a:da name="INVALID" type="XPath">
                               <a:tst expr="text:uniq((../../..//*[@name='CddPwmInstanceRef']),node:value(.))" false="CddPwmInstanceRef selection has to be unique across all containers."/>
@@ -503,7 +503,7 @@
                           <a:da name="REF"
                                 value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Pwm/Cdd_PwmAllocatedInstance"/>
                           <a:da name="RANGE" type="XPath">
-                            <a:tst expr="node:paths(//Cdd_PwmAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                            <a:tst expr="node:when(count(//Cdd_PwmAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//Cdd_PwmAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                           </a:da>
                           <a:da name="INVALID" type="XPath">
                                 <a:tst expr="text:uniq((../../..//*[@name='CddPwmXlinkInstanceRef']),node:value(.))" false="CddPwmXlinkInstanceRef selection has to be unique across all containers."/>
@@ -595,7 +595,7 @@
                               <a:da name="REF"
                                     value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Pwm/CddPwmHrpwmCalInstance"/>
                               <a:da name="RANGE" type="XPath">
-                                <a:tst expr="node:paths(//CddPwmHrpwmCalInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                                <a:tst expr="node:when(count(//CddPwmHrpwmCalInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//CddPwmHrpwmCalInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                               </a:da>
                               <a:da name="INVALID" type="XPath">
                                     <a:tst expr="text:uniq((../../..//*[@name='CddPwmHrpwmCalInstanceRef']),node:value(.))" false="CddPwmHrpwmCalInstanceRef selection has to be unique across all containers."/>

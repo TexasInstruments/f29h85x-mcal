@@ -108,6 +108,10 @@
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
+
+#define MCAL_LIB_START_SEC_CODE
+#include "Mcal_Lib_MemMap.h"
+
 FUNC(CONSTP2CONST(McalLib_BromStatus, AUTOMATIC, MCAL_LIB_CONST), MCAL_LIB_CODE) McalLib_BootRomStructure(void)
 {
     return McalLib_BootRomStatus;
@@ -118,6 +122,10 @@ McalLib_DeviceCalibrationStructure(void)
 {
     return McalLib_DeviceCalibrationData;
 }
+
+#define MCAL_LIB_STOP_SEC_CODE
+#include "Mcal_Lib_MemMap.h"
+
 /*********************************************************************************************************************
  *  Local Functions Definition
  *********************************************************************************************************************/

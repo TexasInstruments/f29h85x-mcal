@@ -156,11 +156,12 @@ typedef struct
     Os_IntCategoryType int_category; /* Interrupt category */
     Os_IsrFuncPtrType int_funcptr; /* Function pointer to the ISR */
     Os_IsrFuncPtrType isr_funcptr; /* Function pointer to the ISR */
+    uint8 link_owner; /**< Link owner ID for this ISR (0-15). Default is 2 (SROOT_LINK/SSU_LINK2). */
 }Os_IsrCfgType;
 
 typedef struct Os_ConfigType_s
 {
-    /* 
+    /*
      * Threshold to differentiate RTINT and INT. Interrupts with priority less than the threshold value are
      *   considered as RTINT else considered as INT.
      */
@@ -171,6 +172,7 @@ typedef struct Os_ConfigType_s
 #if(STD_ON == OS_COUNTER_ENABLE)
     Os_CounterCfgType counter_cfg[OS_CFG_MAX_COUNTER];
 #endif
+    const Os_NmiCfgType* nmi_cfg; /**< Pointer to NMI configuration. */
 }Os_CfgType;
 
 /*********************************************************************************************************************

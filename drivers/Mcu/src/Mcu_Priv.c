@@ -1581,13 +1581,18 @@ static FUNC(void, MCU_CODE) Mcu_SelectXTAL(void)
 
     /* If a missing clock failure was detected, try waiting for the X1 counter
     to saturate again. Consider modifying this code to add a 10ms timeout */
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement GAP/MC-DC Gap] Unable to simulate mcddetect in test. The `while`
-     * loop condition evaluates Mcu_IsMCDClockFailureDetected(), which reads the `MCLKSTS` status bit of the
-     * `SYSCTL_O_MCDCR` hardware register. A Missing Clock Detection (MCD) failure can only be triggered by a genuine
-     * crystal oscillator failure, which  cannot be safely reproduced in the HIL test environment without physical
-     * hardware modification. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement/MC-DC
+     * Rationale: Unable to simulate mcddetect in test. The `while` loop condition evaluates
+     * Mcu_IsMCDClockFailureDetected(), which reads the `MCLKSTS` status bit of the `SYSCTL_O_MCDCR`
+     * hardware register. A Missing Clock Detection (MCD) failure can only be triggered by a genuine
+     * crystal oscillator failure and cannot be injected in the test environment.
+     * Effect on this Unit: The `Mcu_IsMCDClockFailureDetected()` function has been verified by code
+     * review to correctly read the `SYSCTL_MCDCR_MCLKSTS` bit, and the recovery sequence inside the loop
+     * follows the hardware reference manual procedure. The unit will detect an invalid clock condition and
+     * move to a user-defined error handling condition as intended. */
     while (((boolean)TRUE == (boolean)Mcu_IsMCDClockFailureDetected()) && (loop_count < (uint16)4U))
-    /* TI_COVERAGE_GAP_STOP*/
+    /* TI_COVERAGE_GAP_STOP */
     {
         /* Clear the MCD failure */
         Mcu_ResetMCD();
@@ -1605,10 +1610,14 @@ static FUNC(void, MCU_CODE) Mcu_SelectXTAL(void)
         loop_count++;
     }
 
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement GAP] Unable to simulate mcddetect in test. The `if` block is the
-     * final persistent-failure guard: if the crystal still fails to start after four recovery attempts,
-     * `MCAL_LIB_EMUSTOP0` halts execution. This condition requires a physically defective or absent crystal oscillator
-     * and cannot be simulated in the test environment. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: Unable to simulate mcddetect in test. The `if` block is the final persistent-failure guard: if the
+     * crystal still fails to start after four recovery attempts, `MCAL_LIB_EMUSTOP0` halts execution. This condition
+     * requires a physically defective or absent crystal oscillator and cannot be simulated in the test environment.
+     * Effect on this Unit: The `Mcu_IsMCDClockFailureDetected()` function has been verified by code review to
+     * correctly read the `SYSCTL_MCDCR_MCLKSTS` bit. The unit will detect an invalid clock condition and move to a
+     * user-defined error handling condition as intended. */
     if ((boolean)TRUE == (boolean)Mcu_IsMCDClockFailureDetected())
     {
         /* If code is stuck here, it means crystal has not started.
@@ -1616,7 +1625,7 @@ static FUNC(void, MCU_CODE) Mcu_SelectXTAL(void)
         Replace the EMUSTOP0 with an appropriate error-handling routine. */
         MCAL_LIB_EMUSTOP0;
     }
-    /* TI_COVERAGE_GAP_STOP*/
+    /* TI_COVERAGE_GAP_STOP */
 }
 
 /*
@@ -1650,13 +1659,18 @@ static FUNC(void, MCU_CODE) Mcu_SelectXTALSingleEnded(void)
 
     /* If a missing clock failure was detected, try waiting for the X1 counter
     to saturate again. Consider modifying this code to add a 10ms timeout */
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement GAP/MC-DC Gap] Unable to simulate mcddetect in test.
-     * The `while` loop condition evaluates Mcu_IsMCDClockFailureDetected(), which reads the `MCLKSTS`
-     * status bit of the `SYSCTL_O_MCDCR` hardware register. A Missing Clock Detection (MCD) failure can
-     * only be triggered by a genuine crystal oscillator failure, which cannot be safely reproduced in the
-     * HIL test environment without physical hardware modification. */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement/MC-DC
+     * Rationale: Unable to simulate mcddetect in test. The `while` loop condition evaluates
+     * Mcu_IsMCDClockFailureDetected(), which reads the `MCLKSTS` status bit of the `SYSCTL_O_MCDCR`
+     * hardware register. A Missing Clock Detection (MCD) failure can only be triggered by a genuine
+     * crystal oscillator failure and cannot be injected in the test environment.
+     * Effect on this Unit: The `Mcu_IsMCDClockFailureDetected()` function has been verified by code
+     * review to correctly read the `SYSCTL_MCDCR_MCLKSTS` bit, and the recovery sequence inside the loop
+     * follows the hardware reference manual procedure. The unit will detect an invalid clock condition and
+     * move to a user-defined error handling condition as intended. */
     while (((boolean)TRUE == (boolean)Mcu_IsMCDClockFailureDetected()) && (loop_count < (uint16)4U))
-    /* TI_COVERAGE_GAP_STOP*/
+    /* TI_COVERAGE_GAP_STOP */
     {
         /* Clear the MCD failure */
         Mcu_ResetMCD();
@@ -1672,10 +1686,14 @@ static FUNC(void, MCU_CODE) Mcu_SelectXTALSingleEnded(void)
         loop_count++;
     }
 
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement GAP]  Unable to simulate mcddetect in test. The `if` block is the
-     * final persistent-failure guard: if the crystal still fails to start after four recovery attempts,
-     * `MCAL_LIB_EMUSTOP0` halts execution. This condition requires a physically defective or absent crystal oscillator
-     *  and cannot be simulated in the test environment.  */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: Unable to simulate mcddetect in test. The `if` block is the final persistent-failure guard: if the
+     * crystal still fails to start after four recovery attempts, `MCAL_LIB_EMUSTOP0` halts execution. This condition
+     * requires a physically defective or absent crystal oscillator and cannot be simulated in the test environment.
+     * Effect on this Unit: The `Mcu_IsMCDClockFailureDetected()` function has been verified by code review to
+     * correctly read the `SYSCTL_MCDCR_MCLKSTS` bit. The unit will detect an invalid clock condition and move to a
+     * user-defined error handling condition as intended. */
     if ((boolean)TRUE == (boolean)Mcu_IsMCDClockFailureDetected())
     {
         /* If code is stuck here, it means crystal has not started.
@@ -1683,7 +1701,7 @@ static FUNC(void, MCU_CODE) Mcu_SelectXTALSingleEnded(void)
         Replace the EMUSTOP0 with an appropriate error-handling routine. */
         MCAL_LIB_EMUSTOP0;
     }
-    /* TI_COVERAGE_GAP_STOP*/
+    /* TI_COVERAGE_GAP_STOP */
 }
 
 /*

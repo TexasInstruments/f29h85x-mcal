@@ -134,7 +134,5 @@ add_custom_command(
         "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.map"
         ${PROJECT_ROOT_DIRECTORY}/build/assets/examples/${PROJECT_NAME}/)
 
-if(BUILD_CONFIGURATION MATCHES "FLASH")
-    signing(${PROJECT_NAME}
-            ${PROJECT_ROOT_DIRECTORY}/build/assets/examples/${PROJECT_NAME})
-endif()
+postbuild(${PROJECT_NAME}
+          ${PROJECT_ROOT_DIRECTORY}/build/assets/examples/${PROJECT_NAME})

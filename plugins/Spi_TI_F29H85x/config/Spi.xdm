@@ -1002,7 +1002,7 @@
                           <a:da name="REF" 
                             value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Spi/SpiAllocatedInstance"/>
                           <a:da name="RANGE" type="XPath">
-                                <a:tst expr="node:paths(//SpiAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                                <a:tst expr="node:when(count(//SpiAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//SpiAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                           </a:da>
                           <a:da name="INVALID" type="XPath">
                                 <a:tst expr="text:uniq((../../..//*[@name='SpiHwUnitType']),node:value(.))" false="SpiHwUnitType selection has to be unique across all containers."/>

@@ -88,6 +88,17 @@ In the Fls module, once the erase, program or read job is accepted, it is proces
 Please note that this performance result depends on, when the remote core acknowledges the data. This performance result is measured using a single channel in polling mode.
 ```
 
+### CDD I2C Driver
+
+|Performance Test| Theoretical value (max)|Measured value|Remarks|
+|------|------|------|-------|
+|I2C Data Transmission polling in 1s | 43584 bytes | 41664 bytes : 400KHz|Total bytes written in 1 sec at 400KHz |
+|I2C Data Transmission Interrupt in 1s | 43584 bytes | 41664 bytes : 400KHz |Total bytes written in 1 sec at 400KHz |
+|Write latency (interrupt) for 1 byte | 50 us | 57 us |Time taken to write 1byte at 400KHz |
+|I2C Write latency (polled) for 1 byte | 50 us | 57 us |Time taken to write 1byte at 400KHz |
+
+
+
 ### CDD ADC Driver
 
 #### CDD ADC without DMA integration
@@ -107,6 +118,15 @@ Please note that this performance result depends on, when the remote core acknow
 |12-bit ADC with HW triggers | 3.84 Msps at 57MHz | 3.829 Msps (99.735458%) With 3.5 ADC Clock Divider : 57.14MHz | |
 |16-bit ADC with SW triggers | 1.19 Msps at 57MHz | 1.180 Msps (99.198814%) With 3.5 ADC Clock Divider : 57.14MHz | |
 |16-bit ADC with HW triggers | 1.19 Msps at 57MHz | 1.180 Msps (99.146255%) With 3.5 ADC Clock Divider : 57.14MHz | |
+
+### CDD UART Driver
+
+|Performance Test|Theoretical value|Measured value|Remarks|
+|------|------|------|-------|
+|Transmission time in polling|NA|4 us|1 byte : baudrate 115200|
+|Transmission time in Interrupt |NA|6 us|1 byte : baudrate 115200|
+|Maximum bytes transmission per second in polling|11520|11500|baudrate 115200|
+|Maximum bytes transmission per second in Interrupt|10473|10400|baudrate 115200|
 
 ### CDD DMA Driver
 
@@ -130,150 +150,150 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Can_Example_Classic_FD   | 15484    | 0    | 3668    | 220    |
- | Can_Example_Icom   | 17036    | 0    | 3996    | 556    |
- | Can_Example_loopback   | 15452    | 0    | 3668    | 220    |
- | Can_Example_Wakeup   | 15484    | 0    | 3668    | 220    |
+| Can_Example_Classic_FD   | 16572    | 0    | 3668    | 220    |
+ | Can_Example_Icom   | 18006    | 0    | 3996    | 556    |
+ | Can_Example_loopback   | 16540    | 0    | 3668    | 220    |
+ | Can_Example_Wakeup   | 16572    | 0    | 3668    | 220    |
  
 ### DIO
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Dio_Example_Read_Write_All   | 1046    | 4    | 0    | 12    |
+| Dio_Example_Read_Write_All   | 1134    | 4    | 0    | 12    |
  
 ### FLS
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Fls_App_Example   | 6898    | 0    | 168    | 76    |
+| Fls_App_Example   | 7408    | 0    | 168    | 76    |
  
 ### GPT
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Gpt_Example_Timers   | 2938    | 0    | 69    | 76    |
- | Gpt_Example_OneShotMode   | 2938    | 0    | 69    | 76    |
- | Gpt_Example_MixedMode   | 2900    | 0    | 53    | 52    |
- | Gpt_Example_InterruptTimeout   | 3084    | 0    | 53    | 52    |
- | Gpt_Example_ContinuousMode   | 2938    | 0    | 69    | 76    |
+| Gpt_Example_Timers   | 3146    | 0    | 69    | 76    |
+ | Gpt_Example_OneShotMode   | 3146    | 0    | 69    | 76    |
+ | Gpt_Example_MixedMode   | 3124    | 0    | 53    | 52    |
+ | Gpt_Example_InterruptTimeout   | 3308    | 0    | 53    | 52    |
+ | Gpt_Example_ContinuousMode   | 3146    | 0    | 69    | 76    |
  
 ### LIN
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Lin_Example_Init_Sleep_Wakeup   | 4568    | 0    | 28    | 32    |
- | Lin_Example_SendData   | 4568    | 0    | 28    | 32    |
- | Lin_Example_Sleep_Wakeup_Interrupt   | 4568    | 0    | 28    | 32    |
+| Lin_Example_Init_Sleep_Wakeup   | 5434    | 0    | 28    | 32    |
+ | Lin_Example_SendData   | 5434    | 0    | 28    | 32    |
+ | Lin_Example_Sleep_Wakeup_Interrupt   | 5434    | 0    | 28    | 32    |
  
 ### MCU
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Mcu_Example_Clock   | 8320    | 0    | 34    | 936    |
- | Mcu_Example_PowerMode   | 8320    | 0    | 34    | 936    |
- | Mcu_Example_Ram   | 8320    | 0    | 34    | 948    |
- | Mcu_Example_Reset   | 8320    | 0    | 34    | 936    |
+| Mcu_Example_Clock   | 8542    | 0    | 34    | 936    |
+ | Mcu_Example_PowerMode   | 8542    | 0    | 34    | 936    |
+ | Mcu_Example_Ram   | 8542    | 0    | 34    | 948    |
+ | Mcu_Example_Reset   | 8542    | 0    | 34    | 936    |
  
 ### PORT
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Port_Example_Init   | 3098    | 0    | 6    | 496    |
+| Port_Example_Init   | 3194    | 0    | 6    | 496    |
  
 ### SPI
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Spi_Example_Sync_AsyncTransfer   | 12724    | 0    | 948    | 260    |
- | Spi_Example_AsyncTransfer_Interrupt   | 12770    | 0    | 836    | 284    |
- | Spi_Example_SyncTransfer   | 12406    | 0    | 676    | 164    |
- | Spi_Example_External_Loopback   | 12916    | 0    | 424    | 104    |
+| Spi_Example_Sync_AsyncTransfer   | 15960    | 0    | 948    | 260    |
+ | Spi_Example_AsyncTransfer_Interrupt   | 15974    | 0    | 836    | 284    |
+ | Spi_Example_SyncTransfer   | 15626    | 0    | 676    | 164    |
+ | Spi_Example_External_Loopback   | 16166    | 0    | 424    | 104    |
  
 ### WDG
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Wdg_Example_Interrupt   | 1658    | 0    | 40    | 44    |
- | Wdg_Example_Service   | 1658    | 0    | 40    | 44    |
- | Wdg_Example_Reset   | 1610    | 0    | 40    | 44    |
+| Wdg_Example_Interrupt   | 1706    | 0    | 40    | 44    |
+ | Wdg_Example_Service   | 1706    | 0    | 40    | 44    |
+ | Wdg_Example_Reset   | 1674    | 0    | 40    | 44    |
  
 ### CDD ADC
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Adc_Example_SwHwConversion   | 10612    | 0    | 149    | 524    |
- | Cdd_Adc_Example_GlbSwTrig   | 12508    | 0    | 237    | 908    |
- | Cdd_Adc_Example_Ppb_TrigRepeater   | 11090    | 0    | 185    | 664    |
- | Cdd_Adc_Example_TempSensor   | 6774    | 0    | 81    | 220    |
- | Cdd_Adc_Example_DmaTransfer   | 4776    | 0    | 57    | 148    |
+| Cdd_Adc_Example_SwHwConversion   | 11480    | 0    | 149    | 524    |
+ | Cdd_Adc_Example_GlbSwTrig   | 13322    | 0    | 237    | 908    |
+ | Cdd_Adc_Example_Ppb_TrigRepeater   | 11888    | 0    | 185    | 664    |
+ | Cdd_Adc_Example_TempSensor   | 7472    | 0    | 81    | 220    |
+ | Cdd_Adc_Example_DmaTransfer   | 5094    | 0    | 57    | 148    |
  
 ### CDD ECAP
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Ecap_Capture_Signal   | 9148    | 0    | 341    | 176    |
- | Cdd_Ecap_HrMode   | 9590    | 0    | 121    | 52    |
+| Cdd_Ecap_Capture_Signal   | 9784    | 0    | 341    | 176    |
+ | Cdd_Ecap_HrMode   | 9964    | 0    | 121    | 52    |
  
 ### CDD DMA
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Dma_Example_Adc_Data_Binning   | 8586    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Gpt_Ping_Pong_Buffer   | 8586    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Mem_Transfer   | 9228    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Mem_Transfer_Mpu   | 9218    | 0    | 29    | 76    |
+| Cdd_Dma_Example_Adc_Data_Binning   | 8858    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Gpt_Ping_Pong_Buffer   | 8858    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Mem_Transfer   | 9516    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Mem_Transfer_Mpu   | 9506    | 0    | 29    | 76    |
  
 ### CDD I2C
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_I2c_Interrupt   | 9094    | 0    | 1300    | 360    |
- | Cdd_I2c_Poll   | 9078    | 0    | 1300    | 360    |
- | Cdd_I2c_Target_Loopback   | 10316    | 0    | 332    | 156    |
+| Cdd_I2c_Interrupt   | 9610    | 0    | 1300    | 360    |
+ | Cdd_I2c_Poll   | 9594    | 0    | 1300    | 360    |
+ | Cdd_I2c_Target_Loopback   | 10946    | 0    | 332    | 156    |
  
 ### CDD IPC
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Ipc_Example_Polling_C29x1   | 2856    | 0    | 9    | 80    |
- | Cdd_Ipc_Example_Interrupt_C29x1   | 2856    | 0    | 9    | 80    |
+| Cdd_Ipc_Example_Polling_C29x1   | 2952    | 0    | 9    | 80    |
+ | Cdd_Ipc_Example_Interrupt_C29x1   | 2952    | 0    | 9    | 80    |
  
 ### CDD PWM
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Pwm_Example_Chopper   | 38008    | 0    | 46    | 64    |
- | Cdd_Pwm_Example_Cmpss_Trip   | 37526    | 0    | 40    | 16    |
- | Cdd_Pwm_Example_DC_EventFilter   | 37504    | 0    | 40    | 16    |
- | Cdd_Pwm_Example_Deadband   | 38064    | 0    | 48    | 80    |
- | Cdd_Pwm_Example_DiodeEmulation   | 37936    | 0    | 44    | 48    |
- | Cdd_Pwm_Example_GlobalLoad_And_Link   | 38136    | 0    | 46    | 84    |
- | Cdd_Pwm_Example_Hrpwm   | 37858    | 0    | 42    | 36    |
- | Cdd_Pwm_Example_TripZone   | 38112    | 0    | 44    | 48    |
- | Cdd_Pwm_Example_UpCountMode   | 5286    | 0    | 177    | 160    |
- | Cdd_Pwm_Example_XCmp_MultipleEdges   | 37936    | 0    | 44    | 48    |
+| Cdd_Pwm_Example_Chopper   | 38580    | 0    | 46    | 64    |
+ | Cdd_Pwm_Example_Cmpss_Trip   | 38034    | 0    | 40    | 16    |
+ | Cdd_Pwm_Example_DC_EventFilter   | 38012    | 0    | 40    | 16    |
+ | Cdd_Pwm_Example_Deadband   | 38636    | 0    | 48    | 80    |
+ | Cdd_Pwm_Example_DiodeEmulation   | 38508    | 0    | 44    | 48    |
+ | Cdd_Pwm_Example_GlobalLoad_And_Link   | 38708    | 0    | 46    | 84    |
+ | Cdd_Pwm_Example_Hrpwm   | 38430    | 0    | 42    | 36    |
+ | Cdd_Pwm_Example_TripZone   | 38684    | 0    | 44    | 48    |
+ | Cdd_Pwm_Example_UpCountMode   | 5516    | 0    | 177    | 160    |
+ | Cdd_Pwm_Example_XCmp_MultipleEdges   | 38508    | 0    | 44    | 48    |
  
 ### CDD SENT
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Sent_Standard   | 4840    | 0    | 81    | 144    |
- | Cdd_Sent_MtpMode   | 4698    | 0    | 81    | 188    |
- | Cdd_Sent_Mtp_ExternalTrigger_Source   | 4968    | 0    | 81    | 188    |
+| Cdd_Sent_Standard   | 4880    | 0    | 81    | 144    |
+ | Cdd_Sent_MtpMode   | 4738    | 0    | 81    | 188    |
+ | Cdd_Sent_Mtp_ExternalTrigger_Source   | 5008    | 0    | 81    | 188    |
  
 ### CDD UART
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Uart_Example_Loopback   | 4914    | 0    | 37    | 64    |
- | Cdd_Uart_Example_Read_Interrupt   | 4914    | 0    | 37    | 64    |
- | Cdd_Uart_Example_Write_Interrupt   | 4914    | 0    | 37    | 64    |
- | Cdd_Uart_Example_Write_Polling   | 4700    | 0    | 37    | 64    |
+| Cdd_Uart_Example_Loopback   | 5180    | 0    | 37    | 68    |
+ | Cdd_Uart_Example_Read_Interrupt   | 5180    | 0    | 37    | 68    |
+ | Cdd_Uart_Example_Write_Interrupt   | 5180    | 0    | 37    | 68    |
+ | Cdd_Uart_Example_Write_Polling   | 4966    | 0    | 37    | 68    |
  
 ### CDD XBAR
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Xbar_GpioToGpio   | 6606    | 0    | 8    | 76    |
- | Cdd_Xbar_Gpio_interrupt   | 6560    | 0    | 8    | 56    |
+| Cdd_Xbar_GpioToGpio   | 7166    | 0    | 8    | 76    |
+ | Cdd_Xbar_Gpio_interrupt   | 7118    | 0    | 8    | 56    |
  

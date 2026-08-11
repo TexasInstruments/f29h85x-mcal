@@ -123,7 +123,7 @@ FUNC(void, MCAL_LIB_CODE) McalLib_DelayUsec(McalLib_TickType delayUsec)
     uint32                    sysClkHz;
 
     sysClkHz = Mcu_GetSystemClock();
-    if (sysClkHz == 0)
+    if (sysClkHz == 0U)
     {
         /* use a higher default sysclk so that the delays computed before Mcu initialization are safe.
          * Mcu_GetSystemClock return 0 if Mcu is not initialized */
@@ -152,13 +152,13 @@ FUNC(void, MCAL_LIB_CODE) McalLib_DelayUsec(McalLib_TickType delayUsec)
      * iterations. 0xFFFFFFFCU (UINT32_MAX - 3) is used instead of UINT32_MAX to compensate for the
      * 11-cycle call overhead per McalLib_Delay invocation:
      * 3 loop iterations * 4 cycles/iteration = 12 cycles ~= 11 cycles overhead */
-    for (i = 0U; i < loopcntHigh; i++)
+    for (i = 0U; i < loopcntHigh; i += 1U)
     {
         McalLib_Delay(0xFFFFFFFCU);
     }
 
     /* Execute the remaining low-order loop count */
-    if (loopcntLow > 0)
+    if (loopcntLow > 0U)
     {
         McalLib_Delay(loopcntLow);
     }
@@ -203,25 +203,36 @@ McalLib_GetTimerTickFromUs(McalLib_TickType timeOutInUs, P2VAR(McalLib_TickType,
     {
         return_value = E_NOT_OK;
     }
+    else if (timeOutInUs > MCAL_LIB_MAX_TIMEOUT_US)
+    {
+        /* Reject inputs that would cause the whole-seconds term to overflow uint64.
+         * With divide-first arithmetic: whole_seconds = timeOutInUs / 1,000,000
+         * whole_seconds * MCAL_LIB_MAX_SYSCLK_HZ must fit in uint64.
+         * MCAL_LIB_MAX_TIMEOUT_US = MCAL_LIB_MAX_TICK_VALUE / (MCAL_LIB_MAX_SYSCLK_HZ / 1,000,000U)
+         *                         = 0x4189374BC6A7EF / 200 = 0x53E2D6238DA3C */
+        return_value = E_NOT_OK;
+    }
     else
     {
         sysClkHz = Mcu_GetSystemClock();
-        if (sysClkHz == 0)
+        if (sysClkHz == 0U)
         {
             /* use a higher default sysclk so that the delays computed before Mcu initialization are safe.
              * Mcu_GetSystemClock return 0 if Mcu is not initialized */
             sysClkHz = MCAL_LIB_DEFAULT_SYSCLK_HZ;
         }
-        /* Convert time in us to ticks : (tick = timeout in sec * freq in Hz)*/
-        tickCounterValue = ((uint64)timeOutInUs * sysClkHz) / 1000000U;
-        if (tickCounterValue >= MCAL_LIB_MAX_TICK_VALUE)
-        {
-            return_value = E_NOT_OK;
-        }
-        else
-        {
-            *tickCounter = (uint64)tickCounterValue;
-        }
+        /* Convert time in us to ticks: tick = timeOutInUs * sysClkHz / 1,000,000
+         * Divide-first to avoid intermediate overflow of (timeOutInUs * sysClkHz):
+         *   whole_seconds  = timeOutInUs / 1,000,000  (integer seconds)
+         *   remainder_us   = timeOutInUs % 1,000,000  (remaining microseconds, < 1,000,000)
+         *   tick = whole_seconds * sysClkHz + (remainder_us * sysClkHz) / 1,000,000
+         * Both multiplications are safe:
+         *   whole_seconds  <= MCAL_LIB_MAX_TIMEOUT_US / 1,000,000 = 92,233,720
+         *   whole_seconds  * MCAL_LIB_MAX_SYSCLK_HZ = 92,233,720 * 200,000,000 = 18,446,744,000,000,000 < UINT64_MAX
+         *   remainder_us   < 1,000,000; remainder_us * MCAL_LIB_MAX_SYSCLK_HZ < 200,000,000,000,000 < UINT64_MAX */
+        tickCounterValue = (((uint64)timeOutInUs / 1000000U) * (uint64)sysClkHz) +
+                           ((((uint64)timeOutInUs % 1000000U) * (uint64)sysClkHz) / 1000000U);
+        *tickCounter = tickCounterValue;
     }
     return return_value;
 }

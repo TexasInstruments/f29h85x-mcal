@@ -97,6 +97,21 @@ extern "C" {
 /* Default Sysclock value is set to a higher frequency to ensure that the no under-delay occurs if Mcu is not
  * initialized */
 #define MCAL_LIB_DEFAULT_SYSCLK_HZ (200000000U)
+/* Maximum supported system clock frequency in Hz. Used to compute the input limit for
+ * McalLib_GetTimerTickFromUs(). Must be updated if a higher clock rate is ever supported. */
+#define MCAL_LIB_MAX_SYSCLK_HZ (200000000U)
+/* Maximum allowed timeOutInUs input to McalLib_GetTimerTickFromUs().
+ * The implementation uses divide-first arithmetic to avoid intermediate overflow:
+ *   tick = (timeOutInUs / 1,000,000) * sysClkHz
+ *        + (timeOutInUs % 1,000,000) * sysClkHz / 1,000,000
+ * The limit ensures the whole-seconds term does not overflow uint64:
+ *   whole_seconds = timeOutInUs / 1,000,000 <= MCAL_LIB_MAX_TIMEOUT_US / 1,000,000
+ *                 = 0x53E2D6238DA3C / 1,000,000 = 92,233,720
+ *   whole_seconds * MCAL_LIB_MAX_SYSCLK_HZ = 92,233,720 * 200,000,000
+ *                                           = 18,446,744,000,000,000 < UINT64_MAX
+ * The remainder term is always safe: remainder_us < 1,000,000, so
+ *   remainder_us * MCAL_LIB_MAX_SYSCLK_HZ < 200,000,000,000,000 < UINT64_MAX */
+#define MCAL_LIB_MAX_TIMEOUT_US (0x53E2D6238DA3CU)
 
 /*********************************************************************************************************************
  * Exported Preprocessor #define Macros
@@ -128,15 +143,15 @@ typedef uint64 McalLib_TickType;
  * This function generates a constant length delay. The loop takes 4 cycles per
  * iteration plus 11 cycles of overhead.
  *
- * \param[in] count The number of delay loop iterations to perform.
- *                  If count is equal to zero, the loop will underflow and run for a very long time.
+ * \param[in] delayCount The number of delay loop iterations to perform.
+ *                  If delayCount is equal to zero, the loop will underflow and run for a very long time.
  * \pre None
  * \post None
  * \return None
  * \retval None
  *
  *********************************************************************************************************************/
-extern DELAY_ATTR FUNC(void, MCAL_LIB_CODE) McalLib_Delay(VAR(uint32, MCAL_LIB_DATA) count);
+extern DELAY_ATTR FUNC(void, MCAL_LIB_CODE) McalLib_Delay(VAR(uint32, MCAL_LIB_DATA) delayCount);
 
 /** \brief Delay function in microseconds.
  *

@@ -111,7 +111,7 @@
 /*********************************************************************************************************************
  * Local Object Definitions
  *********************************************************************************************************************/
-#define DEM_START_SEC_CONFIG_DATA
+#define DEM_START_SEC_VAR_INIT_UNSPECIFIED
 #include "Dem_MemMap.h"
 
 volatile Dem_EventReportType Dem_ReportRecord[DEM_CFG_EVENT_COUNT] =
@@ -129,7 +129,7 @@ volatile Dem_EventReportType Dem_ReportRecord[DEM_CFG_EVENT_COUNT] =
     }
 };
 
-#define DEM_STOP_SEC_CONFIG_DATA
+#define DEM_STOP_SEC_VAR_INIT_UNSPECIFIED
 #include "Dem_MemMap.h"
 /*********************************************************************************************************************
  *  Local Function Prototypes

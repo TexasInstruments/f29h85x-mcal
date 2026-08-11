@@ -10,6 +10,15 @@ find_program(python_tool NAMES python python3)
 # Path to the signing script folder
 set(SIGNING_DIRECTORY ${PROJECT_ROOT_DIRECTORY}/build/toolchain/signing)
 
+# Option to use dummy certificate for signing
+option(DUMMY_CERT "Use dummy certificate for signing" ON)
+
+# Path to the dummy certificate used when DUMMY_CERT signing option is enabled
+if(DUMMY_CERT)
+    set(DUMMY_CERT_FLASH_PATH
+        "${SIGNING_DIRECTORY}/dummycert/dummy_cert_crypto_unlock_flash.cert")
+endif()
+
 # Set FLASH as the default BUILD_CONFIGURATION. The selected build configuration
 # applies to all the modules.
 set(BUILD_CONFIGURATION
@@ -60,6 +69,57 @@ else()
     )
 endif()
 
+# Minimum/recommended version requirements for external tools/dependencies.
+# These are centralized here so maintainers can bump a required version without
+# hunting through nested CMake files. Consumed by
+# build/toolchain/tool-detection.cmake.
+#
+# CCS and SysConfig use a MINIMUM version: any auto-detected install below this
+# version is rejected (treated unavailable); an explicit user-provided path
+# below this version only warns and is still accepted.
+set(CCS_MIN_VERSION
+    "21.0.0"
+    CACHE
+        STRING
+        "Minimum required Code Composer Studio (CCS) version for auto-detected installs.\n"
+)
+set(SYSCFG_MIN_VERSION
+    "1.28.0"
+    CACHE
+        STRING
+        "Minimum required SysConfig (SysCfg) version for auto-detected installs.\n"
+)
+
+# The F29H85x SDK uses a RECOMMENDED (not minimum) version: SDK compatibility is
+# not guaranteed to be monotonic with version number, so both lower AND higher
+# versions than this recommended version may break compatibility. Any
+# detected/provided SDK version that does not exactly match this value is still
+# accepted (never rejected), but a WARNING is emitted asking the user to verify
+# compatibility in the MCAL User Guide.
+set(F29H85X_SDK_RECOMMENDED_VERSION
+    "26.01.00"
+    CACHE
+        STRING
+        "Recommended F29H85x SDK version. Other versions (lower or higher) are accepted but may not be compatible; verify in the MCAL User Guide.\n"
+)
+
+# The c29clang uses a RECOMMENDED (not minimum) version: Compiler compatibility
+# is not guaranteed to be monotonic with version number, so both lower AND
+# higher versions than this recommended version may break compatibility. Any
+# detected/provided compiler version that does not exactly match this value is
+# still accepted (never rejected), but a WARNING is emitted asking the user to
+# verify compatibility in the MCAL User Guide.
+set(C29CLANG_RECOMMENDED_VERSION
+    "2.2.1.LTS"
+    CACHE
+        STRING
+        "Recommended TI CGT C29 Clang compiler (c29clang) version. Other versions (lower or higher) are accepted but may not be compatible; verify in the MCAL User Guide.\n"
+)
+
+# Include tool/dependency detection and the target_requires() dependency
+# declaration framework used by examples/ and tests/.
+include(${CMAKE_CURRENT_SOURCE_DIR}/build/toolchain/tool-detection.cmake)
+
 # Define BUILD_DEVICE_F29xx macro and only for C and CXX files
 if(BUILD_EMULATE MATCHES "TRUE")
     add_compile_options(
@@ -100,77 +160,102 @@ macro(select_linker_file LINKER_FILE_TYPE CORE)
     add_link_options(${LINKER_FILE})
 endmacro()
 
-# Macro to merge CPU3 image into CPU1 image
-macro(CPU3MERGE PROJECT_NAME PROJECT_BIN_PATH CPU3_PROJECT_NAME CPU3_OUT_PATH)
-    # Convert CPU3.out to binary format
-    execute_process(
-        COMMAND
-            ${CMAKE_OBJCOPY} -O binary
-            ${CPU3_OUT_PATH}/${CPU3_PROJECT_NAME}.out
-            ${CMAKE_CURRENT_BINARY_DIR}/${CPU3_PROJECT_NAME}.bin)
+# Macro to run preBuild.py: converts each supplied CPU.out to a raw binary,
+# generates a per-target cpuAppSecN.c sized from it, and adds that source to the
+# target. Sets ${PROJECT_NAME}_CPU2_APP_BIN / _CPU3_APP_BIN for use with
+# POSTBUILD(). Usage: PREBUILD(PROJECT_NAME [CPU2_APP_PATH <path-to-.out>]
+# [CPU3_APP_PATH <path-to-.out>]) - both optional/independent; call after
+# add_executable().
+macro(PREBUILD PROJECT_NAME)
+    # Parse optional arguments for additional CPU cores
+    cmake_parse_arguments(ARG "" "CPU2_APP_PATH;CPU3_APP_PATH" "" ${ARGN})
 
-    # Get the size of CPU3 section
-    file(SIZE ${CMAKE_CURRENT_BINARY_DIR}/${CPU3_PROJECT_NAME}.bin CPU3_APPSIZE)
+    set(PREBUILD_CMD ${python_tool} ${SIGNING_DIRECTORY}/preBuild.py)
+    set(PREBUILD_OUTPUTS "")
+    set(PREBUILD_DEPENDS "")
 
-    # Define CPU3_APPSIZE macro and assign the calculated size to it only for C
-    # and CXX files
-    target_compile_options(
+    foreach(N 2 3)
+        if(ARG_CPU${N}_APP_PATH)
+            set(${PROJECT_NAME}_CPU${N}_APP_BIN
+                ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}_cpu${N}App.bin)
+            set(CPU${N}_SEC_FILE
+                ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}_cpuAppSec${N}.c)
+
+            add_custom_command(
+                OUTPUT ${${PROJECT_NAME}_CPU${N}_APP_BIN}
+                COMMAND ${CMAKE_OBJCOPY} -O binary ${ARG_CPU${N}_APP_PATH}
+                        ${${PROJECT_NAME}_CPU${N}_APP_BIN}
+                DEPENDS ${ARG_CPU${N}_APP_PATH})
+
+            list(APPEND PREBUILD_CMD --cpu${N}-sec-file ${CPU${N}_SEC_FILE}
+                 --cpu${N}app-path ${${PROJECT_NAME}_CPU${N}_APP_BIN})
+            list(APPEND PREBUILD_OUTPUTS ${CPU${N}_SEC_FILE})
+            list(APPEND PREBUILD_DEPENDS ${${PROJECT_NAME}_CPU${N}_APP_BIN})
+
+            target_sources(${PROJECT_NAME} PRIVATE ${CPU${N}_SEC_FILE})
+        endif()
+    endforeach()
+
+    # Single preBuild.py invocation passing whichever CPU2/CPU3 args were
+    # supplied (both together if both are present)
+    if(PREBUILD_OUTPUTS)
+        add_custom_command(
+            OUTPUT ${PREBUILD_OUTPUTS}
+            COMMAND ${PREBUILD_CMD}
+            DEPENDS ${PREBUILD_DEPENDS})
+    endif()
+endmacro()
+
+# Macro to sign(add certificate) the generated .out files. For multi-core CPU1
+# projects, pass CPU2_APP_PATH and/or CPU3_APP_PATH (both optional and
+# independent) to have postBuild.py merge the corresponding CPU2/CPU3
+# application binary into the CPU1 .out. Usage: POSTBUILD(PROJECT_NAME
+# PROJECT_BIN_PATH [CPU2_APP_PATH <path>] [CPU3_APP_PATH <path>])
+macro(POSTBUILD PROJECT_NAME PROJECT_BIN_PATH)
+    # Parse optional arguments for additional CPU cores
+    cmake_parse_arguments(ARG "" "CPU2_APP_PATH;CPU3_APP_PATH" "" ${ARGN})
+
+    set(DUMMY_CERT_FLASH_ARG "")
+    if(DUMMY_CERT)
+        set(DUMMY_CERT_ARG "1")
+        set(DUMMY_CERT_FLASH_ARG "--dummy-cert-flash"
+                                 "${DUMMY_CERT_FLASH_PATH}")
+    else()
+        set(DUMMY_CERT_ARG "0")
+    endif()
+    set(SIGNING_CMD
+        ${python_tool}
+        ${SIGNING_DIRECTORY}/postBuild.py
+        --objcopy
+        ${CMAKE_OBJCOPY}
+        --proj-name
         ${PROJECT_NAME}
-        PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:-DCPU3_APPSIZE=${CPU3_APPSIZE}>)
-
-    # Merge CPU3 image into CPU1 image by updating cpu3app section
+        --scripts
+        ${SIGNING_DIRECTORY}
+        --sign-script
+        ${SIGNING_DIRECTORY}/mcu_rom_image_gen.py
+        --sign-key
+        ${SIGNING_DIRECTORY}/mcu_custMpk.pem
+        --dummy-cert
+        ${DUMMY_CERT_ARG}
+        ${DUMMY_CERT_FLASH_ARG})
+    if(ARG_CPU2_APP_PATH)
+        list(APPEND SIGNING_CMD --cpu2app-path ${ARG_CPU2_APP_PATH})
+    endif()
+    if(ARG_CPU3_APP_PATH)
+        list(APPEND SIGNING_CMD --cpu3app-path ${ARG_CPU3_APP_PATH})
+    endif()
     add_custom_command(
         TARGET ${PROJECT_NAME}
         POST_BUILD
-        COMMAND
-            ${CMAKE_COMMAND} -E rename ${PROJECT_BIN_PATH}/${PROJECT_NAME}.out
-            ${PROJECT_BIN_PATH}/${PROJECT_NAME}_core1.out
-        COMMAND
-            ${CMAKE_OBJCOPY} --update-section
-            cpu3app=${CMAKE_CURRENT_BINARY_DIR}/${CPU3_PROJECT_NAME}.bin
-            ${PROJECT_BIN_PATH}/${PROJECT_NAME}_core1.out
-            ${PROJECT_BIN_PATH}/${PROJECT_NAME}.out)
-
+        WORKING_DIRECTORY ${PROJECT_BIN_PATH}
+        COMMAND ${SIGNING_CMD})
 endmacro()
 
 # Settings specific for FLASH build configuration
 if(BUILD_CONFIGURATION MATCHES "FLASH")
-
     # Define "_FLASH" compiler option only for C and CXX files
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-D_FLASH>)
-
-    # Macro to sign(add certificate) the generated .out files
-    macro(SIGNING PROJECT_NAME PROJECT_BIN_PATH)
-        add_custom_command(
-            TARGET ${PROJECT_NAME}
-            POST_BUILD
-            WORKING_DIRECTORY ${PROJECT_BIN_PATH}
-            COMMAND
-                ${CMAKE_OBJCOPY} --remove-section=cert
-                --remove-section=.TI.bound:CPU1_Cfg
-                --remove-section=.TI.bound:CPU2_Cfg
-                --remove-section=.TI.bound:CPU3_Cfg -O binary
-                ${PROJECT_BIN_PATH}/${PROJECT_NAME}.out
-                ${PROJECT_BIN_PATH}/${PROJECT_NAME}.bin
-            COMMAND
-                ${python_tool} ${SIGNING_DIRECTORY}/mcu_rom_image_gen.py
-                --image-bin ${PROJECT_BIN_PATH}/${PROJECT_NAME}.bin --core C29
-                --swrv 1 --loadaddr 0x10001000 --sign-key
-                ${SIGNING_DIRECTORY}/mcu_gpkey.pem --out-image
-                ${PROJECT_BIN_PATH}/${PROJECT_NAME}_cert.bin --device f29h85x
-                --boot FLASH --debug DBG_PUBLIC_ENABLE --img_integ no
-            COMMAND
-                ${CMAKE_OBJCOPY} --update-section
-                cert=${PROJECT_BIN_PATH}/C29-cert-pad.bin
-                ${PROJECT_BIN_PATH}/${PROJECT_NAME}.out
-                ${PROJECT_BIN_PATH}/${PROJECT_NAME}.out
-            COMMAND
-                ${CMAKE_COMMAND} -E remove -f
-                "${PROJECT_BIN_PATH}/${PROJECT_NAME}.bin"
-                "${PROJECT_BIN_PATH}/${PROJECT_NAME}_cert.bin"
-            COMMAND ${CMAKE_COMMAND} -E remove -f
-                    "${PROJECT_BIN_PATH}/C29-cert-pad.bin")
-    endmacro()
 endif()
 
 # Build driver examples

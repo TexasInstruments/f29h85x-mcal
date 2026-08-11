@@ -78,7 +78,7 @@
                                                   <a:da name="REF"
                                                        value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Uart/Cdd_UartAllocatedInstance"/>
                                                   <a:da name="RANGE" type="XPath">
-                                                       <a:tst expr="node:paths(//Cdd_UartAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                                                       <a:tst expr="node:when(count(//Cdd_UartAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//Cdd_UartAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                                                   </a:da>
 						                    <a:da name="INVALID" type="XPath">
 						                         <a:tst expr="text:uniq((../../..//*[@name='CddUartInstance']),node:value(.))" false="CddUartInstance selection has to be unique across all containers."/>
@@ -224,7 +224,7 @@
 
                                              <v:var name="CddUartParityBit" type="ENUMERATION">
                                                   <a:a name="DESC"
-                                                       value="EN: type of parity bit in the frame"/>
+                                                       value="EN: Selects the parity type for the UART frame. CDD_UART_PARITY_ODD: Odd parity; the parity bit is set so the total number of 1s in the data and parity bits is odd. CDD_UART_PARITY_EVEN: Even parity; the parity bit is set so the total number of 1s in the data and parity bits is even. CDD_UART_PARITY_STICK_ZERO: Stick parity; the parity bit is always transmitted and checked as 0. CDD_UART_PARITY_STICK_ONE: Stick parity; the parity bit is always transmitted and checked as 1. This parameter is enabled only when CddUartParityModeEnable is true."/>
                                                   <a:a name="IMPLEMENTATIONCONFIGCLASS"
                                                        type="IMPLEMENTATIONCONFIGCLASS">
                                                   <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
@@ -233,13 +233,15 @@
                                                   <a:a name="ORIGIN" value="Texas Instruments"/>
                                                   <a:a name="SCOPE" value="LOCAL"/>
                                                   <a:a name="SYMBOLICNAMEVALUE" value="false"/>
-                                                  <a:a name="UUID" 
+                                                  <a:a name="UUID"
                                                        value="d9230aed-233f-44ba-ab3b-9b14a57a2a5b"/>
                                                   <a:da name="RANGE">
                                                        <a:v>CDD_UART_PARITY_EVEN</a:v>
                                                        <a:v>CDD_UART_PARITY_ODD</a:v>
+                                                       <a:v>CDD_UART_PARITY_STICK_ZERO</a:v>
+                                                       <a:v>CDD_UART_PARITY_STICK_ONE</a:v>
                                                   </a:da>
-                                                  <a:da name="DEFAULT" value="CDD_UART_PARITY_EVEN"/>
+                                                  <a:da name="DEFAULT" value="CDD_UART_PARITY_ODD"/>
                                                   <a:da name="ENABLE" type="XPath" expr="../CddUartParityModeEnable = 'true'"/>
                                              </v:var>
 

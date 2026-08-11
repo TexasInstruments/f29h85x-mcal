@@ -539,9 +539,13 @@ Lin_GetStatusInternalProcess(uint8 Channel, P2VAR(uint8 *, AUTOMATIC, LIN_APPL_D
         Lin_Channel_Status[Channel].linChannelNetworkStatus = LIN_CHANNEL_SLEEP;
         return_value                                        = LIN_CH_SLEEP;
     }
-    /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] else (Do Nothing) branch in Lin_GetStatusInternalProcess
-     * is unreachable in S/W tests; the channel network status is always one of OPERATIONAL,
-     * SLEEP, or SLEEP_PENDING. No other state value is reachable through the driver API */
+    /* TI_COVERAGE_GAP_START
+     * Gap Type: Branch/Statement
+     * Rationale: The else (Do Nothing) branch in Lin_GetStatusInternalProcess is unreachable in S/W tests;
+     * the channel network status is always one of the valid states: OPERATIONAL, SLEEP, or SLEEP_PENDING.
+     * No other state value is reachable through the driver API.
+     * Effect on this Unit: No impact as the uncovered part is the else (Do Nothing). The channel network
+     * status is always one of the valid states: OPERATIONAL, SLEEP, or SLEEP_PENDING. */
     else
     {
         /* Do Nothing */
@@ -1280,12 +1284,15 @@ static FUNC(void, LIN_CODE) Lin_SetLoopbackMode(uint32 base, Lin_LoopbackModeTyp
 
             break;
 
-        /* TI_COVERAGE_GAP_START [Branch Gap/Statement Gap] default case in Lin_SetLoopbackMode is unreachable;
-         * Lin_LoopbackModeType enum has exactly 3 values (DISABLED, INTERNAL, EXTERNAL) and all
-         * callers pass a validated enum value. No out-of-range value can reach this path */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/Statement
+         * Rationale: The default case in Lin_SetLoopbackMode is unreachable; loopbackMode will always have one of
+         * the valid values from the Lin_LoopbackModeType enum (DISABLED, INTERNAL, EXTERNAL). No out-of-range
+         * value can reach this path.
+         * Effect on this Unit: No impact as the uncovered part is the default case (Do nothing). */
         default:
             break;
-            /* TI_COVERAGE_GAP_STOP */
+            /* TI_COVERAGE_GAP_STOP*/
     }
 }
 

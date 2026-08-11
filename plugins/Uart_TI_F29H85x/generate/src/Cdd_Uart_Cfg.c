@@ -142,7 +142,7 @@ CONST(Cdd_Uart_ConfigType, CDD_UART_CONFIG_DATA) Cdd_Uart_Config =
         {
 [!VAR "UartClock"="num:i(node:ref(CddUartClockFreq)/McuClockReferencePointFrequency)"!][!//	
 [!VAR "UartBdRt"="CddUartBaudRate"!][!//
-            .Cdd_Uart_Instance = (Cdd_Uart_Instance)CDD_UART_INSTANCE_[!"(node:ref(CddUartInstance)/InstanceName)"!],
+            .Cdd_Uart_InstanceId = (Cdd_Uart_Instance)CDD_UART_INSTANCE_[!"(node:ref(CddUartInstance)/InstanceName)"!],
             .Cdd_Uart_BaseAddr = (uint32)[!"node:value(node:ref(CddUartInstance)/BaseAddr)"!],
             .Cdd_Uart_HWUnitId = (uint8 )[!"CddUartHWUnitId"!]U,
 [!IF "num:i(num:mul($UartBdRt,16)) >= num:i($UartClock)"!][!//
@@ -159,9 +159,10 @@ CONST(Cdd_Uart_ConfigType, CDD_UART_CONFIG_DATA) Cdd_Uart_Config =
             .Cdd_Uart_WriteEnable = (boolean)[!IF "CddUartEnableWrite ='true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],
             .Cdd_Uart_ReadEnable = (boolean)[!IF "CddUartEnableRead ='true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],
             .Cdd_Uart_ClockFreq = (uint32)[!"$UartClock"!]U,
-            .Cdd_Uart_WordLength = (Cdd_Uart_WordLength)[!"CddUartWordLength"!],
-            .Cdd_Uart_StopBits = (Cdd_Uart_StopBits)[!"CddUartStopBit"!],
+            .Cdd_Uart_WordLengthCfg = (Cdd_Uart_WordLength)[!"CddUartWordLength"!],
+            .Cdd_Uart_StopBitsCfg = (Cdd_Uart_StopBits)[!"CddUartStopBit"!],
             .Cdd_Uart_ParityEnable = (boolean)[!IF "CddUartParityModeEnable ='true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],
+            .Cdd_Uart_ParityMode = (Cdd_Uart_ParityType)[!IF "CddUartParityModeEnable ='true'"!][!"CddUartParityBit"!][!ELSE!]CDD_UART_PARITY_ODD[!ENDIF!],
             .Cdd_Uart_FifoEnable = (boolean)[!IF "CddUartFIFOModeEnable ='true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],
             .Cdd_Uart_IoMode = (Cdd_Uart_Mode)[!"CddUartProcessingMode"!],
             .Cdd_Uart_LoopbackEnable = (boolean)[!IF "CddUartLoopBackModeEnable ='true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],

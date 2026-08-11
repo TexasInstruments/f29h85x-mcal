@@ -141,18 +141,55 @@ typedef enum{
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define OS_START_SEC_CODE
+#define OS_START_SEC_VAR_INIT_UNSPECIFIED
 #include "Os_MemMap.h"
 
 const Os_CfgType *Os_CfgPtr = &OS_INIT_CONFIG_PC;
 
+#define OS_STOP_SEC_VAR_INIT_UNSPECIFIED
+#include "Os_MemMap.h"
+
 /*********************************************************************************************************************
  * Local Object Definitions
  *********************************************************************************************************************/
+#define OS_START_SEC_VAR_INIT_UNSPECIFIED
+#include "Os_MemMap.h"
+
+static const Os_NmiCfgType* Os_NmiCfgPtr = NULL_PTR;
+
+#define OS_STOP_SEC_VAR_INIT_UNSPECIFIED
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
 
 /*********************************************************************************************************************
  *  Local Function Prototypes
  *********************************************************************************************************************/
+
+/** \brief Default NMI handler. Clears NMI flag and invokes optional user callback.
+ *
+ * \param[in] None
+ * \param[out] None
+ * \pre None
+ * \post None
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+static void Os_DefaultNmiHandler(void);
+
+/** \brief Initializes the NMI handler in the PIPE module.
+ *
+ * \param[in] NmiCfgPtr Pointer to NMI configuration structure
+ * \param[out] None
+ * \pre None
+ * \post None
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+static FUNC(void,OS_CODE) Os_NMIInit(const Os_NmiCfgType* NmiCfgPtr);
 
 /** \brief Initialize the PIPE control registers by setting them to a known state.
  *
@@ -483,8 +520,10 @@ void Os_IsrCat2(Os_IntIdType InterruptId)
 
 FUNC(void,OS_CODE) Os_StartOS(void)
 {
+    /* Initialize the NMI handler */
+    Os_NMIInit(Os_CfgPtr->nmi_cfg);
     /* Initialize the interrupt vector table and configure the interrupts */
-    OS_ISRInit(Os_CfgPtr); 
+    OS_ISRInit(Os_CfgPtr);
     /* Timer2 Counter initialization */
 #if(STD_ON == OS_COUNTER_ENABLE)
     OS_CounterInit(&(Os_CfgPtr->counter_cfg[0])); /* Initializing OS counter */
@@ -556,7 +595,7 @@ static FUNC(void,OS_CODE) Os_InitModule(void)
 }
 
 static FUNC(void,OS_CODE) OS_ISRInit(const Os_CfgType *CfgPtr)
-{  
+{
     if(CfgPtr != NULL_PTR)
     {
         uint8 i=0;
@@ -576,17 +615,45 @@ static FUNC(void,OS_CODE) OS_ISRInit(const Os_CfgType *CfgPtr)
         /* Configure the interrupts */
         for(i=0;i< OS_CFG_MAX_ISR;i++)
         {
-            /* Set all link owner of all interrupts to LINK2 */
-            Os_SetLinkOwner((CfgPtr->isr_cfg[i].int_id),SSU_LINK2);
+            /* Set link owner of interrupt from per-ISR configuration */
+            Os_SetLinkOwner((CfgPtr->isr_cfg[i].int_id), (SSU_LinkType)CfgPtr->isr_cfg[i].link_owner);
 
             /* ISR to be called when an interrupt occurs. */
             HWREG(PIPE_BASE + PIPE_O_INT_VECT_ADDR(CfgPtr->isr_cfg[i].int_id)) = (uint32)(CfgPtr->isr_cfg[i].int_funcptr);
 
-            /* Assign the priority level and enable the interrupt.*/         
+            /* Assign the priority level and enable the interrupt.*/
             Os_SetIntPriority(CfgPtr->isr_cfg[i].int_id,CfgPtr->isr_cfg[i].int_priority);
             Os_EnableInterrupt(CfgPtr->isr_cfg[i].int_id);
         }
     }
+}
+
+/** \brief Default NMI handler. Clears NMI flag and invokes optional user callback. */
+__attribute__((interrupt("RTINT"))) static void Os_DefaultNmiHandler(void)
+{
+    /* Clear NMI flag: write NMI_CLR bit (bit 1) to PIPE_O_NMI_STS */
+    HWREGB(PIPE_BASE + PIPE_O_NMI_STS) = PIPE_NMI_STS_NMI_CLR;
+
+    /* Invoke user callback if configured */
+    if ((Os_NmiCfgPtr != NULL_PTR) && (Os_NmiCfgPtr->nmi_callback != NULL_PTR))
+    {
+        Os_NmiCfgPtr->nmi_callback();
+    }
+}
+
+/** \brief Initializes the NMI handler in the PIPE module. */
+static FUNC(void,OS_CODE) Os_NMIInit(const Os_NmiCfgType* NmiCfgPtr)
+{
+    if(NmiCfgPtr != NULL_PTR)
+    {
+        Os_NmiCfgPtr = NmiCfgPtr;
+    }
+
+    /* Register default NMI handler vector */
+    HWREG(PIPE_BASE + PIPE_O_NMI_VECT) = (uint32)Os_DefaultNmiHandler;
+
+    /* Set NMI link owner to SSU_LINK2 (SROOT_LINK) */
+    HWREGB(PIPE_BASE + PIPE_O_NMI_LINK_OWNER) = (uint8)SSU_LINK2;
 }
 
 static inline void

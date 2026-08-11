@@ -76,7 +76,7 @@
                           <a:da name="REF"
                                 value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Adc/Cdd_AdcAllocatedInstance"/>
                           <a:da name="RANGE" type="XPath">
-                            <a:tst expr="node:paths(//Cdd_AdcAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                            <a:tst expr="node:when(count(//Cdd_AdcAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//Cdd_AdcAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                           </a:da>
                           <a:da name="INVALID" type="XPath">
                                 <a:tst expr="text:uniq((../../..//*[@name='CddAdcHwInstanceRef']),node:value(.))" false="CddAdcHwInstanceRef selection has to be unique across all containers."/>
@@ -1377,7 +1377,7 @@
                           <a:da name="REF"
                                 value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Adc/CddAdcSafetyCheckerInstance"/>
                           <a:da name="RANGE" type="XPath">
-                            <a:tst expr="node:paths(//CddAdcSafetyCheckerInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                            <a:tst expr="node:when(count(//CddAdcSafetyCheckerInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//CddAdcSafetyCheckerInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                           </a:da>
                           <a:da name="INVALID" type="XPath">
                                 <a:tst expr="text:uniq((../../..//*[@name='CddAdcCheckerInstanceRef']),node:value(.))" false="CddAdcCheckerInstanceRef selection has to be unique across all containers."/>
@@ -1561,7 +1561,7 @@
                           <a:da name="REF"
                                 value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Adc/CddAdcCheckerInterruptEvtInstance"/>
                           <a:da name="RANGE" type="XPath">
-                            <a:tst expr="node:paths(//CddAdcCheckerInterruptEvtInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                            <a:tst expr="node:when(count(//CddAdcCheckerInterruptEvtInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//CddAdcCheckerInterruptEvtInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                           </a:da>
                           <a:da name="INVALID" type="XPath">
                                 <a:tst expr="text:uniq((../../..//*[@name='CddAdcCheckerIntEvtInstanceRef']),node:value(.))" false="CddAdcCheckerIntEvtInstanceRef selection has to be unique across all containers."/>

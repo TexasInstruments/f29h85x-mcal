@@ -139,14 +139,12 @@ CONST(Cdd_Sent_MTPConfigType, CDD_SENT_CONFIG_DATA) [!"../../../../@name"!]_[!".
     .CddSentMTPSensorCompare9 = (uint16 )[!"CddSentMTPSensorCompare9"!]U,[!//
 [!IF "CddSentMTPSensorType !='CDD_SENT_CHANNEL_BROADCAST'"!]  
     .CddSentMTPSensorCompare10 = (uint16 )[!"CddSentMTPSensorCompare10"!]U,[!//
-[!ENDIF!][!//  
-[!IF "CddSentMTPSensorType  !='CDD_SENT_CHANNEL_BROADCAST'"!][!//
+[!ENDIF!]
 [!IF "contains(node:value(../../../../../CddSentGeneral/CddSentIntegrationWithAsrComStackEnable), 'true')"!][!//
 [!VAR "PduID"="substring-after(node:value(CddSentMTPSensorPduID), '/CddPduRLowerLayerContribution/')"!][!//
     .CddSentMTPSensorPduID = Cdd_SentConf_CddPduRLowerLayerTxPdu_[!"$PduID"!],[!//
 [!ELSE!][!//
     .CddSentMTPSensorPduID = Cdd_SentConf_CddSentExternalDeviceConfig_[!"@name"!],[!//
-[!ENDIF!]
 [!ENDIF!]
 };
 [!ENDLOOP!][!ENDLOOP!][!ENDLOOP!][!//

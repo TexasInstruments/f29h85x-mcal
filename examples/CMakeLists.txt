@@ -20,15 +20,31 @@ macro(SUBDIRLIST subdirlist curdir)
                 # example) OR the selected BUILD_DEVICE folder exists
                 if(device_folder_count EQUAL 0
                    OR IS_DIRECTORY ${curdir}/${subdir}/${BUILD_DEVICE})
-                    add_subdirectory(${curdir}/${subdir}
-                                     ${CMAKE_BINARY_DIR}/${subdir})
-                    # Only add to dirlist if it's a target and not an INTERFACE
-                    # library
-                    if(TARGET ${subdir})
-                        get_target_property(target_type ${subdir} TYPE)
-                        if(NOT target_type STREQUAL "INTERFACE_LIBRARY")
-                            list(APPEND dirlist ${subdir})
+                    # Pre-check the candidate's own target_requires(...)
+                    # declaration (if any) BEFORE calling add_subdirectory(), so
+                    # that examples with an unmet tool/dependency requirement
+                    # (see build/toolchain/tool-detection.cmake) are never added
+                    # at all -- avoiding a "phantom" empty target/IDE-project
+                    # entry for a build that does nothing.
+                    mcal_check_subdir_requirements(
+                        ${curdir}/${subdir}/CMakeLists.txt _mcal_reqs_ok
+                        _mcal_reqs_missing)
+                    if(_mcal_reqs_ok)
+                        add_subdirectory(${curdir}/${subdir}
+                                         ${CMAKE_BINARY_DIR}/${subdir})
+                        # Only add to dirlist if it's a target and not an
+                        # INTERFACE library
+                        if(TARGET ${subdir})
+                            get_target_property(target_type ${subdir} TYPE)
+                            if(NOT target_type STREQUAL "INTERFACE_LIBRARY")
+                                list(APPEND dirlist ${subdir})
+                            endif()
                         endif()
+                    else()
+                        message(
+                            STATUS
+                                "Skipping ${subdir}: missing required dependency/dependencies: ${_mcal_reqs_missing}"
+                        )
                     endif()
                 else()
                     message(

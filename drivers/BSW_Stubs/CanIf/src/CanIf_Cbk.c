@@ -99,10 +99,13 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
- 
+
 /*********************************************************************************************************************
  * Local Object Definitions
  *********************************************************************************************************************/
+#define CANIF_START_SEC_VAR_NO_INIT_UNSPECIFIED
+#include "CanIf_MemMap.h"
+
 uint8  CanIf_Rx_Data[64U];
 uint8  CanIf_Dlc;
 uint8  CanIf_RxConfirmationCount;
@@ -115,6 +118,9 @@ Can_ControllerStateType CanIf_ControllerMode1;
 uint8 CanIf_Hoh;
 PduIdType CanIf_CanTxPduId;
 
+#define CANIF_STOP_SEC_VAR_NO_INIT_UNSPECIFIED
+#include "CanIf_MemMap.h"
+
 /*********************************************************************************************************************
  *  Local Function Prototypes
  *********************************************************************************************************************/
@@ -126,7 +132,8 @@ PduIdType CanIf_CanTxPduId;
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
-
+#define CANIF_START_SEC_CODE
+#include "CanIf_MemMap.h"
 
 void CanIf_ControllerModeIndication(uint8 ControllerId,Can_ControllerStateType ControllerMode)
 {
@@ -171,9 +178,11 @@ Std_ReturnType CanIf_TriggerTransmit (PduIdType TxPduId, PduInfoType* PduInfoPtr
 
 void CanIf_CurrentIcomConfiguration(uint8 ControllerId,IcomConfigIdType ConfigurationId,IcomSwitch_ErrorType Error)
 {
-	/* Do Nothing */
+ /* Do Nothing */
 }
 
+#define CANIF_STOP_SEC_CODE
+#include "CanIf_MemMap.h"
 
 /*********************************************************************************************************************
  *  Local Functions Definition

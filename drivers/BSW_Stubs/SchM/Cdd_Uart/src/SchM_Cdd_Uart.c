@@ -96,9 +96,16 @@
 /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-    
+
+#define SCHM_START_SEC_VAR_INIT_8
+#include "SchM_MemMap.h"
+
 volatile uint8 Cdd_Uart_Exclusive_Count0 = 0U;
 volatile uint8 Cdd_Uart_Exclusive_Count1 = 0U;
+
+#define SCHM_STOP_SEC_VAR_INIT_8
+#include "SchM_MemMap.h"
+
 /*********************************************************************************************************************
  * Local Object Definitions
  *********************************************************************************************************************/
@@ -115,7 +122,10 @@ volatile uint8 Cdd_Uart_Exclusive_Count1 = 0U;
 /*********************************************************************************************************************
  * External Functions Definition
  *********************************************************************************************************************/
-    
+
+#define SCHM_START_SEC_CODE
+#include "SchM_MemMap.h"
+
 void  SchM_Enter_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_0(void)
 {
     MCAL_LIB_DINT;
@@ -137,6 +147,9 @@ void  SchM_Exit_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_1(void)
     MCAL_LIB_EINT;
     Cdd_Uart_Exclusive_Count1--;
 }
+
+#define SCHM_STOP_SEC_CODE
+#include "SchM_MemMap.h"
 
 /*********************************************************************************************************************
  *  Local Functions Definition

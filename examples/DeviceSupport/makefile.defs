@@ -17,3 +17,9 @@ ifeq ($(CCS_HOST_OS),linux)
 else ifeq ($(CCS_HOST_OS),win32)
 	RENAME_TOOL := ren
 endif
+
+# Common C compiler flags shared across RAM/FLASH build configurations and all
+# supported devices (F29H85x, F29P32x, F29P58x). Device-specific
+# (-DBUILD_DEVICE_<device>) and configuration-specific (-D_FLASH) defines are
+# added on top of this by each project's compilerBuildOptions_c.
+COMMON_C_COMPILE_FLAGS ?= -g -DDEBUG -cl-single-precision-constant -Og -Wall -Werror

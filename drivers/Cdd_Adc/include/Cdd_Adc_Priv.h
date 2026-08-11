@@ -99,10 +99,10 @@ extern "C" {
      ADC_CHECKINTSEL1_RES1OVF10EN | ADC_CHECKINTSEL1_RES1OVF11EN | ADC_CHECKINTSEL1_RES1OVF12EN | \
      ADC_CHECKINTSEL1_RES1OVF13EN | ADC_CHECKINTSEL1_RES1OVF14EN | ADC_CHECKINTSEL1_RES1OVF15EN | \
      ADC_CHECKINTSEL1_RES1OVF16EN)
-#define CDD_ADC_INT_REF_TSSLOPE  (*(sint16 *)((uint64)0x20000FDC))
-#define CDD_ADC_INT_REF_TSOFFSET (*(sint16 *)((uint64)0x20000FE0))
-#define CDD_ADC_EXT_REF_TSSLOPE  (*(sint16 *)((uint64)0x20000FD4))
-#define CDD_ADC_EXT_REF_TSOFFSET (*(sint16 *)((uint64)0x20000FD8))
+#define CDD_ADC_INT_REF_TSSLOPE  (*(sint16 *)((uint32)0x20000FDC))
+#define CDD_ADC_INT_REF_TSOFFSET (*(sint16 *)((uint32)0x20000FE0))
+#define CDD_ADC_EXT_REF_TSSLOPE  (*(sint16 *)((uint32)0x20000FD4))
+#define CDD_ADC_EXT_REF_TSOFFSET (*(sint16 *)((uint32)0x20000FD8))
 #endif /* DOXYGEN_SHOULD_SKIP_THIS */
 
 /*********************************************************************************************************************

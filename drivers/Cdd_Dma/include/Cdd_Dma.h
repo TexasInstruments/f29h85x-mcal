@@ -618,7 +618,7 @@ typedef struct Cdd_Dma_HwInstanceCfgTag
     Cdd_Dma_PriorityType      priorityscheme;
     /** \brief Emulation mode type */
     Cdd_Dma_EmulationModeType emulationmode;
-    //** \brief  Software Priority Configuration for channel 1 to channel 8 */
+    /** \brief  Software Priority Configuration for channel 1 to channel 8 */
     uint32                    swpri1;
     /** \brief  Software Priority Configuration for channel 9 to channel 10 */
     uint32                    swpri2;

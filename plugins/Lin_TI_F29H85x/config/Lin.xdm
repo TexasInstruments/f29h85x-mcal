@@ -258,7 +258,7 @@
 						                 <a:da name="REF"
                                   value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Lin/LinAllocatedInstance"/>
                                 <a:da name="RANGE" type="XPath">
-                                  <a:tst expr="node:paths(//LinAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                                  <a:tst expr="node:when(count(//LinAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]) &gt; 0, node:paths(//LinAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))]), node:paths(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext')))"/>
                               </a:da>
 						                 <a:da name="INVALID" type="XPath">
 						                    <a:tst expr="text:uniq((../../..//*[@name='LinInstance']),node:value(.))" false="LinInstance selection has to be unique across all containers. Each of LINA and LINB can only be used once."/>

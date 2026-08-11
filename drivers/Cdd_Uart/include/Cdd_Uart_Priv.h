@@ -99,6 +99,8 @@ extern "C" {
  */
 /** \brief UART fifo depth */
 #define CDD_UART_FIFO_DEPTH (16U)
+/** \brief Value written to UART ECR register to clear all error status bits */
+#define CDD_UART_ECR_CLEAR_ALL (0xFFU)
 /*********************************************************************************************************************
  * Exported Type Declarations
  *********************************************************************************************************************/

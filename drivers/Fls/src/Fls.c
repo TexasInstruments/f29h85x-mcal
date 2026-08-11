@@ -264,9 +264,13 @@ FUNC(void, FLS_CODE) Fls_Init(P2CONST(Fls_ConfigType, AUTOMATIC, FLS_CONFIG_DATA
          * changed.
          **/
         oReturnCheck = Fls_SSU_claimFlashSemaphore();
-        /* TI_COVERAGE_GAP_START [Branch Coverage] Semaphore claim by other CPU/LINK:
-         * Fls_SSU_claimFlashSemaphore() returns E_NOT_OK only if another CPU or LINK holds the
-         * flash semaphore. This condition cannot occur in a single-CPU validation environment. */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns E_NOT_OK only if
+         * another CPU or LINK holds the flash semaphore. This condition cannot occur in a single-CPU validation
+         * environment.
+         * Effect on this Unit: Condition occurs if another CPU or LINK has claimed the Flash semaphore already.
+         * Results in job failure. */
         if (oReturnCheck == E_OK)
         /* TI_COVERAGE_GAP_STOP */
         {

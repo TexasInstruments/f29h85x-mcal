@@ -738,12 +738,14 @@ Can_Write(Can_HwHandleType Hth, P2CONST(Can_PduType, AUTOMATIC, CAN_APPL_CONST) 
         ((Std_ReturnType)E_OK == Can_DetCheckWrite2(Hth, PduInfo)))
 #endif
     {
-        /* TI_COVERAGE_GAP_START [Branch/MC-DC Coverage] In DET‑enabled builds, input validation for Hth and
-         * mailbox type is already performed by Can_DetCheckWrite2(). If these conditions fail, a DET error
-         * is reported and execution does not enter the subsequent if block. Therefore, the false branches of the
-         * mailbox validity check are structurally unreachable in DET‑ON configurations. These branches are
-         * exercised in DET‑OFF builds, so there is no functional or runtime impact.
-         */
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/MC-DC
+         * Rationale: In DET-enabled builds, input validation for Hth and mailbox type is already performed by
+         * Can_DetCheckWrite2(). If these conditions fail, a DET error is reported and execution does not enter
+         * the subsequent if block. Therefore, the false branches of the mailbox validity check are structurally
+         * unreachable in DET-ON configurations.
+         * Effect on this Unit: These branches are exercised in DET-OFF builds, so there is no functional or
+         * runtime impact. */
         if ((Hth < (Can_HwHandleType)Can_DriverObj.maxMbCnt) &&
             (CAN_TRANSMIT == Can_DriverObj.canMailbox[Hth].mailBoxConfig.CanObjectType))
         {

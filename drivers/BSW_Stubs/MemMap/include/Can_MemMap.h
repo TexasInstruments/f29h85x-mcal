@@ -103,8 +103,7 @@
 /*********************************************************************************************************************
  *  Exported Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
-
-     
+    
 #if defined CAN_START_SEC_CODE
 #ifdef MEMMAP_SECTION_OPEN
     #error "Using CAN_START_SEC_CODE is not possible as a memory section \

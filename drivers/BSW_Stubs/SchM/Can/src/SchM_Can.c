@@ -96,9 +96,16 @@
 /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-    
+
+#define SCHM_START_SEC_VAR_INIT_8
+#include "SchM_MemMap.h"
+
 volatile uint8 Can_Exclusive_Count0 = 0U;
 volatile uint8 Can_Exclusive_Count1 = 0U;
+
+#define SCHM_STOP_SEC_VAR_INIT_8
+#include "SchM_MemMap.h"
+
 /*********************************************************************************************************************
  * Local Object Definitions
  *********************************************************************************************************************/
@@ -115,6 +122,9 @@ volatile uint8 Can_Exclusive_Count1 = 0U;
 /*********************************************************************************************************************
  * External Functions Definition
  *********************************************************************************************************************/
+
+#define SCHM_START_SEC_CODE
+#include "SchM_MemMap.h"
 
 void  SchM_Enter_Can_CAN_EXCLUSIVE_AREA_0(void)
 {
@@ -137,6 +147,9 @@ void  SchM_Exit_Can_CAN_EXCLUSIVE_AREA_1(void)
     MCAL_LIB_EINT;
     Can_Exclusive_Count1--;
 }
+
+#define SCHM_STOP_SEC_CODE
+#include "SchM_MemMap.h"
 
 /*********************************************************************************************************************
  *  Local Functions Definition

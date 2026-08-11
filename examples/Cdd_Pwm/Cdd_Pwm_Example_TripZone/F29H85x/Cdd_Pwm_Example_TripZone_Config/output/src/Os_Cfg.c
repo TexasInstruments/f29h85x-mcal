@@ -103,13 +103,19 @@
  /*********************************************************************************************************************
  * Exported Object Definitions
  *********************************************************************************************************************/
-#define OS_START_SEC_CONFIG_DATA
+#define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 
 MCAL_LIB_INT_ISR(Os_Isr39)
 {
     Os_IsrCat2((Os_IntIdType)39);
 }
+
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CONFIG_DATA
+#include "Os_MemMap.h"
 
 /* Os configuration structure */
 CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
@@ -124,6 +130,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Pwm_Epwm1_TzIntIsr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Pwm_Epwm1_TzIntIsr,
+            .link_owner = (uint8)2U,
         },
 
         [1] =
@@ -133,6 +140,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_2,
             .int_funcptr = (Os_IsrFuncPtrType)Os_Isr39,
             .isr_funcptr = (Os_IsrFuncPtrType)ISR_Cdd_Pwm_Epwm2_TzIntIsr,
+            .link_owner = (uint8)2U,
         },
 
         [2] =
@@ -142,6 +150,7 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .int_category = (Os_IntCategoryType)CATEGORY_1,
             .int_funcptr = (Os_IsrFuncPtrType)Cdd_Pwm_Epwm3_TzIntIsr,
             .isr_funcptr = (Os_IsrFuncPtrType)Cdd_Pwm_Epwm3_TzIntIsr,
+            .link_owner = (uint8)2U,
         }
     },
 
@@ -154,10 +163,16 @@ CONST(struct Os_ConfigType_s, OS_CONFIG_DATA) Os_Config =
             .counter_id = (Os_CounterIdType)0U,
             .counter_type = (Os_CounterType)OS_HARDWARE_COUNTER,
         }
-    },    
+    },
 
     .threshold = (Os_ThresholdType)20U,
-};   
+    .nmi_cfg = &Os_NmiConfig,
+};
+
+const Os_NmiCfgType Os_NmiConfig =
+{
+    .nmi_callback = (Os_NmiCallbackType)NULL_PTR
+};
 
 #define OS_STOP_SEC_CONFIG_DATA
 #include "Os_MemMap.h"

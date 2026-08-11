@@ -171,19 +171,6 @@ __attribute__((retain, section("cert"))) const uint8 certificate[4096U] = {0U};
 #endif
 #endif
 
-#if !defined(__CPU2__) && !defined(__CPU3__)
-#ifdef MULTICORE_ENABLE_CPU3
-#ifndef CPU3_APPSIZE
-#ifdef _FLASH
-#define CPU3_APPSIZE 0x100000
-#else
-#define CPU3_APPSIZE 0x8000
-#endif /* _FLASH */
-#endif /* CPU3_APPSIZE */
-__attribute__((retain, section("cpu3app"))) const uint8 cpu3App[CPU3_APPSIZE] = {0U};
-#endif /* MULTICORE_ENABLE_CPU3 */
-#endif /* !defined(__CPU2__) && !defined(__CPU3__) */
-
 /*********************************************************************************************************************
  * Local Object Definitions
  *********************************************************************************************************************/
@@ -298,6 +285,9 @@ static inline void Flash_WriteTrims(uint32 reg_offset, uint32 mask, uint32 shift
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
+#define DEVICESUPPORT_START_SEC_CODE
+#include "DeviceSupport_MemMap.h"
+
 void DeviceSupport_Init()
 {
     /*Emulate selected device*/
@@ -328,6 +318,9 @@ void DeviceSupport_Init()
         ;
 #endif
 }
+
+#define DEVICESUPPORT_STOP_SEC_CODE
+#include "DeviceSupport_MemMap.h"
 
 /*********************************************************************************************************************
  *  Local Functions Definition
@@ -397,6 +390,9 @@ __attribute__((section(".TI.ramfunc.link2"))) static void Flash_InitModule(uint1
 
 #ifdef MULTICORE_ENABLE_CPU3
 
+#define DEVICESUPPORT_START_SEC_CODE
+#include "DeviceSupport_MemMap.h"
+
 void DeviceSupport_ConfigBootAddress(DEVICESUPPORT_SSU_CPUID cpu, uint32 addr, DEVICESUPPORT_SSU_Link link)
 {
     if (cpu == SSU_CPU2)
@@ -435,12 +431,18 @@ void DeviceSupport_ControlCPUReset(DEVICESUPPORT_SSU_CPUID cpu, DEVICESUPPORT_SS
     }
 }
 
+#define DEVICESUPPORT_STOP_SEC_CODE
+#include "DeviceSupport_MemMap.h"
+
 static inline boolean DeviceSupport_IsCPU3Reset()
 {
     return ((HWREGH(DEVCFG_BASE + SYSCTL_O_RSTSTAT) & SYSCTL_RSTSTAT_CPU3) == 0U);
 }
 
 #endif
+
+#define DEVICESUPPORT_START_SEC_CODE
+#include "DeviceSupport_MemMap.h"
 
 void DeviceSupport_EmulateDevice(Device_PartNumber partNumber)
 {
@@ -638,6 +640,9 @@ void DeviceSupport_EmulateDevice(Device_PartNumber partNumber)
             break;
     }
 }
+
+#define DEVICESUPPORT_STOP_SEC_CODE
+#include "DeviceSupport_MemMap.h"
 
 /*********************************************************************************************************************
  *  End of File: DeviceSupport.c
