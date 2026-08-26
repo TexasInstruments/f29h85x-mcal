@@ -192,7 +192,7 @@ int main(void)
 #endif
 
     /*calculate the timer tick*/
-    McalLib_GetTimerTickFromUs(uarttimeout, &timerTickCount);
+    timerTickCount = McalLib_GetTimerTickFromUs(uarttimeout).tickCounter;
 
     for (cycle = 0U; cycle < CDD_UART_EXAMPLE_WRITE_POLLING_NUM_TEST_CYCLE; cycle++)
     {

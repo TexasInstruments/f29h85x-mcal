@@ -130,6 +130,17 @@ extern "C" {
  * It is defined as a 64-bit unsigned integer as IPC counter is 64 bit.
  */
 typedef uint64 McalLib_TickType;
+
+/** \brief Return type for McalLib_GetTimerTickFromUs().
+ *
+ * This structure combines the Std_ReturnType status of the tick calculation with the resulting
+ * tickCounter value, allowing McalLib_GetTimerTickFromUs() to return both by value.
+ */
+typedef struct
+{
+    Std_ReturnType   status;      /* Result of the tick calculation: E_OK or E_NOT_OK */
+    McalLib_TickType tickCounter; /* Number of timer ticks computed from timeOutInUs */
+} McalLib_TickResultType;
 /*********************************************************************************************************************
  * Exported Object Declarations
  *********************************************************************************************************************/
@@ -205,16 +216,13 @@ extern FUNC(void, MCAL_LIB_CODE)
  * with respect to the timeout required.
  *
  * \param[in] timeOutInUs Number of microseconds of timeout
- * \param[out] tickCounter pointer in which the number of timer ticks is updated
  * \pre None
  * \post None
- * \return Std_ReturnType
- * \retval E_OK : Tickvalue calculation successful
- * \retval E_NOT_OK : Tickvalue calculation failed
+ * \return McalLib_TickResultType
+ * \retval status : E_OK if the tick value calculation was successful, E_NOT_OK if it failed
+ * \retval tickCounter : Number of timer ticks computed from timeOutInUs (valid only when status is E_OK)
  ******************************************************************************/
-extern FUNC(Std_ReturnType, MCAL_LIB_CODE)
-    McalLib_GetTimerTickFromUs(McalLib_TickType timeOutInUs,
-                               P2VAR(McalLib_TickType, AUTOMATIC, MCAL_LIB_DATA) tickCounter);
+extern FUNC(McalLib_TickResultType, MCAL_LIB_CODE) McalLib_GetTimerTickFromUs(McalLib_TickType timeOutInUs);
 
 /*********************************************************************************************************************
  *  Exported Inline Function Definitions and Function-Like Macros

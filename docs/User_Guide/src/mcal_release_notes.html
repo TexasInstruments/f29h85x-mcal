@@ -241,7 +241,7 @@
 <td><p>FLS</p></td>
 </tr>
 <tr class="row-even"><td><p>Complex Device Drivers</p></td>
-<td><p>ADC, XBAR, SENT, IPC, UART, PWM, ECAP, I2C, DMA</p></td>
+<td><p>ADC, XBAR, SENT, IPC, UART, PWM, ECAP, I2C, DMA, CMPSS</p></td>
 </tr>
 </tbody>
 </table>
@@ -311,16 +311,50 @@ Example:
 <ul class="simple">
 <li><p>MCAL / CDD:</p>
 <ul>
+<li><p>New modules added:</p>
+<ol class="arabic simple">
+<li><p><strong>CDD CMPSS:</strong></p>
+<ul>
+<li><p>Added Baseline Quality (BQ) CMPSS driver with up to twelve independent instances, each providing High and Low comparators backed by independent 12-bit reference DACs.</p></li>
+<li><p>Added programmable hysteresis and dual digital majority-vote filters per instance for trip-signal conditioning.</p></li>
+<li><p>Added High/Low ramp generators with EPWM-synchronized reload and configurable cross-triggering to maintain a fixed phase relationship between the two ramps.</p></li>
+<li><p>Added Diode Emulation (DE) mode and EPWM-synchronized blanking window support for synchronous-rectifier power stage applications.</p></li>
+<li><p>Added a permanent configuration lock (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ApplyLock()</span></code>) to freeze comparator, hysteresis, DAC/ramp, and filter/trip register groups against further runtime changes.</p></li>
+</ul>
+</li>
+</ol>
+</li>
 <li><p>Existing modules with enhancements:</p>
 <ol class="arabic simple">
+<li><p><strong>CDD DMA:</strong></p>
+<ul>
+<li><p>Segregated privileged (link2-only) DMA APIs from common DMA APIs by introducing a dedicated <code class="docutils literal notranslate"><span class="pre">CDD_DMA_PRIVILEGED_CODE</span></code> memory section. Privileged-only APIs — <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_Init()</span></code>, <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_DeInit()</span></code>, <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_SetChannelPriority()</span></code>, <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_SetDmaCfgCommit()</span></code>, <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_SetMpuCfgCommit()</span></code>, <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_SetMpuRegionCommit()</span></code>, and related low-level register-access helpers — are now placed in this new section, separate from the common <code class="docutils literal notranslate"><span class="pre">CDD_DMA_CODE</span></code> section, enabling correct link/privilege placement when the System Security Unit (SSU) is enabled.</p></li>
+</ul>
+</li>
 <li><p><strong>Os (BSW Stub):</strong></p>
 <ul>
 <li><p>Added support for configuring the link owner for each ISR via the new <code class="docutils literal notranslate"><span class="pre">OsIsrLinkOwner</span></code> parameter, allowing individual interrupts to be assigned to any of the available link owners instead of a fixed link owner.</p></li>
 <li><p>Added an optional NMI (Non-Maskable Interrupt) callback (<code class="docutils literal notranslate"><span class="pre">OsNmiCallbackFunction</span></code>) that applications can configure to be notified after the default NMI handler clears the NMI flag.</p></li>
 </ul>
 </li>
+<li><p><strong>BSW Stubs (CanIf, Dem, Det, EcuM, LinIf, Os, PduR, SchM):</strong></p>
+<ul>
+<li><p>Added complete MemMap section markers (<code class="docutils literal notranslate"><span class="pre">START_SEC</span></code>/<code class="docutils literal notranslate"><span class="pre">STOP_SEC</span></code> code and data sections) to all BSW stub sources, including a new <code class="docutils literal notranslate"><span class="pre">CanIf_MemMap.h</span></code> and expanded <code class="docutils literal notranslate"><span class="pre">Can_MemMap.h</span></code>, <code class="docutils literal notranslate"><span class="pre">Dem_MemMap.h</span></code>, <code class="docutils literal notranslate"><span class="pre">Det_MemMap.h</span></code>, <code class="docutils literal notranslate"><span class="pre">EcuM_MemMap.h</span></code>, <code class="docutils literal notranslate"><span class="pre">LinIf_MemMap.h</span></code>, <code class="docutils literal notranslate"><span class="pre">Os_MemMap.h</span></code>, <code class="docutils literal notranslate"><span class="pre">PduR_MemMap.h</span></code>, and <code class="docutils literal notranslate"><span class="pre">SchM_MemMap.h</span></code>, so that stub code and data are correctly placed into their intended memory sections.</p></li>
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">EcuM.c</span></code> used <code class="docutils literal notranslate"><span class="pre">ECUM_STOP_SEC_CODE</span></code> instead of <code class="docutils literal notranslate"><span class="pre">ECUM_START_SEC_CODE</span></code> to open its code section MemMap block.</p></li>
+</ul>
+</li>
+<li><p><strong>Mcal_Lib:</strong></p>
+<ul>
+<li><p>Changed <code class="docutils literal notranslate"><span class="pre">McalLib_GetTimerTickFromUs()</span></code> to return a new <code class="docutils literal notranslate"><span class="pre">McalLib_TickResultType</span></code> structure (containing the status and computed tick count) by value, instead of writing the tick count through an output pointer parameter. This removes the need for callers to perform a <code class="docutils literal notranslate"><span class="pre">NULL_PTR</span></code> check. <strong>Note:</strong> This is a breaking API change; existing callers must be updated to use the new by-value return type.</p></li>
+</ul>
+</li>
 </ol>
 </li>
+</ul>
+</li>
+<li><p>Examples:</p>
+<ul>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">DeviceSupport_ClearEsmEaFlags()</span></code> to the DeviceSupport reference code. This API captures the CPU1 Error Status Manager (ESM) status for all groups and the Error Aggregator (EA) status for CPU1/CPU2/CPU3, RTDMA1/RTDMA2, SSU, and EtherCAT sources when an NMI occurs, then clears the corresponding status flags, giving applications visibility into the diagnostic status that triggered the NMI.</p></li>
 </ul>
 </li>
 <li><p>Build System:</p>
@@ -329,6 +363,9 @@ Example:
 <li><p>Introduced a new <code class="docutils literal notranslate"><span class="pre">target_requires(...)</span></code> declaration that examples and tests can use to specify which of these tools/dependencies they need. Examples or tests with an unmet dependency are now automatically skipped during configuration (with a clear status message).</p></li>
 <li><p>Refactored the post-build signing flow into a single, centralized <code class="docutils literal notranslate"><span class="pre">postBuild.py</span></code> script that supports both single-core and multi-core (CPU2/CPU3) images, with automatic detection of the certificate and CPU2/CPU3 application sections. The previous <code class="docutils literal notranslate"><span class="pre">CPU3MERGE()</span></code> and <code class="docutils literal notranslate"><span class="pre">SIGNING()</span></code> CMake macros have been replaced with <code class="docutils literal notranslate"><span class="pre">PREBUILD()</span></code> and <code class="docutils literal notranslate"><span class="pre">POSTBUILD()</span></code>: <code class="docutils literal notranslate"><span class="pre">PREBUILD()</span></code> generates the CPU2/CPU3 application-size source files needed before the build, and <code class="docutils literal notranslate"><span class="pre">POSTBUILD()</span></code> signs the <code class="docutils literal notranslate"><span class="pre">.out</span></code> file and, if requested, merges the CPU2/CPU3 application binaries into it. CCS <code class="docutils literal notranslate"><span class="pre">.projectspec</span></code> post-build steps for examples and tests were updated to invoke the new <code class="docutils literal notranslate"><span class="pre">postBuild.py</span></code> script as well.</p></li>
 <li><p>Added a new <code class="docutils literal notranslate"><span class="pre">DUMMY_CERT</span></code> CMake build option (enabled by default) that embeds a pre-built dummy certificate instead of performing full signing.</p></li>
+<li><p>Added a new <code class="docutils literal notranslate"><span class="pre">GENERATE_SYSCFG(...)</span></code> CMake macro that generates code from a TI SysConfig (<code class="docutils literal notranslate"><span class="pre">.syscfg</span></code>) file as a pre-build step, supporting both plain and Resource-Allocation (RA) based SysConfig generation modes. Generation is automatically skipped (with a clear status message) if SysConfig and the F29H85x SDK are not detected.</p></li>
+<li><p>Added support for the CMake “RAW” <code class="docutils literal notranslate"><span class="pre">LINK_LIBRARY</span></code> feature in the c29clang toolchain file, allowing SysConfig-generated linker command files to be linked in without CMake’s default library-flag decoration.</p></li>
+<li><p>Overrode the compiled object file extension to <code class="docutils literal notranslate"><span class="pre">.o</span></code> for the c29clang toolchain (new <code class="docutils literal notranslate"><span class="pre">build/toolchain/ti-cgt-c29-object-extension.cmake</span></code>) so generated object file names match the naming convention expected by SysConfig-generated linker command files.</p></li>
 </ul>
 </li>
 <li><p>Silicon Errata Impact Analysis:</p>
@@ -361,7 +398,7 @@ Format: XX.YY.ZZ where:
 </thead>
 <tbody>
 <tr class="row-even"><td><p>MCU</p></td>
-<td><p>02.03.00</p></td>
+<td><p>02.03.01</p></td>
 </tr>
 <tr class="row-odd"><td><p>PORT</p></td>
 <td><p>04.01.00</p></td>
@@ -373,48 +410,51 @@ Format: XX.YY.ZZ where:
 <td><p>02.00.03</p></td>
 </tr>
 <tr class="row-even"><td><p>CAN</p></td>
-<td><p>04.01.00</p></td>
+<td><p>04.01.01</p></td>
 </tr>
 <tr class="row-odd"><td><p>WDG</p></td>
 <td><p>02.00.02</p></td>
 </tr>
 <tr class="row-even"><td><p>LIN</p></td>
-<td><p>03.01.02</p></td>
+<td><p>03.01.03</p></td>
 </tr>
 <tr class="row-odd"><td><p>SPI</p></td>
-<td><p>03.01.02</p></td>
+<td><p>03.01.03</p></td>
 </tr>
 <tr class="row-even"><td><p>FLS</p></td>
-<td><p>03.03.00</p></td>
+<td><p>03.03.01</p></td>
 </tr>
 <tr class="row-odd"><td><p>CDD ADC</p></td>
-<td><p>05.00.00</p></td>
+<td><p>05.00.01</p></td>
 </tr>
 <tr class="row-even"><td><p>CDD XBAR</p></td>
 <td><p>03.02.00</p></td>
 </tr>
 <tr class="row-odd"><td><p>CDD SENT</p></td>
-<td><p>03.02.00</p></td>
+<td><p>03.03.00</p></td>
 </tr>
 <tr class="row-even"><td><p>CDD PWM</p></td>
-<td><p>03.01.02</p></td>
+<td><p>03.01.03</p></td>
 </tr>
 <tr class="row-odd"><td><p>CDD ECAP</p></td>
-<td><p>03.02.00</p></td>
+<td><p>03.02.01</p></td>
 </tr>
 <tr class="row-even"><td><p>CDD IPC</p></td>
 <td><p>02.02.00</p></td>
 </tr>
 <tr class="row-odd"><td><p>CDD UART</p></td>
-<td><p>03.01.00</p></td>
+<td><p>03.02.00</p></td>
 </tr>
 <tr class="row-even"><td><p>CDD I2C</p></td>
-<td><p>01.04.00</p></td>
+<td><p>01.04.01</p></td>
 </tr>
 <tr class="row-odd"><td><p>CDD DMA</p></td>
-<td><p>01.01.00</p></td>
+<td><p>01.02.00</p></td>
 </tr>
-<tr class="row-even"><td><p>Resource Allocator</p></td>
+<tr class="row-even"><td><p>CDD CMPSS</p></td>
+<td><p>01.00.00</p></td>
+</tr>
+<tr class="row-odd"><td><p>Resource Allocator</p></td>
 <td><p>01.02.00</p></td>
 </tr>
 </tbody>
@@ -510,6 +550,24 @@ Example:
 <td><p>Erase or Write job fails if Flash semaphore acquisition fails</p></td>
 <td><p>Run Fls with the semaphore already owned by CPU3 or another LINK on CPU1</p></td>
 <td><p>Fixed the Fls driver so that a failure to acquire the flash semaphore no longer results in the Erase/Write job being reported as failed; the driver now retries semaphore acquisition and only fails the job for genuine flash hardware errors.</p></td>
+</tr>
+<tr class="row-even"><td><p>MCAL-40841</p></td>
+<td><p>Resource Allocator</p></td>
+<td><p>S3-Minor</p></td>
+<td><p>Resource Allocator: Modules could reference CPU3 instances when no instance was allocated on CPU1</p></td>
+<td><p>C29xMCAL_26.00.01</p></td>
+<td><p>When a module had no instance allocated on CPU1 but did have an instance allocated on CPU3, the CPU3 instance was incorrectly selectable when configuring that module on CPU1, allowing an invalid cross-core instance reference.</p></td>
+<td><p>1. In the Resource Allocator, allocate an instance of a module (e.g. MCAN) to CPU3 only, with no instance of that module allocated to CPU1. 2. Open the configuration for that module on CPU1. 3. Observe that the CPU3 instance is selectable as a reference within the module’s configuration.</p></td>
+<td><p>Fixed the Resource Allocator XPath used for module instance reference parameters so that when no matching instance is allocated in the current CPU context, the picker no longer falls back to showing instances allocated to other CPU contexts.</p></td>
+</tr>
+<tr class="row-odd"><td><p>MCAL-41325</p></td>
+<td><p>Mcu</p></td>
+<td><p>S3-Minor</p></td>
+<td><p>Mcu: McuClockSettingId is neither auto-calculated nor has duplicate check implemented in plugin</p></td>
+<td><p>C29xMCAL_26.00.01</p></td>
+<td><p>This could lead to incorrect index mapping in the generated code, potentially causing the wrong MCU clock setting to be referenced at runtime</p></td>
+<td><p>1. In Mcu add a new McuClockSettingConfig; keep the value same as any other McuClockSettingConfig or give a random value 2. Check the generated code and observe that the generated value for the symbolic name matches the index and not the value in the field</p></td>
+<td><p>Fixed the McuClockSettingId validation in xdm by adding checks to detect duplicate or non-sequential Id’s and report an appropriate error during configuartion. This ensures that each McuClockSettingId is unique.</p></td>
 </tr>
 </tbody>
 </table>

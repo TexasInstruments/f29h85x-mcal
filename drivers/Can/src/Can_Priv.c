@@ -1257,7 +1257,8 @@ FUNC(void, CAN_CODE) Can_EccLoadRegister(uint32 baseAddr, uint32 regOffset)
         elapsedCount += (uint32)15U;
         /* TI_COVERAGE_GAP_START
          * Gap Type: Statement/Region/Branch
-         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Rationale: The Hardware IP error for timeout cannot be simulated in test environment.Hence
+         * This path cannot be covered
          * Effect on this Unit: The timeout path is defensive code and does not affect normal operation. */
         if (CAN_CFG_TIMEOUT_DURATION_CYCLES <= elapsedCount)
         {
@@ -1560,7 +1561,8 @@ Can_HwUnitSleepPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) contr
 
         /* TI_COVERAGE_GAP_START
          * Gap Type: Statement/Region/Branch
-         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Rationale: The Hardware IP error for timeout cannot be simulated in test environment.Hence
+         * This path cannot be covered
          * Effect on this Unit: The timeout path is defensive code and does not affect normal
          * operation. */
         if (CAN_CFG_TIMEOUT_DURATION <= elapsedCount)
@@ -1596,7 +1598,8 @@ Can_HwUnitSleepPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) contr
     }
     /* TI_COVERAGE_GAP_START
      * Gap Type: Statement/Region/Branch
-     * Rationale: This cannot be covered can't simulate Hardware IP Errors
+     * Rationale: The Hardware IP error for cannot be simulated in test environment.Hence
+     * this path cannot be covered
      * Effect on this Unit: The path is a protective measure and does not alter functional flow
      * unless a real fault is present. */
     else
@@ -1635,7 +1638,8 @@ Can_HwUnitWakeupPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) cont
         (void)McalLib_GetElapsedValue(&startCount, &elapsedCount);
         /* TI_COVERAGE_GAP_START
          * Gap Type: Statement/Region/Branch
-         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Rationale: The Hardware IP error for timeout cannot be simulated in test environment.Hence
+         * This path cannot be covered
          * Effect on this Unit: The timeout path is defensive code and does not affect normal
          * operation. */
         if (CAN_CFG_TIMEOUT_DURATION <= elapsedCount)
@@ -1670,7 +1674,8 @@ Can_HwUnitWakeupPriv(P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) cont
     }
     /* TI_COVERAGE_GAP_START
      * Gap Type: Statement/Region/Branch
-     * Rationale: This cannot be covered can't simulate Hardware IP Errors
+     * Rationale: The Hardware IP error cannot be simulated in test environment.Hence
+     * This path cannot be covered
      * Effect on this Unit: The path is a protective measure and does not alter functional flow
      * unless a real fault is present. */
     else
@@ -2433,10 +2438,13 @@ Can_ReadMsgRamPriv(uint32 baseAddr, Can_MemType memType, uint8 bufNum,
     {
         /* TI_COVERAGE_GAP_START
          * Gap Type: Branch
-         * Rationale: False branch unreachable: loopCnt is always in {0,4,...,60} inside the loop
-         * body (max dataSize=64), so loopCnt+3 <= 63 < 64 always
-         * Effect on this Unit: The condition is a defensive boundary check to prevent overrun.
-         * Under all valid configurations, it always evaluates to true, and the false branch does
+         * Rationale: False branch unreachable: The value of loopCnt increments by 4 from 0 to 60 till the last
+         * iteration. The max possible value of elem->dataLength is 64.In the last iteration when dataLength = 64, the
+         * loopCnt increments from 60 to 64 and the while loop breaks for the condition (0U !=
+         * (((uint32)Can_DataSize[elem->dataLength]) - loopCnt) For (max dataLength=64), so the loopCnt+3 => 60 +3 => 63
+         * < 64.Hence the false condition never occurs
+         * Effect on this Unit: The condition is a defensive boundary check
+         * to prevent overrun. Under all valid configurations, it always evaluates to true, and the false branch does
          * not represent a real execution path. Payload extraction behavior is fully validated
          * through the main loop logic. */
         if ((loopCnt + (uint8)3U) < (uint8)64U)
@@ -2658,7 +2666,9 @@ static FUNC(void, CAN_CODE) Can_Loopcountincreaseby4Prv(P2VAR(uint8, AUTOMATIC, 
 {
     /* TI_COVERAGE_GAP_START
      * Gap Type: Branch
-     * Rationale: This cannot be covered. Added to resolve MISRA
+     * Rationale: The maximun datalength supported is 64 bytes.The function Can_Loopcountincreaseby4Prv is always called
+     * inside a while loop which checks for the condition "while(Can_DataSize[elem->dataLength] > loopCnt)".loopCnt will
+     * never have value more that 64 which less than MAX_UINT8(255U).The condition is a defensive boundary check.
      * Effect on this Unit: The condition does not influence control flow: it always allows the
      * increment. It exists only to meet MISRA's requirement for checking arithmetic operations for
      * potential wraparound. The logic inside the branch (incrementing loopCnt) is fully validated
@@ -2689,7 +2699,9 @@ static FUNC(uint32, CAN_CODE)
         }
         /* TI_COVERAGE_GAP_START
          * Gap Type: Branch
-         * Rationale: This cannot be covered. Added to resolve MISRA
+         * Rationale: The function Can_CopyodddataPrv is called from another function under condition
+         * loopCnt < pdu_Info->length. The max possible value of pdu_Info->length = 64.Hence the false condition
+         * will never occur.The condition is a defensive boundary check.
          * Effect on this Unit: The condition does not influence control flow: it always allows the
          * increment. It exists only to meet MISRA's requirement for checking arithmetic operations for
          * potential wraparound. The logic inside the branch (incrementing loopCnt) is fully validated
@@ -3217,7 +3229,8 @@ static FUNC(void, CAN_CODE) Can_WaitForMemoryInitPriv(uint32 baseAddr)
         elapsedCount += (uint32)15U;
         /* TI_COVERAGE_GAP_START
          * Gap Type: Statement/Region/Branch
-         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Rationale: The Hardware IP error for timeout cannot be simulated in test environment.Hence
+         * This path cannot be covered
          * Effect on this Unit: The timeout path is defensive code and does not affect normal
          * operation. */
         if (CAN_CFG_TIMEOUT_DURATION_CYCLES <= elapsedCount)
@@ -3268,7 +3281,8 @@ static FUNC(void, CAN_CODE) Can_SetOpModePriv(uint32 baseAddr, Can_ControllerOpe
     {
         /* TI_COVERAGE_GAP_START
          * Gap Type: Statement/Region/Branch
-         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Rationale: The Hardware IP error for timeout cannot be simulated in test environment.Hence
+         * This path cannot be covered
          * Effect on this Unit: The timeout path is defensive code and does not affect normal
          * operation. */
         McalLib_GetElapsedValue(&startCount, &elapsedCount);
@@ -3936,7 +3950,8 @@ static FUNC(void, CAN_CODE) Can_WaitForTxBufCancelReqPriv(uint32 bitPos, uint32 
         (void)McalLib_GetElapsedValue(&startCount, &elapsedCnt);
         /* TI_COVERAGE_GAP_START
          * Gap Type: Statement/Region/Branch
-         * Rationale: This cannot be covered can't simulate Hardware IP Errors
+         * Rationale: The Hardware IP error for timeout cannot be simulated in test environment.Hence
+         * This path cannot be covered.
          * Effect on this Unit: The timeout path is defensive code and does not affect normal
          * operation. */
         if (CAN_CFG_TIMEOUT_DURATION <= elapsedCnt)

@@ -1,0 +1,3491 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.12. CDD CMPSS Module &mdash; Documentation for F29H85x</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/theme_overrides.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/sphinx-design.min.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=4a3566fb"></script>
+        <script src="../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="../_static/js/theme.js"></script>
+
+    <script src="https://www.ti.com/assets/js/headerfooter/analytics.js" type="text/javascript" charset="utf-8"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="5.13. CDD DMA Module" href="Module_User_Guide_Cdd_Dma.html" />
+    <link rel="prev" title="5.11. CDD ADC Module" href="Module_User_Guide_Cdd_Adc.html" /> 
+</head>
+
+<body class="wy-body-for-nav"><!---- extra body elements for TI beyond RTD Sphinx Theme --->
+<div class="DocSite-globalNav tiNav">
+    <ul>
+    </ul>
+</div>
+
+<a class="DocSite-nav" href="https://www.ti.com" style="padding-bottom: 85px;">
+  <img class="DocSiteNav-logo"
+    src="../_static/img/ti_logo.png"
+    alt="TI Logo">
+  <div class="DocSiteNav-title"></div>
+</a>
+  
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
+          </a>
+              <div class="version">
+                26.01.00
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="ModuleUserGuide_list.html">5. Module User Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_ResourceAllocator.html">5.1. Resource Allocator Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Can.html">5.2. CAN Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Dio.html">5.3. DIO Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Fls.html">5.4. FLS Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Gpt.html">5.5. GPT Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Lin.html">5.6. LIN Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Mcu.html">5.7. MCU Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Port.html">5.8. PORT Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Spi.html">5.9. SPI Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Wdg.html">5.10. WDG Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Adc.html">5.11. CDD ADC Module</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">5.12. CDD CMPSS Module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#acronyms-and-definitions">5.12.1. Acronyms and Definitions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#introduction">5.12.2. Introduction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#functional-overview">5.12.3. Functional Overview</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#initialization">5.12.3.1. Initialization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#states">5.12.3.2. States</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#assumptions">5.12.3.3. Assumptions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#limitations">5.12.3.4. Limitations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#design-overview">5.12.3.5. Design Overview</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#hardware-features">5.12.4. Hardware Features</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-features-supported">5.12.4.1. Hardware Features Supported</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#not-supported-features">5.12.4.2. Not supported Features</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#non-compliance">5.12.4.3. Non compliance</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#source-files">5.12.5. Source files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-requirements">5.12.6. Module requirements</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#memory-mapping">5.12.6.1. Memory Mapping</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scheduling">5.12.6.2. Scheduling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#error-handling">5.12.6.3. Error handling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#error-codes">5.12.6.4. Error codes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#used-resources">5.12.7. Used resources</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#interrupt-handling">5.12.7.1. Interrupt Handling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#instance-support">5.12.7.2. Instance support</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-software-mapping">5.12.7.3. Hardware-Software Mapping</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#integration-description">5.12.8. Integration description</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.12.8.1. Dependent modules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#resource-allocator">5.12.8.2. Resource Allocator</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#safety-mechanism">5.12.9. Safety Mechanism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration">5.12.10. Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-parameters">5.12.10.1. Configuration Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#steps-to-configure-cdd-cmpss-module">5.12.10.2. Steps To Configure Cdd CMPSS Module</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#examples">5.12.11. Examples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-cmpss-example-calibration">5.12.11.1. Cdd_Cmpss_Example_Calibration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-cmpss-example-epwmtripde">5.12.11.2. Cdd_Cmpss_Example_EpwmTripDE</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-cmpss-example-rampgenerator">5.12.11.3. Cdd_Cmpss_Example_RampGenerator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-cmpss-example-runtimeconfig">5.12.11.4. Cdd_Cmpss_Example_RuntimeConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#setup-required-to-run-examples">5.12.11.5. Setup Required to Run Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-to-run-examples">5.12.11.6. How to Run Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#file-structure">5.12.11.7. File Structure</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Dma.html">5.13. CDD DMA Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Ecap.html">5.14. CDD ECAP Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_I2c.html">5.15. CDD I2C Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Ipc.html">5.16. CDD IPC Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Pwm.html">5.17. CDD PWM Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Sent.html">5.18. CDD SENT Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Xbar.html">5.19. CDD XBAR Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Uart.html">5.20. CDD UART Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Rtdma.html">5.21. RTDMA Module</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="MigrationGuide_list.html">6. Migration Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_guide.html">7. API guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Key_Performance_and_Memory_Consumption_Data.html">8. Key Performance and Memory Consumption Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="AUTOSAR_Integration.html">9. AUTOSAR Integration Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">F29H85x MCAL User Guide</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="ModuleUserGuide_list.html"><span class="section-number">5. </span>Module User Guide</a> &raquo;</li>
+      <li><span class="section-number">5.12. </span>CDD CMPSS Module</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="cdd-cmpss-module">
+<h1><span class="section-number">5.12. </span>CDD CMPSS Module<a class="headerlink" href="#cdd-cmpss-module" title="Link to this heading"></a></h1>
+<section id="acronyms-and-definitions">
+<h2><span class="section-number">5.12.1. </span>Acronyms and Definitions<a class="headerlink" href="#acronyms-and-definitions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Abbreviation/Term</p></th>
+<th class="head"><p>Explanation</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>AUTOSAR</p></td>
+<td><p>Automotive Open System Architecture</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD</p></td>
+<td><p>Complex Device Driver</p></td>
+</tr>
+<tr class="row-even"><td><p>CMPSS</p></td>
+<td><p>Comparator Subsystem</p></td>
+</tr>
+<tr class="row-odd"><td><p>DAC</p></td>
+<td><p>Digital-to-Analog Converter</p></td>
+</tr>
+<tr class="row-even"><td><p>DE</p></td>
+<td><p>Diode Emulation</p></td>
+</tr>
+<tr class="row-odd"><td><p>API</p></td>
+<td><p>Application Programming Interface</p></td>
+</tr>
+<tr class="row-even"><td><p>DET</p></td>
+<td><p>Default Error Tracer</p></td>
+</tr>
+<tr class="row-odd"><td><p>ADC</p></td>
+<td><p>Analog-to-Digital Converter</p></td>
+</tr>
+<tr class="row-even"><td><p>EPWM</p></td>
+<td><p>Enhanced Pulse Width Modulator</p></td>
+</tr>
+<tr class="row-odd"><td><p>HYS</p></td>
+<td><p>Hysteresis</p></td>
+</tr>
+<tr class="row-even"><td><p>LSB</p></td>
+<td><p>Least Significant Bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>SEU</p></td>
+<td><p>Single Event Upset</p></td>
+</tr>
+<tr class="row-even"><td><p>TRM</p></td>
+<td><p>Technical Reference Manual</p></td>
+</tr>
+<tr class="row-odd"><td><p>VDAC</p></td>
+<td><p>DAC Reference Voltage</p></td>
+</tr>
+<tr class="row-even"><td><p>HW</p></td>
+<td><p>Hardware</p></td>
+</tr>
+<tr class="row-odd"><td><p>SW</p></td>
+<td><p>Software</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="introduction">
+<h2><span class="section-number">5.12.2. </span>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<p>The CDD CMPSS driver is a Complex Device Driver for the Comparator Subsystem, an analog comparator peripheral used to monitor analog signals against a programmable threshold and generate trip signals for protection and control applications (for example, over-current or over-voltage trip of EPWM outputs).</p>
+<figure class="align-center" id="id11">
+<img alt="CDD CMPSS MCAL AUTOSAR" src="../_images/Cdd_Cmpss_AUTOSAR_MCAL.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.43 </span><span class="caption-text">Cdd Cmpss MCAL AUTOSAR</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>This document details AUTOSAR Cdd CMPSS module implementation</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Supported AUTOSAR Release</p></th>
+<th class="head"><p><strong>4.3.1</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Supported Configuration Variants</strong></p></td>
+<td><p><strong>Pre-Compile</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Vendor ID</strong></p></td>
+<td><p><strong>CDD_CMPSS_VENDOR_ID (44)</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Module ID</strong></p></td>
+<td><p><strong>CDD_CMPSS_MODULE_ID (255)</strong></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functional-overview">
+<h2><span class="section-number">5.12.3. </span>Functional Overview<a class="headerlink" href="#functional-overview" title="Link to this heading"></a></h2>
+<p>The CDD CMPSS driver is part of the Complex Device Driver layer (CDD). Each CMPSS hardware instance contains a High comparator and a Low comparator, an independently programmable 12-bit reference DAC per side, a ramp generator per side, and a digital filter per side. The driver exposes both a one-time integration-time configuration surface (comparator source, DAC, ramp, filter, output routing) and a runtime reconfiguration surface that lets an integrator adjust thresholds, hysteresis, filtering, and ramp parameters after <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init()</span></code> without re-initializing the whole module.</p>
+<figure class="align-center" id="id12">
+<img alt="Cdd_Cmpss Block diagram" src="../_images/Cdd_Cmpss_Block_Diagram.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.44 </span><span class="caption-text">Cdd_Cmpss Block Diagram</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<section id="initialization">
+<h3><span class="section-number">5.12.3.1. </span>Initialization<a class="headerlink" href="#initialization" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init()</span></code> takes a pointer to a <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigType</span></code> structure containing an array of per-instance configurations (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_HwInstanceCfgType</span></code>) and validates and applies every configured instance’s comparator, DAC, ramp, filter, and output-routing settings in one call. <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_DeInit()</span></code> clears the COMPDACE enable bit on every configured instance and clears the internal initialized flag.</p>
+<p>Only the Pre-Compile configuration variant is supported. In this variant, <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init()</span></code> must be called with <code class="docutils literal notranslate"><span class="pre">NULL_PTR</span></code> — the driver then loads the configuration generated at build time into <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Cfg.c</span></code> from the EB Tresos configuration. Passing any other pointer value in this variant is rejected as <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_E_PARAM_POINTER</span></code>, since the Pre-Compile build path only recognizes the <code class="docutils literal notranslate"><span class="pre">NULL_PTR</span></code> convention. The loaded configuration is not modifiable at runtime, other than through the runtime <code class="docutils literal notranslate"><span class="pre">Config*()</span></code>/<code class="docutils literal notranslate"><span class="pre">Set*()</span></code> API described below.</p>
+</section>
+<section id="states">
+<h3><span class="section-number">5.12.3.2. </span>States<a class="headerlink" href="#states" title="Link to this heading"></a></h3>
+<p>The driver tracks two logical states, UNINIT and INIT, through an internal <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_IsInitialized</span></code> flag rather than a full AUTOSAR state machine. <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init()</span></code> transitions UNINIT to INIT; <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_DeInit()</span></code> transitions INIT back to UNINIT. Every other API (other than <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init()</span></code> and, where applicable, <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetVersionInfo()</span></code>) requires the driver to already be in the INIT state — this is enforced centrally by an internal <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ValidateInitAndInstanceId()</span></code> helper, which raises <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_E_UNINIT</span></code> otherwise.</p>
+</section>
+<section id="assumptions">
+<h3><span class="section-number">5.12.3.3. </span>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The CMPSS hardware instance(s) used by the application have been allocated, and their base address, frame, debug/standby behavior, and comparator input pin multiplexing have been configured, through the Resource Allocator before <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init()</span></code> is called.</p></li>
+<li><p>The MCU clocks required by the CMPSS peripheral instance(s) in use are enabled before <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init()</span></code> is called.</p></li>
+<li><p>Once <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ApplyLock()</span></code> has been called for a given register group, the integrator does not attempt further runtime reconfiguration of that group; the driver does not detect, and cannot report, a write that hardware silently discards because the group is locked.</p></li>
+</ul>
+</section>
+<section id="limitations">
+<h3><span class="section-number">5.12.3.4. </span>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ApplyLock()</span></code> is irreversible on a per-bit basis until the next device reset. There is no runtime API to clear COMPLOCK.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">Config*()</span></code>/<code class="docutils literal notranslate"><span class="pre">Set*()</span></code> call made after the corresponding register group has been locked returns <code class="docutils literal notranslate"><span class="pre">E_OK</span></code> (assuming its own parameter validation passes) even though hardware silently discards the write; the driver performs no post-write readback and raises no DET error for this case.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_RampCfgType.Enable</span></code> (<code class="docutils literal notranslate"><span class="pre">CddCmpssHighRampEnable</span></code> / <code class="docutils literal notranslate"><span class="pre">CddCmpssLowRampEnable</span></code> in the Tresos configuration) is not read by the driver at runtime. Whether a ramp generator drives its DAC is controlled entirely by that side’s <code class="docutils literal notranslate"><span class="pre">DacSource</span></code> setting; the <code class="docutils literal notranslate"><span class="pre">Enable</span></code> field only gates whether the rest of that side’s ramp parameters are editable in the Tresos GUI.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigDEActiveSource()</span></code> does not range-check <code class="docutils literal notranslate"><span class="pre">Source</span></code>: the enum ordinal is written directly to the 5-bit <code class="docutils literal notranslate"><span class="pre">DEACTIVESEL</span></code> field with no DET validation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigFilter()</span></code> only writes the digital filter’s sample-window/threshold/input-select registers; it does not itself apply them. Without a following <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_InitFilter()</span></code> call, the filter keeps running with its previous configuration.</p></li>
+</ul>
+</section>
+<section id="design-overview">
+<h3><span class="section-number">5.12.3.5. </span>Design Overview<a class="headerlink" href="#design-overview" title="Link to this heading"></a></h3>
+<p>The driver is split into a public API layer (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss.c</span></code>) and a private register-access helper layer (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Priv.c</span></code>). Each configured instance is described by a <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_HwInstanceCfgType</span></code> structure containing module-level fields that apply to the whole instance — <code class="docutils literal notranslate"><span class="pre">DacRef</span></code> (voltage reference for BOTH DACs: internal VDDA or external VDAC_REF pin — physically a field in the High DAC’s control register, but the Low DAC has no reference-select of its own), <code class="docutils literal notranslate"><span class="pre">SwLoadSel</span></code> (shadow-to-active load trigger for BOTH DAC shadow registers: next SYSCLK cycle or EPWMnSYNCPER event), <code class="docutils literal notranslate"><span class="pre">FreeSoft</span></code> (ramp behavior for BOTH ramp generators during an emulation halt: stop, run-to-zero, or free-run), <code class="docutils literal notranslate"><span class="pre">XtrigCfg</span></code> (ramp cross-triggering between the High and Low ramps), and <code class="docutils literal notranslate"><span class="pre">DeModeCfg</span></code> (Diode Emulation enable and DEACTIVE source select for BOTH DACs) — together with a pair of per-side (<code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_SIDE_HIGH</span></code> / <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_SIDE_LOW</span></code>) sub-configurations covering the comparator, DAC, ramp, and filter for that side.</p>
+<p>At runtime, most API functions take an <code class="docutils literal notranslate"><span class="pre">InstanceId</span></code> (a plain <code class="docutils literal notranslate"><span class="pre">uint8</span></code>, using the Tresos-generated <code class="docutils literal notranslate"><span class="pre">Cdd_CmpssConf_CddCmpssHwInstance_&lt;name&gt;</span></code> symbolic constant for the target instance) and, where the operation is side-specific, a <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_CompSideType</span></code> (<code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_SIDE_HIGH</span></code> / <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_SIDE_LOW</span></code>). Unlike an opaque handle, <code class="docutils literal notranslate"><span class="pre">InstanceId</span></code> is used directly as an index into the configuration array and is bounds-checked against <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_HW_INSTANCE_COUNT</span></code>; an out-of-range value is rejected as <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_E_PARAM_VALUE</span></code>.</p>
+</section>
+</section>
+<section id="hardware-features">
+<h2><span class="section-number">5.12.4. </span>Hardware Features<a class="headerlink" href="#hardware-features" title="Link to this heading"></a></h2>
+<section id="hardware-features-supported">
+<h3><span class="section-number">5.12.4.1. </span>Hardware Features Supported<a class="headerlink" href="#hardware-features-supported" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Up to twelve independent CMPSS hardware instances (CMPSS1–CMPSS12), each with a High comparator and a Low comparator</p></li>
+<li><p>Two independently programmable 12-bit reference DACs per instance (High DAC, Low DAC), each selectable to drive either a static shadow value or the output of a ramp generator</p></li>
+<li><p>Comparator negative input independently selectable per side between the internal reference DAC and an external pin (<code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_COMP_SOURCE_DAC</span></code> / <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_COMP_SOURCE_PIN</span></code>)</p></li>
+<li><p>Programmable hysteresis, common to both sides, to prevent trip chatter when the input signal is noisy near the threshold — five levels (<code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_HYS_NONE</span></code> through <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_HYS_4X</span></code>, approximately 12 LSB per step)</p></li>
+<li><p>Two independent ramp generators (High and Low), each with programmable direction (increment/decrement), reference value, step value, delay, and clock divider (shadow and active register pairs), EPWM-synchronized reload, and configurable reload source on a comparator trip event</p></li>
+<li><p>Ramp cross-triggering to keep the High and Low ramps in a fixed phase relationship without extra EPWM wiring: independent, Low-triggered-by-High-end-of-ramp, or High-triggered-by-Low-end-of-ramp</p></li>
+<li><p>Two digital majority-vote filters per instance (one per side), with configurable sample window and vote threshold, and a dedicated filter-initialization sequence (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_InitFilter()</span></code>) that must complete before the filtered/latched trip-output source is selected</p></li>
+<li><p>Trip output routing selectable per side among asynchronous, synchronous, filtered, and latched-filter sources</p></li>
+<li><p>Automatic latch clear on <code class="docutils literal notranslate"><span class="pre">EPWMnSYNCPER</span></code> (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigSyncClear()</span></code>) as an alternative to explicit <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ClearLatch()</span></code> calls</p></li>
+<li><p>Blanking window support to mask trip signals during a configurable EPWM-synchronized window, so a known switching transient (e.g. right after a PWM output turns on) does not register as a false trip</p></li>
+<li><p>Diode Emulation (DE) mode: automatically switches BOTH the High and Low comparator thresholds between two DAC values in step with a shared EPWM DEACTIVE signal, emulating the trip-point behavior of a free-wheeling diode in a synchronous-rectifier power stage without an actual diode</p></li>
+<li><p>Permanent configuration lock (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ApplyLock()</span></code>, backed by the COMPLOCK register) that freezes one or more of four independent register groups — comparator control, hysteresis control, DAC/ramp control, and filter/trip control — against further runtime changes until the next device reset</p></li>
+</ul>
+</section>
+<section id="not-supported-features">
+<h3><span class="section-number">5.12.4.2. </span>Not supported Features<a class="headerlink" href="#not-supported-features" title="Link to this heading"></a></h3>
+<p>None</p>
+</section>
+<section id="non-compliance">
+<h3><span class="section-number">5.12.4.3. </span>Non compliance<a class="headerlink" href="#non-compliance" title="Link to this heading"></a></h3>
+<p>None</p>
+</section>
+</section>
+<section id="source-files">
+<h2><span class="section-number">5.12.5. </span>Source files<a class="headerlink" href="#source-files" title="Link to this heading"></a></h2>
+<p>📦f29h85x_mcal<br />
+┣ 📂build<br />
+┣ 📂docs<br />
+┣ 📂drivers<br />
+┃ ┣ 📂BSW_Stubs<br />
+┃ ┣ 📂Adc<br />
+┃ ┣ 📂Can<br />
+┃ ┣ 📂<strong>Cdd_Cmpss</strong><br />
+┃ ┃ ┣ 📂<strong>include</strong><br />
+┃ ┃ ┃ ┣ 📜<strong>Cdd_Cmpss.h</strong> : <em>Contains the API declarations of the Cdd CMPSS driver to be used by upper layers.</em><br />
+┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Priv.h</strong> : <em>Contains data structures and Internal function declarations.</em><br />
+┃ ┃ ┣ 📂<strong>src</strong><br />
+┃ ┃ ┃ ┣ 📜<strong>Cdd_Cmpss.c</strong> : <em>Contains the implementation of the API for Cdd CMPSS driver.</em><br />
+┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Priv.c</strong> : <em>Contains Functions that support the API for Cdd CMPSS driver</em><br />
+┃ ┃ ┗ 📜CMakeLists.txt<br />
+┃ ┣ 📂Cdd_Dma<br />
+┃ ┣ 📂Dio<br />
+┃ ┣ 📂Gpt<br />
+┃ ┣ 📂hw_include<br />
+┃ ┣ 📂Mcal_Lib<br />
+┃ ┣ 📂Mcu<br />
+┃ ┣ 📂Port<br />
+┃ ┣ 📂Spi<br />
+┃ ┗ 📂Wdg<br />
+┣ 📂examples<br />
+┣ 📂plugins<br />
+┣ 📜CMakeLists.txt<br />
+┗ 📜CMakePresets.json</p>
+<figure class="align-center" id="id13">
+<img alt="Cdd Cmpss Header File Structure" src="../_images/Cdd_Cmpss_Header_File_Structure.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.45 </span><span class="caption-text">Cdd Cmpss Header File Structure</span><a class="headerlink" href="#id13" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="module-requirements">
+<h2><span class="section-number">5.12.6. </span>Module requirements<a class="headerlink" href="#module-requirements" title="Link to this heading"></a></h2>
+<section id="memory-mapping">
+<h3><span class="section-number">5.12.6.1. </span>Memory Mapping<a class="headerlink" href="#memory-mapping" title="Link to this heading"></a></h3>
+<p>The driver follows the AUTOSAR memory mapping strategy. All memory sections should be stored in memory as per AUTOSAR specifications, considering initialization policy, alignment requirements, safety classification, and core scope where applicable.</p>
+<p>Reference memory map files can be found at:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{MCAL_INSTALL_PATH}\drivers\BSW_Stubs\MemMap\include
+</pre></div>
+</div>
+<p>The memory sections are organized according to AUTOSAR specifications to ensure proper placement of code and data in different memory regions based on their usage and access patterns.</p>
+</section>
+<section id="scheduling">
+<h3><span class="section-number">5.12.6.2. </span>Scheduling<a class="headerlink" href="#scheduling" title="Link to this heading"></a></h3>
+<p>None</p>
+</section>
+<section id="error-handling">
+<h3><span class="section-number">5.12.6.3. </span>Error handling<a class="headerlink" href="#error-handling" title="Link to this heading"></a></h3>
+<section id="development-error-reporting">
+<h4><span class="section-number">5.12.6.3.1. </span>Development Error Reporting<a class="headerlink" href="#development-error-reporting" title="Link to this heading"></a></h4>
+<p>Development errors are reported to the DET using the service Det_ReportError(), when enabled. The driver interface contains the MACRO declaration of the error codes to be returned.</p>
+</section>
+</section>
+<section id="error-codes">
+<h3><span class="section-number">5.12.6.4. </span>Error codes<a class="headerlink" href="#error-codes" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Type of Error</p></th>
+<th class="head"><p>Related Error code</p></th>
+<th class="head"><p>Value (Hex)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>API service used without module initialization</p></td>
+<td><p>CDD_CMPSS_E_UNINIT</p></td>
+<td><p>0x00</p></td>
+</tr>
+<tr class="row-odd"><td><p>API called for reinitialization of an already initialized CMPSS driver</p></td>
+<td><p>CDD_CMPSS_E_ALREADY_INITIALIZED</p></td>
+<td><p>0x01</p></td>
+</tr>
+<tr class="row-even"><td><p>API service called with an invalid parameter pointer</p></td>
+<td><p>CDD_CMPSS_E_PARAM_POINTER</p></td>
+<td><p>0x02</p></td>
+</tr>
+<tr class="row-odd"><td><p>API service called with an out-of-range parameter value, including an <code class="docutils literal notranslate"><span class="pre">InstanceId</span></code> that does not correspond to any configured CMPSS instance</p></td>
+<td><p>CDD_CMPSS_E_PARAM_VALUE</p></td>
+<td><p>0x04</p></td>
+</tr>
+<tr class="row-even"><td><p>API service called with an invalid Side parameter</p></td>
+<td><p>CDD_CMPSS_E_PARAM_SIDE</p></td>
+<td><p>0x05</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="used-resources">
+<h2><span class="section-number">5.12.7. </span>Used resources<a class="headerlink" href="#used-resources" title="Link to this heading"></a></h2>
+<section id="interrupt-handling">
+<h3><span class="section-number">5.12.7.1. </span>Interrupt Handling<a class="headerlink" href="#interrupt-handling" title="Link to this heading"></a></h3>
+<p>None. This driver does not register or require any interrupt service routines of its own. Comparator trip and filter/latch status are read directly through <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetStatus()</span></code> or are consumed by downstream peripherals (EPWM trip-zone inputs, X-Bar routing); any interrupt behavior associated with a trip event, such as an EPWM trip-zone interrupt, is owned and documented by the consuming module (see the Cdd_Pwm Module User Guide), not by Cdd_Cmpss.</p>
+</section>
+<section id="instance-support">
+<h3><span class="section-number">5.12.7.2. </span>Instance support<a class="headerlink" href="#instance-support" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>CPU instances</p></th>
+<th class="head"><p>supported</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CPU 1</p></td>
+<td><p>YES</p></td>
+</tr>
+<tr class="row-odd"><td><p>CPU 2</p></td>
+<td><p>Not exercised by any current reference example or Resource Allocator configuration</p></td>
+</tr>
+<tr class="row-even"><td><p>CPU 3</p></td>
+<td><p>Not exercised by any current reference example or Resource Allocator configuration</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="hardware-software-mapping">
+<h3><span class="section-number">5.12.7.3. </span>Hardware-Software Mapping<a class="headerlink" href="#hardware-software-mapping" title="Link to this heading"></a></h3>
+<p>Below image shows Cdd CMPSS driver Hardware-Software mapping. For more information related to HW/SW mapping, refer the F29x Reference Manual.</p>
+<figure class="align-center" id="id14">
+<a class="reference internal image-reference" href="../_images/Cdd_Cmpss_Hw_Sw_Mapping.png"><img alt="Cdd CMPSS HW/SW Mapping" src="../_images/Cdd_Cmpss_Hw_Sw_Mapping.png" style="width: 75%;" /></a>
+<figcaption>
+<p><span class="caption-number">Fig. 5.46 </span><span class="caption-text">Cdd CMPSS HW/SW Mapping</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="integration-description">
+<h2><span class="section-number">5.12.8. </span>Integration description<a class="headerlink" href="#integration-description" title="Link to this heading"></a></h2>
+<section id="dependent-modules">
+<h3><span class="section-number">5.12.8.1. </span>Dependent modules<a class="headerlink" href="#dependent-modules" title="Link to this heading"></a></h3>
+<section id="det">
+<h4><span class="section-number">5.12.8.1.1. </span>DET<a class="headerlink" href="#det" title="Link to this heading"></a></h4>
+<p>This implementation depends on the DET in order to report development errors. The detection of development errors is configurable (ON / OFF). The switch CDD_CMPSS_DEV_ERROR_DETECT will activate or deactivate the detection of all development errors.</p>
+</section>
+<section id="mcu">
+<h4><span class="section-number">5.12.8.1.2. </span>MCU<a class="headerlink" href="#mcu" title="Link to this heading"></a></h4>
+<p>MCU Module is required to initialize all the clocks to be used by different peripherals including the CMPSS module.</p>
+</section>
+<section id="schm">
+<h4><span class="section-number">5.12.8.1.3. </span>SchM<a class="headerlink" href="#schm" title="Link to this heading"></a></h4>
+<p>If multiple AUTOSAR runnables have access to the same Data Store Memory block, the exported AUTOSAR specification enforces data consistency by using an AUTOSAR exclusive area. With this specification, the runnables have mutually exclusive access to the per-instance memory global data, which prevents data corruption. Beside the OS, the BSW Scheduler provides functions that Cdd_Cmpss module calls at begin and end of critical sections. This implementation requires 1 level of exclusive access to guard critical sections.</p>
+<p>The data consistency mechanism that has to be applied to an ExclusiveArea might be domain, ECU or even project specific. The decision which mechanism has to be applied by RTE / Basic Software Scheduler is taken during ECU integration by setting the Exclusive Area configuration parameter <strong>RteExclusiveAreaImplMechanism</strong>. This parameter is an input for RTE generator.</p>
+<p>For CDD_CMPSS Module, data consistency and exclusive access to critical sections are required for the following sections as shown in the table below:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exclusive Area Functions used</p></th>
+<th class="head"><p>Cdd_Cmpss Function calling Exclusive Area</p></th>
+<th class="head"><p>Need for Exclusive Area</p></th>
+<th class="head"><p>Recommended Exclusive Area Mapping</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_EXCLUSIVE_AREA_0</p></td>
+<td><p>Cdd_Cmpss_SetModuleEnable<br>Cdd_Cmpss_ConfigComparator<br>Cdd_Cmpss_SetHysteresis<br>Cdd_Cmpss_ConfigDac<br>Cdd_Cmpss_SetDacValue<br>Cdd_Cmpss_SetDacValueDE<br>Cdd_Cmpss_ConfigRamp<br>Cdd_Cmpss_ClearLatch<br>Cdd_Cmpss_SetRampShadow<br>Cdd_Cmpss_ConfigRampXTrigger<br>Cdd_Cmpss_ConfigFilter<br>Cdd_Cmpss_SetFilterInput<br>Cdd_Cmpss_ConfigSyncClear<br>Cdd_Cmpss_ConfigBlankingSource<br>Cdd_Cmpss_SetBlankingEnable<br>Cdd_Cmpss_ConfigDEActiveSource<br>Cdd_Cmpss_SetDEModeEnable<br>Cdd_Cmpss_ApplyLock<br>Cdd_Cmpss_ConfigOutputs<br>Cdd_Cmpss_InitFilter</p></td>
+<td><p>To protect against multiple access for shared resources</p></td>
+<td><p><strong>ALL_INTERRUPT_BLOCKING</strong> : All interrupts should be blocked as this API’s can be called in the interrupts.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="resource-allocator">
+<h3><span class="section-number">5.12.8.2. </span>Resource Allocator<a class="headerlink" href="#resource-allocator" title="Link to this heading"></a></h3>
+<p>The CDD CMPSS module uses the Resource Allocator to allocate CMPSS peripheral instances to a CPU context and configure their memory-mapped base addresses, debug/standby behavior, and comparator input pin multiplexing. Each allocation is placed inside a <strong>Context</strong> that maps to a CPU core (e.g. <code class="docutils literal notranslate"><span class="pre">CPU1</span></code>). See the <a class="reference internal" href="Module_User_Guide_ResourceAllocator.html"><span class="std std-doc">Resource Allocator Module User Guide</span></a> for details on configuring device-specific settings.</p>
+<section id="resource-allocator-usage-example">
+<h4><span class="section-number">5.12.8.2.1. </span>Resource Allocator Usage Example<a class="headerlink" href="#resource-allocator-usage-example" title="Link to this heading"></a></h4>
+<p>To allocate CMPSS1 to CPU1:</p>
+<ol class="arabic simple">
+<li><p>In the Resource Allocator configuration, navigate to the desired Context (e.g. CPU1_Context) and, under <code class="docutils literal notranslate"><span class="pre">Context/Cdd_Cmpss</span></code>, create a new <code class="docutils literal notranslate"><span class="pre">Cdd_CmpssAllocatedInstance</span></code>.</p></li>
+<li><p>Set <strong>InstanceName</strong> to the physical instance to allocate (<code class="docutils literal notranslate"><span class="pre">CMPSS1</span></code>–<code class="docutils literal notranslate"><span class="pre">CMPSS12</span></code>).</p></li>
+<li><p>Set <strong>Frame</strong> (<code class="docutils literal notranslate"><span class="pre">FRAME0</span></code>–<code class="docutils literal notranslate"><span class="pre">FRAME3</span></code>). The <strong>BaseAddr</strong> is auto-calculated from the selected instance and frame.</p></li>
+<li><p>Set <strong>DebugHaltEnabled</strong> and <strong>StandbyModeEnabled</strong> according to the desired debug/low-power behavior.</p></li>
+<li><p>Set <strong>CMPSSHPMuxSelect</strong> and <strong>CMPSSLPMuxSelect</strong> to the pin (or internal signal) actually wired to the High-side and Low-side positive comparator inputs.</p></li>
+<li><p>Set <strong>CMPSSHNMuxSelect</strong> and <strong>CMPSSLNMuxSelect</strong> to the pin actually wired to the High-side and Low-side negative comparator inputs. These only matter when <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigComparator()</span></code> selects <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_COMP_SOURCE_PIN</span></code> for that side; when the internal DAC drives the negative input (<code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_COMP_SOURCE_DAC</span></code>), these selections are unused.</p></li>
+</ol>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ResourceAllocatorGeneral
+└── Context (Core: CPU1)
+    └── Cdd_Cmpss
+        └── Cdd_CmpssAllocatedInstance
+            ├── InstanceName: CMPSS1
+            ├── Frame: FRAME0
+            ├── BaseAddr: CMPSS1_BASE_FRAME(0U)  [auto-calculated]
+            ├── DebugHaltEnabled: true
+            ├── StandbyModeEnabled: true
+            ├── CMPSSHPMuxSelect / CMPSSLPMuxSelect
+            └── CMPSSHNMuxSelect / CMPSSLNMuxSelect
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Unlike some other CDD modules on this device, CMPSS instance allocation is a single-level configuration performed directly under the CPU context — there is no separate CPU1-only global configuration level for CMPSS.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="safety-mechanism">
+<h2><span class="section-number">5.12.9. </span>Safety Mechanism<a class="headerlink" href="#safety-mechanism" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>TI Diagnostic Unique Identifier</p></th>
+<th class="head"><p>Summary</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CMPSS2</p></td>
+<td><p>LOCK Mechanism for Control Registers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ApplyLock()</span></code> writes the COMPLOCK register for one or more of four independent register groups (comparator control, hysteresis control, DAC/ramp control, filter/trip control). Once a group’s lock bit is set it cannot be cleared by software until the next device reset; a subsequent write to a locked group is silently discarded by hardware, with no readback verification or DET error raised by the driver</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>More details of Safety Mechanisms can be found in Safety Manual.</p>
+</div>
+</section>
+<section id="configuration">
+<h2><span class="section-number">5.12.10. </span>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<p>The Cdd CMPSS Driver implementation supports single configuration variants, namely Pre-Compile config. The driver expects generated <strong>Cdd_Cmpss_Cfg.h</strong> to be present as input file.
+The associated Cdd CMPSS driver configuration generated source file is <strong>Cdd_Cmpss_Cfg.c</strong>.</p>
+<p>The generated configuration files should not be modified manually. The config tool <a class="reference external" href="https://www.elektrobit.com/products/ecu/eb-tresos/studio/">Elektrobit Tresos</a> should be used to modify the configuration files.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Refer section <a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html#getting-started-with-eb-tresos"><span class="std std-ref">Getting Started with EB Tresos</span></a> of Chapter <strong>MCAL Configuration and EB Tresos</strong> for more information on how to load plugin and generate the configuration files.</p>
+</div>
+<section id="configuration-parameters">
+<h3><span class="section-number">5.12.10.1. </span>Configuration Parameters<a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
+<section id="cddcmpssgeneral">
+<h4><span class="section-number">5.12.10.1.1. </span>CddCmpssGeneral<a class="headerlink" href="#cddcmpssgeneral" title="Link to this heading"></a></h4>
+<p>General configuration parameters for the CDD_CMPSS driver.</p>
+<section id="cddcmpssdeverrordetect">
+<h5><span class="section-number">5.12.10.1.1.1. </span>CddCmpssDevErrorDetect<a class="headerlink" href="#cddcmpssdeverrordetect" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssDevErrorDetect</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enable/disable Development Error Detection via DET.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>true</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssgetversioninfoapi">
+<h5><span class="section-number">5.12.10.1.1.2. </span>CddCmpssGetVersionInfoApi<a class="headerlink" href="#cddcmpssgetversioninfoapi" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssGetVersionInfoApi</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enable/disable the Cdd_Cmpss_GetVersionInfo() API.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>true</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="cddcmpssconfigset">
+<h4><span class="section-number">5.12.10.1.2. </span>CddCmpssConfigSet<a class="headerlink" href="#cddcmpssconfigset" title="Link to this heading"></a></h4>
+<p>Top-level configuration set container.</p>
+<section id="cddcmpsshwinstance">
+<h5><span class="section-number">5.12.10.1.2.1. </span>CddCmpssHwInstance<a class="headerlink" href="#cddcmpsshwinstance" title="Link to this heading"></a></h5>
+<p>Per-instance CMPSS hardware configuration.</p>
+</section>
+<section id="cddcmpsshwunit">
+<h5><span class="section-number">5.12.10.1.2.2. </span>CddCmpssHwUnit<a class="headerlink" href="#cddcmpsshwunit" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHwUnit</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Physical CMPSS hardware unit - derived from the InstanceName of CddCmpssHwInstanceRef (read-only).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_HW_UNIT_1</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_HW_UNIT_1<br>CDD_CMPSS_HW_UNIT_2<br>CDD_CMPSS_HW_UNIT_3<br>CDD_CMPSS_HW_UNIT_4<br>CDD_CMPSS_HW_UNIT_5<br>CDD_CMPSS_HW_UNIT_6<br>CDD_CMPSS_HW_UNIT_7<br>CDD_CMPSS_HW_UNIT_8<br>CDD_CMPSS_HW_UNIT_9<br>CDD_CMPSS_HW_UNIT_10<br>CDD_CMPSS_HW_UNIT_11<br>CDD_CMPSS_HW_UNIT_12</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshpmuxselect">
+<h5><span class="section-number">5.12.10.1.2.3. </span>CddCmpssHPMuxSelect<a class="headerlink" href="#cddcmpsshpmuxselect" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHPMuxSelect</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>HP positive input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSHPMuxSelect (read-only).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CMPSS_INPUT_SIGNAL_MUX0_AIO160</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CMPSS_INPUT_SIGNAL_MUX0_AIO160</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslpmuxselect">
+<h5><span class="section-number">5.12.10.1.2.4. </span>CddCmpssLPMuxSelect<a class="headerlink" href="#cddcmpsslpmuxselect" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLPMuxSelect</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>LP positive input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSLPMuxSelect (read-only).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CMPSS_INPUT_SIGNAL_MUX0_AIO160</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CMPSS_INPUT_SIGNAL_MUX0_AIO160</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshnmuxselect">
+<h5><span class="section-number">5.12.10.1.2.5. </span>CddCmpssHNMuxSelect<a class="headerlink" href="#cddcmpsshnmuxselect" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHNMuxSelect</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>HN negative input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSHNMuxSelect (read-only).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslnmuxselect">
+<h5><span class="section-number">5.12.10.1.2.6. </span>CddCmpssLNMuxSelect<a class="headerlink" href="#cddcmpsslnmuxselect" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLNMuxSelect</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>LN negative input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSLNMuxSelect (read-only).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshysteresis">
+<h5><span class="section-number">5.12.10.1.2.7. </span>CddCmpssHysteresis<a class="headerlink" href="#cddcmpsshysteresis" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHysteresis</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.<ul><li><b>NONE</b> ? no hysteresis; the comparator trips and releases at the same threshold.</li><li><b>1X?4X</b> ? each step widens the dead-band by ~12 LSB of DAC code (so 4X ? 48 LSB).</li></ul></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_HYS_NONE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_HYS_NONE<br>CDD_CMPSS_HYS_1X<br>CDD_CMPSS_HYS_2X<br>CDD_CMPSS_HYS_3X<br>CDD_CMPSS_HYS_4X</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssxtrigcfg">
+<h5><span class="section-number">5.12.10.1.2.8. </span>CddCmpssXtrigCfg<a class="headerlink" href="#cddcmpssxtrigcfg" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssXtrigCfg</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Cross-trigger coupling between the High-side and Low-side ramp generators.<ul><li><b>INDEPENDENT</b> ? each ramp restarts on its own configured EPWM trigger.</li><li><b>RAMPL_BY_RAMPH</b> ? Low ramp starts automatically each time the High ramp completes a cycle.</li><li><b>RAMPH_BY_RAMPL</b> ? High ramp starts automatically each time the Low ramp completes a cycle.</li></ul>Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_XTRIG_INDEPENDENT</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_XTRIG_INDEPENDENT<br>CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH<br>CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshwinstanceref">
+<h5><span class="section-number">5.12.10.1.2.9. </span>CddCmpssHwInstanceRef<a class="headerlink" href="#cddcmpsshwinstanceref" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHwInstanceRef</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Reference to the CMPSS instance allocated in the ResourceAllocator. Provides the base address used by the driver.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighcompcfg">
+<h5><span class="section-number">5.12.10.1.2.10. </span>CddCmpssHighCompCfg<a class="headerlink" href="#cddcmpsshighcompcfg" title="Link to this heading"></a></h5>
+<p>High comparator input source, output inversion, trip routing and async path (single-side).</p>
+</section>
+<section id="cddcmpsssource">
+<h5><span class="section-number">5.12.10.1.2.11. </span>CddCmpssSource<a class="headerlink" href="#cddcmpsssource" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects what feeds the High comparator’s negative input: the internal reference DAC (for a programmable threshold) or the external pin CMPIN1H (for a threshold driven by another device, e.g. another DAC).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_COMP_SOURCE_DAC</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_COMP_SOURCE_DAC<br>CDD_CMPSS_COMP_SOURCE_PIN</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssinvert">
+<h5><span class="section-number">5.12.10.1.2.12. </span>CddCmpssInvert<a class="headerlink" href="#cddcmpssinvert" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssInvert</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Inverts the High comparator’s trip sense so it fires when the input signal falls below the threshold instead of when it rises above it. Use when the condition being monitored is active-low (e.g. a fault signal that is normally high and goes low to indicate a trip).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssasyncen">
+<h5><span class="section-number">5.12.10.1.2.13. </span>CddCmpssAsyncEn<a class="headerlink" href="#cddcmpssasyncen" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssAsyncEn</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>ORs the High comparator’s raw async output into the latched-filter trip path for the fastest possible trip response. Only takes effect if this side’s CtripSel or CtripoutSel below is set to the Latched filter output option - otherwise this bit is a hardware no-op (the driver DET-rejects that combination). Enable for time-critical protection trips (e.g. over-current shutoff) together with Latched routing; leave disabled to use the synchronized or filtered path on its own, which is easier to reason about in timing analysis.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowcompcfg">
+<h5><span class="section-number">5.12.10.1.2.14. </span>CddCmpssLowCompCfg<a class="headerlink" href="#cddcmpsslowcompcfg" title="Link to this heading"></a></h5>
+<p>Low comparator input source, output inversion, trip routing and async path (single-side).</p>
+</section>
+<section id="id1">
+<h5><span class="section-number">5.12.10.1.2.15. </span>CddCmpssSource<a class="headerlink" href="#id1" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects what feeds the Low comparator’s negative input: the internal reference DAC (for a programmable threshold) or the external pin CMPIN1L (for a threshold driven by another device, e.g. another DAC).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_COMP_SOURCE_DAC</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_COMP_SOURCE_DAC<br>CDD_CMPSS_COMP_SOURCE_PIN</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id2">
+<h5><span class="section-number">5.12.10.1.2.16. </span>CddCmpssInvert<a class="headerlink" href="#id2" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssInvert</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Inverts the Low comparator’s trip sense so it fires when the input signal falls below the threshold instead of when it rises above it. Use when the condition being monitored is active-low (e.g. a fault signal that is normally high and goes low to indicate a trip).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id3">
+<h5><span class="section-number">5.12.10.1.2.17. </span>CddCmpssAsyncEn<a class="headerlink" href="#id3" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssAsyncEn</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>ORs the Low comparator’s raw async output into the latched-filter trip path for the fastest possible trip response. Only takes effect if this side’s CtripSel or CtripoutSel below is set to the Latched filter output option - otherwise this bit is a hardware no-op (the driver DET-rejects that combination). Enable for time-critical protection trips (e.g. over-current shutoff) together with Latched routing; leave disabled to use the synchronized or filtered path on its own, which is easier to reason about in timing analysis.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighoutputcfg">
+<h5><span class="section-number">5.12.10.1.2.18. </span>CddCmpssHighOutputCfg<a class="headerlink" href="#cddcmpsshighoutputcfg" title="Link to this heading"></a></h5>
+<p>Selects which processed version of the High comparator’s output is presented as its trip signal, both internally (CTRIPH) and on the output crossbar (CTRIPOUTH). If either is set to use the digital filter, configure and initialize the filter first (Cdd_Cmpss_InitFilter()) - selecting a filtered source before the filter has been initialized presents undefined filter output.</p>
+</section>
+<section id="cddcmpssctripsel">
+<h5><span class="section-number">5.12.10.1.2.19. </span>CddCmpssCtripSel<a class="headerlink" href="#cddcmpssctripsel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssCtripSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Signal stage that feeds the High comparator’s internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> ? raw comparator output; lowest latency.</li><li><b>SYNC</b> ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter’s sample window.</li><li><b>LATCHED</b> ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC<br>CDD_CMPSS_TRIP_SEL_SYNC<br>CDD_CMPSS_TRIP_SEL_FILTER<br>CDD_CMPSS_TRIP_SEL_LATCHED</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssctripoutsel">
+<h5><span class="section-number">5.12.10.1.2.20. </span>CddCmpssCtripoutSel<a class="headerlink" href="#cddcmpssctripoutsel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssCtripoutSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Signal stage that feeds the High comparator’s output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC<br>CDD_CMPSS_TRIP_SEL_SYNC<br>CDD_CMPSS_TRIP_SEL_FILTER<br>CDD_CMPSS_TRIP_SEL_LATCHED</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowoutputcfg">
+<h5><span class="section-number">5.12.10.1.2.21. </span>CddCmpssLowOutputCfg<a class="headerlink" href="#cddcmpsslowoutputcfg" title="Link to this heading"></a></h5>
+<p>Selects which processed version of the Low comparator’s output is presented as its trip signal, both internally (CTRIPL) and on the output crossbar (CTRIPOUTL). If either is set to use the digital filter, configure and initialize the filter first (Cdd_Cmpss_InitFilter()) - selecting a filtered source before the filter has been initialized presents undefined filter output.</p>
+</section>
+<section id="id4">
+<h5><span class="section-number">5.12.10.1.2.22. </span>CddCmpssCtripSel<a class="headerlink" href="#id4" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssCtripSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Signal stage that feeds the Low comparator’s internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> ? raw comparator output; lowest latency.</li><li><b>SYNC</b> ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter’s sample window.</li><li><b>LATCHED</b> ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC<br>CDD_CMPSS_TRIP_SEL_SYNC<br>CDD_CMPSS_TRIP_SEL_FILTER<br>CDD_CMPSS_TRIP_SEL_LATCHED</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id5">
+<h5><span class="section-number">5.12.10.1.2.23. </span>CddCmpssCtripoutSel<a class="headerlink" href="#id5" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssCtripoutSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Signal stage that feeds the Low comparator’s output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_TRIP_SEL_ASYNC<br>CDD_CMPSS_TRIP_SEL_SYNC<br>CDD_CMPSS_TRIP_SEL_FILTER<br>CDD_CMPSS_TRIP_SEL_LATCHED</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsscommondaccfg">
+<h5><span class="section-number">5.12.10.1.2.24. </span>CddCmpssCommonDacCfg<a class="headerlink" href="#cddcmpsscommondaccfg" title="Link to this heading"></a></h5>
+<p>DAC voltage reference and shadow-to-active load trigger. Even though these two settings are physically implemented as part of the High DAC’s control register, they apply to BOTH the High and Low DAC - there is no independent per-side equivalent, so configuring them once here covers both sides.</p>
+</section>
+<section id="cddcmpssdacref">
+<h5><span class="section-number">5.12.10.1.2.25. </span>CddCmpssDacRef<a class="headerlink" href="#cddcmpssdacref" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssDacRef</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects the reference voltage against which both DACs’ 12-bit codes are scaled to produce their analog threshold: the internal analog supply (VDDA) or an externally supplied voltage on the VDAC_EXT pin. Use VDAC_EXT when the desired threshold precision or stability cannot be met by VDDA. Applies to BOTH the High and Low DAC - module-level, not per-side.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_DAC_REF_VDDA</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_DAC_REF_VDDA<br>CDD_CMPSS_DAC_REF_VDAC_EXT</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssswloadsel">
+<h5><span class="section-number">5.12.10.1.2.26. </span>CddCmpssSwLoadSel<a class="headerlink" href="#cddcmpssswloadsel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssSwLoadSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects when a newly written DAC shadow value takes effect on the active (comparator-facing) register: on the next system clock, or synchronized to the EPWMnSYNCPER event. Use SYNCPER to change both DACs’ thresholds atomically at a known point in the PWM period rather than mid-cycle. Applies to BOTH the High and Low DAC - module-level, not per-side. NOTE: SYNCPER depends on the ramp-source EPWM (HighRampCfg Source) already having a non-zero period configured via Cdd_Pwm before Cdd_Cmpss_Init runs; otherwise EPWMSYNCPER is held level-high and the shadow value loads immediately on every write, silently behaving as SYSCLK mode.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_DAC_LOAD_SYSCLK</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_DAC_LOAD_SYSCLK<br>CDD_CMPSS_DAC_LOAD_SYNCPER</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighdaccfg">
+<h5><span class="section-number">5.12.10.1.2.27. </span>CddCmpssHighDacCfg<a class="headerlink" href="#cddcmpsshighdaccfg" title="Link to this heading"></a></h5>
+<p>High DAC threshold, source, voltage reference and load trigger (single-side).</p>
+</section>
+<section id="cddcmpssinitvalue">
+<h5><span class="section-number">5.12.10.1.2.28. </span>CddCmpssInitValue<a class="headerlink" href="#cddcmpssinitvalue" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssInitValue</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Sets the High comparator’s trip threshold as a 12-bit DAC code (0-4095). The resulting threshold voltage is DACOUT = (1+val) * DACREF / 4096, where DACREF is the voltage selected by DacRef.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>4095</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssdacsource">
+<h5><span class="section-number">5.12.10.1.2.29. </span>CddCmpssDacSource<a class="headerlink" href="#cddcmpssdacsource" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssDacSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects what drives the High comparator’s threshold: a fixed value from InitValue, or the output of the High ramp generator for a threshold that moves over time (e.g. for peak-current-mode control or slope compensation).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_DAC_SOURCE_SHADOW</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_DAC_SOURCE_SHADOW<br>CDD_CMPSS_DAC_SOURCE_RAMP</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssinitvaluede">
+<h5><span class="section-number">5.12.10.1.2.30. </span>CddCmpssInitValueDE<a class="headerlink" href="#cddcmpssinitvaluede" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssInitValueDE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Alternate 12-bit DAC threshold used on the High side while Diode Emulation mode is active (see CddCmpssDeModeCfg). Hardware automatically swaps the active threshold from InitValue to this value while the configured DEACTIVE signal is asserted, and swaps back while it is deasserted - no software intervention needed mid-cycle. The Low side has an identical InitValueDE field that swaps at the same time.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>4095</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowdaccfg">
+<h5><span class="section-number">5.12.10.1.2.31. </span>CddCmpssLowDacCfg<a class="headerlink" href="#cddcmpsslowdaccfg" title="Link to this heading"></a></h5>
+<p>Low DAC threshold, source and load trigger (single-side). The Low DAC has no voltage-reference selection of its own - it always uses the reference selected by the module-level DacRef setting (see CddCmpssCommonDacCfg), the same as the High DAC.</p>
+</section>
+<section id="id6">
+<h5><span class="section-number">5.12.10.1.2.32. </span>CddCmpssInitValue<a class="headerlink" href="#id6" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssInitValue</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Sets the Low comparator’s trip threshold as a 12-bit DAC code (0-4095). The resulting threshold voltage is DACOUT = (1+val) * DACREF / 4096, where DACREF is the voltage selected by DacRef (see CddCmpssCommonDacCfg).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>4095</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<h5><span class="section-number">5.12.10.1.2.33. </span>CddCmpssDacSource<a class="headerlink" href="#id7" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssDacSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects what drives the Low comparator’s threshold: a fixed value from InitValue, or the output of the Low ramp generator for a threshold that moves over time (e.g. for peak-current-mode control or slope compensation).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_DAC_SOURCE_SHADOW</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_DAC_SOURCE_SHADOW<br>CDD_CMPSS_DAC_SOURCE_RAMP</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id8">
+<h5><span class="section-number">5.12.10.1.2.34. </span>CddCmpssInitValueDE<a class="headerlink" href="#id8" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssInitValueDE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Alternate 12-bit DAC threshold used on the Low side while Diode Emulation mode is active (see CddCmpssDeModeCfg). Hardware automatically swaps the active threshold from InitValue to this value while the configured DEACTIVE signal is asserted, and swaps back while it is deasserted - no software intervention needed mid-cycle. Swaps at the same time as the High side’s InitValueDE, since DE mode is enabled and DEACTIVE is selected module-level, not per-side.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>4095</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsscommonrampcfg">
+<h5><span class="section-number">5.12.10.1.2.35. </span>CddCmpssCommonRampCfg<a class="headerlink" href="#cddcmpsscommonrampcfg" title="Link to this heading"></a></h5>
+<p>Ramp behavior when the CPU halts at a debugger breakpoint (emulation halt). Even though this setting is physically implemented in the High DAC’s control register, it applies to BOTH the High and Low ramp generators - there is no independent per-side equivalent.</p>
+</section>
+<section id="cddcmpssfreesoft">
+<h5><span class="section-number">5.12.10.1.2.36. </span>CddCmpssFreesoft<a class="headerlink" href="#cddcmpssfreesoft" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssFreesoft</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.<ul><li><b>STOP</b> ? ramp freezes immediately; useful for inspecting its exact value at the halt point.</li><li><b>RUN_TO_ZERO</b> ? ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.</li><li><b>FREE_RUN</b> ? ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.</li></ul></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_FREESOFT_STOP</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_FREESOFT_STOP<br>CDD_CMPSS_FREESOFT_RUN_TO_ZERO<br>CDD_CMPSS_FREESOFT_FREE_RUN</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighrampcfg">
+<h5><span class="section-number">5.12.10.1.2.37. </span>CddCmpssHighRampCfg<a class="headerlink" href="#cddcmpsshighrampcfg" title="Link to this heading"></a></h5>
+<p>High ramp generator shadow register configuration.</p>
+</section>
+<section id="cddcmpsshighrampenable">
+<h5><span class="section-number">5.12.10.1.2.38. </span>CddCmpssHighRampEnable<a class="headerlink" href="#cddcmpsshighrampenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enables editing of the High ramp generator’s parameters below. Not read by the driver at runtime - to actually make the ramp drive the DAC, set HighDacCfg.DacSource to ramp instead. Leave disabled to keep the ramp fields locked to their defaults while this side’s ramp is unused.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighrampdir">
+<h5><span class="section-number">5.12.10.1.2.39. </span>CddCmpssHighRampDir<a class="headerlink" href="#cddcmpsshighrampdir" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampDir</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Direction the High ramp sweeps each cycle. DECREMENT: the ramp starts at RefVal and counts down toward zero (typical for a descending trip threshold, e.g. peak-current-mode control). INCREMENT: the ramp starts at zero and counts up toward RefVal.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_DIR_DECREMENT</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_DIR_DECREMENT<br>CDD_CMPSS_RAMP_DIR_INCREMENT</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighrampsource">
+<h5><span class="section-number">5.12.10.1.2.40. </span>CddCmpssHighRampSource<a class="headerlink" href="#cddcmpsshighrampsource" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects which EPWM’s SYNCPER event reloads and restarts the High ramp each period, keeping the ramp phase-locked to that PWM. List is limited to the EPWM instances that physically exist on the selected device.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>EPWM1SYNCPER</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>EPWM1SYNCPER<br>EPWM2SYNCPER<br>EPWM3SYNCPER<br>EPWM4SYNCPER<br>EPWM5SYNCPER<br>EPWM6SYNCPER<br>EPWM7SYNCPER<br>EPWM8SYNCPER<br>EPWM9SYNCPER<br>EPWM10SYNCPER<br>EPWM11SYNCPER<br>EPWM12SYNCPER<br>EPWM13SYNCPER<br>EPWM14SYNCPER<br>EPWM15SYNCPER<br>EPWM16SYNCPER<br>EPWM17SYNCPER<br>EPWM18SYNCPER</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighramprefval">
+<h5><span class="section-number">5.12.10.1.2.41. </span>CddCmpssHighRampRefVal<a class="headerlink" href="#cddcmpsshighramprefval" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampRefVal</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>The endpoint (or starting point, depending on Dir) of the High ramp’s sweep. Together with StepVal, this defines the range and slope of the threshold sweep.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>65535</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighrampstepval">
+<h5><span class="section-number">5.12.10.1.2.42. </span>CddCmpssHighRampStepVal<a class="headerlink" href="#cddcmpsshighrampstepval" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampStepVal</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>How much the High ramp’s threshold changes on every RAMPCLK tick (see ClkDiv). Larger values produce a faster-moving (steeper) threshold sweep.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>65535</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighrampclkdiv">
+<h5><span class="section-number">5.12.10.1.2.43. </span>CddCmpssHighRampClkDiv<a class="headerlink" href="#cddcmpsshighrampclkdiv" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampClkDiv</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Ramp clock divider (0-15). RAMPCLK = SYSCLK / (ClkDiv+1).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>15</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighrampdelay">
+<h5><span class="section-number">5.12.10.1.2.44. </span>CddCmpssHighRampDelay<a class="headerlink" href="#cddcmpsshighrampdelay" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampDelay</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Delay, in RAMPCLK cycles, between the ramp’s reload event and the moment it starts sweeping (0-8191, 13-bit). Use to align the ramp’s active sweep window to a specific point within the PWM period, e.g. to skip a leading-edge blanking interval.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>8191</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighramploadsel">
+<h5><span class="section-number">5.12.10.1.2.45. </span>CddCmpssHighRampLoadSel<a class="headerlink" href="#cddcmpsshighramploadsel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighRampLoadSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>On a comparator trip event, selects whether the ramp’s reference reloads from the active register (repeats the same value) or from the shadow register (picks up a value written since the last reload). Use FROM_SHADOW to change the ramp’s reference on-the-fly and have it take effect cleanly at the next trip-triggered reload.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE<br>CDD_CMPSS_RAMP_LOAD_FROM_SHADOW</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowrampcfg">
+<h5><span class="section-number">5.12.10.1.2.46. </span>CddCmpssLowRampCfg<a class="headerlink" href="#cddcmpsslowrampcfg" title="Link to this heading"></a></h5>
+<p>Low ramp generator configuration.</p>
+</section>
+<section id="cddcmpsslowrampenable">
+<h5><span class="section-number">5.12.10.1.2.47. </span>CddCmpssLowRampEnable<a class="headerlink" href="#cddcmpsslowrampenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enables editing of the Low ramp generator’s parameters below. Not read by the driver at runtime - to actually make the ramp drive the DAC, set LowDacCfg.DacSource to ramp instead. Leave disabled to keep the ramp fields locked to their defaults while this side’s ramp is unused.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowrampdir">
+<h5><span class="section-number">5.12.10.1.2.48. </span>CddCmpssLowRampDir<a class="headerlink" href="#cddcmpsslowrampdir" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampDir</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Direction the Low ramp sweeps each cycle. DECREMENT: the ramp starts at RefVal and counts down toward zero (typical for a descending trip threshold, e.g. peak-current-mode control). INCREMENT: the ramp starts at zero and counts up toward RefVal.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_DIR_DECREMENT</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_DIR_DECREMENT<br>CDD_CMPSS_RAMP_DIR_INCREMENT</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowrampsource">
+<h5><span class="section-number">5.12.10.1.2.49. </span>CddCmpssLowRampSource<a class="headerlink" href="#cddcmpsslowrampsource" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects which EPWM’s SYNCPER event reloads and restarts the Low ramp each period, keeping the ramp phase-locked to that PWM. List is limited to the EPWM instances that physically exist on the selected device.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>EPWM1SYNCPER</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>EPWM1SYNCPER<br>EPWM2SYNCPER<br>EPWM3SYNCPER<br>EPWM4SYNCPER<br>EPWM5SYNCPER<br>EPWM6SYNCPER<br>EPWM7SYNCPER<br>EPWM8SYNCPER<br>EPWM9SYNCPER<br>EPWM10SYNCPER<br>EPWM11SYNCPER<br>EPWM12SYNCPER<br>EPWM13SYNCPER<br>EPWM14SYNCPER<br>EPWM15SYNCPER<br>EPWM16SYNCPER<br>EPWM17SYNCPER<br>EPWM18SYNCPER</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowramprefval">
+<h5><span class="section-number">5.12.10.1.2.50. </span>CddCmpssLowRampRefVal<a class="headerlink" href="#cddcmpsslowramprefval" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampRefVal</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>The endpoint (or starting point, depending on Dir) of the Low ramp’s sweep. Together with StepVal, this defines the range and slope of the threshold sweep.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>65535</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowrampstepval">
+<h5><span class="section-number">5.12.10.1.2.51. </span>CddCmpssLowRampStepVal<a class="headerlink" href="#cddcmpsslowrampstepval" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampStepVal</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>How much the Low ramp’s threshold changes on every RAMPCLK tick (see ClkDiv). Larger values produce a faster-moving (steeper) threshold sweep.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>65535</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowrampclkdiv">
+<h5><span class="section-number">5.12.10.1.2.52. </span>CddCmpssLowRampClkDiv<a class="headerlink" href="#cddcmpsslowrampclkdiv" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampClkDiv</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Low ramp clock divider (0-15). RAMPCLK = SYSCLK / (ClkDiv+1).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>15</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowrampdelay">
+<h5><span class="section-number">5.12.10.1.2.53. </span>CddCmpssLowRampDelay<a class="headerlink" href="#cddcmpsslowrampdelay" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampDelay</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Delay, in RAMPCLK cycles, between the ramp’s reload event and the moment it starts sweeping (0-8191, 13-bit). Use to align the ramp’s active sweep window to a specific point within the PWM period, e.g. to skip a leading-edge blanking interval.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>8191</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowramploadsel">
+<h5><span class="section-number">5.12.10.1.2.54. </span>CddCmpssLowRampLoadSel<a class="headerlink" href="#cddcmpsslowramploadsel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowRampLoadSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>On a comparator trip event, selects whether the ramp’s reference reloads from the active register (repeats the same value) or from the shadow register (picks up a value written since the last reload). Use FROM_SHADOW to change the ramp’s reference on-the-fly and have it take effect cleanly at the next trip-triggered reload.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE<br>CDD_CMPSS_RAMP_LOAD_FROM_SHADOW</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighfiltercfg">
+<h5><span class="section-number">5.12.10.1.2.55. </span>CddCmpssHighFilterCfg<a class="headerlink" href="#cddcmpsshighfiltercfg" title="Link to this heading"></a></h5>
+<p>High-side digital majority-vote filter configuration. After changing these settings, call Cdd_Cmpss_InitFilter() to seed the filter before selecting a FILTER or LATCHED trip source - the filter’s initial state is not valid until that call completes.</p>
+</section>
+<section id="cddcmpsshighfilterenable">
+<h5><span class="section-number">5.12.10.1.2.56. </span>CddCmpssHighFilterEnable<a class="headerlink" href="#cddcmpsshighfilterenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighFilterEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>TRUE: digital filter is active and initialised.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>true</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighfiltinsel">
+<h5><span class="section-number">5.12.10.1.2.57. </span>CddCmpssHighFiltInSel<a class="headerlink" href="#cddcmpsshighfiltinsel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighFiltInSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Signal source for the High comparator’s digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> ? internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_H</b> ? EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT<br>CDD_CMPSS_FILTIN_EXT_FILTIN_H</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighsampwin">
+<h5><span class="section-number">5.12.10.1.2.58. </span>CddCmpssHighSampWin<a class="headerlink" href="#cddcmpsshighsampwin" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighSampWin</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Sample window register value (0-63). Actual window = SampWin+1 samples.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>63</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighthresh">
+<h5><span class="section-number">5.12.10.1.2.59. </span>CddCmpssHighThresh<a class="headerlink" href="#cddcmpsshighthresh" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighThresh</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Majority threshold register value (0-63). Actual = Thresh+1. Must be &gt; SampWin/2.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>63</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighclkprescale">
+<h5><span class="section-number">5.12.10.1.2.60. </span>CddCmpssHighClkPrescale<a class="headerlink" href="#cddcmpsshighclkprescale" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssHighClkPrescale</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Divides SYSCLK down to set the rate at which the digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>16777215</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowfiltercfg">
+<h5><span class="section-number">5.12.10.1.2.61. </span>CddCmpssLowFilterCfg<a class="headerlink" href="#cddcmpsslowfiltercfg" title="Link to this heading"></a></h5>
+<p>Low-side digital majority-vote filter configuration. After changing these settings, call Cdd_Cmpss_InitFilter() to seed the filter before selecting a FILTER or LATCHED trip source - the filter’s initial state is not valid until that call completes.</p>
+</section>
+<section id="cddcmpsslowfilterenable">
+<h5><span class="section-number">5.12.10.1.2.62. </span>CddCmpssLowFilterEnable<a class="headerlink" href="#cddcmpsslowfilterenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowFilterEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>TRUE: Low digital filter is active and initialised.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>true</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowfiltinsel">
+<h5><span class="section-number">5.12.10.1.2.63. </span>CddCmpssLowFiltInSel<a class="headerlink" href="#cddcmpsslowfiltinsel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowFiltInSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Signal source for the Low comparator’s digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> ? internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_L</b> ? EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT<br>CDD_CMPSS_FILTIN_EXT_FILTIN_L</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowsampwin">
+<h5><span class="section-number">5.12.10.1.2.64. </span>CddCmpssLowSampWin<a class="headerlink" href="#cddcmpsslowsampwin" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowSampWin</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Low filter sample window (0-63, actual = +1).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>63</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowthresh">
+<h5><span class="section-number">5.12.10.1.2.65. </span>CddCmpssLowThresh<a class="headerlink" href="#cddcmpsslowthresh" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowThresh</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Low filter majority threshold (0-63, actual = +1). Must be &gt; SampWin/2.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>63</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowclkprescale">
+<h5><span class="section-number">5.12.10.1.2.66. </span>CddCmpssLowClkPrescale<a class="headerlink" href="#cddcmpsslowclkprescale" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssLowClkPrescale</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Divides SYSCLK down to set the rate at which the Low-side digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>16777215</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsshighblankcfg">
+<h5><span class="section-number">5.12.10.1.2.67. </span>CddCmpssHighBlankCfg<a class="headerlink" href="#cddcmpsshighblankcfg" title="Link to this heading"></a></h5>
+<p>High comparator blanking - suppresses output during PWM switching transients (single-side).</p>
+</section>
+<section id="cddcmpssblankenable">
+<h5><span class="section-number">5.12.10.1.2.68. </span>CddCmpssBlankEnable<a class="headerlink" href="#cddcmpssblankenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssBlankEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enable blanking to mask the High comparator’s trip output for a configurable window of time. Use this to ignore a known switching transient (e.g. right after an EPWM output turns on) that would otherwise register as a false trip.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssblanksource">
+<h5><span class="section-number">5.12.10.1.2.69. </span>CddCmpssBlankSource<a class="headerlink" href="#cddcmpssblanksource" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssBlankSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>High blanking EPWMn source. List is limited to the EPWM instances that physically exist on the selected device.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>EPWM1BLANK</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>EPWM1BLANK<br>EPWM2BLANK<br>EPWM3BLANK<br>EPWM4BLANK<br>EPWM5BLANK<br>EPWM6BLANK<br>EPWM7BLANK<br>EPWM8BLANK<br>EPWM9BLANK<br>EPWM10BLANK<br>EPWM11BLANK<br>EPWM12BLANK<br>EPWM13BLANK<br>EPWM14BLANK<br>EPWM15BLANK<br>EPWM16BLANK<br>EPWM17BLANK<br>EPWM18BLANK</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpsslowblankcfg">
+<h5><span class="section-number">5.12.10.1.2.70. </span>CddCmpssLowBlankCfg<a class="headerlink" href="#cddcmpsslowblankcfg" title="Link to this heading"></a></h5>
+<p>Low comparator blanking configuration (single-side).</p>
+</section>
+<section id="id9">
+<h5><span class="section-number">5.12.10.1.2.71. </span>CddCmpssBlankEnable<a class="headerlink" href="#id9" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssBlankEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enable blanking to mask the Low comparator’s trip output for a configurable window of time. Use this to ignore a known switching transient (e.g. right after an EPWM output turns on) that would otherwise register as a false trip.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id10">
+<h5><span class="section-number">5.12.10.1.2.72. </span>CddCmpssBlankSource<a class="headerlink" href="#id10" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssBlankSource</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Low blanking EPWMn source. List is limited to the EPWM instances that physically exist on the selected device.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>EPWM1BLANK</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>EPWM1BLANK<br>EPWM2BLANK<br>EPWM3BLANK<br>EPWM4BLANK<br>EPWM5BLANK<br>EPWM6BLANK<br>EPWM7BLANK<br>EPWM8BLANK<br>EPWM9BLANK<br>EPWM10BLANK<br>EPWM11BLANK<br>EPWM12BLANK<br>EPWM13BLANK<br>EPWM14BLANK<br>EPWM15BLANK<br>EPWM16BLANK<br>EPWM17BLANK<br>EPWM18BLANK</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssdemodecfg">
+<h5><span class="section-number">5.12.10.1.2.73. </span>CddCmpssDeModeCfg<a class="headerlink" href="#cddcmpssdemodecfg" title="Link to this heading"></a></h5>
+<p>Diode Emulation (DE) mode configuration. Even though physically implemented in the High DAC’s control register, Enable and ActiveSel apply to BOTH the High and Low DAC - enabling DE mode swaps BOTH DACHVALA and DACLVALA to their respective InitValueDE shadow value while DEACTIVE is asserted.</p>
+</section>
+<section id="cddcmpssdeenable">
+<h5><span class="section-number">5.12.10.1.2.74. </span>CddCmpssDEEnable<a class="headerlink" href="#cddcmpssdeenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssDEEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enables Diode Emulation mode, which lets BOTH the High and Low comparator thresholds automatically switch between their two configured values (InitValue and InitValueDE on each side) depending on an external EPWM signal (DEActiveSel) - the same behavior a free-wheeling diode provides in a synchronous-rectifier power stage, but implemented by switching the comparators’ trip points instead of an actual diode. Hardware performs the swap automatically with no software intervention once enabled. Module-level - not per-side.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddcmpssdeactivesel">
+<h5><span class="section-number">5.12.10.1.2.75. </span>CddCmpssDEActiveSel<a class="headerlink" href="#cddcmpssdeactivesel" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddCmpssDEActiveSel</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects which EPWM’s DEACTIVE signal acts as the input for Diode Emulation mode. Typically wired to a signal that indicates which half of the switching cycle is active, so BOTH comparator thresholds swap in step with the power stage’s switching state. Module-level - not per-side. List is limited to the EPWM instances that physically exist on the selected device.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>EPWM1DEACTIVE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Range</strong></p></td>
+<td><p>EPWM1DEACTIVE<br>EPWM2DEACTIVE<br>EPWM3DEACTIVE<br>EPWM4DEACTIVE<br>EPWM5DEACTIVE<br>EPWM6DEACTIVE<br>EPWM7DEACTIVE<br>EPWM8DEACTIVE<br>EPWM9DEACTIVE<br>EPWM10DEACTIVE<br>EPWM11DEACTIVE<br>EPWM12DEACTIVE<br>EPWM13DEACTIVE<br>EPWM14DEACTIVE<br>EPWM15DEACTIVE<br>EPWM16DEACTIVE<br>EPWM17DEACTIVE<br>EPWM18DEACTIVE</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="steps-to-configure-cdd-cmpss-module">
+<h3><span class="section-number">5.12.10.2. </span>Steps To Configure Cdd CMPSS Module<a class="headerlink" href="#steps-to-configure-cdd-cmpss-module" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Open EB Tresos configurator tool.</p></li>
+<li><p>Ensure the desired CMPSS hardware instance has been allocated to a CPU context in the Resource Allocator module, including its comparator input pin mux selections (see <a class="reference internal" href="#resource-allocator">Resource Allocator</a> section for details).</p></li>
+<li><p>Navigate to the Cdd_Cmpss module configuration.</p></li>
+<li><p>Create a <code class="docutils literal notranslate"><span class="pre">CddCmpssHwInstance</span></code> container and set <strong>CddCmpssHwInstanceRef</strong> to reference the instance allocated in the Resource Allocator.</p></li>
+<li><p>Within the instance container, configure the module-level parameters — <strong>DacRef</strong>, <strong>SwLoadSel</strong>, <strong>FreeSoft</strong>, and ramp cross-trigger (<strong>XtrigCfg</strong>) — and the per-side (High/Low) comparator source, DAC, ramp, and filter parameters.</p></li>
+<li><p>If Diode Emulation mode is required, configure the <strong>DEMode</strong> container — it applies to both sides at once, so an <code class="docutils literal notranslate"><span class="pre">InitValueDE</span></code> must be set on whichever side(s) will actually see the swap in practice.</p></li>
+<li><p>Save the configuration and generate the configuration files.</p></li>
+</ol>
+</section>
+</section>
+<section id="examples">
+<h2><span class="section-number">5.12.11. </span>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>The example applications demonstrate use of the Cdd_Cmpss module. The examples are explained below in detail.</p>
+<section id="cdd-cmpss-example-calibration">
+<h3><span class="section-number">5.12.11.1. </span>Cdd_Cmpss_Example_Calibration<a class="headerlink" href="#cdd-cmpss-example-calibration" title="Link to this heading"></a></h3>
+<section id="overview-of-cdd-cmpss-example-calibration">
+<h4><span class="section-number">5.12.11.1.1. </span>Overview of Cdd_Cmpss_Example_Calibration<a class="headerlink" href="#overview-of-cdd-cmpss-example-calibration" title="Link to this heading"></a></h4>
+<p>This example determines the exact CMPSS internal-DAC trip code for CMPSS1’s High comparator using a fully self-contained on-board loopback stimulus, and demonstrates the effect of hysteresis on the trip point:</p>
+<ul class="simple">
+<li><p>Initialization</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">EcuM_Init()</span></code> initializes clocks and pins</p></li>
+<li><p>The on-board Buffered DAC A is configured, via the F29x SDK’s <code class="docutils literal notranslate"><span class="pre">dac.h</span></code> API (not Cdd_Cmpss), to drive CMPIN1P as the self-contained stimulus source</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init(NULL_PTR)</span></code> loads the Tresos-generated Pre-Compile configuration, then <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetModuleEnable()</span></code> enables CMPSS1</p></li>
+</ul>
+</li>
+<li><p>Calibration sweep</p>
+<ul>
+<li><p>Runs a coarse-then-fine sweep of the CMPSS internal DAC threshold (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetDacValue()</span></code>, checked via <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ClearLatch()</span></code> and <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetStatus()</span></code>) to find the exact trip code, first with <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetHysteresis(CDD_CMPSS_HYS_NONE)</span></code> and then with <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_HYS_1X</span></code></p></li>
+<li><p>Prints both trip codes converted to volts, and computes and prints the resulting hysteresis window in DAC codes and millivolts (expected approximately 12 LSB for <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_HYS_1X</span></code>)</p></li>
+</ul>
+</li>
+<li><p>Setup Required</p>
+<ul>
+<li><p>Wire the on-board Buffered DAC A output (DACOUTA/ADCINA0) to CMPIN1P (AIO173) with a single jumper wire</p></li>
+<li><p>Wire 3.3 V to ADCINB0 as the Buffered DAC’s own voltage reference — this feeds the external stimulus DAC, not CMPSS’s own internal reference DAC, which is configured for the internal VDDA reference</p></li>
+<li><p>No further external stimulus is required; the example is self-contained and ends by printing “Calibration complete. Remove hardware connections.” followed by an explicit PASSED/FAILED verdict line</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sample-log-of-cdd-cmpss-example-calibration">
+<h4><span class="section-number">5.12.11.1.2. </span>Sample Log of Cdd_Cmpss_Example_Calibration<a class="headerlink" href="#sample-log-of-cdd-cmpss-example-calibration" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Cdd_Cmpss_Example_Calibration example started
+=============================================
+
+Hardware setup (on-board BufDac option):
+  - Connect jumper: 3.3V -&gt; ADCINB0 (VDAC reference)
+  - Connect wire:   DACOUTA/ADCINA0 -&gt; AIO173 (CMPIN1P)
+  OR apply an external voltage &lt; VDD/2 to CMPIN1P (AIO173)
+
+BufDac initialised. DACOUTA set to ~1.0 V on CMPIN1P (AIO173)
+
+HYS_NONE  trip DAC = 1222 (0.985V)
+HYS_1X    trip DAC = 1231 (0.992V)
+Hysteresis window = 9 DAC codes (~7.3 mV)
+  (HYS_1X hysteresis is nominally 12 LSB)
+
+Calibration complete. Remove hardware connections.
+
+Cdd_Cmpss_Example_Calibration Example PASSED
+</pre></div>
+</div>
+</section>
+</section>
+<section id="cdd-cmpss-example-epwmtripde">
+<h3><span class="section-number">5.12.11.2. </span>Cdd_Cmpss_Example_EpwmTripDE<a class="headerlink" href="#cdd-cmpss-example-epwmtripde" title="Link to this heading"></a></h3>
+<section id="overview-of-cdd-cmpss-example-epwmtripde">
+<h4><span class="section-number">5.12.11.2.1. </span>Overview of Cdd_Cmpss_Example_EpwmTripDE<a class="headerlink" href="#overview-of-cdd-cmpss-example-epwmtripde" title="Link to this heading"></a></h4>
+<p>This example configures EPWM1 (up-down count, 10 µs period) so that PWM1A runs unaffected while PWM1B is forced high by a one-shot trip zone fed from CMPSS1’s High comparator through DCBEVT1/TRIPIN4, and walks through four progressively richer CMPSS trip configurations against the same wiring:</p>
+<ul class="simple">
+<li><p>Initialization</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">EcuM_Init()</span></code> initializes clocks, pins, <code class="docutils literal notranslate"><span class="pre">Cdd_Pwm_Init()</span></code>, and <code class="docutils literal notranslate"><span class="pre">Cdd_Xbar_Init()</span></code>; EPWM1 is then configured locally for up-down counting with a one-shot trip zone</p></li>
+<li><p>The on-board Buffered DAC A is configured as the self-contained trip stimulus; <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init(NULL_PTR)</span></code> and <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetModuleEnable()</span></code> bring up CMPSS1</p></li>
+</ul>
+</li>
+<li><p>Trip configuration phases, using the same self-contained Buffered DAC A → CMPIN1P loopback wiring as the Calibration example</p>
+<ul>
+<li><p>Phase 1: asynchronous trip (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigOutputs()</span></code> with <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_TRIP_SEL_ASYNC</span></code>) — the DAC is driven above and below the trip threshold and the resulting trip events on PWM1B are printed (“TRIP n detected”)</p></li>
+<li><p>Phase 1B: blanking — <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigBlankingSource()</span></code> / <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetBlankingEnable()</span></code> mask a simulated gate-turn-on transient using the EPWM1 blanking window</p></li>
+<li><p>Phase 2: filtered trip — the digital filter (SampWin=15/Thresh=8 register values, decoding to 16 samples/majority-of-9) is pre-configured via Tresos rather than <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigFilter()</span></code>; the example calls <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigOutputs()</span></code> with <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_TRIP_SEL_FILTER</span></code> and then <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_InitFilter()</span></code> to flush the sample window</p></li>
+<li><p>Phase 3: filtered trip with hysteresis (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetHysteresis(CDD_CMPSS_HYS_1X)</span></code>)</p></li>
+<li><p>Phase 4: Diode Emulation mode — main threshold at mid-scale (2048, VDD/2), DE threshold at 3072 (75% of VDDA) via <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetDacValueDE()</span></code>, DEACTIVE source set to EPWM1 via <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigDEActiveSource()</span></code>, DE mode enabled via <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetDEModeEnable()</span></code>; High comparator and High latch status are polled and printed across a 10-step, 5 s stimulus sweep</p></li>
+</ul>
+</li>
+<li><p>Setup Required</p>
+<ul>
+<li><p>Wire the on-board Buffered DAC A output (DACOUTA/ADCINA0) to CMPIN1P (AIO173) with a single jumper wire</p></li>
+<li><p>Wire 3.3 V to ADCINB0 as the Buffered DAC’s own voltage reference</p></li>
+<li><p>Optionally monitor GPIO0/GPIO1 (EPWM1A/1B) and GPIO4 (CTRIPOUT1H) on an oscilloscope</p></li>
+<li><p>No manual stimulus is required during the run; each phase drives the on-board DAC itself and reports “TRIP n detected” lines (or a timeout message if fewer than 5 events occur within 5 s), and the example ends with “Example complete.” followed by an explicit PASSED/FAILED verdict line</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sample-log-of-cdd-cmpss-example-epwmtripde">
+<h4><span class="section-number">5.12.11.2.2. </span>Sample Log of Cdd_Cmpss_Example_EpwmTripDE<a class="headerlink" href="#sample-log-of-cdd-cmpss-example-epwmtripde" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Cdd_Cmpss_Example_EpwmTripDE example started
+=============================================
+
+Hardware setup:
+  - DACOUTA wired to AIO173 (CMPIN1P)
+  - 3.3V wired to ADCINB0 (VDAC reference)
+  - Trip stimulus is generated on-board; no external signal needed
+  - Optionally monitor GPIO0/GPIO1 (EPWM1A/1B) on oscilloscope
+  - Optionally monitor GPIO4 (CTRIPOUT1H) on oscilloscope
+
+Phase 1: Async Trip (lowest latency)
+  Driving BufDac stimulus above/below VDD/2 to trip and clear
+  TRIP 1 detected
+  TRIP 2 detected
+  TRIP 3 detected
+  TRIP 4 detected
+  TRIP 5 detected
+
+Phase 1B: Blanking enabled (EPWM1BLANK masks comparator during gate turn-on)
+  HighComp=0 (blanking active)
+  HighComp=1 (blanking disabled, same stimulus)
+Phase 1B: Blanking disabled
+
+Phase 2: Filtered Trip (SampWin=16, Thresh=9)
+  Driving BufDac stimulus above/below VDD/2 to trip and clear
+  TRIP 1 detected
+  TRIP 2 detected
+  TRIP 3 detected
+  TRIP 4 detected
+  TRIP 5 detected
+
+Phase 3: Filtered + 1X Hysteresis (~12 LSB dead band)
+  Driving BufDac stimulus across the threshold and into the dead band to confirm
+  the comparator holds tripped instead of releasing at 2048
+  Baseline (below dead band): HighComp=0
+  Above threshold: HighComp=1
+  Inside dead band: HighComp=1
+  Below dead band: HighComp=0
+
+Phase 4: DE Mode
+  Main threshold = 2048 (VDD/2)
+  DE   threshold = 3072 (75% of VDDA)
+  Driving BufDac stimulus strictly between the two thresholds partway through --
+  HighComp must stay 0 if DE mode is genuinely using the 3072 threshold
+
+  Stimulus     HighComp  HighLatch
+  ----------   --------  ---------
+  below 2048   0         0
+  below 2048   0         0
+  below 2048   0         0
+  2048..3072   0         0
+  2048..3072   0         0
+  2048..3072   0         0
+  2048..3072   0         0
+  above 3072   1         1
+  above 3072   1         1
+  above 3072   1         1
+Example complete.
+
+Cdd_Cmpss_Example_EpwmTripDE Example PASSED
+</pre></div>
+</div>
+</section>
+</section>
+<section id="cdd-cmpss-example-rampgenerator">
+<h3><span class="section-number">5.12.11.3. </span>Cdd_Cmpss_Example_RampGenerator<a class="headerlink" href="#cdd-cmpss-example-rampgenerator" title="Link to this heading"></a></h3>
+<section id="overview-of-cdd-cmpss-example-rampgenerator">
+<h4><span class="section-number">5.12.11.3.1. </span>Overview of Cdd_Cmpss_Example_RampGenerator<a class="headerlink" href="#overview-of-cdd-cmpss-example-rampgenerator" title="Link to this heading"></a></h4>
+<p>This example demonstrates CMPSS1’s ramp generator: a descending High-ramp threshold synchronized to EPWM1’s SYNCPER pulse drives the DAC (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigRamp()</span></code> plus <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigDac()</span></code> with <code class="docutils literal notranslate"><span class="pre">DacSource</span> <span class="pre">=</span> <span class="pre">CDD_CMPSS_DAC_SOURCE_RAMP</span></code>), with double-buffered shadow updates and Low-ramp cross-triggering:</p>
+<ul class="simple">
+<li><p>Initialization</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">EcuM_Init()</span></code> initializes clocks and pins, EPWM1 is configured locally as the ramp’s sync source, and the on-board Buffered DAC A is configured as the self-contained stimulus</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init(NULL_PTR)</span></code> loads the Tresos-generated configuration, then <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetModuleEnable()</span></code> enables CMPSS1</p></li>
+</ul>
+</li>
+<li><p>Calibration</p>
+<ul>
+<li><p>Before arming the ramp, sweeps the CMPSS internal DAC threshold — still in its static <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_DAC_SOURCE_SHADOW</span></code> default — via <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigDac()</span></code> to locate exactly where the fixed on-board stimulus level crosses it, since the Buffered-DAC-to-CMPSS-DAC ratio can vary board-to-board</p></li>
+</ul>
+</li>
+<li><p>Ramp demonstration</p>
+<ul>
+<li><p>Phase 1: <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigRamp()</span></code> configures the High ramp (decrement direction, EPWM1 sync source, reference/step/clock-divider values), then <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigDac()</span></code> switches <code class="docutils literal notranslate"><span class="pre">DacSource</span></code> to <code class="docutils literal notranslate"><span class="pre">CDD_CMPSS_DAC_SOURCE_RAMP</span></code> to arm it</p></li>
+<li><p>Phase 2: polls <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetRampStatus()</span></code> (RAMPHSTS) and <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetStatus()</span></code> across successive EPWM1 sync periods, printing ramp reload events and confirming the crossing via <code class="docutils literal notranslate"><span class="pre">HighLatchStatus</span></code></p></li>
+<li><p>Phase 3: updates RefVal/StepVal via <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetRampShadow()</span></code> and shows the change taking effect atomically at the next sync event, verified via <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetRampActiveParams()</span></code></p></li>
+<li><p>Phase 4: configures the Low ramp (<code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigRamp()</span></code> + <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigDac()</span></code>) and calls <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigRampXTrigger(CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH)</span></code> to demonstrate the Low ramp restarting automatically when the High ramp completes</p></li>
+</ul>
+</li>
+<li><p>Setup Required</p>
+<ul>
+<li><p>Wire the on-board Buffered DAC A output (DACOUTA/ADCINA0) to CMPIN1P (AIO173) with a single jumper wire</p></li>
+<li><p>Wire 3.3 V to ADCINB0 as the Buffered DAC’s own voltage reference</p></li>
+<li><p>No further external stimulus is required; the example is self-contained and prints ramp/trip values for inspection, ending with “Example complete.” followed by an explicit PASSED/FAILED verdict line</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sample-log-of-cdd-cmpss-example-rampgenerator">
+<h4><span class="section-number">5.12.11.3.2. </span>Sample Log of Cdd_Cmpss_Example_RampGenerator<a class="headerlink" href="#sample-log-of-cdd-cmpss-example-rampgenerator" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Cdd_Cmpss_Example_RampGenerator example started
+======================================================
+
+Hardware setup:
+  - DACOUTA wired to AIO173 (CMPIN1P)
+  - 3.3V wired to ADCINB0 (VDAC reference)
+  - Trip stimulus is generated on-board; no external signal needed
+
+Calibration: BufDac=1100 crosses the CMPSS DAC threshold at ~1200
+
+Phase 1: Configure ramp, arm DacSource=RAMP
+  Active RefVal=65525 StepVal=1 ClkDiv=12
+  RAMPHSTS before first sync = 26677 (DAC code 1667)
+
+Phase 2: Polling RAMPHSTS across EPWM1's sync period
+  RAMPHSTS=27467
+  RAMPHSTS=46498
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=40154
+  RAMPHSTS=61745
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=55401
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=49057
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=42711
+  RAMPHSTS=64303
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=57959
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=51614
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=45270
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=38926
+  RAMPHSTS=60517
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=54172
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=47828
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=41484
+  RAMPHSTS=63075
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=56730
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=50387
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=44042
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=37697
+  RAMPHSTS=59288
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  RAMPHSTS=52944
+  RAMPHSTS=65525  &lt;- reload to RefVal on EPWM1SYNCPER
+  Minimum RAMPHSTS observed this phase: 27467
+  HighLatchStatus after this phase: 1 -- PASS: the ramp crossed the stimulus threshold at least once. The crossing-to-lockout-reload window is
+  faster than this phase's 2 ms poll interval, so the live per-sample check
+  above may show no "-&gt; comparator tripped" line even on a passing run --
+  the latch, not the live poll, is the reliable signal for this phase.
+
+Phase 3: SetRampShadow() double-buffering
+  Active RefVal=65525 StepVal=1 BEFORE update
+  Active RefVal=65525 StepVal=1 immediately after SetRampShadow (should still be the OLD values -- shadow not yet loaded)
+  Active RefVal=40000 StepVal=4 AFTER next sync -- PASS: both fields loaded from shadow into active
+
+Phase 4: ConfigRampXTrigger - Low ramp triggered by High ramp end-of-ramp
+  Low RAMPLSTS immediately after enabling cross-trigger = 65525 (holds at reset
+  value until the High ramp completes an end-of-ramp cycle)
+  Low RAMPLSTS minimum observed after enabling cross-trigger = 18530 (baseline was 65525) -- PASS: moved off its reset baseline, the cross-trigger genuinely fired
+
+Example complete.
+
+Cdd_Cmpss_Example_RampGenerator Example PASSED
+</pre></div>
+</div>
+</section>
+</section>
+<section id="cdd-cmpss-example-runtimeconfig">
+<h3><span class="section-number">5.12.11.4. </span>Cdd_Cmpss_Example_RuntimeConfig<a class="headerlink" href="#cdd-cmpss-example-runtimeconfig" title="Link to this heading"></a></h3>
+<section id="overview-of-cdd-cmpss-example-runtimeconfig">
+<h4><span class="section-number">5.12.11.4.1. </span>Overview of Cdd_Cmpss_Example_RuntimeConfig<a class="headerlink" href="#overview-of-cdd-cmpss-example-runtimeconfig" title="Link to this heading"></a></h4>
+<p>This example exercises CMPSS1’s runtime reconfiguration API surface on the same self-contained loopback wiring used by the other examples:</p>
+<ul class="simple">
+<li><p>Initialization</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">EcuM_Init()</span></code> initializes clocks and pins; <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetVersionInfo()</span></code> prints the driver’s version before <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Init(NULL_PTR)</span></code> loads the Tresos-generated configuration</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetModuleEnable()</span></code> enables CMPSS1, and the on-board Buffered DAC A is configured as the self-contained stimulus</p></li>
+</ul>
+</li>
+<li><p>Runtime API demonstration</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigComparator()</span></code> — flips the <code class="docutils literal notranslate"><span class="pre">Invert</span></code> field and shows the trip polarity flipping in response</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigDac()</span></code> and <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_GetDacActiveValue()</span></code> — reconfigures the DAC source and reads back the active DAC value</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_SetFilterInput()</span></code> and <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigFilter()</span></code> — compares a loose filter (SampWin=3/Thresh=2) against a strict majority-vote filter (SampWin=15/Thresh=8) against identical bouncing pulses</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigSyncClear()</span></code> — shows the latch auto-clearing on <code class="docutils literal notranslate"><span class="pre">EPWMnSYNCPER</span></code> without an explicit <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ClearLatch()</span></code> call</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ApplyLock()</span></code> (Phase 5) — locks the comparator control group and then shows a subsequent <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_ConfigComparator()</span></code> write being silently ignored by hardware (confirmed via an unchanged <code class="docutils literal notranslate"><span class="pre">HighCompStatus</span></code> readback), then locks the remaining three register groups (hysteresis, DAC/ramp, filter/trip) before cleanup</p></li>
+</ul>
+</li>
+<li><p>Setup Required</p>
+<ul>
+<li><p>Wire the on-board Buffered DAC A output (DACOUTA/ADCINA0) to CMPIN1P (AIO173) with a single jumper wire</p></li>
+<li><p>Wire 3.3 V to ADCINB0 as the Buffered DAC’s own voltage reference</p></li>
+<li><p>No further external stimulus is required; each phase prints a before/after comparison (e.g. “Invert=TRUE: HighCompStatus=%u (should flip vs. above)”) and the example ends with “Example complete.” followed by an explicit PASSED/FAILED verdict line</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sample-log-of-cdd-cmpss-example-runtimeconfig">
+<h4><span class="section-number">5.12.11.4.2. </span>Sample Log of Cdd_Cmpss_Example_RuntimeConfig<a class="headerlink" href="#sample-log-of-cdd-cmpss-example-runtimeconfig" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Cdd_Cmpss_Example_RuntimeConfig example started
+======================================================
+
+Hardware setup:
+  - DACOUTA wired to AIO173 (CMPIN1P)
+  - 3.3V wired to ADCINB0 (VDAC reference)
+  - Trip stimulus is generated on-board; no external signal needed
+
+CDD_CMPSS driver version: 1.0.0 (vendor 44, module 255)
+
+Phase 1: ConfigComparator() - flip Invert at runtime, observe trip polarity
+  Invert=FALSE: HighCompStatus=1
+  Invert=TRUE:  HighCompStatus=0 (should flip vs. above)
+
+Phase 2: ConfigDac() + GetDacActiveValue()
+  Configured InitValue=1000, active DAC register reads back 1000
+
+Phase 3: ConfigFilter() - loose vs. strict majority-vote filtering
+  Calibration sweep: BufDac=500 crosses at ~550, BufDac=3500 crosses at ~3550
+  Working threshold for this phase set to 2050
+  Raw comparator check: BufDac=500  -&gt; HighCompStatus=0 (expect 0)
+  Raw comparator check: BufDac=3500 -&gt; HighCompStatus=1 (expect 1 -- if this reads 0, the calibration sweep above did not find a usable threshold and the filter/latch results below are not meaningful)
+
+  Loose filter (SampWin=3, Thresh=2): driving brief bouncing pulses
+  After bouncing burst: HighLatchStatus=1 (loose filter lets brief blips through)
+
+  Strict filter (SampWin=15, Thresh=8): driving the SAME bouncing pulses
+  After bouncing burst: HighLatchStatus=0 (strict filter should reject the blips)
+  After a SUSTAINED level change: HighLatchStatus=1 (strict filter trips on genuine, sustained input)
+
+Phase 4: ConfigSyncClear() - latch clears automatically, no ClearLatch() call
+  Latch set: HighLatchStatus=1
+  After one EPWM1 sync period, no explicit ClearLatch(): HighLatchStatus=0 (should now be clear)
+
+Phase 5: ApplyLock(COMPCTL) - subsequent ConfigComparator() writes are ignored
+  Before lock: Invert=FALSE, HighCompStatus=0
+  After lock: attempted Invert=TRUE, HighCompStatus=0 (should NOT flip vs. above --
+  the write to COMPCTL was silently ignored by hardware)
+
+Example complete.
+
+Cdd_Cmpss_Example_RuntimeConfig Example PASSED
+</pre></div>
+</div>
+</section>
+</section>
+<section id="setup-required-to-run-examples">
+<h3><span class="section-number">5.12.11.5. </span>Setup Required to Run Examples<a class="headerlink" href="#setup-required-to-run-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Connect the hardware and power up</p></li>
+<li><p>Connect UART setup to check the log on serial console</p></li>
+</ul>
+</section>
+<section id="how-to-run-examples">
+<h3><span class="section-number">5.12.11.6. </span>How to Run Examples<a class="headerlink" href="#how-to-run-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Open CCS and import the desired example:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Example_Calibration</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Example_EpwmTripDE</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Example_RampGenerator</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss_Example_RuntimeConfig</span></code></p></li>
+</ul>
+</li>
+<li><p>Build project and start debug session</p></li>
+<li><p>Run the application and observe output on serial console</p></li>
+</ul>
+</section>
+<section id="file-structure">
+<h3><span class="section-number">5.12.11.7. </span>File Structure<a class="headerlink" href="#file-structure" title="Link to this heading"></a></h3>
+<p>📦f29h85x_mcal<br />
+┣ 📂build<br />
+┣ 📂docs<br />
+┣ 📂drivers<br />
+┣ 📂examples<br />
+┃ ┣ 📂AppUtils<br />
+┃ ┣ 📂Can<br />
+┃ ┣ 📂Cdd_Adc<br />
+┃ ┣ 📂<strong>Cdd_Cmpss</strong><br />
+┃ ┃ ┣ 📂<strong>Cdd_Cmpss_Example_Calibration</strong><br />
+┃ ┃ ┃ ┣ 📂Common<br />
+┃ ┃ ┃ ┃ ┗ 📂tresos<br />
+┃ ┃ ┃ ┃   ┗ 📂config<br />
+┃ ┃ ┃ ┃     ┣ 📜<strong>Cdd_Cmpss.xdm</strong> : <em>Generated EB Tresos config file in .xdm format</em><br />
+┃ ┃ ┃ ┃     ┣ 📜Dem.xdm<br />
+┃ ┃ ┃ ┃     ┣ 📜EcuM.xdm<br />
+┃ ┃ ┃ ┃     ┣ 📜Mcu.xdm<br />
+┃ ┃ ┃ ┃     ┗ 📜Os.xdm<br />
+┃ ┃ ┃ ┣ 📂F29H85x<br />
+┃ ┃ ┃ ┃ ┣ 📂CCS<br />
+┃ ┃ ┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Example_Calibration.projectspec</strong><br />
+┃ ┃ ┃ ┃ ┗ 📂Cdd_Cmpss_Example_Calibration_Config<br />
+┃ ┃ ┃ ┃   ┣ 📂config<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📜Port.xdm<br />
+┃ ┃ ┃ ┃   ┃ ┗ 📜ResourceAllocator.xdm<br />
+┃ ┃ ┃ ┃   ┣ 📂output<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📂include<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.h</strong> : <em>Contains the generated pre-compiler configuration header</em><br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Dem_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜EcuM_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Mcu_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Os_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┗ 📜Port_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📂src<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.c</strong> : <em>Contains the generated pre-compiler configuration source</em><br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Dem_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜EcuM_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Mcu_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Os_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┗ 📜Port_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┗ 📂swcd<br />
+┃ ┃ ┃ ┃   ┃   ┣ 📜Cdd_Cmpss_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┃   ┣ 📜Mcu_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┃   ┗ 📜Port_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┗ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┣ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Example_Calibration.c</strong> : <em>Example application for Cdd_Cmpss DAC/hysteresis calibration</em><br />
+┃ ┃ ┣ 📂<strong>Cdd_Cmpss_Example_EpwmTripDE</strong><br />
+┃ ┃ ┃ ┣ 📂Common<br />
+┃ ┃ ┃ ┃ ┗ 📂tresos<br />
+┃ ┃ ┃ ┃   ┗ 📂config<br />
+┃ ┃ ┃ ┃     ┣ 📜<strong>Cdd_Cmpss.xdm</strong> : <em>Generated EB Tresos config file in .xdm format</em><br />
+┃ ┃ ┃ ┃     ┣ 📜Dem.xdm<br />
+┃ ┃ ┃ ┃     ┣ 📜EcuM.xdm<br />
+┃ ┃ ┃ ┃     ┣ 📜Mcu.xdm<br />
+┃ ┃ ┃ ┃     ┗ 📜Os.xdm<br />
+┃ ┃ ┃ ┣ 📂F29H85x<br />
+┃ ┃ ┃ ┃ ┣ 📂CCS<br />
+┃ ┃ ┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Example_EpwmTripDE.projectspec</strong><br />
+┃ ┃ ┃ ┃ ┗ 📂Cdd_Cmpss_Example_EpwmTripDE_Config<br />
+┃ ┃ ┃ ┃   ┣ 📂config<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📜Port.xdm<br />
+┃ ┃ ┃ ┃   ┃ ┗ 📜ResourceAllocator.xdm<br />
+┃ ┃ ┃ ┃   ┣ 📂output<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📂include<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.h</strong> : <em>Contains the generated pre-compiler configuration header</em><br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Dem_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜EcuM_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Mcu_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Os_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┗ 📜Port_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📂src<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.c</strong> : <em>Contains the generated pre-compiler configuration source</em><br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Dem_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜EcuM_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Mcu_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Os_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┗ 📜Port_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┗ 📂swcd<br />
+┃ ┃ ┃ ┃   ┃   ┣ 📜Cdd_Cmpss_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┃   ┣ 📜Mcu_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┃   ┗ 📜Port_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┗ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┣ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Example_EpwmTripDE.c</strong> : <em>Example application for Cdd_Cmpss EPWM trip with Diode Emulation</em><br />
+┃ ┃ ┣ 📂<strong>Cdd_Cmpss_Example_RampGenerator</strong><br />
+┃ ┃ ┃ ┣ 📂Common<br />
+┃ ┃ ┃ ┃ ┗ 📂tresos<br />
+┃ ┃ ┃ ┃   ┗ 📂config<br />
+┃ ┃ ┃ ┃     ┣ 📜<strong>Cdd_Cmpss.xdm</strong> : <em>Generated EB Tresos config file in .xdm format</em><br />
+┃ ┃ ┃ ┃     ┣ 📜Dem.xdm<br />
+┃ ┃ ┃ ┃     ┣ 📜EcuM.xdm<br />
+┃ ┃ ┃ ┃     ┣ 📜Mcu.xdm<br />
+┃ ┃ ┃ ┃     ┗ 📜Os.xdm<br />
+┃ ┃ ┃ ┣ 📂F29H85x<br />
+┃ ┃ ┃ ┃ ┣ 📂CCS<br />
+┃ ┃ ┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Example_RampGenerator.projectspec</strong><br />
+┃ ┃ ┃ ┃ ┗ 📂Cdd_Cmpss_Example_RampGenerator_Config<br />
+┃ ┃ ┃ ┃   ┣ 📂config<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📜Port.xdm<br />
+┃ ┃ ┃ ┃   ┃ ┗ 📜ResourceAllocator.xdm<br />
+┃ ┃ ┃ ┃   ┣ 📂output<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📂include<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.h</strong> : <em>Contains the generated pre-compiler configuration header</em><br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Dem_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜EcuM_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Mcu_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Os_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┗ 📜Port_Cfg.h<br />
+┃ ┃ ┃ ┃   ┃ ┣ 📂src<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.c</strong> : <em>Contains the generated pre-compiler configuration source</em><br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Dem_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜EcuM_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Mcu_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┣ 📜Os_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┃ ┗ 📜Port_Cfg.c<br />
+┃ ┃ ┃ ┃   ┃ ┗ 📂swcd<br />
+┃ ┃ ┃ ┃   ┃   ┣ 📜Cdd_Cmpss_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┃   ┣ 📜Mcu_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┃   ┗ 📜Port_BSWMD.arxml<br />
+┃ ┃ ┃ ┃   ┗ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┣ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Example_RampGenerator.c</strong> : <em>Example application for Cdd_Cmpss ramp generator</em><br />
+┃ ┃ ┗ 📂<strong>Cdd_Cmpss_Example_RuntimeConfig</strong><br />
+┃ ┃   ┣ 📂Common<br />
+┃ ┃   ┃ ┗ 📂tresos<br />
+┃ ┃   ┃   ┗ 📂config<br />
+┃ ┃   ┃     ┣ 📜<strong>Cdd_Cmpss.xdm</strong> : <em>Generated EB Tresos config file in .xdm format</em><br />
+┃ ┃   ┃     ┣ 📜Dem.xdm<br />
+┃ ┃   ┃     ┣ 📜EcuM.xdm<br />
+┃ ┃   ┃     ┣ 📜Mcu.xdm<br />
+┃ ┃   ┃     ┗ 📜Os.xdm<br />
+┃ ┃   ┣ 📂F29H85x<br />
+┃ ┃   ┃ ┣ 📂CCS<br />
+┃ ┃   ┃ ┃ ┗ 📜<strong>Cdd_Cmpss_Example_RuntimeConfig.projectspec</strong><br />
+┃ ┃   ┃ ┗ 📂Cdd_Cmpss_Example_RuntimeConfig_Config<br />
+┃ ┃   ┃   ┣ 📂config<br />
+┃ ┃   ┃   ┃ ┣ 📜Port.xdm<br />
+┃ ┃   ┃   ┃ ┗ 📜ResourceAllocator.xdm<br />
+┃ ┃   ┃   ┣ 📂output<br />
+┃ ┃   ┃   ┃ ┣ 📂include<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.h</strong> : <em>Contains the generated pre-compiler configuration header</em><br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜Dem_Cfg.h<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜EcuM_Cfg.h<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜Mcu_Cfg.h<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜Os_Cfg.h<br />
+┃ ┃   ┃   ┃ ┃ ┗ 📜Port_Cfg.h<br />
+┃ ┃   ┃   ┃ ┣ 📂src<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜<strong>Cdd_Cmpss_Cfg.c</strong> : <em>Contains the generated pre-compiler configuration source</em><br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜Dem_Cfg.c<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜EcuM_Cfg.c<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜Mcu_Cfg.c<br />
+┃ ┃   ┃   ┃ ┃ ┣ 📜Os_Cfg.c<br />
+┃ ┃   ┃   ┃ ┃ ┗ 📜Port_Cfg.c<br />
+┃ ┃   ┃   ┃ ┗ 📂swcd<br />
+┃ ┃   ┃   ┃   ┣ 📜Cdd_Cmpss_BSWMD.arxml<br />
+┃ ┃   ┃   ┃   ┣ 📜Mcu_BSWMD.arxml<br />
+┃ ┃   ┃   ┃   ┗ 📜Port_BSWMD.arxml<br />
+┃ ┃   ┃   ┗ 📜CMakeLists.txt<br />
+┃ ┃   ┣ 📜CMakeLists.txt<br />
+┃ ┃   ┗ 📜<strong>Cdd_Cmpss_Example_RuntimeConfig.c</strong> : <em>Example application for Cdd_Cmpss runtime reconfiguration</em><br />
+┃ ┣ 📂Cdd_Dma<br />
+┃ ┣ 📂Cdd_Ecap<br />
+┃ ┣ 📂Cdd_I2c<br />
+┃ ┣ 📂Cdd_Ipc<br />
+┃ ┣ 📂Cdd_Pwm<br />
+┃ ┣ 📂Cdd_Sent<br />
+┃ ┣ 📂Cdd_Uart<br />
+┃ ┣ 📂Cdd_Xbar<br />
+┃ ┣ 📂DeviceSupport<br />
+┃ ┣ 📂Dio<br />
+┃ ┣ 📂Empty_Projects<br />
+┃ ┣ 📂Fls<br />
+┃ ┣ 📂Fls_Fapi<br />
+┃ ┣ 📂Gpt<br />
+┃ ┣ 📂Lin<br />
+┃ ┣ 📂Mcu<br />
+┃ ┣ 📂Port<br />
+┃ ┣ 📂Rtdma<br />
+┃ ┣ 📂Spi<br />
+┃ ┗ 📂Wdg<br />
+┃ ┗ 📜CMakeLists.txt<br />
+┣ 📂plugins<br />
+┗ 📜CMakeLists.txt<br />
+┗ 📜CMakePresets.json</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="Module_User_Guide_Cdd_Adc.html" class="btn btn-neutral float-left" title="5.11. CDD ADC Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Module_User_Guide_Cdd_Dma.html" class="btn btn-neutral float-right" title="5.13. CDD DMA Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="https://www.ti.com/corp/docs/legal/copyright.shtml">Copyright</a>  2026, Texas Instruments Incorporated.
+        <br>
+        <a href="https://www.ti.com/corp/docs/legal/trademark/trademrk.htm">Trademarks</a> | <a href="https://www.ti.com/corp/docs/legal/privacy.shtml">Privacy policy</a> | <a href="https://www.ti.com/corp/docs/legal/termsofuse.shtml">Terms of use</a> | <a href="https://www.ti.com/lsds/ti/legal/termsofsale.page">Terms of sale</a> <br>
+
+    </p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"></span>
+       Current Version: 26.01.00
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl id="version-list">
+        <dt>Versions</dt>
+        <!-- Dynamic content will be inserted here -->
+      </dl>
+    </div>
+  </div>
+  
+  <style>
+    #version-list dd {
+        display: block; 
+    }
+  </style>
+  
+  <script>
+    // Function to fetch the JSON file from GitHub and populate the version links
+    async function loadVersions() {
+      try {
+    const versionsUrl = 'https://software-dl.ti.com/C2000/docs/mcal/F29H85x/F29H85x_versions.json';
+        const response = await fetch(versionsUrl); // Replace with your raw URL
+        const versions = await response.json();
+        const versionList = document.getElementById('version-list');
+  
+        // Iterate over the versions and create list items
+        for (const [version, url] of Object.entries(versions)) {
+          const listItem = document.createElement('dd');
+          const link = document.createElement('a');
+          link.href = url;
+          link.textContent = version;
+          listItem.appendChild(link);
+          versionList.appendChild(listItem);
+        }
+      } catch (error) {
+        console.error('Error loading versions:', error);
+      }
+    }
+    loadVersions();
+  </script><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

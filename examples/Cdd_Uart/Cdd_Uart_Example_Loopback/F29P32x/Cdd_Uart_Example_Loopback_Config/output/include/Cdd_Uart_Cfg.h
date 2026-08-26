@@ -100,7 +100,7 @@ extern "C" {
 
 /* CDD UART Driver Configuration SW Version Info */
 #define CDD_UART_CFG_MAJOR_VERSION           (3U)
-#define CDD_UART_CFG_MINOR_VERSION           (1U)
+#define CDD_UART_CFG_MINOR_VERSION           (2U)
 #define CDD_UART_CFG_PATCH_VERSION           (0U)
 
 /** \brief Maximum UART HW Instances on Board */

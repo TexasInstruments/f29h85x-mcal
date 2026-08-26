@@ -1,0 +1,1850 @@
+<?xml version='1.0'?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00044.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE UUID="7adebc7f-a5cc-4645-b52a-c96cf6f25751">
+      <SHORT-NAME>TI_F29H85x</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE UUID="7bac72c7-be5f-4581-ad10-71e57aff2e2b">
+          <SHORT-NAME>Cdd_Cmpss</SHORT-NAME>
+          <ELEMENTS>
+            <ECUC-DEFINITION-COLLECTION UUID="49c3a600-c9d0-4c08-bec6-8f14fd988b42">
+              <SHORT-NAME>myEcuParameterDefinition</SHORT-NAME>
+              <MODULE-REFS>
+                <MODULE-REF DEST="ECUC-MODULE-DEF">/TI_F29H85x/Cdd_Cmpss/Cdd</MODULE-REF>
+              </MODULE-REFS>
+            </ECUC-DEFINITION-COLLECTION>
+            <ECUC-MODULE-DEF UUID="b1f3eff8-d058-4355-9d21-9688778c26cb">
+              <SHORT-NAME>Cdd</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">Configuration of the CDD_CMPSS (Comparator Subsystem) driver for F29H85x.</L-2>
+              </DESC>
+              <ADMIN-DATA>
+                <DOC-REVISIONS>
+                  <DOC-REVISION>
+                    <REVISION-LABEL>4.3.1</REVISION-LABEL>
+                    <ISSUED-BY>AUTOSAR</ISSUED-BY>
+                  </DOC-REVISION>
+                </DOC-REVISIONS>
+              </ADMIN-DATA>
+              <API-SERVICE-PREFIX>Cdd_Cmpss</API-SERVICE-PREFIX>
+              <POST-BUILD-VARIANT-SUPPORT>false</POST-BUILD-VARIANT-SUPPORT>
+              <REFINED-MODULE-DEF-REF DEST="ECUC-MODULE-DEF">/AUTOSAR/EcucDefs/Cdd</REFINED-MODULE-DEF-REF>
+              <SUPPORTED-CONFIG-VARIANTS>
+                <SUPPORTED-CONFIG-VARIANT>VARIANT-PRE-COMPILE</SUPPORTED-CONFIG-VARIANT>
+              </SUPPORTED-CONFIG-VARIANTS>
+              <CONTAINERS>
+                <ECUC-PARAM-CONF-CONTAINER-DEF UUID="bcf34303-5419-44a5-8b47-778448d1a5d9">
+                  <SHORT-NAME>CddCmpssGeneral</SHORT-NAME>
+                  <DESC>
+                    <L-2 L="EN">General configuration parameters for the CDD_CMPSS driver.</L-2>
+                  </DESC>
+                  <PARAMETERS>
+                    <ECUC-BOOLEAN-PARAM-DEF UUID="dc12cfed-ac59-4620-aae8-fb12113ba51d">
+                      <SHORT-NAME>CddCmpssDevErrorDetect</SHORT-NAME>
+                      <DESC>
+                        <L-2 L="EN">Enable/disable Development Error Detection via DET.</L-2>
+                      </DESC>
+                      <SCOPE>LOCAL</SCOPE>
+                      <ORIGIN>Texas Instruments</ORIGIN>
+                      <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                      <VALUE-CONFIG-CLASSES>
+                        <ECUC-VALUE-CONFIGURATION-CLASS>
+                          <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                          <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                        </ECUC-VALUE-CONFIGURATION-CLASS>
+                      </VALUE-CONFIG-CLASSES>
+                      <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
+                      <DEFAULT-VALUE>true</DEFAULT-VALUE>
+                    </ECUC-BOOLEAN-PARAM-DEF>
+                    <ECUC-BOOLEAN-PARAM-DEF UUID="44154f0f-abc3-40fa-9c97-3b9794510a2b">
+                      <SHORT-NAME>CddCmpssGetVersionInfoApi</SHORT-NAME>
+                      <DESC>
+                        <L-2 L="EN">Enable/disable the Cdd_Cmpss_GetVersionInfo() API.</L-2>
+                      </DESC>
+                      <SCOPE>LOCAL</SCOPE>
+                      <ORIGIN>Texas Instruments</ORIGIN>
+                      <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                      <VALUE-CONFIG-CLASSES>
+                        <ECUC-VALUE-CONFIGURATION-CLASS>
+                          <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                          <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                        </ECUC-VALUE-CONFIGURATION-CLASS>
+                      </VALUE-CONFIG-CLASSES>
+                      <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
+                      <DEFAULT-VALUE>true</DEFAULT-VALUE>
+                    </ECUC-BOOLEAN-PARAM-DEF>
+                  </PARAMETERS>
+                </ECUC-PARAM-CONF-CONTAINER-DEF>
+                <ECUC-PARAM-CONF-CONTAINER-DEF UUID="b31cd1cd-88d0-46bb-b8c6-d4fa1f369546">
+                  <SHORT-NAME>CddCmpssConfigSet</SHORT-NAME>
+                  <DESC>
+                    <L-2 L="EN">Top-level configuration set container.</L-2>
+                  </DESC>
+                  <SUB-CONTAINERS>
+                    <ECUC-PARAM-CONF-CONTAINER-DEF UUID="cd0d9c38-c003-4d4e-9086-e12c977a94af">
+                      <SHORT-NAME>CddCmpssHwInstance</SHORT-NAME>
+                      <DESC>
+                        <L-2 L="EN">Per-instance CMPSS hardware configuration.</L-2>
+                      </DESC>
+                      <LOWER-MULTIPLICITY>1</LOWER-MULTIPLICITY>
+                      <UPPER-MULTIPLICITY>12</UPPER-MULTIPLICITY>
+                      <MULTIPLICITY-CONFIG-CLASSES>
+                        <ECUC-MULTIPLICITY-CONFIGURATION-CLASS>
+                          <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                          <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                        </ECUC-MULTIPLICITY-CONFIGURATION-CLASS>
+                      </MULTIPLICITY-CONFIG-CLASSES>
+                      <POST-BUILD-VARIANT-MULTIPLICITY>false</POST-BUILD-VARIANT-MULTIPLICITY>
+                      <PARAMETERS>
+                        <ECUC-ENUMERATION-PARAM-DEF UUID="3703336d-8bac-4788-9dd8-e8b113d909e3">
+                          <SHORT-NAME>CddCmpssHwUnit</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Physical CMPSS hardware unit - derived from the InstanceName of CddCmpssHwInstanceRef (read-only).</L-2>
+                          </DESC>
+                          <SCOPE>LOCAL</SCOPE>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <DEFAULT-VALUE>CDD_CMPSS_HW_UNIT_1</DEFAULT-VALUE>
+                          <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_1</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_2</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_3</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_4</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_5</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_6</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_7</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_8</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_9</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_10</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_11</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HW_UNIT_12</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                          </LITERALS>
+                        </ECUC-ENUMERATION-PARAM-DEF>
+                        <ECUC-ENUMERATION-PARAM-DEF UUID="7c20d919-dc6f-4b44-a3d8-ba96f9fca5a6">
+                          <SHORT-NAME>CddCmpssHPMuxSelect</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">HP positive input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSHPMuxSelect (read-only).</L-2>
+                          </DESC>
+                          <SCOPE>LOCAL</SCOPE>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <DEFAULT-VALUE>CMPSS_INPUT_SIGNAL_MUX0_AIO160</DEFAULT-VALUE>
+                          <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CMPSS_INPUT_SIGNAL_MUX0_AIO160</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                          </LITERALS>
+                        </ECUC-ENUMERATION-PARAM-DEF>
+                        <ECUC-ENUMERATION-PARAM-DEF UUID="aa0166a2-b25f-45b6-bc88-231c47cd9931">
+                          <SHORT-NAME>CddCmpssLPMuxSelect</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">LP positive input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSLPMuxSelect (read-only).</L-2>
+                          </DESC>
+                          <SCOPE>LOCAL</SCOPE>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <DEFAULT-VALUE>CMPSS_INPUT_SIGNAL_MUX0_AIO160</DEFAULT-VALUE>
+                          <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CMPSS_INPUT_SIGNAL_MUX0_AIO160</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                          </LITERALS>
+                        </ECUC-ENUMERATION-PARAM-DEF>
+                        <ECUC-ENUMERATION-PARAM-DEF UUID="aa0f9305-f906-4ea2-961e-d2b7850e21de">
+                          <SHORT-NAME>CddCmpssHNMuxSelect</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">HN negative input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSHNMuxSelect (read-only).</L-2>
+                          </DESC>
+                          <SCOPE>LOCAL</SCOPE>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <DEFAULT-VALUE>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</DEFAULT-VALUE>
+                          <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                          </LITERALS>
+                        </ECUC-ENUMERATION-PARAM-DEF>
+                        <ECUC-ENUMERATION-PARAM-DEF UUID="56cff129-f305-4a7a-b5ce-827a3ed61b4d">
+                          <SHORT-NAME>CddCmpssLNMuxSelect</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">LN negative input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSLNMuxSelect (read-only).</L-2>
+                          </DESC>
+                          <SCOPE>LOCAL</SCOPE>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <DEFAULT-VALUE>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</DEFAULT-VALUE>
+                          <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                          </LITERALS>
+                        </ECUC-ENUMERATION-PARAM-DEF>
+                        <ECUC-ENUMERATION-PARAM-DEF UUID="cfae6c9d-cc84-4b31-9bb3-8ca446e7fb3d">
+                          <SHORT-NAME>CddCmpssHysteresis</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;NONE&lt;/b&gt; ? no hysteresis; the comparator trips and releases at the same threshold.&lt;/li&gt;&lt;li&gt;&lt;b&gt;1X?4X&lt;/b&gt; ? each step widens the dead-band by ~12 LSB of DAC code (so 4X ? 48 LSB).&lt;/li&gt;&lt;/ul&gt;</L-2>
+                          </DESC>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
+                          <DEFAULT-VALUE>CDD_CMPSS_HYS_NONE</DEFAULT-VALUE>
+                          <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HYS_NONE</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HYS_1X</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HYS_2X</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HYS_3X</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_HYS_4X</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                          </LITERALS>
+                        </ECUC-ENUMERATION-PARAM-DEF>
+                        <ECUC-ENUMERATION-PARAM-DEF UUID="c346bdef-7fdf-4fe8-a0d3-c068c6ec3c29">
+                          <SHORT-NAME>CddCmpssXtrigCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Cross-trigger coupling between the High-side and Low-side ramp generators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;INDEPENDENT&lt;/b&gt; ? each ramp restarts on its own configured EPWM trigger.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPL_BY_RAMPH&lt;/b&gt; ? Low ramp starts automatically each time the High ramp completes a cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPH_BY_RAMPL&lt;/b&gt; ? High ramp starts automatically each time the Low ramp completes a cycle.&lt;/li&gt;&lt;/ul&gt;Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring.</L-2>
+                          </DESC>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
+                          <DEFAULT-VALUE>CDD_CMPSS_XTRIG_INDEPENDENT</DEFAULT-VALUE>
+                          <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_XTRIG_INDEPENDENT</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
+                          </LITERALS>
+                        </ECUC-ENUMERATION-PARAM-DEF>
+                      </PARAMETERS>
+                      <REFERENCES>
+                        <ECUC-REFERENCE-DEF UUID="584f92e1-cf49-4920-9690-a09d276a6dc0">
+                          <SHORT-NAME>CddCmpssHwInstanceRef</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Reference to the CMPSS instance allocated in the ResourceAllocator. Provides the base address used by the driver.</L-2>
+                          </DESC>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <DESTINATION-REF DEST="ECUC-PARAM-CONF-CONTAINER-DEF">/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Cmpss/Cdd_CmpssAllocatedInstance</DESTINATION-REF>
+                        </ECUC-REFERENCE-DEF>
+                      </REFERENCES>
+                      <SUB-CONTAINERS>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="a2657674-c13b-46ba-8ab0-dfba63ed3ca3">
+                          <SHORT-NAME>CddCmpssHighCompCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">High comparator input source, output inversion, trip routing and async path (single-side).</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="866d9a0c-0e80-4159-913f-3e3d7b80a1fe">
+                              <SHORT-NAME>CddCmpssSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects what feeds the High comparator&apos;s negative input: the internal reference DAC (for a programmable threshold) or the external pin CMPIN1H (for a threshold driven by another device, e.g. another DAC).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_COMP_SOURCE_DAC</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_COMP_SOURCE_DAC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_COMP_SOURCE_PIN</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="1e935a56-ac77-4ad9-a1c4-25ad514ed4a6">
+                              <SHORT-NAME>CddCmpssInvert</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Inverts the High comparator&apos;s trip sense so it fires when the input signal falls below the threshold instead of when it rises above it. Use when the condition being monitored is active-low (e.g. a fault signal that is normally high and goes low to indicate a trip).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="835be251-16d9-4bf0-8f15-a12a009f1b5e">
+                              <SHORT-NAME>CddCmpssAsyncEn</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">ORs the High comparator&apos;s raw async output into the latched-filter trip path for the fastest possible trip response. Only takes effect if this side&apos;s CtripSel or CtripoutSel below is set to the Latched filter output option - otherwise this bit is a hardware no-op (the driver DET-rejects that combination). Enable for time-critical protection trips (e.g. over-current shutoff) together with Latched routing; leave disabled to use the synchronized or filtered path on its own, which is easier to reason about in timing analysis.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="84b8988d-c9a8-451a-9ecc-2fdb8ce6b0aa">
+                          <SHORT-NAME>CddCmpssLowCompCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Low comparator input source, output inversion, trip routing and async path (single-side).</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="15085d31-321b-4542-9c54-b4891018a200">
+                              <SHORT-NAME>CddCmpssSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects what feeds the Low comparator&apos;s negative input: the internal reference DAC (for a programmable threshold) or the external pin CMPIN1L (for a threshold driven by another device, e.g. another DAC).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_COMP_SOURCE_DAC</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_COMP_SOURCE_DAC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_COMP_SOURCE_PIN</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="2d2e989b-a459-45d1-97ff-1f2b7b2990ac">
+                              <SHORT-NAME>CddCmpssInvert</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Inverts the Low comparator&apos;s trip sense so it fires when the input signal falls below the threshold instead of when it rises above it. Use when the condition being monitored is active-low (e.g. a fault signal that is normally high and goes low to indicate a trip).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="67f7bcb6-2eb4-4260-a25c-adf27cc3c75f">
+                              <SHORT-NAME>CddCmpssAsyncEn</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">ORs the Low comparator&apos;s raw async output into the latched-filter trip path for the fastest possible trip response. Only takes effect if this side&apos;s CtripSel or CtripoutSel below is set to the Latched filter output option - otherwise this bit is a hardware no-op (the driver DET-rejects that combination). Enable for time-critical protection trips (e.g. over-current shutoff) together with Latched routing; leave disabled to use the synchronized or filtered path on its own, which is easier to reason about in timing analysis.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="c92f88ef-de0c-4466-a5c1-dd7eb6d8f519">
+                          <SHORT-NAME>CddCmpssHighOutputCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Selects which processed version of the High comparator&apos;s output is presented as its trip signal, both internally (CTRIPH) and on the output crossbar (CTRIPOUTH). If either is set to use the digital filter, configure and initialize the filter first (Cdd_Cmpss_InitFilter()) - selecting a filtered source before the filter has been initialized presents undefined filter output.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="411e6491-278c-42cb-8898-ac5b195bb4b7">
+                              <SHORT-NAME>CddCmpssCtripSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Signal stage that feeds the High comparator&apos;s internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; ? raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter&apos;s sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_TRIP_SEL_ASYNC</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_ASYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_SYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_FILTER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_LATCHED</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="378e6f92-2f65-43cd-bc10-2609c4c3b995">
+                              <SHORT-NAME>CddCmpssCtripoutSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Signal stage that feeds the High comparator&apos;s output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_TRIP_SEL_ASYNC</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_ASYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_SYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_FILTER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_LATCHED</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="cc5e5ec5-1102-4dd2-9be0-1f9b633ce743">
+                          <SHORT-NAME>CddCmpssLowOutputCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Selects which processed version of the Low comparator&apos;s output is presented as its trip signal, both internally (CTRIPL) and on the output crossbar (CTRIPOUTL). If either is set to use the digital filter, configure and initialize the filter first (Cdd_Cmpss_InitFilter()) - selecting a filtered source before the filter has been initialized presents undefined filter output.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="94187fe0-7476-4b8c-91f0-abe8c726db74">
+                              <SHORT-NAME>CddCmpssCtripSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Signal stage that feeds the Low comparator&apos;s internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; ? raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter&apos;s sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_TRIP_SEL_ASYNC</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_ASYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_SYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_FILTER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_LATCHED</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="927dfcce-c1e4-40b2-908e-292994f2c600">
+                              <SHORT-NAME>CddCmpssCtripoutSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Signal stage that feeds the Low comparator&apos;s output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_TRIP_SEL_ASYNC</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_ASYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_SYNC</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_FILTER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_TRIP_SEL_LATCHED</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="995a4e4f-f7ce-4c22-8dba-771aa90b5f1e">
+                          <SHORT-NAME>CddCmpssCommonDacCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">DAC voltage reference and shadow-to-active load trigger. Even though these two settings are physically implemented as part of the High DAC&apos;s control register, they apply to BOTH the High and Low DAC - there is no independent per-side equivalent, so configuring them once here covers both sides.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="1f9a7297-3226-4f69-a929-f87bb17bf89b">
+                              <SHORT-NAME>CddCmpssDacRef</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects the reference voltage against which both DACs&apos; 12-bit codes are scaled to produce their analog threshold: the internal analog supply (VDDA) or an externally supplied voltage on the VDAC_EXT pin. Use VDAC_EXT when the desired threshold precision or stability cannot be met by VDDA. Applies to BOTH the High and Low DAC - module-level, not per-side.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_DAC_REF_VDDA</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_REF_VDDA</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_REF_VDAC_EXT</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="c6d9e89b-36ec-4527-83ba-56d5465c3585">
+                              <SHORT-NAME>CddCmpssSwLoadSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects when a newly written DAC shadow value takes effect on the active (comparator-facing) register: on the next system clock, or synchronized to the EPWMnSYNCPER event. Use SYNCPER to change both DACs&apos; thresholds atomically at a known point in the PWM period rather than mid-cycle. Applies to BOTH the High and Low DAC - module-level, not per-side. NOTE: SYNCPER depends on the ramp-source EPWM (HighRampCfg Source) already having a non-zero period configured via Cdd_Pwm before Cdd_Cmpss_Init runs; otherwise EPWMSYNCPER is held level-high and the shadow value loads immediately on every write, silently behaving as SYSCLK mode.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_DAC_LOAD_SYSCLK</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_LOAD_SYSCLK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_LOAD_SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="7aee6411-60c5-4f7a-a0b9-ae5b0f52408c">
+                          <SHORT-NAME>CddCmpssHighDacCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">High DAC threshold, source, voltage reference and load trigger (single-side).</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-INTEGER-PARAM-DEF UUID="770098dc-8910-4063-96ac-d9326f80289d">
+                              <SHORT-NAME>CddCmpssInitValue</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Sets the High comparator&apos;s trip threshold as a 12-bit DAC code (0-4095). The resulting threshold voltage is DACOUT = (1+val) * DACREF / 4096, where DACREF is the voltage selected by DacRef.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>4095</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="fe7aec88-4379-4745-a6a8-89e34f3ece54">
+                              <SHORT-NAME>CddCmpssDacSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects what drives the High comparator&apos;s threshold: a fixed value from InitValue, or the output of the High ramp generator for a threshold that moves over time (e.g. for peak-current-mode control or slope compensation).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_DAC_SOURCE_SHADOW</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_SOURCE_SHADOW</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_SOURCE_RAMP</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="7b5b3b34-a921-4ed0-a687-027352dad748">
+                              <SHORT-NAME>CddCmpssInitValueDE</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Alternate 12-bit DAC threshold used on the High side while Diode Emulation mode is active (see CddCmpssDeModeCfg). Hardware automatically swaps the active threshold from InitValue to this value while the configured DEACTIVE signal is asserted, and swaps back while it is deasserted - no software intervention needed mid-cycle. The Low side has an identical InitValueDE field that swaps at the same time.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>4095</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="d4e3784b-70c8-4ab5-b503-5b86e46a5cd8">
+                          <SHORT-NAME>CddCmpssLowDacCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Low DAC threshold, source and load trigger (single-side). The Low DAC has no voltage-reference selection of its own - it always uses the reference selected by the module-level DacRef setting (see CddCmpssCommonDacCfg), the same as the High DAC.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-INTEGER-PARAM-DEF UUID="a99e1fa0-97f4-4111-9d98-1066c91fe8ab">
+                              <SHORT-NAME>CddCmpssInitValue</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Sets the Low comparator&apos;s trip threshold as a 12-bit DAC code (0-4095). The resulting threshold voltage is DACOUT = (1+val) * DACREF / 4096, where DACREF is the voltage selected by DacRef (see CddCmpssCommonDacCfg).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>4095</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="ce679526-5dd2-406f-846c-cf2fdad7b7d6">
+                              <SHORT-NAME>CddCmpssDacSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects what drives the Low comparator&apos;s threshold: a fixed value from InitValue, or the output of the Low ramp generator for a threshold that moves over time (e.g. for peak-current-mode control or slope compensation).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_DAC_SOURCE_SHADOW</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_SOURCE_SHADOW</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_DAC_SOURCE_RAMP</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="9cd085ce-c892-49fe-b186-7f96e08b0778">
+                              <SHORT-NAME>CddCmpssInitValueDE</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Alternate 12-bit DAC threshold used on the Low side while Diode Emulation mode is active (see CddCmpssDeModeCfg). Hardware automatically swaps the active threshold from InitValue to this value while the configured DEACTIVE signal is asserted, and swaps back while it is deasserted - no software intervention needed mid-cycle. Swaps at the same time as the High side&apos;s InitValueDE, since DE mode is enabled and DEACTIVE is selected module-level, not per-side.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>4095</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="dbd11fed-29ec-47a4-b81b-625a1a4bd2ea">
+                          <SHORT-NAME>CddCmpssCommonRampCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Ramp behavior when the CPU halts at a debugger breakpoint (emulation halt). Even though this setting is physically implemented in the High DAC&apos;s control register, it applies to BOTH the High and Low ramp generators - there is no independent per-side equivalent.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="ce8d3223-5962-4cc6-905e-54aa9046b4db">
+                              <SHORT-NAME>CddCmpssFreesoft</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.&lt;ul&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt; ? ramp freezes immediately; useful for inspecting its exact value at the halt point.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RUN_TO_ZERO&lt;/b&gt; ? ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FREE_RUN&lt;/b&gt; ? ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.&lt;/li&gt;&lt;/ul&gt;</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_FREESOFT_STOP</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_FREESOFT_STOP</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_FREESOFT_RUN_TO_ZERO</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_FREESOFT_FREE_RUN</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="e2bc3882-a442-40f9-860b-dc5429373e84">
+                          <SHORT-NAME>CddCmpssHighRampCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">High ramp generator shadow register configuration.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="185e26f4-b9c7-422d-b323-548ea72e0851">
+                              <SHORT-NAME>CddCmpssHighRampEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Enables editing of the High ramp generator&apos;s parameters below. Not read by the driver at runtime - to actually make the ramp drive the DAC, set HighDacCfg.DacSource to ramp instead. Leave disabled to keep the ramp fields locked to their defaults while this side&apos;s ramp is unused.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="5a7b54cf-9b07-481e-a019-59330a603eb5">
+                              <SHORT-NAME>CddCmpssHighRampDir</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Direction the High ramp sweeps each cycle. DECREMENT: the ramp starts at RefVal and counts down toward zero (typical for a descending trip threshold, e.g. peak-current-mode control). INCREMENT: the ramp starts at zero and counts up toward RefVal.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_RAMP_DIR_DECREMENT</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_DIR_DECREMENT</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_DIR_INCREMENT</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="e3f5e100-97d9-45a5-a369-5c9e68a594d4">
+                              <SHORT-NAME>CddCmpssHighRampSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects which EPWM&apos;s SYNCPER event reloads and restarts the High ramp each period, keeping the ramp phase-locked to that PWM. List is limited to the EPWM instances that physically exist on the selected device.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>EPWM1SYNCPER</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM1SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM2SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM3SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM4SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM5SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM6SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM7SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM8SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM9SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM10SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM11SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM12SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM13SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM14SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM15SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM16SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM17SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM18SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="1a03d637-868e-4469-9773-c8ad9966affa">
+                              <SHORT-NAME>CddCmpssHighRampRefVal</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">The endpoint (or starting point, depending on Dir) of the High ramp&apos;s sweep. Together with StepVal, this defines the range and slope of the threshold sweep.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>65535</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="c97a737c-d271-49b0-91d0-77dba095aa65">
+                              <SHORT-NAME>CddCmpssHighRampStepVal</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">How much the High ramp&apos;s threshold changes on every RAMPCLK tick (see ClkDiv). Larger values produce a faster-moving (steeper) threshold sweep.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>65535</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="1d15f07b-19e0-4920-8323-aa54a2d5a849">
+                              <SHORT-NAME>CddCmpssHighRampClkDiv</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Ramp clock divider (0-15). RAMPCLK = SYSCLK / (ClkDiv+1).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>15</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="013fa014-15e8-4d09-89c6-47b49b8ae996">
+                              <SHORT-NAME>CddCmpssHighRampDelay</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Delay, in RAMPCLK cycles, between the ramp&apos;s reload event and the moment it starts sweeping (0-8191, 13-bit). Use to align the ramp&apos;s active sweep window to a specific point within the PWM period, e.g. to skip a leading-edge blanking interval.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>8191</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="4dfbf1a6-c30d-4efb-927c-332a5084e0a2">
+                              <SHORT-NAME>CddCmpssHighRampLoadSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">On a comparator trip event, selects whether the ramp&apos;s reference reloads from the active register (repeats the same value) or from the shadow register (picks up a value written since the last reload). Use FROM_SHADOW to change the ramp&apos;s reference on-the-fly and have it take effect cleanly at the next trip-triggered reload.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_LOAD_FROM_SHADOW</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="25be6e95-78dd-480d-b2e1-ebea06a0dfee">
+                          <SHORT-NAME>CddCmpssLowRampCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Low ramp generator configuration.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="d1f71eb6-532e-4250-92f7-ce7927e30239">
+                              <SHORT-NAME>CddCmpssLowRampEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Enables editing of the Low ramp generator&apos;s parameters below. Not read by the driver at runtime - to actually make the ramp drive the DAC, set LowDacCfg.DacSource to ramp instead. Leave disabled to keep the ramp fields locked to their defaults while this side&apos;s ramp is unused.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="a0df97e5-2554-405a-a142-a56fffb151be">
+                              <SHORT-NAME>CddCmpssLowRampDir</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Direction the Low ramp sweeps each cycle. DECREMENT: the ramp starts at RefVal and counts down toward zero (typical for a descending trip threshold, e.g. peak-current-mode control). INCREMENT: the ramp starts at zero and counts up toward RefVal.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_RAMP_DIR_DECREMENT</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_DIR_DECREMENT</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_DIR_INCREMENT</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="d981f9ae-2985-4111-8b03-82d1e22e63d2">
+                              <SHORT-NAME>CddCmpssLowRampSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects which EPWM&apos;s SYNCPER event reloads and restarts the Low ramp each period, keeping the ramp phase-locked to that PWM. List is limited to the EPWM instances that physically exist on the selected device.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>EPWM1SYNCPER</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM1SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM2SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM3SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM4SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM5SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM6SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM7SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM8SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM9SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM10SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM11SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM12SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM13SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM14SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM15SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM16SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM17SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM18SYNCPER</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="05086f3e-39bf-4141-8a94-169b6aace397">
+                              <SHORT-NAME>CddCmpssLowRampRefVal</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">The endpoint (or starting point, depending on Dir) of the Low ramp&apos;s sweep. Together with StepVal, this defines the range and slope of the threshold sweep.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>65535</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="226116ba-dc25-43df-9494-8d9f9c9ae8d5">
+                              <SHORT-NAME>CddCmpssLowRampStepVal</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">How much the Low ramp&apos;s threshold changes on every RAMPCLK tick (see ClkDiv). Larger values produce a faster-moving (steeper) threshold sweep.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>65535</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="76bcdcc1-4de8-41e7-b0d2-45782eee4b08">
+                              <SHORT-NAME>CddCmpssLowRampClkDiv</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Low ramp clock divider (0-15). RAMPCLK = SYSCLK / (ClkDiv+1).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>15</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="c471314f-84e8-488e-b92f-9ec04bae6c55">
+                              <SHORT-NAME>CddCmpssLowRampDelay</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Delay, in RAMPCLK cycles, between the ramp&apos;s reload event and the moment it starts sweeping (0-8191, 13-bit). Use to align the ramp&apos;s active sweep window to a specific point within the PWM period, e.g. to skip a leading-edge blanking interval.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>8191</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="e810a329-d4ae-4044-8747-1955d6a29d33">
+                              <SHORT-NAME>CddCmpssLowRampLoadSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">On a comparator trip event, selects whether the ramp&apos;s reference reloads from the active register (repeats the same value) or from the shadow register (picks up a value written since the last reload). Use FROM_SHADOW to change the ramp&apos;s reference on-the-fly and have it take effect cleanly at the next trip-triggered reload.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_RAMP_LOAD_FROM_SHADOW</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="fbf8926d-fc00-41a8-85a8-67430bb0a331">
+                          <SHORT-NAME>CddCmpssHighFilterCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">High-side digital majority-vote filter configuration. After changing these settings, call Cdd_Cmpss_InitFilter() to seed the filter before selecting a FILTER or LATCHED trip source - the filter&apos;s initial state is not valid until that call completes.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="c113afec-5d73-47ce-bde1-c34206fd26c4">
+                              <SHORT-NAME>CddCmpssHighFilterEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">TRUE: digital filter is active and initialised.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>true</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="54fddb0d-dca5-4dab-9b31-802c55f24aac">
+                              <SHORT-NAME>CddCmpssHighFiltInSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Signal source for the High comparator&apos;s digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; ? internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_H&lt;/b&gt; ? EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_FILTIN_EXT_FILTIN_H</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="35231ae7-4b65-456b-8a2c-28b6e8417520">
+                              <SHORT-NAME>CddCmpssHighSampWin</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Sample window register value (0-63). Actual window = SampWin+1 samples.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>63</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="0ab6b191-2873-4fcf-ae75-8d7f9089f68f">
+                              <SHORT-NAME>CddCmpssHighThresh</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Majority threshold register value (0-63). Actual = Thresh+1. Must be &gt; SampWin/2.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>63</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="c31321a7-fe10-4d0d-87c6-054e0e019c0e">
+                              <SHORT-NAME>CddCmpssHighClkPrescale</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Divides SYSCLK down to set the rate at which the digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>16777215</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="40756d15-1453-4c89-a30b-17524d96573c">
+                          <SHORT-NAME>CddCmpssLowFilterCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Low-side digital majority-vote filter configuration. After changing these settings, call Cdd_Cmpss_InitFilter() to seed the filter before selecting a FILTER or LATCHED trip source - the filter&apos;s initial state is not valid until that call completes.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="c47993e7-634e-4a5b-bde9-6e422f0662a2">
+                              <SHORT-NAME>CddCmpssLowFilterEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">TRUE: Low digital filter is active and initialised.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>true</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="65e1dadc-6604-4266-a473-18b6a7e66157">
+                              <SHORT-NAME>CddCmpssLowFiltInSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Signal source for the Low comparator&apos;s digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; ? internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_L&lt;/b&gt; ? EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>CDD_CMPSS_FILTIN_EXT_FILTIN_L</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="e42bf08d-8912-4e44-ba90-b7019123d332">
+                              <SHORT-NAME>CddCmpssLowSampWin</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Low filter sample window (0-63, actual = +1).</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>63</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="590ff1bb-a308-4f80-9fae-12840fe89ced">
+                              <SHORT-NAME>CddCmpssLowThresh</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Low filter majority threshold (0-63, actual = +1). Must be &gt; SampWin/2.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>63</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                            <ECUC-INTEGER-PARAM-DEF UUID="e9d6725b-f074-429d-9e2b-b707a16becd2">
+                              <SHORT-NAME>CddCmpssLowClkPrescale</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Divides SYSCLK down to set the rate at which the Low-side digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                              <MAX>16777215</MAX>
+                              <MIN>0</MIN>
+                            </ECUC-INTEGER-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="cb3e0458-7217-4a85-bfcb-3d1662214fda">
+                          <SHORT-NAME>CddCmpssHighBlankCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">High comparator blanking - suppresses output during PWM switching transients (single-side).</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="d39af8e6-01aa-4d77-8847-de72fb78d48a">
+                              <SHORT-NAME>CddCmpssBlankEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Enable blanking to mask the High comparator&apos;s trip output for a configurable window of time. Use this to ignore a known switching transient (e.g. right after an EPWM output turns on) that would otherwise register as a false trip.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="287f0806-96d4-4363-bfcb-613fd59f5fc0">
+                              <SHORT-NAME>CddCmpssBlankSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">High blanking EPWMn source. List is limited to the EPWM instances that physically exist on the selected device.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>EPWM1BLANK</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM1BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM2BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM3BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM4BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM5BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM6BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM7BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM8BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM9BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM10BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM11BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM12BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM13BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM14BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM15BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM16BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM17BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM18BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="7f7b3d1c-c463-414d-987a-6bc9d0f29bf7">
+                          <SHORT-NAME>CddCmpssLowBlankCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Low comparator blanking configuration (single-side).</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="420e5ee7-bc1c-4a61-a4e6-e3e71f4bc5dd">
+                              <SHORT-NAME>CddCmpssBlankEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Enable blanking to mask the Low comparator&apos;s trip output for a configurable window of time. Use this to ignore a known switching transient (e.g. right after an EPWM output turns on) that would otherwise register as a false trip.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="a9e1447f-b21a-4ac8-ab10-e51f656b6d1c">
+                              <SHORT-NAME>CddCmpssBlankSource</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Low blanking EPWMn source. List is limited to the EPWM instances that physically exist on the selected device.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>EPWM1BLANK</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM1BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM2BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM3BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM4BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM5BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM6BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM7BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM8BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM9BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM10BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM11BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM12BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM13BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM14BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM15BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM16BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM17BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM18BLANK</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="6051b56b-542e-4c67-9b52-2c21a0cfee83">
+                          <SHORT-NAME>CddCmpssDeModeCfg</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Diode Emulation (DE) mode configuration. Even though physically implemented in the High DAC&apos;s control register, Enable and ActiveSel apply to BOTH the High and Low DAC - enabling DE mode swaps BOTH DACHVALA and DACLVALA to their respective InitValueDE shadow value while DEACTIVE is asserted.</L-2>
+                          </DESC>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="b37efd07-b1a1-4052-af3b-f9c170c923a0">
+                              <SHORT-NAME>CddCmpssDEEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Enables Diode Emulation mode, which lets BOTH the High and Low comparator thresholds automatically switch between their two configured values (InitValue and InitValueDE on each side) depending on an external EPWM signal (DEActiveSel) - the same behavior a free-wheeling diode provides in a synchronous-rectifier power stage, but implemented by switching the comparators&apos; trip points instead of an actual diode. Hardware performs the swap automatically with no software intervention once enabled. Module-level - not per-side.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-ENUMERATION-PARAM-DEF UUID="91cb084e-0d8f-4580-94da-0ad38022ff5a">
+                              <SHORT-NAME>CddCmpssDEActiveSel</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects which EPWM&apos;s DEACTIVE signal acts as the input for Diode Emulation mode. Typically wired to a signal that indicates which half of the switching cycle is active, so BOTH comparator thresholds swap in step with the power stage&apos;s switching state. Module-level - not per-side. List is limited to the EPWM instances that physically exist on the selected device.</L-2>
+                              </DESC>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DEFAULT-VALUE>EPWM1DEACTIVE</DEFAULT-VALUE>
+                              <LITERALS>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM1DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM2DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM3DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM4DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM5DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM6DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM7DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM8DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM9DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM10DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM11DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM12DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM13DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM14DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM15DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM16DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM17DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                                <ECUC-ENUMERATION-LITERAL-DEF>
+                                  <SHORT-NAME>EPWM18DEACTIVE</SHORT-NAME>
+                                  <ORIGIN>Texas Instruments</ORIGIN>
+                                </ECUC-ENUMERATION-LITERAL-DEF>
+                              </LITERALS>
+                            </ECUC-ENUMERATION-PARAM-DEF>
+                          </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                      </SUB-CONTAINERS>
+                    </ECUC-PARAM-CONF-CONTAINER-DEF>
+                  </SUB-CONTAINERS>
+                </ECUC-PARAM-CONF-CONTAINER-DEF>
+              </CONTAINERS>
+            </ECUC-MODULE-DEF>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

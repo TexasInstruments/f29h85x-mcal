@@ -88,6 +88,24 @@
 #endif
 #endif
 
+//**************************************************************************************************
+//
+//! Offset between the per-CPU register groups (PR/DR1/DR2/DW/INT) in the Error Aggregator,
+//! e.g. ERROR_AGGREGATOR_O_CPU2_xxx - ERROR_AGGREGATOR_O_CPU1_xxx.
+//
+//**************************************************************************************************
+#define DEVICESUPPORT_EA_CPU_REG_OFFSET \
+    (ERROR_AGGREGATOR_O_CPU2_PR_HIGHPRIO_ERROR_ADDRESS - ERROR_AGGREGATOR_O_CPU1_PR_HIGHPRIO_ERROR_ADDRESS)
+
+//**************************************************************************************************
+//
+//! Offset between the per-RTDMA register groups (DR/DW) in the Error Aggregator,
+//! e.g. ERROR_AGGREGATOR_O_RTDMA2_xxx - ERROR_AGGREGATOR_O_RTDMA1_xxx.
+//
+//**************************************************************************************************
+#define DEVICESUPPORT_EA_RTDMA_REG_OFFSET \
+    (ERROR_AGGREGATOR_O_RTDMA2_DR_HIGHPRIO_ERROR_ADDRESS - ERROR_AGGREGATOR_O_RTDMA1_DR_HIGHPRIO_ERROR_ADDRESS)
+
 /*********************************************************************************************************************
  * Local Preprocessor #define Macros
  *********************************************************************************************************************/
@@ -317,6 +335,219 @@ void DeviceSupport_Init()
     while (DeviceSupport_IsCPU3Reset() == 0x1U)
         ;
 #endif
+}
+
+//
+//  This function does the following...
+//  ->  Store CPU1 ESM raw status
+//  ->  Store CPU1/2/3, RTDMA1/2 SSU and Ethercat Error Aggregator status
+//  ->  Clear CPU1/2/3 ESM status
+//  ->  Clear CPU1/2/3, RTDMA1/2 SSU and Ethercat Error Aggregator status
+//
+void DeviceSupport_ClearEsmEaFlags(DeviceSupport_NmiStatusType* nmiStatus)
+{
+    uint32 grp;
+    uint32 cpuBaseAddr;
+    uint32 rtdmaBaseAddr;
+
+    //
+    //  Get ESM status for all groups (CPU1 only)
+    //
+    for (grp = 0U; grp < DEVICESUPPORT_ESM_NUM_GROUPS; grp++)
+    {
+        nmiStatus->Cpu1EsmSts[grp] = HWREG(ESMCPU1_BASE + ESM_CPU_O_RAW(grp));
+    }
+
+    //
+    //  Get EA status for all sources
+    //
+    //
+    //  CPU1
+    //
+    cpuBaseAddr                             = ERRORAGGREGATOR_BASE + (0U * DEVICESUPPORT_EA_CPU_REG_OFFSET);
+    nmiStatus->Cpu1EaSts.Pr.HighPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Pr.LowPriErrAddr   = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Pr.ErrorType       = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_ERROR_TYPE);
+    nmiStatus->Cpu1EaSts.Pr.PcAddr          = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_PC);
+    nmiStatus->Cpu1EaSts.Dr1.HighPriErrAddr = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Dr1.LowPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Dr1.ErrorType      = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_ERROR_TYPE);
+    nmiStatus->Cpu1EaSts.Dr1.PcAddr         = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_PC);
+    nmiStatus->Cpu1EaSts.Dr2.HighPriErrAddr = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Dr2.LowPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Dr2.ErrorType      = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_ERROR_TYPE);
+    nmiStatus->Cpu1EaSts.Dr2.PcAddr         = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_PC);
+    nmiStatus->Cpu1EaSts.Dw.HighPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Dw.LowPriErrAddr   = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Dw.ErrorType       = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_ERROR_TYPE);
+    nmiStatus->Cpu1EaSts.Dw.PcAddr          = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_PC);
+    nmiStatus->Cpu1EaSts.Interrupt.HighPriErrAddr =
+        HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Interrupt.LowPriErrAddr =
+        HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu1EaSts.Interrupt.ErrorType = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_ERROR_TYPE);
+    nmiStatus->Cpu1EaSts.Interrupt.PcAddr    = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_PC);
+
+    //
+    //  CPU2
+    //
+    cpuBaseAddr                             = ERRORAGGREGATOR_BASE + (1U * DEVICESUPPORT_EA_CPU_REG_OFFSET);
+    nmiStatus->Cpu2EaSts.Pr.HighPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Pr.LowPriErrAddr   = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Pr.ErrorType       = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_ERROR_TYPE);
+    nmiStatus->Cpu2EaSts.Pr.PcAddr          = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_PC);
+    nmiStatus->Cpu2EaSts.Dr1.HighPriErrAddr = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Dr1.LowPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Dr1.ErrorType      = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_ERROR_TYPE);
+    nmiStatus->Cpu2EaSts.Dr1.PcAddr         = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_PC);
+    nmiStatus->Cpu2EaSts.Dr2.HighPriErrAddr = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Dr2.LowPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Dr2.ErrorType      = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_ERROR_TYPE);
+    nmiStatus->Cpu2EaSts.Dr2.PcAddr         = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_PC);
+    nmiStatus->Cpu2EaSts.Dw.HighPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Dw.LowPriErrAddr   = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Dw.ErrorType       = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_ERROR_TYPE);
+    nmiStatus->Cpu2EaSts.Dw.PcAddr          = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_PC);
+    nmiStatus->Cpu2EaSts.Interrupt.HighPriErrAddr =
+        HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Interrupt.LowPriErrAddr =
+        HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu2EaSts.Interrupt.ErrorType = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_ERROR_TYPE);
+    nmiStatus->Cpu2EaSts.Interrupt.PcAddr    = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_PC);
+
+    //
+    //  CPU3
+    //
+    cpuBaseAddr                             = ERRORAGGREGATOR_BASE + (2U * DEVICESUPPORT_EA_CPU_REG_OFFSET);
+    nmiStatus->Cpu3EaSts.Pr.HighPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Pr.LowPriErrAddr   = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Pr.ErrorType       = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_ERROR_TYPE);
+    nmiStatus->Cpu3EaSts.Pr.PcAddr          = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_PC);
+    nmiStatus->Cpu3EaSts.Dr1.HighPriErrAddr = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Dr1.LowPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Dr1.ErrorType      = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_ERROR_TYPE);
+    nmiStatus->Cpu3EaSts.Dr1.PcAddr         = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_PC);
+    nmiStatus->Cpu3EaSts.Dr2.HighPriErrAddr = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Dr2.LowPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Dr2.ErrorType      = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_ERROR_TYPE);
+    nmiStatus->Cpu3EaSts.Dr2.PcAddr         = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_PC);
+    nmiStatus->Cpu3EaSts.Dw.HighPriErrAddr  = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Dw.LowPriErrAddr   = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Dw.ErrorType       = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_ERROR_TYPE);
+    nmiStatus->Cpu3EaSts.Dw.PcAddr          = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_PC);
+    nmiStatus->Cpu3EaSts.Interrupt.HighPriErrAddr =
+        HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Interrupt.LowPriErrAddr =
+        HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Cpu3EaSts.Interrupt.ErrorType = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_ERROR_TYPE);
+    nmiStatus->Cpu3EaSts.Interrupt.PcAddr    = HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_PC);
+
+    //
+    //  RTDMA1
+    //
+    rtdmaBaseAddr = ERRORAGGREGATOR_BASE + (0U * DEVICESUPPORT_EA_RTDMA_REG_OFFSET);
+    nmiStatus->Rtdma1EaSts.Dr.HighPriErrAddr =
+        HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma1EaSts.Dr.LowPriErrAddr = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma1EaSts.Dr.ErrorType     = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_ERROR_TYPE);
+    nmiStatus->Rtdma1EaSts.Dr.PcAddr        = 0x0U;
+    nmiStatus->Rtdma1EaSts.Dw.HighPriErrAddr =
+        HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma1EaSts.Dw.LowPriErrAddr = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma1EaSts.Dw.ErrorType     = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_ERROR_TYPE);
+    nmiStatus->Rtdma1EaSts.Dw.PcAddr        = 0x0U;
+
+    //
+    //  RTDMA2
+    //
+    rtdmaBaseAddr = ERRORAGGREGATOR_BASE + (1U * DEVICESUPPORT_EA_RTDMA_REG_OFFSET);
+    nmiStatus->Rtdma2EaSts.Dr.HighPriErrAddr =
+        HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma2EaSts.Dr.LowPriErrAddr = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma2EaSts.Dr.ErrorType     = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_ERROR_TYPE);
+    nmiStatus->Rtdma2EaSts.Dr.PcAddr        = 0x0U;
+    nmiStatus->Rtdma2EaSts.Dw.HighPriErrAddr =
+        HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma2EaSts.Dw.LowPriErrAddr = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_LOWPRIO_ERROR_ADDRESS);
+    nmiStatus->Rtdma2EaSts.Dw.ErrorType     = HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_ERROR_TYPE);
+    nmiStatus->Rtdma2EaSts.Dw.PcAddr        = 0x0U;
+
+    //
+    //  SSU
+    //
+    nmiStatus->SsuEaSts.HighPriErrAddr = HWREG(ERRORAGGREGATOR_BASE + ERROR_AGGREGATOR_O_SSU_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->SsuEaSts.LowPriErrAddr  = 0x0U;
+    nmiStatus->SsuEaSts.ErrorType      = HWREG(ERRORAGGREGATOR_BASE + ERROR_AGGREGATOR_O_SSU_ERROR_TYPE);
+    nmiStatus->SsuEaSts.PcAddr         = 0x0U;
+
+    //
+    //  Ethercat
+    //
+    nmiStatus->EthercatEaSts.HighPriErrAddr =
+        HWREG(ERRORAGGREGATOR_BASE + ERROR_AGGREGATOR_O_ETHERCAT_HIGHPRIO_ERROR_ADDRESS);
+    nmiStatus->EthercatEaSts.LowPriErrAddr = 0x0U;
+    nmiStatus->EthercatEaSts.ErrorType     = HWREG(ERRORAGGREGATOR_BASE + ERROR_AGGREGATOR_O_ETHERCAT_ERROR_TYPE);
+    nmiStatus->EthercatEaSts.PcAddr        = 0x0U;
+
+    //
+    //  Clear ESM status for all CPUs
+    //  -> Write 1 to status register to clear
+    //
+    for (grp = 0U; grp < DEVICESUPPORT_ESM_NUM_GROUPS; grp++)
+    {
+        HWREG(ESMCPU1_BASE + ESM_CPU_O_STS(grp))   = 0xFFFFFFFFU;
+        HWREG(ESMCPU2_BASE + ESM_CPU_O_STS(grp))   = 0xFFFFFFFFU;
+        HWREG(ESMCPU3_BASE + ESM_CPU_O_STS(grp))   = 0xFFFFFFFFU;
+        HWREG(ESMSYSTEM_BASE + ESM_SYS_O_STS(grp)) = 0xFFFFFFFFU;
+    }
+
+    //
+    //  Clear EA status
+    //
+    //
+    //  CPU
+    //
+    cpuBaseAddr = ERRORAGGREGATOR_BASE + (0U * DEVICESUPPORT_EA_CPU_REG_OFFSET);
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_ERROR_TYPE_CLR)  = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_ERROR_TYPE_CLR)  = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+
+    cpuBaseAddr = ERRORAGGREGATOR_BASE + (1U * DEVICESUPPORT_EA_CPU_REG_OFFSET);
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_ERROR_TYPE_CLR)  = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_ERROR_TYPE_CLR)  = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+
+    cpuBaseAddr = ERRORAGGREGATOR_BASE + (2U * DEVICESUPPORT_EA_CPU_REG_OFFSET);
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_PR_ERROR_TYPE_CLR)  = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR1_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DR2_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_DW_ERROR_TYPE_CLR)  = 0xFFFFFFFFU;
+    HWREG(cpuBaseAddr + ERROR_AGGREGATOR_O_CPU1_INT_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+
+    //
+    //  RTDMA
+    //
+    rtdmaBaseAddr = ERRORAGGREGATOR_BASE + (0U * DEVICESUPPORT_EA_RTDMA_REG_OFFSET);
+    HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+
+    rtdmaBaseAddr = ERRORAGGREGATOR_BASE + (1U * DEVICESUPPORT_EA_RTDMA_REG_OFFSET);
+    HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DR_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+    HWREG(rtdmaBaseAddr + ERROR_AGGREGATOR_O_RTDMA1_DW_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+
+    //
+    //  SSU
+    //
+    HWREG(ERRORAGGREGATOR_BASE + ERROR_AGGREGATOR_O_SSU_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
+
+    //
+    //  Ethercat
+    //
+    HWREG(ERRORAGGREGATOR_BASE + ERROR_AGGREGATOR_O_ETHERCAT_ERROR_TYPE_CLR) = 0xFFFFFFFFU;
 }
 
 #define DEVICESUPPORT_STOP_SEC_CODE

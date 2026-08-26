@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7.11. CDD_CMPSS &mdash; Documentation for F29H85x</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/theme_overrides.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/sphinx-design.min.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=4a3566fb"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="../../_static/js/theme.js"></script>
+
+    <script src="https://www.ti.com/assets/js/headerfooter/analytics.js" type="text/javascript" charset="utf-8"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="7.12. CDD_DMA" href="group__CDD__DMA.html" />
+    <link rel="prev" title="7.10. CDD_ADC" href="group__CDD__ADC.html" /> 
+</head>
+
+<body class="wy-body-for-nav"><!---- extra body elements for TI beyond RTD Sphinx Theme --->
+<div class="DocSite-globalNav tiNav">
+    <ul>
+    </ul>
+</div>
+
+<a class="DocSite-nav" href="https://www.ti.com" style="padding-bottom: 85px;">
+  <img class="DocSiteNav-logo"
+    src="../../_static/img/ti_logo.png"
+    alt="TI Logo">
+  <div class="DocSiteNav-title"></div>
+</a>
+  
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../index.html" class="icon icon-home"> F29H85x MCAL User Guide
+          </a>
+              <div class="version">
+                26.01.00
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Overview_of_MCAL.html">2. Overview of MCAL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ModuleUserGuide_list.html">5. Module User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../MigrationGuide_list.html">6. Migration Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api_guide.html">7. API guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="group__CAN.html">7.1. CAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__DIO.html">7.2. DIO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__FLS.html">7.3. FLS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__GPT.html">7.4. GPT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__LIN.html">7.5. LIN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__MCU.html">7.6. MCU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__PORT.html">7.7. PORT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__SPI.html">7.8. SPI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__WDG.html">7.9. WDG</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__ADC.html">7.10. CDD_ADC</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">7.11. CDD_CMPSS</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#types">7.11.1. Types</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-lockmasktype">7.11.1.1. enum Cdd_Cmpss_LockMaskType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-hysleveltype">7.11.1.2. enum Cdd_Cmpss_HysLevelType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-compsourcetype">7.11.1.3. enum Cdd_Cmpss_CompSourceType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-tripseltype">7.11.1.4. enum Cdd_Cmpss_TripSelType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-dacsourcetype">7.11.1.5. enum Cdd_Cmpss_DacSourceType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-dacreftype">7.11.1.6. enum Cdd_Cmpss_DacRefType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-dacloadseltype">7.11.1.7. enum Cdd_Cmpss_DacLoadSelType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-rampdirtype">7.11.1.8. enum Cdd_Cmpss_RampDirType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-ramploadseltype">7.11.1.9. enum Cdd_Cmpss_RampLoadSelType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-xtrigcfgtype">7.11.1.10. enum Cdd_Cmpss_XtrigCfgType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-freesofttype">7.11.1.11. enum Cdd_Cmpss_FreeSoftType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enum-cdd-cmpss-compsidetype">7.11.1.12. enum Cdd_Cmpss_CompSideType</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#structures">7.11.2. Structures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#defines">7.11.3. Defines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#functions">7.11.4. Functions</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-getversioninfo">7.11.4.1. function Cdd_Cmpss_GetVersionInfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-init">7.11.4.2. function Cdd_Cmpss_Init</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-deinit">7.11.4.3. function Cdd_Cmpss_DeInit</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-getstatus">7.11.4.4. function Cdd_Cmpss_GetStatus</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-setmoduleenable">7.11.4.5. function Cdd_Cmpss_SetModuleEnable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configcomparator">7.11.4.6. function Cdd_Cmpss_ConfigComparator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-sethysteresis">7.11.4.7. function Cdd_Cmpss_SetHysteresis</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configdac">7.11.4.8. function Cdd_Cmpss_ConfigDac</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-setdacvalue">7.11.4.9. function Cdd_Cmpss_SetDacValue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-getdacactivevalue">7.11.4.10. function Cdd_Cmpss_GetDacActiveValue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-setdacvaluede">7.11.4.11. function Cdd_Cmpss_SetDacValueDE</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configramp">7.11.4.12. function Cdd_Cmpss_ConfigRamp</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-setrampshadow">7.11.4.13. function Cdd_Cmpss_SetRampShadow</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-getrampactiveparams">7.11.4.14. function Cdd_Cmpss_GetRampActiveParams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-getrampstatus">7.11.4.15. function Cdd_Cmpss_GetRampStatus</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configrampxtrigger">7.11.4.16. function Cdd_Cmpss_ConfigRampXTrigger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configfilter">7.11.4.17. function Cdd_Cmpss_ConfigFilter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-setfilterinput">7.11.4.18. function Cdd_Cmpss_SetFilterInput</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-clearlatch">7.11.4.19. function Cdd_Cmpss_ClearLatch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configsyncclear">7.11.4.20. function Cdd_Cmpss_ConfigSyncClear</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configblankingsource">7.11.4.21. function Cdd_Cmpss_ConfigBlankingSource</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-setblankingenable">7.11.4.22. function Cdd_Cmpss_SetBlankingEnable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configdeactivesource">7.11.4.23. function Cdd_Cmpss_ConfigDEActiveSource</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-setdemodeenable">7.11.4.24. function Cdd_Cmpss_SetDEModeEnable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-applylock">7.11.4.25. function Cdd_Cmpss_ApplyLock</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-configoutputs">7.11.4.26. function Cdd_Cmpss_ConfigOutputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#function-cdd-cmpss-initfilter">7.11.4.27. function Cdd_Cmpss_InitFilter</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__DMA.html">7.12. CDD_DMA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__ECAP.html">7.13. CDD_ECAP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__I2C.html">7.14. CDD_I2C</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__IPC.html">7.15. CDD_IPC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__PWM.html">7.16. CDD_PWM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__UART.html">7.17. CDD_UART</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__SENT.html">7.18. CDD_SENT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group__CDD__XBAR.html">7.19. CDD_XBAR</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../Key_Performance_and_Memory_Consumption_Data.html">8. Key Performance and Memory Consumption Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../AUTOSAR_Integration.html">9. AUTOSAR Integration Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">F29H85x MCAL User Guide</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="../api_guide.html"><span class="section-number">7. </span>API guide</a> &raquo;</li>
+      <li><span class="section-number">7.11. </span>CDD_CMPSS</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="cdd-cmpss">
+<h1><span class="section-number">7.11. </span>CDD_CMPSS<a class="headerlink" href="#cdd-cmpss" title="Link to this heading"></a></h1>
+<section id="types">
+<h2><span class="section-number">7.11.1. </span>Types<a class="headerlink" href="#types" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Base type</p></th>
+<th class="head"><p>Type Name</p></th>
+<th class="head"><p>Brief</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-lockmasktype"><span class="std std-ref">Cdd_Cmpss_LockMaskType</span></a></strong></p></td>
+<td><p>Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). Values mirror hw_cmpss.h’s CMPSS_COMPLOCK_* register bit positions — this public header cannot include the device-specific hw_cmpss.h, so the match is verified at compile time in Cdd_Cmpss.c instead of aliasing the register header directly.</p></td>
+</tr>
+<tr class="row-odd"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-hysleveltype"><span class="std std-ref">Cdd_Cmpss_HysLevelType</span></a></strong></p></td>
+<td><p>Hysteresis level applied to both High and Low comparators.</p></td>
+</tr>
+<tr class="row-even"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-compsourcetype"><span class="std std-ref">Cdd_Cmpss_CompSourceType</span></a></strong></p></td>
+<td><p>Comparator input source selection.</p></td>
+</tr>
+<tr class="row-odd"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-tripseltype"><span class="std std-ref">Cdd_Cmpss_TripSelType</span></a></strong></p></td>
+<td><p>Trip output signal source (applies to CTRIPHSEL, CTRIPOUTHSEL, CTRIPLSEL, CTRIPOUTLSEL)</p></td>
+</tr>
+<tr class="row-even"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-dacsourcetype"><span class="std std-ref">Cdd_Cmpss_DacSourceType</span></a></strong></p></td>
+<td><p>DAC source — selects whether the DAC drives a static value or a ramp generator value.</p></td>
+</tr>
+<tr class="row-odd"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-dacreftype"><span class="std std-ref">Cdd_Cmpss_DacRefType</span></a></strong></p></td>
+<td><p>DAC voltage reference selection. Physically implemented as one field in the High DAC’s control register, but it applies to BOTH the High and Low DAC — there is no independent per-side reference select; the Low DAC has no reference-select bit of its own.</p></td>
+</tr>
+<tr class="row-even"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-dacloadseltype"><span class="std std-ref">Cdd_Cmpss_DacLoadSelType</span></a></strong></p></td>
+<td><p>Shadow-to-active register load trigger. Physically implemented as one field in the High DAC’s control register, but it applies to BOTH the High and Low DAC shadow registers — there is no independent per-side load trigger.</p></td>
+</tr>
+<tr class="row-odd"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-rampdirtype"><span class="std std-ref">Cdd_Cmpss_RampDirType</span></a></strong></p></td>
+<td><p>Ramp generator counting direction.</p></td>
+</tr>
+<tr class="row-even"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-ramploadseltype"><span class="std std-ref">Cdd_Cmpss_RampLoadSelType</span></a></strong></p></td>
+<td><p>Ramp reference reload source, selected on a comparator trip event (RAMPLOADSEL)</p></td>
+</tr>
+<tr class="row-odd"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-xtrigcfgtype"><span class="std std-ref">Cdd_Cmpss_XtrigCfgType</span></a></strong></p></td>
+<td><p>Ramp cross-trigger configuration (XTRIGCFG in COMPDACHCTL2)</p></td>
+</tr>
+<tr class="row-even"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-freesofttype"><span class="std std-ref">Cdd_Cmpss_FreeSoftType</span></a></strong></p></td>
+<td><p>Ramp emulation control (FREESOFT in COMPDACHCTL) — behaviour when emulation halts.</p></td>
+</tr>
+<tr class="row-odd"><td><p>enum</p></td>
+<td><p><strong><a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a></strong></p></td>
+<td><p>Comparator side selector — used by SetRampShadow to distinguish High from Low.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="enum-cdd-cmpss-lockmasktype">
+<h3><span class="section-number">7.11.1.1. </span>enum Cdd_Cmpss_LockMaskType<a class="headerlink" href="#enum-cdd-cmpss-lockmasktype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_LOCK_COMPCTL</p></td>
+<td><p>0x01U</p></td>
+<td><p>Lock mask for COMPCTL register group</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_LOCK_COMPHYSCTL</p></td>
+<td><p>0x02U</p></td>
+<td><p>Lock mask for COMPHYSCTL register group Lock mask for DAC control registers (COMPDACHCTL, COMPDACHCTL2, COMPDACLCTL, COMPDACLCTL2). Covers only the COMPDACxCTL control register(s) — does NOT lock the DAC or ramp shadow VALUE registers (DACHVALS/DACHVALS2/DACLVALS/DACLVALS2, RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS), which remain writable regardless of this bit.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_LOCK_DACCTL</p></td>
+<td><p>0x04U</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_LOCK_CTRIP</p></td>
+<td><p>0x08U</p></td>
+<td><p>Lock mask for filter/trip control registers</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). Values mirror hw_cmpss.h’s CMPSS_COMPLOCK_* register bit positions — this public header cannot include the device-specific hw_cmpss.h, so the match is verified at compile time in Cdd_Cmpss.c instead of aliasing the register header directly.</p>
+</section>
+<section id="enum-cdd-cmpss-hysleveltype">
+<h3><span class="section-number">7.11.1.2. </span>enum Cdd_Cmpss_HysLevelType<a class="headerlink" href="#enum-cdd-cmpss-hysleveltype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_HYS_NONE</p></td>
+<td><p>0U</p></td>
+<td><p>No hysteresis</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_HYS_1X</p></td>
+<td><p>1U</p></td>
+<td><p>12 LSB typical (1 LSB = VDAC_REF/4096; scales with DAC reference)</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_HYS_2X</p></td>
+<td><p>2U</p></td>
+<td><p>24 LSB typical</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_HYS_3X</p></td>
+<td><p>3U</p></td>
+<td><p>36 LSB typical</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_HYS_4X</p></td>
+<td><p>4U</p></td>
+<td><p>48 LSB typical</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Hysteresis level applied to both High and Low comparators.</p>
+</section>
+<section id="enum-cdd-cmpss-compsourcetype">
+<h3><span class="section-number">7.11.1.3. </span>enum Cdd_Cmpss_CompSourceType<a class="headerlink" href="#enum-cdd-cmpss-compsourcetype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_COMP_SOURCE_DAC</p></td>
+<td><p>0U</p></td>
+<td><p>Internal 12-bit DAC drives the negative comparator input</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_COMP_SOURCE_PIN</p></td>
+<td><p>1U</p></td>
+<td><p>External pin (CMPIN1H/CMPIN1L) drives the input</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Comparator input source selection.</p>
+</section>
+<section id="enum-cdd-cmpss-tripseltype">
+<h3><span class="section-number">7.11.1.4. </span>enum Cdd_Cmpss_TripSelType<a class="headerlink" href="#enum-cdd-cmpss-tripseltype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_TRIP_SEL_ASYNC</p></td>
+<td><p>0U</p></td>
+<td><p>Asynchronous comparator output — lowest latency</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_TRIP_SEL_SYNC</p></td>
+<td><p>1U</p></td>
+<td><p>Synchronous output — latched to SYSCLK edge</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_TRIP_SEL_FILTER</p></td>
+<td><p>2U</p></td>
+<td><p>Digital filter output</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_TRIP_SEL_LATCHED</p></td>
+<td><p>3U</p></td>
+<td><p>Latched filter output — held until cleared via COMPSTSCLR</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Trip output signal source (applies to CTRIPHSEL, CTRIPOUTHSEL, CTRIPLSEL, CTRIPOUTLSEL)</p>
+</section>
+<section id="enum-cdd-cmpss-dacsourcetype">
+<h3><span class="section-number">7.11.1.5. </span>enum Cdd_Cmpss_DacSourceType<a class="headerlink" href="#enum-cdd-cmpss-dacsourcetype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_DAC_SOURCE_SHADOW</p></td>
+<td><p>0U</p></td>
+<td><p>DAC value from shadow register (DACHVALS/DACLVALS)</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_DAC_SOURCE_RAMP</p></td>
+<td><p>1U</p></td>
+<td><p>DAC value from ramp generator output</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+DAC source — selects whether the DAC drives a static value or a ramp generator value.</p>
+</section>
+<section id="enum-cdd-cmpss-dacreftype">
+<h3><span class="section-number">7.11.1.6. </span>enum Cdd_Cmpss_DacRefType<a class="headerlink" href="#enum-cdd-cmpss-dacreftype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_DAC_REF_VDDA</p></td>
+<td><p>0U</p></td>
+<td><p>Internal analog supply VDDA</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_DAC_REF_VDAC_EXT</p></td>
+<td><p>1U</p></td>
+<td><p>External VDAC_REF pin</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+DAC voltage reference selection. Physically implemented as one field in the High DAC’s control register, but it applies to BOTH the High and Low DAC — there is no independent per-side reference select; the Low DAC has no reference-select bit of its own.</p>
+</section>
+<section id="enum-cdd-cmpss-dacloadseltype">
+<h3><span class="section-number">7.11.1.7. </span>enum Cdd_Cmpss_DacLoadSelType<a class="headerlink" href="#enum-cdd-cmpss-dacloadseltype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_DAC_LOAD_SYSCLK</p></td>
+<td><p>0U</p></td>
+<td><p>Load from shadow on next SYSCLK cycle</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_DAC_LOAD_SYNCPER</p></td>
+<td><p>1U</p></td>
+<td><p>Load from shadow on EPWMnSYNCPER event</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Shadow-to-active register load trigger. Physically implemented as one field in the High DAC’s control register, but it applies to BOTH the High and Low DAC shadow registers — there is no independent per-side load trigger.</p>
+<p><strong>Note</strong>: CDD_CMPSS_DAC_LOAD_SYNCPER depends on the ramp-source EPWM instance (HighRampCfg.Source) already having a non-zero TBPRD. If that EPWM’s period has not yet been configured (via Cdd_Pwm) when this load trigger takes effect, EPWMSYNCPER is held level-high and the DAC shadow register loads immediately on every write regardless of this setting — silently behaving as CDD_CMPSS_DAC_LOAD_SYSCLK until the EPWM is configured. Configure the referenced EPWM’s period via Cdd_Pwm before Cdd_Cmpss_Init() when using SYNCPER mode.</p>
+</section>
+<section id="enum-cdd-cmpss-rampdirtype">
+<h3><span class="section-number">7.11.1.8. </span>enum Cdd_Cmpss_RampDirType<a class="headerlink" href="#enum-cdd-cmpss-rampdirtype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_RAMP_DIR_DECREMENT</p></td>
+<td><p>0U</p></td>
+<td><p>Ramp decrements from reference value toward zero</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_RAMP_DIR_INCREMENT</p></td>
+<td><p>1U</p></td>
+<td><p>Ramp increments from zero toward reference value</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Ramp generator counting direction.</p>
+</section>
+<section id="enum-cdd-cmpss-ramploadseltype">
+<h3><span class="section-number">7.11.1.9. </span>enum Cdd_Cmpss_RampLoadSelType<a class="headerlink" href="#enum-cdd-cmpss-ramploadseltype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</p></td>
+<td><p>0U</p></td>
+<td><p>Reload ramp reference from active register (RAMPHREFA) on trip</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_RAMP_LOAD_FROM_SHADOW</p></td>
+<td><p>1U</p></td>
+<td><p>Reload ramp reference from shadow register (RAMPHREFS) on trip</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Ramp reference reload source, selected on a comparator trip event (RAMPLOADSEL)</p>
+</section>
+<section id="enum-cdd-cmpss-xtrigcfgtype">
+<h3><span class="section-number">7.11.1.10. </span>enum Cdd_Cmpss_XtrigCfgType<a class="headerlink" href="#enum-cdd-cmpss-xtrigcfgtype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_XTRIG_INDEPENDENT</p></td>
+<td><p>0U</p></td>
+<td><p>High ramp and Low ramp operate independently</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH</p></td>
+<td><p>1U</p></td>
+<td><p>Low ramp triggered by High ramp end-of-ramp</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL</p></td>
+<td><p>2U</p></td>
+<td><p>High ramp triggered by Low ramp end-of-ramp</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_XTRIG_INVALID</p></td>
+<td><p>3U</p></td>
+<td><p>Sentinel for range validation — not a valid operational value</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Ramp cross-trigger configuration (XTRIGCFG in COMPDACHCTL2)</p>
+</section>
+<section id="enum-cdd-cmpss-freesofttype">
+<h3><span class="section-number">7.11.1.11. </span>enum Cdd_Cmpss_FreeSoftType<a class="headerlink" href="#enum-cdd-cmpss-freesofttype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_FREESOFT_STOP</p></td>
+<td><p>0U</p></td>
+<td><p>Ramp stops immediately on emulation halt</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_FREESOFT_RUN_TO_ZERO</p></td>
+<td><p>1U</p></td>
+<td><p>Ramp completes current cycle then stops</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_FREESOFT_FREE_RUN</p></td>
+<td><p>2U</p></td>
+<td><p>Ramp continues free-running during emulation halt</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Ramp emulation control (FREESOFT in COMPDACHCTL) — behaviour when emulation halts.</p>
+</section>
+<section id="enum-cdd-cmpss-compsidetype">
+<h3><span class="section-number">7.11.1.12. </span>enum Cdd_Cmpss_CompSideType<a class="headerlink" href="#enum-cdd-cmpss-compsidetype" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enumerator</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_SIDE_HIGH</p></td>
+<td><p>0U</p></td>
+<td><p>High comparator / High ramp side</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SIDE_LOW</p></td>
+<td><p>1U</p></td>
+<td><p>Low comparator / Low ramp side</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SIDE_INVALID</p></td>
+<td><p>2U</p></td>
+<td><p>Sentinel for range validation — not a valid operational value</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brief</strong>:
+Comparator side selector — used by SetRampShadow to distinguish High from Low.</p>
+</section>
+</section>
+<section id="structures">
+<h2><span class="section-number">7.11.2. </span>Structures<a class="headerlink" href="#structures" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Brief</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__CompCfgType.html"><span class="std std-doc">Cdd_Cmpss_CompCfgType</span></a></strong></p></td>
+<td><p>Single-side comparator configuration — maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__CompOutputCfgType.html"><span class="std std-doc">Cdd_Cmpss_CompOutputCfgType</span></a></strong></p></td>
+<td><p>Trip output routing configuration — maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__SingleDacCfgType.html"><span class="std std-doc">Cdd_Cmpss_SingleDacCfgType</span></a></strong></p></td>
+<td><p>Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__SingleBlankCfgType.html"><span class="std std-doc">Cdd_Cmpss_SingleBlankCfgType</span></a></strong></p></td>
+<td><p>Single-side blanking configuration — maps to BLANKEN/BLANKSOURCE fields.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__RampCfgType.html"><span class="std std-doc">Cdd_Cmpss_RampCfgType</span></a></strong></p></td>
+<td><p>Ramp generator configuration — used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__FilterCfgType.html"><span class="std std-doc">Cdd_Cmpss_FilterCfgType</span></a></strong></p></td>
+<td><p>Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__DeModeCfgType.html"><span class="std std-doc">Cdd_Cmpss_DeModeCfgType</span></a></strong></p></td>
+<td><p>Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC’s control register (COMPDACHCTL2), but — like DacRef/SwLoadSel/FreeSoft — it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__HwInstanceCfgType.html"><span class="std std-doc">Cdd_Cmpss_HwInstanceCfgType</span></a></strong></p></td>
+<td><p>Per-instance hardware configuration — one entry per configured CMPSS instance.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__ConfigType.html"><span class="std std-doc">Cdd_Cmpss_ConfigType</span></a></strong></p></td>
+<td><p>Top-level driver configuration structure — passed to Cdd_Cmpss_Init()</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__StatusType.html"><span class="std std-doc">Cdd_Cmpss_StatusType</span></a></strong></p></td>
+<td><p>Status information read from the COMPSTS register.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__RampShadowParamsType.html"><span class="std std-doc">Cdd_Cmpss_RampShadowParamsType</span></a></strong></p></td>
+<td><p>Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong><a class="reference internal" href="../Classes/structCdd__Cmpss__RampActiveParamsType.html"><span class="std std-doc">Cdd_Cmpss_RampActiveParamsType</span></a></strong></p></td>
+<td><p>Ramp active parameter readback. All fields reflect what the hardware is using in the CURRENT ramp cycle (loaded from shadow at last EPWMnSYNCPER). Use to verify that a shadow update was correctly loaded before enabling PWM switching.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="defines">
+<h2><span class="section-number">7.11.3. </span>Defines<a class="headerlink" href="#defines" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Brief</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CDD_CMPSS_SW_MAJOR_VERSION</p></td>
+<td><p>Driver implementation major version.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SW_MINOR_VERSION</p></td>
+<td><p>Driver implementation minor version.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SW_PATCH_VERSION</p></td>
+<td><p>Driver implementation patch version.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_AR_RELEASE_MAJOR_VERSION</p></td>
+<td><p>AUTOSAR major version specification implemented by CDD_CMPSS driver.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_AR_RELEASE_MINOR_VERSION</p></td>
+<td><p>AUTOSAR minor version specification implemented by CDD_CMPSS driver.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_AR_RELEASE_REVISION_VERSION</p></td>
+<td><p>AUTOSAR patch version specification implemented by CDD_CMPSS driver.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_VENDOR_ID</p></td>
+<td><p>Texas Instruments Vendor ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_MODULE_ID</p></td>
+<td><p>CDD CMPSS Driver Module ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_INSTANCE_ID</p></td>
+<td><p>CDD CMPSS Instance ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_E_UNINIT</p></td>
+<td><p>API service used without prior module initialization.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_E_ALREADY_INITIALIZED</p></td>
+<td><p>Init called on an already-initialized driver.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_E_PARAM_POINTER</p></td>
+<td><p>API service called with invalid pointer argument (NULL_PTR)</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_E_PARAM_VALUE</p></td>
+<td><p>API service called with out-of-range parameter value.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_E_PARAM_SIDE</p></td>
+<td><p>API service called with invalid Side parameter.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_GET_VERSION_INFO</p></td>
+<td><p>Cdd_Cmpss_GetVersionInfo() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_INIT</p></td>
+<td><p>Cdd_Cmpss_Init() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_DEINIT</p></td>
+<td><p>Cdd_Cmpss_DeInit() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_GET_STATUS</p></td>
+<td><p>Cdd_Cmpss_GetStatus() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_SET_MODULE_ENABLE</p></td>
+<td><p>Cdd_Cmpss_SetModuleEnable() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_CONFIG_COMPARATOR</p></td>
+<td><p>Cdd_Cmpss_ConfigComparator() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_SET_HYSTERESIS</p></td>
+<td><p>Cdd_Cmpss_SetHysteresis() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_CONFIG_DAC</p></td>
+<td><p>Cdd_Cmpss_ConfigDac() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_SET_DAC_VALUE</p></td>
+<td><p>Cdd_Cmpss_SetDacValue() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_GET_DAC_ACTIVE_VALUE</p></td>
+<td><p>Cdd_Cmpss_GetDacActiveValue() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_SET_DAC_VALUE_DE</p></td>
+<td><p>Cdd_Cmpss_SetDacValueDE() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_CONFIG_RAMP</p></td>
+<td><p>Cdd_Cmpss_ConfigRamp() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_SET_RAMP_SHADOW</p></td>
+<td><p>Cdd_Cmpss_SetRampShadow() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_GET_RAMP_ACTIVE_PARAMS</p></td>
+<td><p>Cdd_Cmpss_GetRampActiveParams() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_GET_RAMP_STATUS</p></td>
+<td><p>Cdd_Cmpss_GetRampStatus() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_CONFIG_RAMP_XTRIGGER</p></td>
+<td><p>Cdd_Cmpss_ConfigRampXTrigger() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_CONFIG_FILTER</p></td>
+<td><p>Cdd_Cmpss_ConfigFilter() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_SET_FILTER_INPUT</p></td>
+<td><p>Cdd_Cmpss_SetFilterInput() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_CLEAR_LATCH</p></td>
+<td><p>Cdd_Cmpss_ClearLatch() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_CONFIG_SYNC_CLEAR</p></td>
+<td><p>Cdd_Cmpss_ConfigSyncClear() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_CONFIG_BLANKING_SOURCE</p></td>
+<td><p>Cdd_Cmpss_ConfigBlankingSource() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_SET_BLANKING_ENABLE</p></td>
+<td><p>Cdd_Cmpss_SetBlankingEnable() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_CONFIG_DE_ACTIVE_SOURCE</p></td>
+<td><p>Cdd_Cmpss_ConfigDEActiveSource() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_SET_DE_MODE_ENABLE</p></td>
+<td><p>Cdd_Cmpss_SetDEModeEnable() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_APPLY_LOCK</p></td>
+<td><p>Cdd_Cmpss_ApplyLock() service ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CDD_CMPSS_SID_CONFIG_OUTPUTS</p></td>
+<td><p>Cdd_Cmpss_ConfigOutputs() service ID.</p></td>
+</tr>
+<tr class="row-even"><td><p>CDD_CMPSS_SID_INIT_FILTER</p></td>
+<td><p>Cdd_Cmpss_InitFilter() service ID.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2><span class="section-number">7.11.4. </span>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Return type</p></th>
+<th class="head"><p>Function Name</p></th>
+<th class="head"><p>Brief</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>void</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-getversioninfo"><span class="std std-ref">Cdd_Cmpss_GetVersionInfo</span></a></strong>(Std_VersionInfoType * VersionInfoPtr)</p></td>
+<td><p>Service to return the version information of the CDD CMPSS driver.</p></td>
+</tr>
+<tr class="row-odd"><td><p>void</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-init"><span class="std std-ref">Cdd_Cmpss_Init</span></a></strong>(const <a class="reference internal" href="../Classes/structCdd__Cmpss__ConfigType.html"><span class="std std-doc">Cdd_Cmpss_ConfigType</span></a> * ConfigPtr)</p></td>
+<td><p>Initialize all configured CMPSS instances.</p></td>
+</tr>
+<tr class="row-even"><td><p>void</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-deinit"><span class="std std-ref">Cdd_Cmpss_DeInit</span></a></strong>(void )</p></td>
+<td><p>Deinitialize all configured CMPSS instances.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-getstatus"><span class="std std-ref">Cdd_Cmpss_GetStatus</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="../Classes/structCdd__Cmpss__StatusType.html"><span class="std std-doc">Cdd_Cmpss_StatusType</span></a> * StatusPtr)</p></td>
+<td><p>Read the current comparator output and latched-output status for both sides.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-setmoduleenable"><span class="std std-ref">Cdd_Cmpss_SetModuleEnable</span></a></strong>(uint8 InstanceId, boolean Enable)</p></td>
+<td><p>Enable or disable the CMPSS module at runtime.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configcomparator"><span class="std std-ref">Cdd_Cmpss_ConfigComparator</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, const <a class="reference internal" href="../Classes/structCdd__Cmpss__CompCfgType.html"><span class="std std-doc">Cdd_Cmpss_CompCfgType</span></a> * CompCfg)</p></td>
+<td><p>Reconfigure comparator source, inversion, and async settings for one side at runtime.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-sethysteresis"><span class="std std-ref">Cdd_Cmpss_SetHysteresis</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-hysleveltype"><span class="std std-ref">Cdd_Cmpss_HysLevelType</span></a> Level)</p></td>
+<td><p>Set the comparator hysteresis level at runtime.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configdac"><span class="std std-ref">Cdd_Cmpss_ConfigDac</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, const <a class="reference internal" href="../Classes/structCdd__Cmpss__SingleDacCfgType.html"><span class="std std-doc">Cdd_Cmpss_SingleDacCfgType</span></a> * DacCfg)</p></td>
+<td><p>Reconfigure DAC source for one side at runtime (DacRef/SwLoadSel are module-level).</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-setdacvalue"><span class="std std-ref">Cdd_Cmpss_SetDacValue</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, uint16 Value)</p></td>
+<td><p>Write the DAC threshold value for one side.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-getdacactivevalue"><span class="std std-ref">Cdd_Cmpss_GetDacActiveValue</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, uint16 * ValuePtr)</p></td>
+<td><p>Read the current active DAC value for one side.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-setdacvaluede"><span class="std std-ref">Cdd_Cmpss_SetDacValueDE</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, uint16 Value)</p></td>
+<td><p>Write the DE-mode secondary DAC threshold value for one side.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configramp"><span class="std std-ref">Cdd_Cmpss_ConfigRamp</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, const <a class="reference internal" href="../Classes/structCdd__Cmpss__RampCfgType.html"><span class="std std-doc">Cdd_Cmpss_RampCfgType</span></a> * RampCfg)</p></td>
+<td><p>Reconfigure the ramp generator for one side at runtime (FreeSoft is module-level).</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-setrampshadow"><span class="std std-ref">Cdd_Cmpss_SetRampShadow</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, const <a class="reference internal" href="../Classes/structCdd__Cmpss__RampShadowParamsType.html"><span class="std std-doc">Cdd_Cmpss_RampShadowParamsType</span></a> * Params)</p></td>
+<td><p>Update the ramp generator’s reference, step, delay, and clock-divider values for one side at runtime.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-getrampactiveparams"><span class="std std-ref">Cdd_Cmpss_GetRampActiveParams</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, <a class="reference internal" href="../Classes/structCdd__Cmpss__RampActiveParamsType.html"><span class="std std-doc">Cdd_Cmpss_RampActiveParamsType</span></a> * ParamsPtr)</p></td>
+<td><p>Read the ramp generator’s currently active reference, step, delay, and clock-divider values for one side.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-getrampstatus"><span class="std std-ref">Cdd_Cmpss_GetRampStatus</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, uint16 * CountPtr)</p></td>
+<td><p>Read the current ramp counter value for one side.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configrampxtrigger"><span class="std std-ref">Cdd_Cmpss_ConfigRampXTrigger</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-xtrigcfgtype"><span class="std std-ref">Cdd_Cmpss_XtrigCfgType</span></a> XtrigCfg)</p></td>
+<td><p>Configure the ramp cross-trigger configuration.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configfilter"><span class="std std-ref">Cdd_Cmpss_ConfigFilter</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, const <a class="reference internal" href="../Classes/structCdd__Cmpss__FilterCfgType.html"><span class="std std-doc">Cdd_Cmpss_FilterCfgType</span></a> * FilterCfg)</p></td>
+<td><p>Reconfigure the digital filter parameters for one side.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-setfilterinput"><span class="std std-ref">Cdd_Cmpss_SetFilterInput</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, uint8 FilterInput)</p></td>
+<td><p>Set the filter input source for one side.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-clearlatch"><span class="std std-ref">Cdd_Cmpss_ClearLatch</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side)</p></td>
+<td><p>Clear the comparator filter latch for one side.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configsyncclear"><span class="std std-ref">Cdd_Cmpss_ConfigSyncClear</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, boolean Enable)</p></td>
+<td><p>Enable or disable automatic latch clear on EPWMnSYNCPER for one side.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configblankingsource"><span class="std std-ref">Cdd_Cmpss_ConfigBlankingSource</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, Cdd_Cmpss_EpwmSourceType Source)</p></td>
+<td><p>Configure which EPWM blanks one comparator side.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-setblankingenable"><span class="std std-ref">Cdd_Cmpss_SetBlankingEnable</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, boolean Enable)</p></td>
+<td><p>Enable or disable blanking for one comparator side.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configdeactivesource"><span class="std std-ref">Cdd_Cmpss_ConfigDEActiveSource</span></a></strong>(uint8 InstanceId, Cdd_Cmpss_EpwmSourceType Source)</p></td>
+<td><p>Configure the Diode Emulation active source — module-level, applies to BOTH DAC channels.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-setdemodeenable"><span class="std std-ref">Cdd_Cmpss_SetDEModeEnable</span></a></strong>(uint8 InstanceId, boolean Enable)</p></td>
+<td><p>Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC channels.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-applylock"><span class="std std-ref">Cdd_Cmpss_ApplyLock</span></a></strong>(uint8 InstanceId, uint8 LockMask)</p></td>
+<td><p>Apply write-protection locks to the CMPSS instance’s configuration registers (write-once — cannot be cleared until device reset).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-configoutputs"><span class="std std-ref">Cdd_Cmpss_ConfigOutputs</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side, const <a class="reference internal" href="../Classes/structCdd__Cmpss__CompOutputCfgType.html"><span class="std std-doc">Cdd_Cmpss_CompOutputCfgType</span></a> * CompOutputCfg)</p></td>
+<td><p>Configure trip output routing for one comparator side.</p></td>
+</tr>
+<tr class="row-even"><td><p>Std_ReturnType</p></td>
+<td><p><strong><a class="reference internal" href="#function-cdd-cmpss-initfilter"><span class="std std-ref">Cdd_Cmpss_InitFilter</span></a></strong>(uint8 InstanceId, <a class="reference internal" href="#enum-cdd-cmpss-compsidetype"><span class="std std-ref">Cdd_Cmpss_CompSideType</span></a> Side)</p></td>
+<td><p>Initialize the digital filter for one side and clear the associated latch.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="function-cdd-cmpss-getversioninfo">
+<h3><span class="section-number">7.11.4.1. </span>function Cdd_Cmpss_GetVersionInfo<a class="headerlink" href="#function-cdd-cmpss-getversioninfo" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">Cdd_Cmpss_GetVersionInfo</span><span class="p">(</span>
+<span class="w">    </span><span class="n">Std_VersionInfoType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">VersionInfoPtr</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Service to return the version information of the CDD CMPSS driver.</p>
+<p>This service returns the version information of the Cmpss module.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>VersionInfoPtr</strong> Pointer to Std_VersionInfoType structure to fill.</p></li>
+</ul>
+<p><strong>Returns</strong>:</p>
+<ul class="simple">
+<li><p><strong>None</strong>
+<br></p></li>
+</ul>
+<p><strong>Return</strong>: None</p>
+<p><strong>Precondition</strong>: This API is available only if CDD_CMPSS_GET_VERSION_INFO_API is STD_ON.</p>
+<p><strong>Postcondition</strong>: None</p>
+</section>
+<section id="function-cdd-cmpss-init">
+<h3><span class="section-number">7.11.4.2. </span>function Cdd_Cmpss_Init<a class="headerlink" href="#function-cdd-cmpss-init" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">Cdd_Cmpss_Init</span><span class="p">(</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ConfigPtr</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Initialize all configured CMPSS instances.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>ConfigPtr</strong> Pointer to the top-level driver configuration.</p></li>
+</ul>
+<p><strong>Precondition</strong>:</p>
+<ul class="simple">
+<li><p>Module must be in UNINIT state.</p></li>
+<li><p>If any instance’s SwLoadSel is CDD_CMPSS_DAC_LOAD_SYNCPER, the EPWM referenced by that instance’s HighRampCfg.Source must already have a non-zero period configured via Cdd_Pwm — otherwise EPWMSYNCPER is held level-high and the DAC shadow value loads immediately on every write regardless of SwLoadSel (see Cdd_Cmpss_DacLoadSelType).</p></li>
+</ul>
+<p><strong>Postcondition</strong>: Module transitions to INIT state.</p>
+</section>
+<section id="function-cdd-cmpss-deinit">
+<h3><span class="section-number">7.11.4.3. </span>function Cdd_Cmpss_DeInit<a class="headerlink" href="#function-cdd-cmpss-deinit" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">Cdd_Cmpss_DeInit</span><span class="p">(</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Deinitialize all configured CMPSS instances.</p>
+<p>Disables all CMPSS module instances and returns the driver to the uninitialized state.</p>
+<p><strong>Precondition</strong>: Module must be in INIT state.</p>
+<p><strong>Postcondition</strong>: Module transitions to UNINIT state.</p>
+</section>
+<section id="function-cdd-cmpss-getstatus">
+<h3><span class="section-number">7.11.4.4. </span>function Cdd_Cmpss_GetStatus<a class="headerlink" href="#function-cdd-cmpss-getstatus" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_GetStatus</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_StatusType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">StatusPtr</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Read the current comparator output and latched-output status for both sides.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>StatusPtr</strong> Pointer to status structure to populate.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+</section>
+<section id="function-cdd-cmpss-setmoduleenable">
+<h3><span class="section-number">7.11.4.5. </span>function Cdd_Cmpss_SetModuleEnable<a class="headerlink" href="#function-cdd-cmpss-setmoduleenable" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetModuleEnable</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">boolean</span><span class="w"> </span><span class="n">Enable</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Enable or disable the CMPSS module at runtime.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Enable</strong> TRUE to enable the module, FALSE to disable it.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-configcomparator">
+<h3><span class="section-number">7.11.4.6. </span>function Cdd_Cmpss_ConfigComparator<a class="headerlink" href="#function-cdd-cmpss-configcomparator" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigComparator</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Cdd_Cmpss_CompCfgType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">CompCfg</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Reconfigure comparator source, inversion, and async settings for one side at runtime.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>CompCfg</strong> Pointer to single-side comparator configuration.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>:</p>
+<ul class="simple">
+<li><p>If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p></li>
+<li><p>If CompCfg-&gt;AsyncEn is TRUE, this side’s CURRENT CtripSel/CtripoutSel (as last set by Cdd_Cmpss_ConfigOutputs(), or CDD_CMPSS_TRIP_SEL_ASYNC if never set) must already select CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE — AsyncEn is a hardware no-op otherwise. Call Cdd_Cmpss_ConfigOutputs() with LATCHED routing first if the async path is required.</p></li>
+</ul>
+</section>
+<section id="function-cdd-cmpss-sethysteresis">
+<h3><span class="section-number">7.11.4.7. </span>function Cdd_Cmpss_SetHysteresis<a class="headerlink" href="#function-cdd-cmpss-sethysteresis" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetHysteresis</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_HysLevelType</span><span class="w"> </span><span class="n">Level</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Set the comparator hysteresis level at runtime.</p>
+<p>Applies the selected hysteresis window symmetrically to both the High and Low comparators.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Level</strong> Hysteresis level (CDD_CMPSS_HYS_NONE through CDD_CMPSS_HYS_4X).</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.COMPHYSCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-configdac">
+<h3><span class="section-number">7.11.4.8. </span>function Cdd_Cmpss_ConfigDac<a class="headerlink" href="#function-cdd-cmpss-configdac" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigDac</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Cdd_Cmpss_SingleDacCfgType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">DacCfg</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Reconfigure DAC source for one side at runtime (DacRef/SwLoadSel are module-level).</p>
+<p>Updates this side’s DAC source selection and both threshold shadow values in a single call.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>DacCfg</strong> Pointer to single-side DAC configuration.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only — if that bit is set, the DACSOURCE write is hardware-ignored, but the shadow register write (InitValue/InitValueDE) is NOT covered by this lock and always takes effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-setdacvalue">
+<h3><span class="section-number">7.11.4.9. </span>function Cdd_Cmpss_SetDacValue<a class="headerlink" href="#function-cdd-cmpss-setdacvalue" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetDacValue</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">uint16</span><span class="w"> </span><span class="n">Value</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Write the DAC threshold value for one side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>Value</strong> 12-bit DAC value (0–CDD_CMPSS_DAC_VALUE_MAX).</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: DACHVALS/DACLVALS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.</p>
+</section>
+<section id="function-cdd-cmpss-getdacactivevalue">
+<h3><span class="section-number">7.11.4.10. </span>function Cdd_Cmpss_GetDacActiveValue<a class="headerlink" href="#function-cdd-cmpss-getdacactivevalue" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_GetDacActiveValue</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">uint16</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ValuePtr</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Read the current active DAC value for one side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>ValuePtr</strong> Pointer to receive the active DAC value (0–CDD_CMPSS_DAC_VALUE_MAX).</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+</section>
+<section id="function-cdd-cmpss-setdacvaluede">
+<h3><span class="section-number">7.11.4.11. </span>function Cdd_Cmpss_SetDacValueDE<a class="headerlink" href="#function-cdd-cmpss-setdacvaluede" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetDacValueDE</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">uint16</span><span class="w"> </span><span class="n">Value</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Write the DE-mode secondary DAC threshold value for one side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>Value</strong> 12-bit DAC value (0–CDD_CMPSS_DAC_VALUE_MAX).</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: DACHVALS2/DACLVALS2 are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.</p>
+</section>
+<section id="function-cdd-cmpss-configramp">
+<h3><span class="section-number">7.11.4.12. </span>function Cdd_Cmpss_ConfigRamp<a class="headerlink" href="#function-cdd-cmpss-configramp" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigRamp</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Cdd_Cmpss_RampCfgType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">RampCfg</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Reconfigure the ramp generator for one side at runtime (FreeSoft is module-level).</p>
+<p>Updates this side’s ramp direction, trigger source, and reload behavior together with its reference, step, delay, and clock-divider shadow values in one call.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>RampCfg</strong> Pointer to ramp configuration.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only — if that bit is set, the control-field write is hardware-ignored, but the shadow register writes are NOT covered by this lock and always take effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-setrampshadow">
+<h3><span class="section-number">7.11.4.13. </span>function Cdd_Cmpss_SetRampShadow<a class="headerlink" href="#function-cdd-cmpss-setrampshadow" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetRampShadow</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Cdd_Cmpss_RampShadowParamsType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Params</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Update the ramp generator’s reference, step, delay, and clock-divider values for one side at runtime.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>Params</strong> Pointer to shadow update parameters.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover these registers, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.</p>
+</section>
+<section id="function-cdd-cmpss-getrampactiveparams">
+<h3><span class="section-number">7.11.4.14. </span>function Cdd_Cmpss_GetRampActiveParams<a class="headerlink" href="#function-cdd-cmpss-getrampactiveparams" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_GetRampActiveParams</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_RampActiveParamsType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ParamsPtr</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Read the ramp generator’s currently active reference, step, delay, and clock-divider values for one side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>ParamsPtr</strong> Pointer to receive active ramp parameters.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+</section>
+<section id="function-cdd-cmpss-getrampstatus">
+<h3><span class="section-number">7.11.4.15. </span>function Cdd_Cmpss_GetRampStatus<a class="headerlink" href="#function-cdd-cmpss-getrampstatus" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_GetRampStatus</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">uint16</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">CountPtr</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Read the current ramp counter value for one side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>CountPtr</strong> Pointer to receive the 16-bit ramp counter value.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+</section>
+<section id="function-cdd-cmpss-configrampxtrigger">
+<h3><span class="section-number">7.11.4.16. </span>function Cdd_Cmpss_ConfigRampXTrigger<a class="headerlink" href="#function-cdd-cmpss-configrampxtrigger" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigRampXTrigger</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_XtrigCfgType</span><span class="w"> </span><span class="n">XtrigCfg</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Configure the ramp cross-trigger configuration.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>XtrigCfg</strong> Cross-trigger configuration enum value.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-configfilter">
+<h3><span class="section-number">7.11.4.17. </span>function Cdd_Cmpss_ConfigFilter<a class="headerlink" href="#function-cdd-cmpss-configfilter" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigFilter</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Cdd_Cmpss_FilterCfgType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">FilterCfg</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Reconfigure the digital filter parameters for one side.</p>
+<p>Updates this side’s filter input selection, sample window, and majority threshold. Does not restart the filter — call Cdd_Cmpss_InitFilter() afterward to complete initialization.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>FilterCfg</strong> Pointer to filter configuration.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.CTRIP is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-setfilterinput">
+<h3><span class="section-number">7.11.4.18. </span>function Cdd_Cmpss_SetFilterInput<a class="headerlink" href="#function-cdd-cmpss-setfilterinput" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetFilterInput</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">FilterInput</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Set the filter input source for one side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>FilterInput</strong> Filter input select value; see CDD_CMPSS_FILTER_INPUT_SUPPORTED_MAX for the device-supported range.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.CTRIP is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-clearlatch">
+<h3><span class="section-number">7.11.4.19. </span>function Cdd_Cmpss_ClearLatch<a class="headerlink" href="#function-cdd-cmpss-clearlatch" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ClearLatch</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Clear the comparator filter latch for one side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> Selects which comparator side’s latched output is cleared.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+</section>
+<section id="function-cdd-cmpss-configsyncclear">
+<h3><span class="section-number">7.11.4.20. </span>function Cdd_Cmpss_ConfigSyncClear<a class="headerlink" href="#function-cdd-cmpss-configsyncclear" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigSyncClear</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">boolean</span><span class="w"> </span><span class="n">Enable</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Enable or disable automatic latch clear on EPWMnSYNCPER for one side.</p>
+<p>Selects whether this side’s output latch is cleared automatically on every EPWMnSYNCPER event.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>Enable</strong> TRUE to enable sync-clear, FALSE to disable.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: None of the four COMPLOCK bits (COMPCTL, COMPHYSCTL, DACCTL, CTRIP) cover this setting; it is therefore never blocked by any COMPLOCK bit. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.</p>
+</section>
+<section id="function-cdd-cmpss-configblankingsource">
+<h3><span class="section-number">7.11.4.21. </span>function Cdd_Cmpss_ConfigBlankingSource<a class="headerlink" href="#function-cdd-cmpss-configblankingsource" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigBlankingSource</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_EpwmSourceType</span><span class="w"> </span><span class="n">Source</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Configure which EPWM blanks one comparator side.</p>
+<p>Selects which EPWM instance’s SYNCPER signal blanks this comparator side’s output.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>Source</strong> EPWM whose SYNCPER blanks this comparator output, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-setblankingenable">
+<h3><span class="section-number">7.11.4.22. </span>function Cdd_Cmpss_SetBlankingEnable<a class="headerlink" href="#function-cdd-cmpss-setblankingenable" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetBlankingEnable</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="n">boolean</span><span class="w"> </span><span class="n">Enable</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Enable or disable blanking for one comparator side.</p>
+<p>Enables or disables output blanking for this comparator side.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>Enable</strong> TRUE to enable blanking, FALSE to disable.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-configdeactivesource">
+<h3><span class="section-number">7.11.4.23. </span>function Cdd_Cmpss_ConfigDEActiveSource<a class="headerlink" href="#function-cdd-cmpss-configdeactivesource" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigDEActiveSource</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_EpwmSourceType</span><span class="w"> </span><span class="n">Source</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Configure the Diode Emulation active source — module-level, applies to BOTH DAC channels.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Source</strong> EPWM whose DEACTIVE signal trips DE mode, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-setdemodeenable">
+<h3><span class="section-number">7.11.4.24. </span>function Cdd_Cmpss_SetDEModeEnable<a class="headerlink" href="#function-cdd-cmpss-setdemodeenable" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_SetDEModeEnable</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">boolean</span><span class="w"> </span><span class="n">Enable</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC channels.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Enable</strong> TRUE to enable DE mode, FALSE to disable.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+<section id="function-cdd-cmpss-applylock">
+<h3><span class="section-number">7.11.4.25. </span>function Cdd_Cmpss_ApplyLock<a class="headerlink" href="#function-cdd-cmpss-applylock" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ApplyLock</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">LockMask</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Apply write-protection locks to the CMPSS instance’s configuration registers (write-once — cannot be cleared until device reset).</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>LockMask</strong> OR-combination of Cdd_Cmpss_LockMaskType values.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+</section>
+<section id="function-cdd-cmpss-configoutputs">
+<h3><span class="section-number">7.11.4.26. </span>function Cdd_Cmpss_ConfigOutputs<a class="headerlink" href="#function-cdd-cmpss-configoutputs" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_ConfigOutputs</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Cdd_Cmpss_CompOutputCfgType</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">CompOutputCfg</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Configure trip output routing for one comparator side.</p>
+<p>Must be called after the filter has been initialized via Cdd_Cmpss_InitFilter().</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+<li><p><strong>CompOutputCfg</strong> Pointer to output routing configuration.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>:</p>
+<ul class="simple">
+<li><p>If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p></li>
+<li><p>If this side’s async bypass (AsyncEn, see Cdd_Cmpss_ConfigComparator()) is CURRENTLY enabled, CompOutputCfg must set CtripSel or CtripoutSel to CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE — leaving AsyncEn enabled with neither field LATCHED would make it a hardware no-op. Call Cdd_Cmpss_ConfigComparator() with AsyncEn=FALSE first if non-latched routing is required.</p></li>
+</ul>
+</section>
+<section id="function-cdd-cmpss-initfilter">
+<h3><span class="section-number">7.11.4.27. </span>function Cdd_Cmpss_InitFilter<a class="headerlink" href="#function-cdd-cmpss-initfilter" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Std_ReturnType</span><span class="w"> </span><span class="n">Cdd_Cmpss_InitFilter</span><span class="p">(</span>
+<span class="w">    </span><span class="n">uint8</span><span class="w"> </span><span class="n">InstanceId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cdd_Cmpss_CompSideType</span><span class="w"> </span><span class="n">Side</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Brief</strong>:
+Initialize the digital filter for one side and clear the associated latch.</p>
+<p>Must be called after Cdd_Cmpss_ConfigFilter() to complete the filter initialization sequence. Restarts the digital filter’s majority-vote state and clears this side’s output latch in one call.</p>
+<p><strong>Parameters</strong>:</p>
+<ul class="simple">
+<li><p><strong>InstanceId</strong> Symbolic name of the target CMPSS instance (the Cdd_CmpssConf_CddCmpssHwInstance_<name> constant generated for that instance).</p></li>
+<li><p><strong>Side</strong> CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.</p></li>
+</ul>
+<p><strong>Return</strong>: E_OK on success, E_NOT_OK on DET error.</p>
+<p><strong>Note</strong>: COMPLOCK.CTRIP locks write-access to CTRIPxFILTCTL/CTRIPxFILCLKCTLx only — if that bit is set, the FILINIT write is hardware-ignored, but COMPSTSCLR is not covered by any COMPLOCK bit, so the latch-clear write always takes effect regardless of lock state. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="group__CDD__ADC.html" class="btn btn-neutral float-left" title="7.10. CDD_ADC" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="group__CDD__DMA.html" class="btn btn-neutral float-right" title="7.12. CDD_DMA" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="https://www.ti.com/corp/docs/legal/copyright.shtml">Copyright</a>  2026, Texas Instruments Incorporated.
+        <br>
+        <a href="https://www.ti.com/corp/docs/legal/trademark/trademrk.htm">Trademarks</a> | <a href="https://www.ti.com/corp/docs/legal/privacy.shtml">Privacy policy</a> | <a href="https://www.ti.com/corp/docs/legal/termsofuse.shtml">Terms of use</a> | <a href="https://www.ti.com/lsds/ti/legal/termsofsale.page">Terms of sale</a> <br>
+
+    </p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"></span>
+       Current Version: 26.01.00
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl id="version-list">
+        <dt>Versions</dt>
+        <!-- Dynamic content will be inserted here -->
+      </dl>
+    </div>
+  </div>
+  
+  <style>
+    #version-list dd {
+        display: block; 
+    }
+  </style>
+  
+  <script>
+    // Function to fetch the JSON file from GitHub and populate the version links
+    async function loadVersions() {
+      try {
+    const versionsUrl = 'https://software-dl.ti.com/C2000/docs/mcal/F29H85x/F29H85x_versions.json';
+        const response = await fetch(versionsUrl); // Replace with your raw URL
+        const versions = await response.json();
+        const versionList = document.getElementById('version-list');
+  
+        // Iterate over the versions and create list items
+        for (const [version, url] of Object.entries(versions)) {
+          const listItem = document.createElement('dd');
+          const link = document.createElement('a');
+          link.href = url;
+          link.textContent = version;
+          listItem.appendChild(link);
+          versionList.appendChild(listItem);
+        }
+      } catch (error) {
+        console.error('Error loading versions:', error);
+      }
+    }
+    loadVersions();
+  </script><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

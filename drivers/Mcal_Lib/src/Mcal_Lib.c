@@ -193,24 +193,18 @@ McalLib_GetElapsedValue(CONSTP2VAR(McalLib_TickType, AUTOMATIC, MCAL_LIB_DATA) s
     return;
 }
 
-FUNC(Std_ReturnType, MCAL_LIB_CODE)
-McalLib_GetTimerTickFromUs(McalLib_TickType timeOutInUs, P2VAR(McalLib_TickType, AUTOMATIC, MCAL_LIB_DATA) tickCounter)
+FUNC(McalLib_TickResultType, MCAL_LIB_CODE) McalLib_GetTimerTickFromUs(McalLib_TickType timeOutInUs)
 {
-    Std_ReturnType   return_value = E_OK;
-    uint32           sysClkHz;
-    McalLib_TickType tickCounterValue;
-    if (tickCounter == NULL_PTR)
-    {
-        return_value = E_NOT_OK;
-    }
-    else if (timeOutInUs > MCAL_LIB_MAX_TIMEOUT_US)
+    McalLib_TickResultType result = {E_OK, 0U};
+    uint32                 sysClkHz;
+    if (timeOutInUs > MCAL_LIB_MAX_TIMEOUT_US)
     {
         /* Reject inputs that would cause the whole-seconds term to overflow uint64.
          * With divide-first arithmetic: whole_seconds = timeOutInUs / 1,000,000
          * whole_seconds * MCAL_LIB_MAX_SYSCLK_HZ must fit in uint64.
          * MCAL_LIB_MAX_TIMEOUT_US = MCAL_LIB_MAX_TICK_VALUE / (MCAL_LIB_MAX_SYSCLK_HZ / 1,000,000U)
          *                         = 0x4189374BC6A7EF / 200 = 0x53E2D6238DA3C */
-        return_value = E_NOT_OK;
+        result.status = E_NOT_OK;
     }
     else
     {
@@ -230,11 +224,10 @@ McalLib_GetTimerTickFromUs(McalLib_TickType timeOutInUs, P2VAR(McalLib_TickType,
          *   whole_seconds  <= MCAL_LIB_MAX_TIMEOUT_US / 1,000,000 = 92,233,720
          *   whole_seconds  * MCAL_LIB_MAX_SYSCLK_HZ = 92,233,720 * 200,000,000 = 18,446,744,000,000,000 < UINT64_MAX
          *   remainder_us   < 1,000,000; remainder_us * MCAL_LIB_MAX_SYSCLK_HZ < 200,000,000,000,000 < UINT64_MAX */
-        tickCounterValue = (((uint64)timeOutInUs / 1000000U) * (uint64)sysClkHz) +
-                           ((((uint64)timeOutInUs % 1000000U) * (uint64)sysClkHz) / 1000000U);
-        *tickCounter = tickCounterValue;
+        result.tickCounter = (((uint64)timeOutInUs / 1000000U) * (uint64)sysClkHz) +
+                             ((((uint64)timeOutInUs % 1000000U) * (uint64)sysClkHz) / 1000000U);
     }
-    return return_value;
+    return result;
 }
 
 #define MCAL_LIB_STOP_SEC_CODE

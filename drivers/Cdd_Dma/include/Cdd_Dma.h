@@ -104,7 +104,7 @@ extern "C" {
 /** \brief Driver Implementation Minor Version */
 #define CDD_DMA_SW_MINOR_VERSION (1U)
 /** \brief Driver Implementation Patch Version */
-#define CDD_DMA_SW_PATCH_VERSION (0U)
+#define CDD_DMA_SW_PATCH_VERSION (1U)
 
 /*********************************************************************************************************************
  * AUTOSAR release version for CDD DMA
@@ -733,7 +733,7 @@ Cdd_Dma_GetVersionInfo(P2VAR(Std_VersionInfoType, AUTOMATIC, CDD_DMA_APPL_DATA) 
  * \post Postconditions - Driver in initialized state
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_Init(P2CONST(Cdd_Dma_ConfigType, AUTOMATIC, CDD_DMA_CONFIG_DATA) ConfigPtr);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_Init(P2CONST(Cdd_Dma_ConfigType, AUTOMATIC, CDD_DMA_CONFIG_DATA) ConfigPtr);
 
 /* Design: MCAL-39139, MCAL-39140 */
 /** \brief Service to deinitialize CDD DMA driver
@@ -742,7 +742,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_Init(P2CONST(Cdd_Dma_ConfigType, AUTOMATIC, CDD
  * \post None
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_DeInit(void);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_DeInit(void);
 
 /* Design: MCAL-39141, MCAL-39142, MCAL-39143, MCAL-39144, MCAL-39145 */
 /** \brief Service to set the channel properties of a DMA channel
@@ -999,7 +999,7 @@ FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_TriggerSoftReset(VAR(uint8, AUTOMATIC
  * \retval E_OK: Successfully set channel priority for the DMA channel
  * \retval E_NOT_OK: Failed to set channel priority for the DMA channel
  *********************************************************************************************************************/
-FUNC(Std_ReturnType, CDD_DMA_CODE)
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE)
 Cdd_Dma_SetChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, Cdd_Dma_ChannelPriority Priority);
 
 /* Design: MCAL-39252, MCAL-39253, MCAL-39254, MCAL-39255 */
@@ -1055,7 +1055,7 @@ FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_ClearErrorFlag(VAR(uint8, AUTOMATIC) 
  * \retval E_OK: Successfully commited DMA configurations
  * \retval E_NOT_OK: Failed to commit DMA configurations
  *********************************************************************************************************************/
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetDmaCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId);
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetDmaCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId);
 
 /* Design: MCAL-39236, MCAL-39237, MCAL-39238, MCAL-39239 */
 /** \brief Service to commit DMA channel configurations for a specific channel.
@@ -1079,7 +1079,7 @@ FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetChannelCommit(VAR(uint8, AUTOMATIC
  * \retval E_OK: Successfully commited Mpu configuration
  * \retval E_NOT_OK: Failed to commit Mpu configuration
  *********************************************************************************************************************/
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetMpuCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId);
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetMpuCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId);
 
 /* Design: MCAL-39244, MCAL-39245, MCAL-39246, MCAL-39247 */
 /** \brief Service to commit Mpu Region configurations for a specific MPU region.
@@ -1091,7 +1091,7 @@ FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetMpuCfgCommit(VAR(uint8, AUTOMATIC)
  * \retval E_OK: Successfully commited Mpu Region configuration
  * \retval E_NOT_OK: Failed to commit Mpu Region configuration
  *********************************************************************************************************************/
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetMpuRegionCommit(VAR(uint16, AUTOMATIC) MpuRegionId);
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetMpuRegionCommit(VAR(uint16, AUTOMATIC) MpuRegionId);
 
 /* Design: MCAL-39256, MCAL-39257, MCAL-39258, MCAL-39259 */
 /** \brief Service to read all the statically configured registers for periodic readback

@@ -253,70 +253,70 @@
 </figcaption>
 </figure>
 <p>The code snippet given below can be used to migrate the PORT module changes from v03.00.00 to v04.00.00.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">&quot;&quot;&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""</span>
 <span class="sd">Script to find all Port.xdm files recursively in a given directory and apply</span>
 <span class="sd">the following transformations:</span>
 
 <span class="sd">1. PortPhysicalPinId: Prefix values with PORT_PIN_ if not already prefixed.</span>
-<span class="sd">   Example: value=&quot;G2&quot; -&gt; value=&quot;PORT_PIN_G2&quot;</span>
+<span class="sd">   Example: value="G2" -&gt; value="PORT_PIN_G2"</span>
 
-<span class="sd">2. PortPinPeripheralSignal: Replace &#39;/&#39; and &#39;,&#39; with &#39;_&#39; in values.</span>
-<span class="sd">   Example: value=&quot;A0/C24/DACA_OUT&quot; -&gt; value=&quot;A0_C24_DACA_OUT&quot;</span>
+<span class="sd">2. PortPinPeripheralSignal: Replace '/' and ',' with '_' in values.</span>
+<span class="sd">   Example: value="A0/C24/DACA_OUT" -&gt; value="A0_C24_DACA_OUT"</span>
 
-<span class="sd">3. PortPinName: Replace &#39;/&#39; and &#39;,&#39; with &#39;_&#39; in values.</span>
-<span class="sd">   Example: value=&quot;A6/E24,GPIO224&quot; -&gt; value=&quot;A6_E24_GPIO224&quot;</span>
+<span class="sd">3. PortPinName: Replace '/' and ',' with '_' in values.</span>
+<span class="sd">   Example: value="A6/E24,GPIO224" -&gt; value="A6_E24_GPIO224"</span>
 
 <span class="sd">Usage: python fix_port_pin_id.py &lt;folder_path&gt;</span>
 <span class="sd">  Example: python fix_port_pin_id.py .</span>
 <span class="sd">  Example: python fix_port_pin_id.py examples/Port</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Usage: python fix_port_pin_id.py &lt;folder_path&gt;&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  Example: python fix_port_pin_id.py .&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  Example: python fix_port_pin_id.py examples/Port&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Usage: python fix_port_pin_id.py &lt;folder_path&gt;"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  Example: python fix_port_pin_id.py ."</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  Example: python fix_port_pin_id.py examples/Port"</span><span class="p">)</span>
     <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
 <span class="n">search_path</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
 <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">search_path</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error: &#39;</span><span class="si">{</span><span class="n">search_path</span><span class="si">}</span><span class="s2">&#39; is not a valid directory.&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error: '</span><span class="si">{</span><span class="n">search_path</span><span class="si">}</span><span class="s2">' is not a valid directory."</span><span class="p">)</span>
     <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
 <span class="c1"># Pattern 1: PortPhysicalPinId - prefix with PORT_PIN_</span>
 <span class="n">pattern_physical_pin</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-    <span class="sa">r</span><span class="s1">&#39;(name=&quot;PortPhysicalPinId&quot;\s+type=&quot;ENUMERATION&quot;\s+value=&quot;)&#39;</span>
-    <span class="sa">r</span><span class="s1">&#39;((?!PORT_PIN_)([^&quot;]+))&#39;</span>
-    <span class="sa">r</span><span class="s1">&#39;(&quot;)&#39;</span>
+    <span class="sa">r</span><span class="s1">'(name="PortPhysicalPinId"\s+type="ENUMERATION"\s+value=")'</span>
+    <span class="sa">r</span><span class="s1">'((?!PORT_PIN_)([^"]+))'</span>
+    <span class="sa">r</span><span class="s1">'(")'</span>
 <span class="p">)</span>
-<span class="n">replacement_physical_pin</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">&#39;\1PORT_PIN_\3\4&#39;</span>
+<span class="n">replacement_physical_pin</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">'\1PORT_PIN_\3\4'</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">replace_slash_comma</span><span class="p">(</span><span class="n">match</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Replace &#39;/&#39; and &#39;,&#39; with &#39;_&#39; in the matched value.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Replace '/' and ',' with '_' in the matched value."""</span>
     <span class="n">prefix</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">value</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">suffix</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-    <span class="n">new_value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">,</span> <span class="s2">&quot;_&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="s2">&quot;_&quot;</span><span class="p">)</span>
+    <span class="n">new_value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">prefix</span> <span class="o">+</span> <span class="n">new_value</span> <span class="o">+</span> <span class="n">suffix</span>
 
 
 <span class="c1"># Pattern 2: PortPinPeripheralSignal - replace / and , with _</span>
 <span class="n">pattern_peripheral_signal</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-    <span class="sa">r</span><span class="s1">&#39;(name=&quot;PortPinPeripheralSignal&quot;\s+type=&quot;ENUMERATION&quot;\s+value=&quot;)&#39;</span>
-    <span class="sa">r</span><span class="s1">&#39;([^&quot;]*[/,][^&quot;]*)&#39;</span>
-    <span class="sa">r</span><span class="s1">&#39;(&quot;)&#39;</span>
+    <span class="sa">r</span><span class="s1">'(name="PortPinPeripheralSignal"\s+type="ENUMERATION"\s+value=")'</span>
+    <span class="sa">r</span><span class="s1">'([^"]*[/,][^"]*)'</span>
+    <span class="sa">r</span><span class="s1">'(")'</span>
 <span class="p">)</span>
 
 <span class="c1"># Pattern 3: PortPinName - replace / and , with _</span>
 <span class="n">pattern_pin_name</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-    <span class="sa">r</span><span class="s1">&#39;(name=&quot;PortPinName&quot;\s+type=&quot;ENUMERATION&quot;\s+value=&quot;)&#39;</span>
-    <span class="sa">r</span><span class="s1">&#39;([^&quot;]*[/,][^&quot;]*)&#39;</span>
-    <span class="sa">r</span><span class="s1">&#39;(&quot;)&#39;</span>
+    <span class="sa">r</span><span class="s1">'(name="PortPinName"\s+type="ENUMERATION"\s+value=")'</span>
+    <span class="sa">r</span><span class="s1">'([^"]*[/,][^"]*)'</span>
+    <span class="sa">r</span><span class="s1">'(")'</span>
 <span class="p">)</span>
 
 <span class="n">files_updated</span> <span class="o">=</span> <span class="mi">0</span>
@@ -324,9 +324,9 @@
 
 <span class="k">for</span> <span class="n">dirpath</span><span class="p">,</span> <span class="n">dirnames</span><span class="p">,</span> <span class="n">filenames</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">search_path</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">filenames</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">filename</span> <span class="o">==</span> <span class="s2">&quot;Port.xdm&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">filename</span> <span class="o">==</span> <span class="s2">"Port.xdm"</span><span class="p">:</span>
             <span class="n">filepath</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
                 <span class="n">content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
 
             <span class="n">new_content</span> <span class="o">=</span> <span class="n">content</span>
@@ -345,15 +345,15 @@
             <span class="n">new_content</span> <span class="o">=</span> <span class="n">pattern_pin_name</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">replace_slash_comma</span><span class="p">,</span> <span class="n">new_content</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="n">new_content</span> <span class="o">!=</span> <span class="n">content</span><span class="p">:</span>
-                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
                     <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">new_content</span><span class="p">)</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Updated: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Updated: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="n">files_updated</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No changes: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No changes: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="n">files_skipped</span> <span class="o">+=</span> <span class="mi">1</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Done. Updated: </span><span class="si">{</span><span class="n">files_updated</span><span class="si">}</span><span class="s2">, No changes: </span><span class="si">{</span><span class="n">files_skipped</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Done. Updated: </span><span class="si">{</span><span class="n">files_updated</span><span class="si">}</span><span class="s2">, No changes: </span><span class="si">{</span><span class="n">files_skipped</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

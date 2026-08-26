@@ -252,6 +252,82 @@ macro(POSTBUILD PROJECT_NAME PROJECT_BIN_PATH)
         COMMAND ${SIGNING_CMD})
 endmacro()
 
+# Macro to generate code from a SysConfig (.syscfg) file as a pre-build step for
+# a given target. Usage: GENERATE_SYSCFG(<PROJECT_NAME> <SYSCFG_FILE>
+# <CODEGEN_OUTPUT_DIR> [RA_SETUP_SYSCFG_FILE <path>])
+macro(GENERATE_SYSCFG PROJECT_NAME SYSCFG_FILE CODEGEN_OUTPUT_DIR)
+    if(NOT SYSCFG_FOUND OR NOT F29H85X_SDK_FOUND)
+        message(
+            STATUS
+                "Skipping SysCfg code generation for ${PROJECT_NAME}: SysConfig and/or "
+                "F29H85x SDK not found. Specify -DSYSCFG_PATH=<path> and "
+                "-DF29H85X_SDK_PATH=<path> to enable SysCfg code generation.")
+    else()
+        # Parse the optional named parameter RA_SETUP_SYSCFG_FILE out of ARGN
+        # (any arguments beyond the 3 formal/positional macro parameters above).
+        # CMake's cmake_parse_arguments() supports optional "named"/keyword
+        # arguments this way; here it is used with a single one-value keyword
+        # since that is all this macro needs.
+        cmake_parse_arguments(_GENSYSCFG "" "RA_SETUP_SYSCFG_FILE" "" ${ARGN})
+
+        # $(SYSCFG): SysConfig CLI entry point, per-platform, located at the
+        # root of the resolved SysConfig installation (SYSCFG_PATH).
+        if(CMAKE_HOST_WIN32)
+            set(_syscfg_cli "${SYSCFG_PATH}/sysconfig_cli.bat")
+        else()
+            set(_syscfg_cli "${SYSCFG_PATH}/sysconfig_cli.sh")
+        endif()
+
+        # $(C29SDK_ROOT)/.metadata/sdk.json
+        set(_syscfg_sdk_json "${F29H85X_SDK_PATH}/.metadata/sdk.json")
+
+        set(_syscfg_gen_command
+            "${_syscfg_cli}" -s "${_syscfg_sdk_json}" --script "${SYSCFG_FILE}"
+            -o "${CODEGEN_OUTPUT_DIR}" --compiler ticlang)
+
+        # Presence of the RA_SETUP_SYSCFG_FILE named parameter implies RA mode;
+        # no separate RA_MODE flag is needed.
+        if(_GENSYSCFG_RA_SETUP_SYSCFG_FILE)
+            list(APPEND _syscfg_gen_command --resourceAllocation
+                 "${_GENSYSCFG_RA_SETUP_SYSCFG_FILE}")
+        endif()
+
+        # Tell the build system which files this generation step (re)writes, so
+        # that anything using them gets rebuilt too, not just re-generated.
+        file(GLOB_RECURSE _syscfg_known_outputs "${CODEGEN_OUTPUT_DIR}/*")
+        list(FILTER _syscfg_known_outputs EXCLUDE REGEX "/excluded/")
+        list(FILTER _syscfg_known_outputs EXCLUDE REGEX "CMakeLists\\.txt$")
+
+        # Standalone custom target that performs the SysConfig code generation.
+        # Named uniquely per-PROJECT_NAME so multiple targets in the same
+        # directory scope can each have their own generation step.
+        set(_syscfg_gen_target "${PROJECT_NAME}_syscfg_gen")
+        add_custom_target(
+            ${_syscfg_gen_target}
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${CODEGEN_OUTPUT_DIR}"
+            COMMAND ${_syscfg_gen_command}
+            COMMAND ${CMAKE_COMMAND} -E remove_directory
+                    "${CODEGEN_OUTPUT_DIR}/excluded"
+            BYPRODUCTS ${_syscfg_known_outputs}
+            COMMENT
+                "Generating SysConfig code for ${PROJECT_NAME} from ${SYSCFG_FILE}"
+            VERBATIM)
+
+        # Force the generation target to fully complete before PROJECT_NAME
+        # begins compilation, on all generators/platforms.
+        add_dependencies(${PROJECT_NAME} ${_syscfg_gen_target})
+
+        # Clean up scoped locals so they do not leak into the caller's scope on
+        # subsequent macro invocations.
+        unset(_syscfg_cli)
+        unset(_syscfg_sdk_json)
+        unset(_syscfg_gen_command)
+        unset(_syscfg_known_outputs)
+        unset(_syscfg_gen_target)
+        unset(_GENSYSCFG_RA_SETUP_SYSCFG_FILE)
+    endif()
+endmacro()
+
 # Settings specific for FLASH build configuration
 if(BUILD_CONFIGURATION MATCHES "FLASH")
     # Define "_FLASH" compiler option only for C and CXX files

@@ -292,6 +292,11 @@
                           <a:tst expr="&lt;=255"/>
                           <a:tst expr="&gt;=0"/>
                         </a:da>
+                        <a:da name="INVALID" type="XPath">
+                          <a:tst expr="(node:fallback(.,0) &gt;= 0) and (node:fallback(.,0) &lt; num:i(count(node:fallback(../../../../*/McuClockSettingConfig/*,1))))"
+                          false="McuClockSettingId should be arranged sequential and could not be random."/>
+                          <a:tst expr="text:uniq((../../..//*[@name='McuClockSettingId']),node:value(.))" false="McuClockSettingId selection has to be unique"/>
+                        </a:da>
                       </v:var>
                       <v:lst name="McuClockReferencePoint" type="MAP">
                         <a:da name="MIN" value="1"/>

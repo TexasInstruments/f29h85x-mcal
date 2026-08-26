@@ -237,34 +237,10 @@ static FUNC(void, CDD_DMA_CODE)
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
-#define CDD_DMA_START_SEC_CODE
+#define CDD_DMA_START_SEC_PRIVILEGED_CODE
 #include "Cdd_Dma_MemMap.h"
 
-#if (STD_ON == CDD_DMA_GET_VERSION_INFO_API)
-FUNC(void, CDD_DMA_CODE)
-Cdd_Dma_GetVersionInfo(P2VAR(Std_VersionInfoType, AUTOMATIC, CDD_DMA_DATA) VersionInfoPtr)
-{
-#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
-    /* If VersionInfoPtr is NULL */
-    if ((Std_VersionInfoType *)NULL_PTR == VersionInfoPtr)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_GET_VERSION_INFO,
-                              CDD_DMA_E_PARAM_POINTER);
-    }
-    else
-#endif
-    {
-        VersionInfoPtr->vendorID         = CDD_DMA_VENDOR_ID;
-        VersionInfoPtr->moduleID         = CDD_DMA_MODULE_ID;
-        VersionInfoPtr->instanceID       = CDD_DMA_INSTANCE_ID;
-        VersionInfoPtr->sw_major_version = (uint8)CDD_DMA_SW_MAJOR_VERSION;
-        VersionInfoPtr->sw_minor_version = (uint8)CDD_DMA_SW_MINOR_VERSION;
-        VersionInfoPtr->sw_patch_version = (uint8)CDD_DMA_SW_PATCH_VERSION;
-    }
-}
-#endif
-
-FUNC(void, CDD_DMA_CODE)
+FUNC(void, CDD_DMA_PRIVILEGED_CODE)
 Cdd_Dma_Init(P2CONST(Cdd_Dma_ConfigType, AUTOMATIC, CDD_DMA_CONFIG_DATA) ConfigPtr)
 {
     /* Config pointer initialised with NULL_PTR */
@@ -323,7 +299,7 @@ Cdd_Dma_Init(P2CONST(Cdd_Dma_ConfigType, AUTOMATIC, CDD_DMA_CONFIG_DATA) ConfigP
     }
 }
 
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_DeInit(void)
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_DeInit(void)
 {
 #if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
     if (Cdd_Dma_IsInitialized == FALSE)
@@ -341,6 +317,187 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_DeInit(void)
     }
     return;
 }
+
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE)
+Cdd_Dma_SetChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, Cdd_Dma_ChannelPriority Priority)
+{
+    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
+    VAR(uint8, AUTOMATIC) hw_inst_idx      = 0U;
+
+#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
+    /* Validate initialization and channel ID */
+    if (Cdd_Dma_ValidateInitAndChannelId(ChannelId, CDD_DMA_SID_SET_CHANNEL_PRIORITY) != E_OK)
+    {
+        /* Validation failed, error already reported */
+    }
+    /* Check if Dma hardware instance configurations are committed */
+    else if (Cdd_Dma_IsHwInstanceCommittedForChannel(ChannelId) == TRUE)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_CHANNEL_PRIORITY,
+                              CDD_DMA_E_DMACFG_COMMITTED);
+    }
+    else
+#endif
+    {
+        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+        if (Cdd_Dma_GetHwInstanceIndex(Cdd_Dma_CfgPtr->chcfg[ChannelId].instance, &hw_inst_idx) == E_OK)
+        {
+#if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
+            /* Unlock Dma configurations */
+            Cdd_Dma_DmaCfgUnlockConfiguration(Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].baseaddress);
+#endif
+            /* Update the channel priority */
+            Cdd_Dma_UpdateChannelPriority(ChannelId, hw_inst_idx, Priority);
+#if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
+            /* Lock Dma configurations */
+            Cdd_Dma_DmaCfgLockConfiguration(Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].baseaddress);
+#endif
+            ret_val = E_OK;
+        }
+        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+    }
+
+    return ret_val;
+}
+
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetDmaCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId)
+{
+    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
+
+#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
+    /* Check if driver is initialized */
+    if (Cdd_Dma_IsInitialized == FALSE)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_DMACFG_COMMIT, CDD_DMA_E_UNINIT);
+    }
+    /* Validate HwInstanceId */
+    else if (HwInstanceId >= CDD_DMA_HW_INSTANCE_COUNT)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_DMACFG_COMMIT,
+                              CDD_DMA_E_PARAM_VALUE);
+    }
+    else if (Cdd_Dma_CheckConfigurationCommit(Cdd_Dma_CfgPtr->hwinstcfg[HwInstanceId].baseaddress) == TRUE)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_DMACFG_COMMIT,
+                              CDD_DMA_E_DMACFG_COMMITTED);
+    }
+    else
+#endif
+    {
+        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+        /* Set DMA configuration commit (permanent lock) for the specified HW instance */
+        Cdd_Dma_SetDmaCfgCommit_Priv(HwInstanceId);
+        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+        ret_val = E_OK;
+    }
+
+    return ret_val;
+}
+
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetMpuCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId)
+{
+    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
+
+#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
+    /* Check if driver is initialized */
+    if (Cdd_Dma_IsInitialized == FALSE)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUCFG_COMMIT, CDD_DMA_E_UNINIT);
+    }
+    /* Validate HwInstanceId */
+    else if (HwInstanceId >= CDD_DMA_HW_INSTANCE_COUNT)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUCFG_COMMIT,
+                              CDD_DMA_E_PARAM_VALUE);
+    }
+    else if (Cdd_Dma_CheckMpuConfigCommit(Cdd_Dma_CfgPtr->hwinstcfg[HwInstanceId].mpubaseaddress) == TRUE)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUCFG_COMMIT,
+                              CDD_DMA_E_MPUCFG_COMMITTED);
+    }
+    else
+#endif
+    {
+        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+        /* Set MPU configuration commit for the specified HW instance */
+        Cdd_Dma_SetMpuCfgCommit_Priv(HwInstanceId);
+        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+        ret_val = E_OK;
+    }
+
+    return ret_val;
+}
+
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetMpuRegionCommit(VAR(uint16, AUTOMATIC) MpuRegionId)
+{
+    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
+    VAR(uint8, AUTOMATIC) hw_inst_idx;
+    VAR(uint8, AUTOMATIC) mpu_region_idx;
+
+    hw_inst_idx    = (uint8)((MpuRegionId >> CDD_DMA_MPU_REGION_ID_INST_SHIFT) & CDD_DMA_MPU_REGION_ID_BYTE_MASK);
+    mpu_region_idx = (uint8)(MpuRegionId & CDD_DMA_MPU_REGION_ID_BYTE_MASK);
+
+#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
+    /* Check if driver is initialized */
+    if (Cdd_Dma_IsInitialized == FALSE)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUR_COMMIT, CDD_DMA_E_UNINIT);
+    }
+    else if ((hw_inst_idx >= CDD_DMA_HW_INSTANCE_COUNT) ||
+             (mpu_region_idx >= Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].mpuregioncount))
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUR_COMMIT,
+                              CDD_DMA_E_PARAM_VALUE);
+    }
+    else if (Cdd_Dma_CheckMpuRegionCommit(Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].mpubaseaddress,
+                                          Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].mpucfg[mpu_region_idx].mpuregion) ==
+             TRUE)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUR_COMMIT,
+                              CDD_DMA_E_MPUR_COMMITTED);
+    }
+    else
+#endif
+    {
+        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+        /* Set MPU region configuration commit for the specified MPU region */
+        Cdd_Dma_SetMpuRegionCommit_Priv(hw_inst_idx, mpu_region_idx);
+        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
+        ret_val = E_OK;
+    }
+
+    return ret_val;
+}
+
+#define CDD_DMA_STOP_SEC_PRIVILEGED_CODE
+#include "Cdd_Dma_MemMap.h"
+
+#define CDD_DMA_START_SEC_CODE
+#include "Cdd_Dma_MemMap.h"
+
+#if (STD_ON == CDD_DMA_GET_VERSION_INFO_API)
+FUNC(void, CDD_DMA_CODE)
+Cdd_Dma_GetVersionInfo(P2VAR(Std_VersionInfoType, AUTOMATIC, CDD_DMA_DATA) VersionInfoPtr)
+{
+#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
+    /* If VersionInfoPtr is NULL */
+    if ((Std_VersionInfoType *)NULL_PTR == VersionInfoPtr)
+    {
+        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_GET_VERSION_INFO,
+                              CDD_DMA_E_PARAM_POINTER);
+    }
+    else
+#endif
+    {
+        VersionInfoPtr->vendorID         = CDD_DMA_VENDOR_ID;
+        VersionInfoPtr->moduleID         = CDD_DMA_MODULE_ID;
+        VersionInfoPtr->instanceID       = CDD_DMA_INSTANCE_ID;
+        VersionInfoPtr->sw_major_version = (uint8)CDD_DMA_SW_MAJOR_VERSION;
+        VersionInfoPtr->sw_minor_version = (uint8)CDD_DMA_SW_MINOR_VERSION;
+        VersionInfoPtr->sw_patch_version = (uint8)CDD_DMA_SW_PATCH_VERSION;
+    }
+}
+#endif
 
 FUNC(Std_ReturnType, CDD_DMA_CODE)
 Cdd_Dma_SetChannelProperties(VAR(uint8, AUTOMATIC) ChannelId,
@@ -1138,47 +1295,6 @@ Cdd_Dma_ClearErrorFlag(VAR(uint8, AUTOMATIC) ChannelId)
 
     return ret_val;
 }
-FUNC(Std_ReturnType, CDD_DMA_CODE)
-Cdd_Dma_SetChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, Cdd_Dma_ChannelPriority Priority)
-{
-    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
-    VAR(uint8, AUTOMATIC) hw_inst_idx      = 0U;
-
-#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
-    /* Validate initialization and channel ID */
-    if (Cdd_Dma_ValidateInitAndChannelId(ChannelId, CDD_DMA_SID_SET_CHANNEL_PRIORITY) != E_OK)
-    {
-        /* Validation failed, error already reported */
-    }
-    /* Check if Dma hardware instance configurations are committed */
-    else if (Cdd_Dma_IsHwInstanceCommittedForChannel(ChannelId) == TRUE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_CHANNEL_PRIORITY,
-                              CDD_DMA_E_DMACFG_COMMITTED);
-    }
-    else
-#endif
-    {
-        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-        if (Cdd_Dma_GetHwInstanceIndex(Cdd_Dma_CfgPtr->chcfg[ChannelId].instance, &hw_inst_idx) == E_OK)
-        {
-#if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
-            /* Unlock Dma configurations */
-            Cdd_Dma_DmaCfgUnlockConfiguration(Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].baseaddress);
-#endif
-            /* Update the channel priority */
-            Cdd_Dma_UpdateChannelPriority(ChannelId, hw_inst_idx, Priority);
-#if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
-            /* Lock Dma configurations */
-            Cdd_Dma_DmaCfgLockConfiguration(Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].baseaddress);
-#endif
-            ret_val = E_OK;
-        }
-        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-    }
-
-    return ret_val;
-}
 
 FUNC(Std_ReturnType, CDD_DMA_CODE)
 Cdd_Dma_GetChannelPriority(VAR(uint8, AUTOMATIC) ChannelId,
@@ -1210,40 +1326,6 @@ Cdd_Dma_GetChannelPriority(VAR(uint8, AUTOMATIC) ChannelId,
             ret_val = E_OK;
         }
         SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-    }
-
-    return ret_val;
-}
-
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetDmaCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId)
-{
-    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
-
-#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
-    /* Check if driver is initialized */
-    if (Cdd_Dma_IsInitialized == FALSE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_DMACFG_COMMIT, CDD_DMA_E_UNINIT);
-    }
-    /* Validate HwInstanceId */
-    else if (HwInstanceId >= CDD_DMA_HW_INSTANCE_COUNT)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_DMACFG_COMMIT,
-                              CDD_DMA_E_PARAM_VALUE);
-    }
-    else if (Cdd_Dma_CheckConfigurationCommit(Cdd_Dma_CfgPtr->hwinstcfg[HwInstanceId].baseaddress) == TRUE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_DMACFG_COMMIT,
-                              CDD_DMA_E_DMACFG_COMMITTED);
-    }
-    else
-#endif
-    {
-        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-        /* Set DMA configuration commit (permanent lock) for the specified HW instance */
-        Cdd_Dma_SetDmaCfgCommit_Priv(HwInstanceId);
-        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-        ret_val = E_OK;
     }
 
     return ret_val;
@@ -1283,89 +1365,9 @@ FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetChannelCommit(VAR(uint8, AUTOMATIC
     return ret_val;
 }
 
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetMpuCfgCommit(VAR(uint8, AUTOMATIC) HwInstanceId)
-{
-    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
-
-#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
-    /* Check if driver is initialized */
-    if (Cdd_Dma_IsInitialized == FALSE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUCFG_COMMIT, CDD_DMA_E_UNINIT);
-    }
-    /* Validate HwInstanceId */
-    else if (HwInstanceId >= CDD_DMA_HW_INSTANCE_COUNT)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUCFG_COMMIT,
-                              CDD_DMA_E_PARAM_VALUE);
-    }
-    else if (Cdd_Dma_CheckMpuConfigCommit(Cdd_Dma_CfgPtr->hwinstcfg[HwInstanceId].mpubaseaddress) == TRUE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUCFG_COMMIT,
-                              CDD_DMA_E_MPUCFG_COMMITTED);
-    }
-    else
-#endif
-    {
-        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-        /* Set MPU configuration commit for the specified HW instance */
-        Cdd_Dma_SetMpuCfgCommit_Priv(HwInstanceId);
-        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-        ret_val = E_OK;
-    }
-
-    return ret_val;
-}
-
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_SetMpuRegionCommit(VAR(uint16, AUTOMATIC) MpuRegionId)
-{
-    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
-    VAR(uint8, AUTOMATIC) hw_inst_idx;
-    VAR(uint8, AUTOMATIC) mpu_region_idx;
-
-    hw_inst_idx    = (uint8)((MpuRegionId >> CDD_DMA_MPU_REGION_ID_INST_SHIFT) & CDD_DMA_MPU_REGION_ID_BYTE_MASK);
-    mpu_region_idx = (uint8)(MpuRegionId & CDD_DMA_MPU_REGION_ID_BYTE_MASK);
-
-#if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
-    /* Check if driver is initialized */
-    if (Cdd_Dma_IsInitialized == FALSE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUR_COMMIT, CDD_DMA_E_UNINIT);
-    }
-    else if ((hw_inst_idx >= CDD_DMA_HW_INSTANCE_COUNT) ||
-             (mpu_region_idx >= Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].mpuregioncount))
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUR_COMMIT,
-                              CDD_DMA_E_PARAM_VALUE);
-    }
-    else if (Cdd_Dma_CheckMpuRegionCommit(Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].mpubaseaddress,
-                                          Cdd_Dma_CfgPtr->hwinstcfg[hw_inst_idx].mpucfg[mpu_region_idx].mpuregion) ==
-             TRUE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_SET_MPUR_COMMIT,
-                              CDD_DMA_E_MPUR_COMMITTED);
-    }
-    else
-#endif
-    {
-        SchM_Enter_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-        /* Set MPU region configuration commit for the specified MPU region */
-        Cdd_Dma_SetMpuRegionCommit_Priv(hw_inst_idx, mpu_region_idx);
-        SchM_Exit_Cdd_Dma_CDD_DMA_EXCLUSIVE_AREA_0();
-        ret_val = E_OK;
-    }
-
-    return ret_val;
-}
-
-#define CDD_DMA_STOP_SEC_CODE
-#include "Cdd_Dma_MemMap.h"
 /*********************************************************************************************************************
  *  Local Functions Definition
  *********************************************************************************************************************/
-
-#define CDD_DMA_START_SEC_CODE
-#include "Cdd_Dma_MemMap.h"
 
 #if (STD_ON == CDD_DMA_DEV_ERROR_DETECT)
 static FUNC(Std_ReturnType, CDD_DMA_CODE)

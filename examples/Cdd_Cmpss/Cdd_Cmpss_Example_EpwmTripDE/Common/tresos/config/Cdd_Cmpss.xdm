@@ -1,0 +1,188 @@
+<?xml version='1.0'?>
+<datamodel version="8.0" 
+           xmlns="http://www.tresos.de/_projects/DataModel2/18/root.xsd" 
+           xmlns:a="http://www.tresos.de/_projects/DataModel2/18/attribute.xsd" 
+           xmlns:v="http://www.tresos.de/_projects/DataModel2/06/schema.xsd" 
+           xmlns:d="http://www.tresos.de/_projects/DataModel2/06/data.xsd">
+
+  <d:ctr type="AUTOSAR" factory="autosar" 
+         xmlns:ad="http://www.tresos.de/_projects/DataModel2/08/admindata.xsd" 
+         xmlns:ce="http://www.tresos.de/_projects/DataModel2/18/childenable.xsd" 
+         xmlns:cd="http://www.tresos.de/_projects/DataModel2/08/customdata.xsd" 
+         xmlns:f="http://www.tresos.de/_projects/DataModel2/14/formulaexpr.xsd" 
+         xmlns:icc="http://www.tresos.de/_projects/DataModel2/08/implconfigclass.xsd" 
+         xmlns:mt="http://www.tresos.de/_projects/DataModel2/11/multitest.xsd"  
+         xmlns:variant="http://www.tresos.de/_projects/DataModel2/11/variant.xsd">
+    <d:lst type="TOP-LEVEL-PACKAGES">
+      <d:ctr name="Cdd_Cmpss" type="AR-PACKAGE">
+        <d:lst type="ELEMENTS">
+          <d:chc name="Cdd" type="AR-ELEMENT" value="MODULE-CONFIGURATION">
+            <d:ctr type="MODULE-CONFIGURATION">
+              <a:a name="DEF" value="ASPath:/TI_F29H85x/Cdd_Cmpss/Cdd"/>
+              <d:var name="IMPLEMENTATION_CONFIG_VARIANT" type="ENUMERATION" 
+                     value="VariantPreCompile">
+                <a:a name="IMPORTER_INFO" value="@DEF"/>
+              </d:var>
+              <d:ctr name="CddCmpssGeneral" type="IDENTIFIABLE">
+                <d:var name="CddCmpssDevErrorDetect" type="BOOLEAN" value="true">
+                  <a:a name="IMPORTER_INFO" value="@DEF"/>
+                </d:var>
+                <d:var name="CddCmpssGetVersionInfoApi" type="BOOLEAN" 
+                       value="true">
+                  <a:a name="IMPORTER_INFO" value="@DEF"/>
+                </d:var>
+              </d:ctr>
+              <d:ctr name="CddCmpssConfigSet" type="IDENTIFIABLE">
+                <a:a name="SHORT-NAME" value="CddCmpssConfigSet"/>
+                <d:lst name="CddCmpssHwInstance" type="MAP">
+                  <d:ctr name="CddCmpssHwInstance_0" type="IDENTIFIABLE">
+                    <d:ref name="CddCmpssHwInstanceRef" type="REFERENCE" 
+                           value="ASPath:/ResourceAllocator/ResourceAllocator/ResourceAllocatorGeneral/Context_0/Cdd_Cmpss_0/Cdd_CmpssAllocatedInstance_0"/>
+                    <d:var name="CddCmpssHwUnit" type="ENUMERATION" 
+                           value="CDD_CMPSS_HW_UNIT_1"/>
+                    <d:var name="CddCmpssHPMuxSelect" type="ENUMERATION" 
+                           value="CMPSS_INPUT_SIGNAL_MUX3_AIO173"/>
+                    <d:var name="CddCmpssLPMuxSelect" type="ENUMERATION" 
+                           value="CMPSS_INPUT_SIGNAL_MUX3_AIO173"/>
+                    <d:var name="CddCmpssHNMuxSelect" type="ENUMERATION" 
+                           value="CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165"/>
+                    <d:var name="CddCmpssLNMuxSelect" type="ENUMERATION" 
+                           value="CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165"/>
+                    <d:var name="CddCmpssHysteresis" type="ENUMERATION" 
+                           value="CDD_CMPSS_HYS_NONE"/>
+                    <d:var name="CddCmpssXtrigCfg" type="ENUMERATION" 
+                           value="CDD_CMPSS_XTRIG_INDEPENDENT"/>
+                    <d:ctr name="CddCmpssHighCompCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssSource" type="ENUMERATION" 
+                             value="CDD_CMPSS_COMP_SOURCE_DAC"/>
+                      <d:var name="CddCmpssInvert" type="BOOLEAN" value="false"/>
+                      <d:var name="CddCmpssAsyncEn" type="BOOLEAN" value="false"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssHighOutputCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssCtripSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                      <d:var name="CddCmpssCtripoutSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssLowCompCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssSource" type="ENUMERATION" 
+                             value="CDD_CMPSS_COMP_SOURCE_DAC"/>
+                      <d:var name="CddCmpssInvert" type="BOOLEAN" value="false"/>
+                      <d:var name="CddCmpssAsyncEn" type="BOOLEAN" value="false"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssLowOutputCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssCtripSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                      <d:var name="CddCmpssCtripoutSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssCommonDacCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssDacRef" type="ENUMERATION" 
+                             value="CDD_CMPSS_DAC_REF_VDDA"/>
+                      <d:var name="CddCmpssSwLoadSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_DAC_LOAD_SYSCLK"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssHighDacCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssInitValue" type="INTEGER" 
+                             value="2048"/>
+                      <d:var name="CddCmpssDacSource" type="ENUMERATION" 
+                             value="CDD_CMPSS_DAC_SOURCE_SHADOW"/>
+                      <d:var name="CddCmpssInitValueDE" type="INTEGER" 
+                             value="3072"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssLowDacCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssInitValue" type="INTEGER" value="0"/>
+                      <d:var name="CddCmpssDacSource" type="ENUMERATION" 
+                             value="CDD_CMPSS_DAC_SOURCE_SHADOW"/>
+                      <d:var name="CddCmpssInitValueDE" type="INTEGER" value="0"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssCommonRampCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssFreesoft" type="ENUMERATION" 
+                             value="CDD_CMPSS_FREESOFT_STOP"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssHighRampCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssHighRampEnable" type="BOOLEAN" 
+                             value="false"/>
+                      <d:var name="CddCmpssHighRampDir" type="ENUMERATION" 
+                             value="CDD_CMPSS_RAMP_DIR_DECREMENT"/>
+                      <d:var name="CddCmpssHighRampSource" type="ENUMERATION" 
+                             value="EPWM1SYNCPER"/>
+                      <d:var name="CddCmpssHighRampRefVal" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssHighRampStepVal" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssHighRampClkDiv" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssHighRampDelay" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssHighRampLoadSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssLowRampCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssLowRampEnable" type="BOOLEAN" 
+                             value="false"/>
+                      <d:var name="CddCmpssLowRampDir" type="ENUMERATION" 
+                             value="CDD_CMPSS_RAMP_DIR_DECREMENT"/>
+                      <d:var name="CddCmpssLowRampSource" type="ENUMERATION" 
+                             value="EPWM1SYNCPER"/>
+                      <d:var name="CddCmpssLowRampRefVal" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssLowRampStepVal" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssLowRampClkDiv" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssLowRampDelay" type="INTEGER" 
+                             value="0"/>
+                      <d:var name="CddCmpssLowRampLoadSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssHighFilterCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssHighFilterEnable" type="BOOLEAN" 
+                             value="true"/>
+                      <d:var name="CddCmpssHighFiltInSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT"/>
+                      <d:var name="CddCmpssHighSampWin" type="INTEGER" 
+                             value="15"/>
+                      <d:var name="CddCmpssHighThresh" type="INTEGER" value="8"/>
+                      <d:var name="CddCmpssHighClkPrescale" type="INTEGER" 
+                             value="4"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssLowFilterCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssLowFilterEnable" type="BOOLEAN" 
+                             value="true"/>
+                      <d:var name="CddCmpssLowFiltInSel" type="ENUMERATION" 
+                             value="CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT"/>
+                      <d:var name="CddCmpssLowSampWin" type="INTEGER" value="0"/>
+                      <d:var name="CddCmpssLowThresh" type="INTEGER" value="0"/>
+                      <d:var name="CddCmpssLowClkPrescale" type="INTEGER" 
+                             value="4"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssHighBlankCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssBlankEnable" type="BOOLEAN" 
+                             value="false"/>
+                      <d:var name="CddCmpssBlankSource" type="ENUMERATION" 
+                             value="EPWM1BLANK"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssLowBlankCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssBlankEnable" type="BOOLEAN" 
+                             value="false"/>
+                      <d:var name="CddCmpssBlankSource" type="ENUMERATION" 
+                             value="EPWM1BLANK"/>
+                    </d:ctr>
+                    <d:ctr name="CddCmpssDeModeCfg" type="IDENTIFIABLE">
+                      <d:var name="CddCmpssDEEnable" type="BOOLEAN" 
+                             value="false"/>
+                      <d:var name="CddCmpssDEActiveSel" type="ENUMERATION" 
+                             value="EPWM1DEACTIVE"/>
+                    </d:ctr>
+                  </d:ctr>
+                </d:lst>
+              </d:ctr>
+            </d:ctr>
+          </d:chc>
+        </d:lst>
+      </d:ctr>
+    </d:lst>
+  </d:ctr>
+
+</datamodel>

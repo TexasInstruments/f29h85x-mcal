@@ -9,7 +9,8 @@
 # --scripts and can be overridden via optional arguments (rarely needed).
 #
 # Config behaviour summary:
-#   (default)  - objcopy strip cert + all seccfg sections .out -> cpu2App.bin
+#   (default)  - objcopy strip cert + all seccfg sections .out -> cpu2App.bin;
+#                extract .TI.bound:CPU2_Cfg -> seccfgCpu2.bin (if section present)
 #   --hsse     - same as (default) + --gap-fill=0xFF; delete .out
 ###############################################################################
 import sys
@@ -41,8 +42,8 @@ def probe_section(section_name):
 
 parser = argparse.ArgumentParser(
     description="Post-build script for C29 multi-core CPU2 sub-projects. "
-                "Strips cert and seccfg sections, produces cpu2App.bin, and "
-                "optionally deletes the .out (HSSE flow)."
+                "Strips cert and seccfg sections, produces cpu2App.bin"
+                "and optionally deletes the .out (HSSE flow)."
 )
 
 # --- Required arguments ---
@@ -87,13 +88,6 @@ _env_group.add_argument(
     help="Output path for the CPU2 application binary. "
          "Default: ../../cpu2App.bin (relative to build dir).",
 )
-_env_group.add_argument(
-    "--seccfg-cpu2-path",
-    metavar="PATH",
-    default=None,
-    help="Output path for the CPU2 seccfg binary (seccfgCpu2.bin). "
-         "Default: ../../seccfgCpu2.bin (relative to build dir).",
-)
 
 args = parser.parse_args()
 
@@ -125,9 +119,3 @@ SECCFG_SECTIONS = [
 ###############################################################################
 run([objcopy, "--remove-section=cert"] + SECCFG_SECTIONS +
     ["-O", "binary", "--gap-fill=0xFF", out_file, cpu2app_path])
-
-###############################################################################
-# Step 3: delete .out (HSSE only)
-###############################################################################
-if hsse:
-    run("{} {}".format(delete_cmd, out_file))

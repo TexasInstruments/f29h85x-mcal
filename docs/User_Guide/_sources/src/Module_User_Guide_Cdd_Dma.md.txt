@@ -212,6 +212,17 @@ Reference memory map files can be found at:
 
 The memory sections are organized according to AUTOSAR specifications to ensure proper placement of code and data in different memory regions based on their usage and access patterns.
 
+```{Note}
+Privileged-only (CPU1 LINK2-only accessible) DMA APIs are placed in a dedicated **`CDD_DMA_PRIVILEGED_CODE`** memory section, separate from the common **`CDD_DMA_CODE`** section used by the remaining APIs. This segregation enables correct link/privilege placement when the System Security Unit (SSU) is enabled. The following APIs, along with related low-level register-access helpers, are placed in the `CDD_DMA_PRIVILEGED_CODE` section:
+
+- `Cdd_Dma_Init()`
+- `Cdd_Dma_DeInit()`
+- `Cdd_Dma_SetChannelPriority()`
+- `Cdd_Dma_SetDmaCfgCommit()`
+- `Cdd_Dma_SetMpuCfgCommit()`
+- `Cdd_Dma_SetMpuRegionCommit()`
+```
+
 #### Scheduling
 
 None

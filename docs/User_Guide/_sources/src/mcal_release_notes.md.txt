@@ -74,7 +74,7 @@ The following devices are supported with this release:
 | Communication Driver | CAN, LIN, SPI |
 | I/O Drivers | DIO, PORT |
 | Memory Drivers | FLS |
-| Complex Device Drivers | ADC, XBAR, SENT, IPC, UART, PWM, ECAP, I2C, DMA |
+| Complex Device Drivers | ADC, XBAR, SENT, IPC, UART, PWM, ECAP, I2C, DMA, CMPSS |
 
 - Resource Allocator
 - Reference Code:
@@ -131,16 +131,36 @@ Example:
 -->
 
 - MCAL / CDD:
+  - New modules added:
+    1. **CDD CMPSS:**
+       - Added Baseline Quality (BQ) CMPSS driver with up to twelve independent instances, each providing High and Low comparators backed by independent 12-bit reference DACs.
+       - Added programmable hysteresis and dual digital majority-vote filters per instance for trip-signal conditioning.
+       - Added High/Low ramp generators with EPWM-synchronized reload and configurable cross-triggering to maintain a fixed phase relationship between the two ramps.
+       - Added Diode Emulation (DE) mode and EPWM-synchronized blanking window support for synchronous-rectifier power stage applications.
+       - Added a permanent configuration lock (`Cdd_Cmpss_ApplyLock()`) to freeze comparator, hysteresis, DAC/ramp, and filter/trip register groups against further runtime changes.
   - Existing modules with enhancements:
-    1. **Os (BSW Stub):**
+    1. **CDD DMA:**
+       - Segregated privileged (link2-only) DMA APIs from common DMA APIs by introducing a dedicated `CDD_DMA_PRIVILEGED_CODE` memory section. Privileged-only APIs — `Cdd_Dma_Init()`, `Cdd_Dma_DeInit()`, `Cdd_Dma_SetChannelPriority()`, `Cdd_Dma_SetDmaCfgCommit()`, `Cdd_Dma_SetMpuCfgCommit()`, `Cdd_Dma_SetMpuRegionCommit()`, and related low-level register-access helpers — are now placed in this new section, separate from the common `CDD_DMA_CODE` section, enabling correct link/privilege placement when the System Security Unit (SSU) is enabled.
+    2. **Os (BSW Stub):**
        - Added support for configuring the link owner for each ISR via the new `OsIsrLinkOwner` parameter, allowing individual interrupts to be assigned to any of the available link owners instead of a fixed link owner.
        - Added an optional NMI (Non-Maskable Interrupt) callback (`OsNmiCallbackFunction`) that applications can configure to be notified after the default NMI handler clears the NMI flag.
+    3. **BSW Stubs (CanIf, Dem, Det, EcuM, LinIf, Os, PduR, SchM):**
+       - Added complete MemMap section markers (`START_SEC`/`STOP_SEC` code and data sections) to all BSW stub sources, including a new `CanIf_MemMap.h` and expanded `Can_MemMap.h`, `Dem_MemMap.h`, `Det_MemMap.h`, `EcuM_MemMap.h`, `LinIf_MemMap.h`, `Os_MemMap.h`, `PduR_MemMap.h`, and `SchM_MemMap.h`, so that stub code and data are correctly placed into their intended memory sections.
+       - Fixed: `EcuM.c` used `ECUM_STOP_SEC_CODE` instead of `ECUM_START_SEC_CODE` to open its code section MemMap block.
+    4. **Mcal_Lib:**
+       - Changed `McalLib_GetTimerTickFromUs()` to return a new `McalLib_TickResultType` structure (containing the status and computed tick count) by value, instead of writing the tick count through an output pointer parameter. This removes the need for callers to perform a `NULL_PTR` check. **Note:** This is a breaking API change; existing callers must be updated to use the new by-value return type.
+
+- Examples:
+  - Added `DeviceSupport_ClearEsmEaFlags()` to the DeviceSupport reference code. This API captures the CPU1 Error Status Manager (ESM) status for all groups and the Error Aggregator (EA) status for CPU1/CPU2/CPU3, RTDMA1/RTDMA2, SSU, and EtherCAT sources when an NMI occurs, then clears the corresponding status flags, giving applications visibility into the diagnostic status that triggered the NMI.
 
 - Build System:
   - Added a centralized tool/dependency detection framework (`build/toolchain/tool-detection.cmake`) that automatically locates Code Composer Studio (CCS), SysConfig, and the F29H85x SDK installations, checking them against required minimum or recommended versions and reporting a clear status summary during CMake configuration. If a tool is not installed in its default directory, its path can be provided explicitly via `-DCCS_PATH=<path>`, `-DSYSCFG_PATH=<path>`, or `-DF29H85X_SDK_PATH=<path>`.
   - Introduced a new `target_requires(...)` declaration that examples and tests can use to specify which of these tools/dependencies they need. Examples or tests with an unmet dependency are now automatically skipped during configuration (with a clear status message).
   - Refactored the post-build signing flow into a single, centralized `postBuild.py` script that supports both single-core and multi-core (CPU2/CPU3) images, with automatic detection of the certificate and CPU2/CPU3 application sections. The previous `CPU3MERGE()` and `SIGNING()` CMake macros have been replaced with `PREBUILD()` and `POSTBUILD()`: `PREBUILD()` generates the CPU2/CPU3 application-size source files needed before the build, and `POSTBUILD()` signs the `.out` file and, if requested, merges the CPU2/CPU3 application binaries into it. CCS `.projectspec` post-build steps for examples and tests were updated to invoke the new `postBuild.py` script as well.
   - Added a new `DUMMY_CERT` CMake build option (enabled by default) that embeds a pre-built dummy certificate instead of performing full signing.
+  - Added a new `GENERATE_SYSCFG(...)` CMake macro that generates code from a TI SysConfig (`.syscfg`) file as a pre-build step, supporting both plain and Resource-Allocation (RA) based SysConfig generation modes. Generation is automatically skipped (with a clear status message) if SysConfig and the F29H85x SDK are not detected.
+  - Added support for the CMake "RAW" `LINK_LIBRARY` feature in the c29clang toolchain file, allowing SysConfig-generated linker command files to be linked in without CMake's default library-flag decoration.
+  - Overrode the compiled object file extension to `.o` for the c29clang toolchain (new `build/toolchain/ti-cgt-c29-object-extension.cmake`) so generated object file names match the naming convention expected by SysConfig-generated linker command files.
 
 - Silicon Errata Impact Analysis:
   - Completed analysis of F29H85x, F29P58x, and F29P32x Real-Time MCUs Silicon Errata (Silicon Revisions C, B, A, 0) for document version SPRZ569E – NOVEMBER 2024 – REVISED JULY 2026. Compared to the previously analyzed document version (SPRZ569D), this revision introduces no new advisories requiring action from MCAL users. As always, recommended actions for MCAL users (where applicable) are documented in the Silicon Errata Workarounds and Recommendations chapter of each Module User Guide.
@@ -163,24 +183,25 @@ Format: XX.YY.ZZ where:
 
 | Module | Version |
 | --- | --- |
-| MCU | 02.03.00 |
+| MCU | 02.03.01 |
 | PORT | 04.01.00 |
 | DIO | 01.01.00 |
 | GPT | 02.00.03 |
-| CAN | 04.01.00 |
+| CAN | 04.01.01 |
 | WDG | 02.00.02 |
-| LIN | 03.01.02 |
-| SPI | 03.01.02 |
-| FLS | 03.03.00 |
-| CDD ADC | 05.00.00 |
+| LIN | 03.01.03 |
+| SPI | 03.01.03 |
+| FLS | 03.03.01 |
+| CDD ADC | 05.00.01 |
 | CDD XBAR | 03.02.00 |
-| CDD SENT | 03.02.00 |
-| CDD PWM | 03.01.02 |
-| CDD ECAP | 03.02.00 |
+| CDD SENT | 03.03.00 |
+| CDD PWM | 03.01.03 |
+| CDD ECAP | 03.02.01 |
 | CDD IPC | 02.02.00 |
-| CDD UART | 03.01.00 |
-| CDD I2C | 01.04.00 |
-| CDD DMA | 01.01.00 |
+| CDD UART | 03.02.00 |
+| CDD I2C | 01.04.01 |
+| CDD DMA | 01.02.00 |
+| CDD CMPSS | 01.00.00 |
 | Resource Allocator | 01.02.00 |
 
 ### Note
@@ -219,7 +240,8 @@ Example:
 | MCAL-40515 | Cdd_Uart | S3-Minor | CDD UART: Configured parity type (ODD/EVEN) not applied correctly | C29xMCAL_26.00.00 | When parity is enabled, the hardware always used odd parity regardless of the configured parity type. Applications configured for even parity silently communicated with the wrong parity, causing frame errors on the receiving peer. | 1. Configure UART with parity enabled and parity type set to EVEN. 2. Connect to a peer configured for even parity. 3. Observe parity errors on the peer. | Fixed the driver initialization to correctly apply the configured parity type (ODD or EVEN) to the hardware. |
 | MCAL-40842 | CDD SENT | S3-Minor | Cdd_Sent: MTP fast-channel ISR always reads MDATA[0] slot, ignoring Channel_id TPRAM offset | C29xMCAL_26.00.01 | Data from fast channels S2-S4 is not read correctly, leading to incorrect sensor data or data loss. | 1. Configure SENT with MTP fast channels. 2. Trigger interrupts on fast channels S2, S3, or S4. 3. Observe that only MDATA[0] is accessed regardless of which channel raised the interrupt. | Use the Channel_id to calculate the correct TPRAM offset in the ISR instead of using a fixed offset of SENT_O_MDATA(0U). |
 | MCAL-40422 | Fls | S3-Minor | Failure to claim flash semaphore should not trigger job failure | C29xMCAL_26.00.01 | Erase or Write job fails if Flash semaphore acquisition fails | Run Fls with the semaphore already owned by CPU3 or another LINK on CPU1 | Fixed the Fls driver so that a failure to acquire the flash semaphore no longer results in the Erase/Write job being reported as failed; the driver now retries semaphore acquisition and only fails the job for genuine flash hardware errors. |
-
+| MCAL-40841 | Resource Allocator | S3-Minor | Resource Allocator: Modules could reference CPU3 instances when no instance was allocated on CPU1 | C29xMCAL_26.00.01 | When a module had no instance allocated on CPU1 but did have an instance allocated on CPU3, the CPU3 instance was incorrectly selectable when configuring that module on CPU1, allowing an invalid cross-core instance reference. | 1. In the Resource Allocator, allocate an instance of a module (e.g. MCAN) to CPU3 only, with no instance of that module allocated to CPU1. 2. Open the configuration for that module on CPU1. 3. Observe that the CPU3 instance is selectable as a reference within the module's configuration. | Fixed the Resource Allocator XPath used for module instance reference parameters so that when no matching instance is allocated in the current CPU context, the picker no longer falls back to showing instances allocated to other CPU contexts. |
+| MCAL-41325 | Mcu | S3-Minor | Mcu: McuClockSettingId is neither auto-calculated nor has duplicate check implemented in plugin | C29xMCAL_26.00.01 | This could lead to incorrect index mapping in the generated code, potentially causing the wrong MCU clock setting to be referenced at runtime | 1. In Mcu add a new McuClockSettingConfig; keep the value same as any other McuClockSettingConfig or give a random value 2. Check the generated code and observe that the generated value for the symbolic name matches the index and not the value in the field | Fixed the McuClockSettingId validation in xdm by adding checks to detect duplicate or non-sequential Id's and report an appropriate error during configuartion. This ensures that each McuClockSettingId is unique.|
 
 ## Known Issues And Limitations
 

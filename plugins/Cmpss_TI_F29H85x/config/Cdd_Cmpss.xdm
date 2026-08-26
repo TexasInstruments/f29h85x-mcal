@@ -1,0 +1,1083 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<datamodel xmlns="http://www.tresos.de/_projects/DataModel2/18/root.xsd" xmlns:a="http://www.tresos.de/_projects/DataModel2/18/attribute.xsd" xmlns:v="http://www.tresos.de/_projects/DataModel2/06/schema.xsd" xmlns:d="http://www.tresos.de/_projects/DataModel2/06/data.xsd" version="8.0">
+
+  <d:ctr xmlns:ad="http://www.tresos.de/_projects/DataModel2/08/admindata.xsd" xmlns:ce="http://www.tresos.de/_projects/DataModel2/18/childenable.xsd" xmlns:cd="http://www.tresos.de/_projects/DataModel2/08/customdata.xsd" xmlns:f="http://www.tresos.de/_projects/DataModel2/14/formulaexpr.xsd" xmlns:icc="http://www.tresos.de/_projects/DataModel2/08/implconfigclass.xsd" xmlns:mt="http://www.tresos.de/_projects/DataModel2/11/multitest.xsd" xmlns:variant="http://www.tresos.de/_projects/DataModel2/11/variant.xsd" type="AUTOSAR" factory="autosar">
+    <d:lst type="TOP-LEVEL-PACKAGES">
+      <d:ctr name="TI_F29H85x" type="AR-PACKAGE">
+        <a:a name="UUID" value="7adebc7f-a5cc-4645-b52a-c96cf6f25751"/>
+        <d:lst type="TOP-LEVEL-PACKAGES">
+          <d:ctr name="Cdd_Cmpss" type="AR-PACKAGE">
+            <a:a name="UUID" value="7bac72c7-be5f-4581-ad10-71e57aff2e2b"/>
+            <d:lst type="ELEMENTS">
+              <d:chc name="Cdd" type="AR-ELEMENT" value="MODULE-DEF">
+                <v:ctr type="MODULE-DEF">
+                  <a:a name="ADMIN-DATA" type="ADMIN-DATA">
+                    <ad:ADMIN-DATA>
+                      <ad:DOC-REVISIONS>
+                        <ad:DOC-REVISION>
+                          <ad:REVISION-LABEL>4.3.1</ad:REVISION-LABEL>
+                          <ad:ISSUED-BY>AUTOSAR</ad:ISSUED-BY>
+                        </ad:DOC-REVISION>
+                      </ad:DOC-REVISIONS>
+                    </ad:ADMIN-DATA>
+                  </a:a>
+                  <a:a name="DESC" value="EN: Configuration of the CDD_CMPSS (Comparator Subsystem) driver for F29H85x."/>
+                  <a:a name="LOWER-MULTIPLICITY" value="1"/>
+                  <a:a name="POSTBUILDVARIANTSUPPORT" value="false"/>
+                  <a:a name="RELEASE" value="asc:4.3.1"/>
+                  <a:a name="UPPER-MULTIPLICITY" value="1"/>
+                  <a:a name="UUID" value="b1f3eff8-d058-4355-9d21-9688778c26cb"/>
+                  <a:a name="API-SERVICE-PREFIX" value="Cdd_Cmpss"/>
+
+                  <v:var name="IMPLEMENTATION_CONFIG_VARIANT" type="ENUMERATION">
+                    <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                      <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                    </a:a>
+                    <a:a name="LABEL" value="Config Variant"/>
+                    <a:da name="DEFAULT" value="VariantPreCompile"/>
+                    <a:da name="RANGE">
+                      <a:v>VariantPreCompile</a:v>
+                    </a:da>
+                  </v:var>
+
+                  <!-- ============================================================ -->
+                  <!-- CddCmpssGeneral                                               -->
+                  <!-- ============================================================ -->
+                  <v:ctr name="CddCmpssGeneral" type="IDENTIFIABLE">
+                    <a:a name="DESC" value="EN: General configuration parameters for the CDD_CMPSS driver."/>
+                    <a:a name="OPTIONAL" value="false"/>
+                    <a:a name="UUID" value="bcf34303-5419-44a5-8b47-778448d1a5d9"/>
+                    <a:da name="ENABLE" value="true"/>
+
+                    <v:var name="CddCmpssDevErrorDetect" type="BOOLEAN">
+                      <a:a name="DESC" value="EN: Enable/disable Development Error Detection via DET."/>
+                      <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                        <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                      </a:a>
+                      <a:a name="ORIGIN" value="Texas Instruments"/>
+                      <a:a name="SCOPE" value="LOCAL"/>
+                      <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                      <a:a name="UUID" value="dc12cfed-ac59-4620-aae8-fb12113ba51d"/>
+                      <a:da name="DEFAULT" value="true"/>
+                      <a:da name="EDITABLE" value="true"/>
+                    </v:var>
+
+                    <v:var name="CddCmpssGetVersionInfoApi" type="BOOLEAN">
+                      <a:a name="DESC" value="EN: Enable/disable the Cdd_Cmpss_GetVersionInfo() API."/>
+                      <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                        <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                      </a:a>
+                      <a:a name="ORIGIN" value="Texas Instruments"/>
+                      <a:a name="SCOPE" value="LOCAL"/>
+                      <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                      <a:a name="UUID" value="44154f0f-abc3-40fa-9c97-3b9794510a2b"/>
+                      <a:da name="DEFAULT" value="true"/>
+                      <a:da name="EDITABLE" value="true"/>
+                    </v:var>
+
+                    <!-- All other API switches removed by design decision:
+                         All runtime APIs are always compiled in (no per-API switches).
+                         Only DevErrorDetect and GetVersionInfoApi remain configurable.
+                         DeInitApi, SetDacValueApi, SetHysteresisApi, DacActiveValueApi,
+                         RampStatusApi, SyncClearApi, SetBlankingEnableApi, SetDEModeEnableApi,
+                         GetRampActiveParamsApi, SetModuleEnableApi, ConfigComparatorApi,
+                         ConfigDacApi, SetDacValueDEApi, ConfigRampApi, SetRampShadowApi,
+                         ConfigRampXTriggerApi, ConfigFilterApi, SetFilterInputApi,
+                         ClearLatchApi, ConfigBlankingSourceApi, ConfigDEActiveSourceApi,
+                         ApplyLockApi - ALL REMOVED. -->
+
+                    </v:ctr>
+
+                  <!-- ============================================================ -->
+                  <!-- CddCmpssConfigSet                                             -->
+                  <!-- ============================================================ -->
+                  <v:ctr name="CddCmpssConfigSet" type="IDENTIFIABLE">
+                    <a:a name="DESC" value="EN: Top-level configuration set container."/>
+                    <a:a name="UUID" value="b31cd1cd-88d0-46bb-b8c6-d4fa1f369546"/>
+
+                    <!-- ======================================================== -->
+                    <!-- CddCmpssHwInstance (1..12)                               -->
+                    <!-- ======================================================== -->
+                    <v:lst name="CddCmpssHwInstance" type="MAP">
+                      <a:da name="MIN" value="1"/>
+                      <a:da name="MAX" type="XPath" expr="node:fallback(&quot;->num:i(count(ecu:list('ResourceAllocator_F29H85x.Cdd_CmpssInstanceName')))&quot;,'12')"/>
+
+                      <v:ctr name="CddCmpssHwInstance" type="IDENTIFIABLE">
+                        <a:a name="DESC" value="EN: Per-instance CMPSS hardware configuration."/>
+                        <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                          <icc:v mclass="PreCompile">VariantPreCompile</icc:v>
+                        </a:a>
+                        <a:a name="UUID" value="cd0d9c38-c003-4d4e-9086-e12c977a94af"/>
+
+                        <v:ref name="CddCmpssHwInstanceRef" type="REFERENCE">
+                          <a:a name="DESC" value="EN: Reference to the CMPSS instance allocated in the ResourceAllocator. Provides the base address used by the driver."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="UUID" value="584f92e1-cf49-4920-9690-a09d276a6dc0"/>
+                          <a:da name="REF" value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/ResourceAllocator/ResourceAllocatorGeneral/Context/Cdd_Cmpss/Cdd_CmpssAllocatedInstance"/>
+                          <a:da name="RANGE" type="XPath">
+                            <a:tst expr="node:paths(//Cdd_CmpssAllocatedInstance/*[contains(node:path(.), node:path(node:value(node:ref('ASPathDataOfSchema:/TI_F29H85x/ResourceAllocator/ResourceAllocatorGeneral/CurrentContext'))))])"/>
+                          </a:da>
+                          <a:da name="INVALID" type="XPath">
+                            <a:tst expr="text:uniq(../../..//*[@name='CddCmpssHwInstanceRef'],node:value(.))" false="Each CddCmpssHwInstance must reference a unique ResourceAllocator instance."/>
+                          </a:da>
+                        </v:ref>
+
+                        <v:var name="CddCmpssHwUnit" type="ENUMERATION">
+                          <a:a name="DESC" value="EN: Physical CMPSS hardware unit - derived from the InstanceName of CddCmpssHwInstanceRef (read-only)."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SCOPE" value="LOCAL"/>
+                          <a:a name="UUID" value="3703336d-8bac-4788-9dd8-e8b113d909e3"/>
+                          <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->concat('CDD_CMPSS_HW_UNIT_', substring-after(node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/InstanceName')),'CMPSS'))&quot;,'CDD_CMPSS_HW_UNIT_1')"/>
+                          <a:da name="RANGE" type="XPath" expr="node:foreach(node:fallback(&quot;->ecu:list('ResourceAllocator_F29H85x.Cdd_CmpssInstanceName')&quot;,'CMPSS1'),'x','concat(&quot;CDD_CMPSS_HW_UNIT_&quot;, substring-after($x, &quot;CMPSS&quot;))')"/>
+                          <a:da name="EDITABLE" value="false"/>
+                          <a:da name="INVALID" type="XPath">
+                            <a:tst expr="node:value(.) = concat('CDD_CMPSS_HW_UNIT_', substring-after(node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/InstanceName')),'CMPSS'))"
+                                  false="Hardware unit should match the referenced ResourceAllocator instance. Please run AutoCalc."/>
+                          </a:da>
+                        </v:var>
+
+                        <v:var name="CddCmpssHPMuxSelect" type="ENUMERATION">
+                          <a:a name="DESC" value="EN: HP positive input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSHPMuxSelect (read-only)."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SCOPE" value="LOCAL"/>
+                          <a:a name="UUID" value="7c20d919-dc6f-4b44-a3d8-ba96f9fca5a6"/>
+                          <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSHPMuxSelect'))&quot;,'CMPSS_INPUT_SIGNAL_MUX0_AIO160')"/>
+                          <a:da name="RANGE" type="XPath" expr="node:fallback(&quot;->ecu:list(concat('ResourceAllocator_F29H85x.ASysCtlCMPSSHPMuxInput.', node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/InstanceName'))))&quot;,'CMPSS_INPUT_SIGNAL_MUX0_AIO160')"/>
+                          <a:da name="EDITABLE" value="false"/>
+                          <a:da name="INVALID" type="XPath">
+                            <a:tst expr="node:value(.) = node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSHPMuxSelect'))"
+                                  false="HP mux select should match the referenced ResourceAllocator value. Please run AutoCalc."/>
+                          </a:da>
+                        </v:var>
+
+                        <v:var name="CddCmpssLPMuxSelect" type="ENUMERATION">
+                          <a:a name="DESC" value="EN: LP positive input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSLPMuxSelect (read-only)."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SCOPE" value="LOCAL"/>
+                          <a:a name="UUID" value="aa0166a2-b25f-45b6-bc88-231c47cd9931"/>
+                          <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSLPMuxSelect'))&quot;,'CMPSS_INPUT_SIGNAL_MUX0_AIO160')"/>
+                          <a:da name="RANGE" type="XPath" expr="node:fallback(&quot;->ecu:list(concat('ResourceAllocator_F29H85x.ASysCtlCMPSSLPMuxInput.', node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/InstanceName'))))&quot;,'CMPSS_INPUT_SIGNAL_MUX0_AIO160')"/>
+                          <a:da name="EDITABLE" value="false"/>
+                          <a:da name="INVALID" type="XPath">
+                            <a:tst expr="node:value(.) = node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSLPMuxSelect'))"
+                                  false="LP mux select should match the referenced ResourceAllocator value. Please run AutoCalc."/>
+                          </a:da>
+                        </v:var>
+
+                        <v:var name="CddCmpssHNMuxSelect" type="ENUMERATION">
+                          <a:a name="DESC" value="EN: HN negative input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSHNMuxSelect (read-only)."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SCOPE" value="LOCAL"/>
+                          <a:a name="UUID" value="aa0f9305-f906-4ea2-961e-d2b7850e21de"/>
+                          <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSHNMuxSelect'))&quot;,'CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN')"/>
+                          <a:da name="RANGE" type="XPath" expr="node:fallback(&quot;->ecu:list(concat('ResourceAllocator_F29H85x.ASysCtlCMPSSHNMuxInput.', node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/InstanceName'))))&quot;,'CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN')"/>
+                          <a:da name="EDITABLE" value="false"/>
+                          <a:da name="INVALID" type="XPath">
+                            <a:tst expr="node:value(.) = node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSHNMuxSelect'))"
+                                  false="HN mux select should match the referenced ResourceAllocator value. Please run AutoCalc."/>
+                          </a:da>
+                        </v:var>
+
+                        <v:var name="CddCmpssLNMuxSelect" type="ENUMERATION">
+                          <a:a name="DESC" value="EN: LN negative input mux select - read from ResourceAllocator CddCmpssHwInstanceRef/CMPSSLNMuxSelect (read-only)."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SCOPE" value="LOCAL"/>
+                          <a:a name="UUID" value="56cff129-f305-4a7a-b5ce-827a3ed61b4d"/>
+                          <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSLNMuxSelect'))&quot;,'CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN')"/>
+                          <a:da name="RANGE" type="XPath" expr="node:fallback(&quot;->ecu:list(concat('ResourceAllocator_F29H85x.ASysCtlCMPSSLNMuxInput.', node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/InstanceName'))))&quot;,'CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN')"/>
+                          <a:da name="EDITABLE" value="false"/>
+                          <a:da name="INVALID" type="XPath">
+                            <a:tst expr="node:value(.) = node:value(concat(node:path(node:ref(../CddCmpssHwInstanceRef)),'/CMPSSLNMuxSelect'))"
+                                  false="LN mux select should match the referenced ResourceAllocator value. Please run AutoCalc."/>
+                          </a:da>
+                        </v:var>
+
+                        <!-- CddCmpssEnable REMOVED: module starts disabled (COMPDACE=0) after Init.
+                             User must explicitly call Cdd_Cmpss_SetModuleEnable(HwUnit, TRUE) after Init. -->
+
+                        <v:var name="CddCmpssHysteresis" type="ENUMERATION">
+                          <a:a name="DESC" value="EN: Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;NONE&lt;/b&gt; — no hysteresis; the comparator trips and releases at the same threshold.&lt;/li&gt;&lt;li&gt;&lt;b&gt;1X–4X&lt;/b&gt; — each step widens the dead-band by ~12 LSB of DAC code (so 4X ≈ 48 LSB).&lt;/li&gt;&lt;/ul&gt;"/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                          <a:a name="UUID" value="cfae6c9d-cc84-4b31-9bb3-8ca446e7fb3d"/>
+                          <a:da name="DEFAULT" value="CDD_CMPSS_HYS_NONE"/>
+                          <a:da name="RANGE">
+                            <a:v>CDD_CMPSS_HYS_NONE</a:v>
+                            <a:v>CDD_CMPSS_HYS_1X</a:v>
+                            <a:v>CDD_CMPSS_HYS_2X</a:v>
+                            <a:v>CDD_CMPSS_HYS_3X</a:v>
+                            <a:v>CDD_CMPSS_HYS_4X</a:v>
+                          </a:da>
+                        </v:var>
+
+                        <v:var name="CddCmpssXtrigCfg" type="ENUMERATION">
+                          <a:a name="DESC" value="EN: Cross-trigger coupling between the High-side and Low-side ramp generators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;INDEPENDENT&lt;/b&gt; — each ramp restarts on its own configured EPWM trigger.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPL_BY_RAMPH&lt;/b&gt; — Low ramp starts automatically each time the High ramp completes a cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPH_BY_RAMPL&lt;/b&gt; — High ramp starts automatically each time the Low ramp completes a cycle.&lt;/li&gt;&lt;/ul&gt;Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                          <a:a name="UUID" value="c346bdef-7fdf-4fe8-a0d3-c068c6ec3c29"/>
+                          <a:da name="DEFAULT" value="CDD_CMPSS_XTRIG_INDEPENDENT"/>
+                          <a:da name="RANGE">
+                            <a:v>CDD_CMPSS_XTRIG_INDEPENDENT</a:v>
+                            <a:v>CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH</a:v>
+                            <a:v>CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL</a:v>
+                          </a:da>
+                        </v:var>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssHighCompCfg                                  -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssHighCompCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Comparator"/><a:a name="DESC" value="EN: High comparator input source, output inversion, trip routing and async path (single-side)."/>
+                          <a:a name="UUID" value="a2657674-c13b-46ba-8ab0-dfba63ed3ca3"/>
+
+                          <v:var name="CddCmpssSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects what feeds the High comparator's negative input: the internal reference DAC (for a programmable threshold) or the external pin CMPIN1H (for a threshold driven by another device, e.g. another DAC)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="866d9a0c-0e80-4159-913f-3e3d7b80a1fe"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_COMP_SOURCE_DAC"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_COMP_SOURCE_DAC</a:v>
+                              <a:v>CDD_CMPSS_COMP_SOURCE_PIN</a:v>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssInvert" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: Inverts the High comparator's trip sense so it fires when the input signal falls below the threshold instead of when it rises above it. Use when the condition being monitored is active-low (e.g. a fault signal that is normally high and goes low to indicate a trip)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="1e935a56-ac77-4ad9-a1c4-25ad514ed4a6"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssAsyncEn" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: ORs the High comparator's raw async output into the latched-filter trip path for the fastest possible trip response. Only takes effect if this side's CtripSel or CtripoutSel below is set to the Latched filter output option - otherwise this bit is a hardware no-op (the driver DET-rejects that combination). Enable for time-critical protection trips (e.g. over-current shutoff) together with Latched routing; leave disabled to use the synchronized or filtered path on its own, which is easier to reason about in timing analysis."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="835be251-16d9-4bf0-8f15-a12a009f1b5e"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssLowCompCfg                                   -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssLowCompCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Comparator"/><a:a name="DESC" value="EN: Low comparator input source, output inversion, trip routing and async path (single-side)."/>
+                          <a:a name="UUID" value="84b8988d-c9a8-451a-9ecc-2fdb8ce6b0aa"/>
+
+                          <v:var name="CddCmpssSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects what feeds the Low comparator's negative input: the internal reference DAC (for a programmable threshold) or the external pin CMPIN1L (for a threshold driven by another device, e.g. another DAC)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="15085d31-321b-4542-9c54-b4891018a200"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_COMP_SOURCE_DAC"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_COMP_SOURCE_DAC</a:v>
+                              <a:v>CDD_CMPSS_COMP_SOURCE_PIN</a:v>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssInvert" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: Inverts the Low comparator's trip sense so it fires when the input signal falls below the threshold instead of when it rises above it. Use when the condition being monitored is active-low (e.g. a fault signal that is normally high and goes low to indicate a trip)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="2d2e989b-a459-45d1-97ff-1f2b7b2990ac"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssAsyncEn" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: ORs the Low comparator's raw async output into the latched-filter trip path for the fastest possible trip response. Only takes effect if this side's CtripSel or CtripoutSel below is set to the Latched filter output option - otherwise this bit is a hardware no-op (the driver DET-rejects that combination). Enable for time-critical protection trips (e.g. over-current shutoff) together with Latched routing; leave disabled to use the synchronized or filtered path on its own, which is easier to reason about in timing analysis."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="67f7bcb6-2eb4-4260-a25c-adf27cc3c75f"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssHighOutputCfg                                -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssHighOutputCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Comparator"/>
+                          <a:a name="DESC" value="EN: Selects which processed version of the High comparator's output is presented as its trip signal, both internally (CTRIPH) and on the output crossbar (CTRIPOUTH). If either is set to use the digital filter, configure and initialize the filter first (Cdd_Cmpss_InitFilter()) - selecting a filtered source before the filter has been initialized presents undefined filter output."/>
+                          <a:a name="UUID" value="c92f88ef-de0c-4466-a5c1-dd7eb6d8f519"/>
+
+                          <v:var name="CddCmpssCtripSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Signal stage that feeds the High comparator's internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; — raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; — comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; — digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; — filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;"/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="411e6491-278c-42cb-8898-ac5b195bb4b7"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_TRIP_SEL_ASYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_SYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_FILTER</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_LATCHED</a:v>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssCtripoutSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Signal stage that feeds the High comparator's output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel — ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="378e6f92-2f65-43cd-bc10-2609c4c3b995"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_TRIP_SEL_ASYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_SYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_FILTER</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_LATCHED</a:v>
+                            </a:da>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssLowOutputCfg                                 -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssLowOutputCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Comparator"/>
+                          <a:a name="DESC" value="EN: Selects which processed version of the Low comparator's output is presented as its trip signal, both internally (CTRIPL) and on the output crossbar (CTRIPOUTL). If either is set to use the digital filter, configure and initialize the filter first (Cdd_Cmpss_InitFilter()) - selecting a filtered source before the filter has been initialized presents undefined filter output."/>
+                          <a:a name="UUID" value="cc5e5ec5-1102-4dd2-9be0-1f9b633ce743"/>
+
+                          <v:var name="CddCmpssCtripSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Signal stage that feeds the Low comparator's internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; — raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; — comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; — digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; — filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;"/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="94187fe0-7476-4b8c-91f0-abe8c726db74"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_TRIP_SEL_ASYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_SYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_FILTER</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_LATCHED</a:v>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssCtripoutSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Signal stage that feeds the Low comparator's output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel — ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="927dfcce-c1e4-40b2-908e-292994f2c600"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_TRIP_SEL_ASYNC"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_TRIP_SEL_ASYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_SYNC</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_FILTER</a:v>
+                              <a:v>CDD_CMPSS_TRIP_SEL_LATCHED</a:v>
+                            </a:da>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssHighDacCfg                                   -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssCommonDacCfg" type="IDENTIFIABLE"><a:a name="TAB" value="DAC"/><a:a name="DESC" value="EN: DAC voltage reference and shadow-to-active load trigger. Even though these two settings are physically implemented as part of the High DAC's control register, they apply to BOTH the High and Low DAC - there is no independent per-side equivalent, so configuring them once here covers both sides."/><a:a name="UUID" value="995a4e4f-f7ce-4c22-8dba-771aa90b5f1e"/><v:var name="CddCmpssDacRef" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects the reference voltage against which both DACs' 12-bit codes are scaled to produce their analog threshold: the internal analog supply (VDDA) or an externally supplied voltage on the VDAC_EXT pin. Use VDAC_EXT when the desired threshold precision or stability cannot be met by VDDA. Applies to BOTH the High and Low DAC - module-level, not per-side."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="1f9a7297-3226-4f69-a929-f87bb17bf89b"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_DAC_REF_VDDA"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_DAC_REF_VDDA</a:v>
+                              <a:v>CDD_CMPSS_DAC_REF_VDAC_EXT</a:v>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssSwLoadSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects when a newly written DAC shadow value takes effect on the active (comparator-facing) register: on the next system clock, or synchronized to the EPWMnSYNCPER event. Use SYNCPER to change both DACs' thresholds atomically at a known point in the PWM period rather than mid-cycle. Applies to BOTH the High and Low DAC - module-level, not per-side. NOTE: SYNCPER depends on the ramp-source EPWM (HighRampCfg Source) already having a non-zero period configured via Cdd_Pwm before Cdd_Cmpss_Init runs; otherwise EPWMSYNCPER is held level-high and the shadow value loads immediately on every write, silently behaving as SYSCLK mode."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="c6d9e89b-36ec-4527-83ba-56d5465c3585"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_DAC_LOAD_SYSCLK"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_DAC_LOAD_SYSCLK</a:v>
+                              <a:v>CDD_CMPSS_DAC_LOAD_SYNCPER</a:v>
+                            </a:da>
+                          </v:var>
+
+                          </v:ctr><v:ctr name="CddCmpssHighDacCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="DAC"/><a:a name="DESC" value="EN: High DAC threshold, source, voltage reference and load trigger (single-side)."/>
+                          <a:a name="UUID" value="7aee6411-60c5-4f7a-a0b9-ae5b0f52408c"/>
+
+                          <v:var name="CddCmpssInitValue" type="INTEGER">
+                            <a:a name="DESC" value="EN: Sets the High comparator's trip threshold as a 12-bit DAC code (0-4095). The resulting threshold voltage is DACOUT = (1+val) * DACREF / 4096, where DACREF is the voltage selected by DacRef."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="770098dc-8910-4063-96ac-d9326f80289d"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=4095"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssDacSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects what drives the High comparator's threshold: a fixed value from InitValue, or the output of the High ramp generator for a threshold that moves over time (e.g. for peak-current-mode control or slope compensation)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="fe7aec88-4379-4745-a6a8-89e34f3ece54"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_DAC_SOURCE_SHADOW"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_DAC_SOURCE_SHADOW</a:v>
+                              <a:v>CDD_CMPSS_DAC_SOURCE_RAMP</a:v>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssInitValueDE" type="INTEGER">
+                            <a:a name="DESC" value="EN: Alternate 12-bit DAC threshold used on the High side while Diode Emulation mode is active (see CddCmpssDeModeCfg). Hardware automatically swaps the active threshold from InitValue to this value while the configured DEACTIVE signal is asserted, and swaps back while it is deasserted - no software intervention needed mid-cycle. The Low side has an identical InitValueDE field that swaps at the same time."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="7b5b3b34-a921-4ed0-a687-027352dad748"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=4095"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssLowDacCfg                                    -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssLowDacCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="DAC"/><a:a name="DESC" value="EN: Low DAC threshold, source and load trigger (single-side). The Low DAC has no voltage-reference selection of its own - it always uses the reference selected by the module-level DacRef setting (see CddCmpssCommonDacCfg), the same as the High DAC."/>
+                          <a:a name="UUID" value="d4e3784b-70c8-4ab5-b503-5b86e46a5cd8"/>
+
+                          <v:var name="CddCmpssInitValue" type="INTEGER">
+                            <a:a name="DESC" value="EN: Sets the Low comparator's trip threshold as a 12-bit DAC code (0-4095). The resulting threshold voltage is DACOUT = (1+val) * DACREF / 4096, where DACREF is the voltage selected by DacRef (see CddCmpssCommonDacCfg)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="a99e1fa0-97f4-4111-9d98-1066c91fe8ab"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=4095"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssDacSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects what drives the Low comparator's threshold: a fixed value from InitValue, or the output of the Low ramp generator for a threshold that moves over time (e.g. for peak-current-mode control or slope compensation)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="ce679526-5dd2-406f-846c-cf2fdad7b7d6"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_DAC_SOURCE_SHADOW"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_DAC_SOURCE_SHADOW</a:v>
+                              <a:v>CDD_CMPSS_DAC_SOURCE_RAMP</a:v>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssInitValueDE" type="INTEGER">
+                            <a:a name="DESC" value="EN: Alternate 12-bit DAC threshold used on the Low side while Diode Emulation mode is active (see CddCmpssDeModeCfg). Hardware automatically swaps the active threshold from InitValue to this value while the configured DEACTIVE signal is asserted, and swaps back while it is deasserted - no software intervention needed mid-cycle. Swaps at the same time as the High side's InitValueDE, since DE mode is enabled and DEACTIVE is selected module-level, not per-side."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="9cd085ce-c892-49fe-b186-7f96e08b0778"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=4095"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssHighRampCfg                                  -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssCommonRampCfg" type="IDENTIFIABLE"><a:a name="TAB" value="Ramp"/><a:a name="DESC" value="EN: Ramp behavior when the CPU halts at a debugger breakpoint (emulation halt). Even though this setting is physically implemented in the High DAC's control register, it applies to BOTH the High and Low ramp generators - there is no independent per-side equivalent."/><a:a name="UUID" value="dbd11fed-29ec-47a4-b81b-625a1a4bd2ea"/><v:var name="CddCmpssFreesoft" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.&lt;ul&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt; — ramp freezes immediately; useful for inspecting its exact value at the halt point.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RUN_TO_ZERO&lt;/b&gt; — ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FREE_RUN&lt;/b&gt; — ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.&lt;/li&gt;&lt;/ul&gt;"/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="ce8d3223-5962-4cc6-905e-54aa9046b4db"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_FREESOFT_STOP"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_FREESOFT_STOP</a:v>
+                              <a:v>CDD_CMPSS_FREESOFT_RUN_TO_ZERO</a:v>
+                              <a:v>CDD_CMPSS_FREESOFT_FREE_RUN</a:v>
+                            </a:da>
+                          </v:var>
+                        </v:ctr><v:ctr name="CddCmpssHighRampCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Ramp"/><a:a name="DESC" value="EN: High ramp generator shadow register configuration."/>
+                          <a:a name="UUID" value="e2bc3882-a442-40f9-860b-dc5429373e84"/>
+
+                          <v:var name="CddCmpssHighRampEnable" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: Enables editing of the High ramp generator's parameters below. Not read by the driver at runtime - to actually make the ramp drive the DAC, set HighDacCfg.DacSource to ramp instead. Leave disabled to keep the ramp fields locked to their defaults while this side's ramp is unused."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="185e26f4-b9c7-422d-b323-548ea72e0851"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighRampDir" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Direction the High ramp sweeps each cycle. DECREMENT: the ramp starts at RefVal and counts down toward zero (typical for a descending trip threshold, e.g. peak-current-mode control). INCREMENT: the ramp starts at zero and counts up toward RefVal."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="5a7b54cf-9b07-481e-a019-59330a603eb5"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_RAMP_DIR_DECREMENT"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighRampEnable = 'true')"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_RAMP_DIR_DECREMENT</a:v>
+                              <a:v>CDD_CMPSS_RAMP_DIR_INCREMENT</a:v>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="((node:value(.) = 'CDD_CMPSS_RAMP_DIR_INCREMENT') and (node:value(../../CddCmpssHighCompCfg/CddCmpssInvert) = 'true')) or ((node:value(.) = 'CDD_CMPSS_RAMP_DIR_DECREMENT') and (node:value(../../CddCmpssHighCompCfg/CddCmpssInvert) = 'false'))"
+                                    false="CddCmpssHighRampDir = CDD_CMPSS_RAMP_DIR_INCREMENT requires CddCmpssInvert = true in CddCmpssHighCompCfg; CDD_CMPSS_RAMP_DIR_DECREMENT requires CddCmpssInvert = false. Update CddCmpssInvert to match."/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighRampSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects which EPWM's SYNCPER event reloads and restarts the High ramp each period, keeping the ramp phase-locked to that PWM. List is limited to the EPWM instances that physically exist on the selected device."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="e3f5e100-97d9-45a5-a369-5c9e68a594d4"/>
+                            <a:da name="RANGE" type="XPath" expr="node:foreach(node:fallback(&quot;->ecu:list('ResourceAllocator_F29H85x.Cdd_PwmInstanceName')&quot;,'EPWM1'),'x','concat($x, &quot;SYNCPER&quot;)')"/>
+                            <a:da name="DEFAULT" value="EPWM1SYNCPER"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighRampEnable = 'true')"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighRampRefVal" type="INTEGER">
+                            <a:a name="DESC" value="EN: The endpoint (or starting point, depending on Dir) of the High ramp's sweep. Together with StepVal, this defines the range and slope of the threshold sweep."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="1a03d637-868e-4469-9773-c8ad9966affa"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=65535"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighRampStepVal" type="INTEGER">
+                            <a:a name="DESC" value="EN: How much the High ramp's threshold changes on every RAMPCLK tick (see ClkDiv). Larger values produce a faster-moving (steeper) threshold sweep."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="c97a737c-d271-49b0-91d0-77dba095aa65"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=65535"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighRampClkDiv" type="INTEGER">
+                            <a:a name="DESC" value="EN: Ramp clock divider (0-15). RAMPCLK = SYSCLK / (ClkDiv+1)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="1d15f07b-19e0-4920-8323-aa54a2d5a849"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=15"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighRampDelay" type="INTEGER">
+                            <a:a name="DESC" value="EN: Delay, in RAMPCLK cycles, between the ramp's reload event and the moment it starts sweeping (0-8191, 13-bit). Use to align the ramp's active sweep window to a specific point within the PWM period, e.g. to skip a leading-edge blanking interval."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="013fa014-15e8-4d09-89c6-47b49b8ae996"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=8191"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighRampLoadSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: On a comparator trip event, selects whether the ramp's reference reloads from the active register (repeats the same value) or from the shadow register (picks up a value written since the last reload). Use FROM_SHADOW to change the ramp's reference on-the-fly and have it take effect cleanly at the next trip-triggered reload."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="4dfbf1a6-c30d-4efb-927c-332a5084e0a2"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighRampEnable = 'true')"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</a:v>
+                              <a:v>CDD_CMPSS_RAMP_LOAD_FROM_SHADOW</a:v>
+                            </a:da>
+                          </v:var>
+
+                          </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssLowRampCfg                                   -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssLowRampCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Ramp"/><a:a name="DESC" value="EN: Low ramp generator configuration."/>
+                          <a:a name="UUID" value="25be6e95-78dd-480d-b2e1-ebea06a0dfee"/>
+
+                          <v:var name="CddCmpssLowRampEnable" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: Enables editing of the Low ramp generator's parameters below. Not read by the driver at runtime - to actually make the ramp drive the DAC, set LowDacCfg.DacSource to ramp instead. Leave disabled to keep the ramp fields locked to their defaults while this side's ramp is unused."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="d1f71eb6-532e-4250-92f7-ce7927e30239"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowRampDir" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Direction the Low ramp sweeps each cycle. DECREMENT: the ramp starts at RefVal and counts down toward zero (typical for a descending trip threshold, e.g. peak-current-mode control). INCREMENT: the ramp starts at zero and counts up toward RefVal."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="a0df97e5-2554-405a-a142-a56fffb151be"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_RAMP_DIR_DECREMENT"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowRampEnable = 'true')"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_RAMP_DIR_DECREMENT</a:v>
+                              <a:v>CDD_CMPSS_RAMP_DIR_INCREMENT</a:v>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="((node:value(.) = 'CDD_CMPSS_RAMP_DIR_INCREMENT') and (node:value(../../CddCmpssLowCompCfg/CddCmpssInvert) = 'true')) or ((node:value(.) = 'CDD_CMPSS_RAMP_DIR_DECREMENT') and (node:value(../../CddCmpssLowCompCfg/CddCmpssInvert) = 'false'))"
+                                    false="CddCmpssLowRampDir = CDD_CMPSS_RAMP_DIR_INCREMENT requires CddCmpssInvert = true in CddCmpssLowCompCfg; CDD_CMPSS_RAMP_DIR_DECREMENT requires CddCmpssInvert = false. Update CddCmpssInvert to match."/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowRampSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects which EPWM's SYNCPER event reloads and restarts the Low ramp each period, keeping the ramp phase-locked to that PWM. List is limited to the EPWM instances that physically exist on the selected device."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="d981f9ae-2985-4111-8b03-82d1e22e63d2"/>
+                            <a:da name="RANGE" type="XPath" expr="node:foreach(node:fallback(&quot;->ecu:list('ResourceAllocator_F29H85x.Cdd_PwmInstanceName')&quot;,'EPWM1'),'x','concat($x, &quot;SYNCPER&quot;)')"/>
+                            <a:da name="DEFAULT" value="EPWM1SYNCPER"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowRampEnable = 'true')"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowRampRefVal" type="INTEGER">
+                            <a:a name="DESC" value="EN: The endpoint (or starting point, depending on Dir) of the Low ramp's sweep. Together with StepVal, this defines the range and slope of the threshold sweep."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="05086f3e-39bf-4141-8a94-169b6aace397"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=65535"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowRampStepVal" type="INTEGER">
+                            <a:a name="DESC" value="EN: How much the Low ramp's threshold changes on every RAMPCLK tick (see ClkDiv). Larger values produce a faster-moving (steeper) threshold sweep."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="226116ba-dc25-43df-9494-8d9f9c9ae8d5"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=65535"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowRampClkDiv" type="INTEGER">
+                            <a:a name="DESC" value="EN: Low ramp clock divider (0-15). RAMPCLK = SYSCLK / (ClkDiv+1)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="76bcdcc1-4de8-41e7-b0d2-45782eee4b08"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=15"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowRampDelay" type="INTEGER">
+                            <a:a name="DESC" value="EN: Delay, in RAMPCLK cycles, between the ramp's reload event and the moment it starts sweeping (0-8191, 13-bit). Use to align the ramp's active sweep window to a specific point within the PWM period, e.g. to skip a leading-edge blanking interval."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="c471314f-84e8-488e-b92f-9ec04bae6c55"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowRampEnable = 'true')"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=8191"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowRampLoadSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: On a comparator trip event, selects whether the ramp's reference reloads from the active register (repeats the same value) or from the shadow register (picks up a value written since the last reload). Use FROM_SHADOW to change the ramp's reference on-the-fly and have it take effect cleanly at the next trip-triggered reload."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="e810a329-d4ae-4044-8747-1955d6a29d33"/>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowRampEnable = 'true')"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE</a:v>
+                              <a:v>CDD_CMPSS_RAMP_LOAD_FROM_SHADOW</a:v>
+                            </a:da>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssHighFilterCfg                                -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssHighFilterCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Filter"/><a:a name="DESC" value="EN: High-side digital majority-vote filter configuration. After changing these settings, call Cdd_Cmpss_InitFilter() to seed the filter before selecting a FILTER or LATCHED trip source - the filter's initial state is not valid until that call completes."/>
+                          <a:a name="UUID" value="fbf8926d-fc00-41a8-85a8-67430bb0a331"/>
+
+                          <v:var name="CddCmpssHighFilterEnable" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: TRUE: digital filter is active and initialised."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="c113afec-5d73-47ce-bde1-c34206fd26c4"/>
+                            <a:da name="DEFAULT" value="true"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighFiltInSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Signal source for the High comparator's digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; — internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_H&lt;/b&gt; — EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="54fddb0d-dca5-4dab-9b31-802c55f24aac"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</a:v>
+                              <a:v>CDD_CMPSS_FILTIN_EXT_FILTIN_H</a:v>
+                            </a:da>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT"/>
+                            <a:da name="EDITABLE" type="XPath" expr="number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &lt;= 4"/>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((. = 'CDD_CMPSS_FILTIN_EXT_FILTIN_H') and (number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &gt; 4))"
+                                    false="External filter input is only available on CMPSS1-4 - no Input Xbar route exists on CMPSS5-12 for this device family."/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighSampWin" type="INTEGER">
+                            <a:a name="DESC" value="EN: Sample window register value (0-63). Actual window = SampWin+1 samples."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="35231ae7-4b65-456b-8a2c-28b6e8417520"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=63"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighThresh" type="INTEGER">
+                            <a:a name="DESC" value="EN: Majority threshold register value (0-63). Actual = Thresh+1. Must be &gt; SampWin/2."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="0ab6b191-2873-4fcf-ae75-8d7f9089f68f"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=63"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssHighClkPrescale" type="INTEGER">
+                            <a:a name="DESC" value="EN: Divides SYSCLK down to set the rate at which the digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="c31321a7-fe10-4d0d-87c6-054e0e019c0e"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=16777215"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssLowFilterCfg                                 -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssLowFilterCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Filter"/><a:a name="DESC" value="EN: Low-side digital majority-vote filter configuration. After changing these settings, call Cdd_Cmpss_InitFilter() to seed the filter before selecting a FILTER or LATCHED trip source - the filter's initial state is not valid until that call completes."/>
+                          <a:a name="UUID" value="40756d15-1453-4c89-a30b-17524d96573c"/>
+
+                          <v:var name="CddCmpssLowFilterEnable" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: TRUE: Low digital filter is active and initialised."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="c47993e7-634e-4a5b-bde9-6e422f0662a2"/>
+                            <a:da name="DEFAULT" value="true"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowFiltInSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Signal source for the Low comparator's digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; — internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_L&lt;/b&gt; — EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="65e1dadc-6604-4266-a473-18b6a7e66157"/>
+                            <a:da name="RANGE">
+                              <a:v>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</a:v>
+                              <a:v>CDD_CMPSS_FILTIN_EXT_FILTIN_L</a:v>
+                            </a:da>
+                            <a:da name="DEFAULT" value="CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT"/>
+                            <a:da name="EDITABLE" type="XPath" expr="number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &lt;= 4"/>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((. = 'CDD_CMPSS_FILTIN_EXT_FILTIN_L') and (number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &gt; 4))"
+                                    false="External filter input is only available on CMPSS1-4 - no Input Xbar route exists on CMPSS5-12 for this device family."/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowSampWin" type="INTEGER">
+                            <a:a name="DESC" value="EN: Low filter sample window (0-63, actual = +1)."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="e42bf08d-8912-4e44-ba90-b7019123d332"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=63"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowThresh" type="INTEGER">
+                            <a:a name="DESC" value="EN: Low filter majority threshold (0-63, actual = +1). Must be &gt; SampWin/2."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="590ff1bb-a308-4f80-9fae-12840fe89ced"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=63"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+
+                          <v:var name="CddCmpssLowClkPrescale" type="INTEGER">
+                            <a:a name="DESC" value="EN: Divides SYSCLK down to set the rate at which the Low-side digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="e9d6725b-f074-429d-9e2b-b707a16becd2"/>
+                            <a:da name="DEFAULT" value="0"/>
+                            <a:da name="INVALID" type="Range">
+                              <a:tst expr="&lt;=16777215"/>
+                              <a:tst expr="&gt;=0"/>
+                            </a:da>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssHighBlankCfg                                 -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssHighBlankCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Blanking"/><a:a name="DESC" value="EN: High comparator blanking - suppresses output during PWM switching transients (single-side)."/>
+                          <a:a name="UUID" value="cb3e0458-7217-4a85-bfcb-3d1662214fda"/>
+
+                          <v:var name="CddCmpssBlankEnable" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: Enable blanking to mask the High comparator's trip output for a configurable window of time. Use this to ignore a known switching transient (e.g. right after an EPWM output turns on) that would otherwise register as a false trip."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="d39af8e6-01aa-4d77-8847-de72fb78d48a"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssBlankSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: High blanking EPWMn source. List is limited to the EPWM instances that physically exist on the selected device."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="287f0806-96d4-4363-bfcb-613fd59f5fc0"/>
+                            <a:da name="RANGE" type="XPath" expr="node:foreach(node:fallback(&quot;->ecu:list('ResourceAllocator_F29H85x.Cdd_PwmInstanceName')&quot;,'EPWM1'),'x','concat($x, &quot;BLANK&quot;)')"/>
+                            <a:da name="DEFAULT" value="EPWM1BLANK"/>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssLowBlankCfg                                  -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssLowBlankCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="Blanking"/><a:a name="DESC" value="EN: Low comparator blanking configuration (single-side)."/>
+                          <a:a name="UUID" value="7f7b3d1c-c463-414d-987a-6bc9d0f29bf7"/>
+
+                          <v:var name="CddCmpssBlankEnable" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: Enable blanking to mask the Low comparator's trip output for a configurable window of time. Use this to ignore a known switching transient (e.g. right after an EPWM output turns on) that would otherwise register as a false trip."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="420e5ee7-bc1c-4a61-a4e6-e3e71f4bc5dd"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssBlankSource" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Low blanking EPWMn source. List is limited to the EPWM instances that physically exist on the selected device."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="a9e1447f-b21a-4ac8-ab10-e51f656b6d1c"/>
+                            <a:da name="RANGE" type="XPath" expr="node:foreach(node:fallback(&quot;->ecu:list('ResourceAllocator_F29H85x.Cdd_PwmInstanceName')&quot;,'EPWM1'),'x','concat($x, &quot;BLANK&quot;)')"/>
+                            <a:da name="DEFAULT" value="EPWM1BLANK"/>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- ================================================== -->
+                        <!-- CddCmpssDeModeCfg                                    -->
+                        <!-- ================================================== -->
+                        <v:ctr name="CddCmpssDeModeCfg" type="IDENTIFIABLE">
+                          <a:a name="TAB" value="DEMode"/><a:a name="DESC" value="EN: Diode Emulation (DE) mode configuration. Even though physically implemented in the High DAC's control register, Enable and ActiveSel apply to BOTH the High and Low DAC - enabling DE mode swaps BOTH DACHVALA and DACLVALA to their respective InitValueDE shadow value while DEACTIVE is asserted."/>
+                          <a:a name="UUID" value="6051b56b-542e-4c67-9b52-2c21a0cfee83"/>
+
+                          <v:var name="CddCmpssDEEnable" type="BOOLEAN">
+                            <a:a name="DESC" value="EN: Enables Diode Emulation mode, which lets BOTH the High and Low comparator thresholds automatically switch between their two configured values (InitValue and InitValueDE on each side) depending on an external EPWM signal (DEActiveSel) - the same behavior a free-wheeling diode provides in a synchronous-rectifier power stage, but implemented by switching the comparators' trip points instead of an actual diode. Hardware performs the swap automatically with no software intervention once enabled. Module-level - not per-side."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="b37efd07-b1a1-4052-af3b-f9c170c923a0"/>
+                            <a:da name="DEFAULT" value="false"/>
+                          </v:var>
+
+                          <v:var name="CddCmpssDEActiveSel" type="ENUMERATION">
+                            <a:a name="DESC" value="EN: Selects which EPWM's DEACTIVE signal acts as the input for Diode Emulation mode. Typically wired to a signal that indicates which half of the switching cycle is active, so BOTH comparator thresholds swap in step with the power stage's switching state. Module-level - not per-side. List is limited to the EPWM instances that physically exist on the selected device."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="UUID" value="91cb084e-0d8f-4580-94da-0ad38022ff5a"/>
+                            <a:da name="RANGE" type="XPath" expr="node:foreach(node:fallback(&quot;->ecu:list('ResourceAllocator_F29H85x.Cdd_PwmInstanceName')&quot;,'EPWM1'),'x','concat($x, &quot;DEACTIVE&quot;)')"/>
+                            <a:da name="DEFAULT" value="EPWM1DEACTIVE"/>
+                          </v:var>
+                        </v:ctr>
+
+                        <!-- CddCmpssLockCfg REMOVED: COMPLOCK is NOT applied during Init.
+                             Integrator must call Cdd_Cmpss_ApplyLock(HwUnit, LockMask) explicitly
+                             after Init when system integration is complete. -->
+
+                      </v:ctr>
+                    </v:lst>
+                  </v:ctr>
+
+                  <d:ref type="REFINED_MODULE_DEF"
+                         value="ASPath:/AUTOSAR/EcucDefs/Cdd"/>
+                </v:ctr>
+              </d:chc>
+              <d:chc name="myEcuParameterDefinition" type="AR-ELEMENT"
+                     value="ECU_PARAMETER_DEFINITION">
+                <d:ctr type="AR-ELEMENT">
+                  <a:a name="DEF"
+                       value="ASPath:/AR_PACKAGE_SCHEMA/ECU_PARAMETER_DEFINITION"/>
+                  <a:a name="UUID" value="49c3a600-c9d0-4c08-bec6-8f14fd988b42"/>
+                  <d:lst name="MODULE_REF">
+                    <d:ref type="MODULE_REF"
+                           value="ASPath:/TI_F29H85x/Cdd_Cmpss/Cdd"/>
+                  </d:lst>
+                </d:ctr>
+              </d:chc>
+            </d:lst>
+          </d:ctr>
+        </d:lst>
+      </d:ctr>
+    </d:lst>
+  </d:ctr>
+
+</datamodel>

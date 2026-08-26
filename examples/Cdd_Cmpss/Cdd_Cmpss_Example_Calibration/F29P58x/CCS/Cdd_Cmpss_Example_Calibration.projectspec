@@ -1,0 +1,52 @@
+<projectSpec>
+  <project
+        name="Cdd_Cmpss_Example_Calibration_F29P58x"
+        device="F29H850TU9"
+        cgtVersion="2.2.1.LTS"
+        outputFormat="ELF"
+        outputType="executable"
+        endianness="little"
+        linkerCommandFile=""
+        toolChain="TICLANG"
+        products="f29h85x-mcal-sdk"
+        >
+
+    <configuration name="CPU1_RAM"   compilerBuildOptions="-I${PROJECT_ROOT}/Cdd_Cmpss_Example_Calibration -I${C2000MCAL_CONFIG_INCLUDE} -I${C2000MCAL_EXAMPLE_INCLUDE} -I${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/Cdd_Cmpss/Cdd_Cmpss_ExampleSupport/sdk_dac/include" compilerBuildOptions_c="$(COMMON_C_COMPILE_FLAGS) -DBUILD_DEVICE_F29P58x" linkerBuildOptions="--emit_warnings_as_errors --diag_suppress=10068 --diag_suppress=10325 --diag_suppress=10063 --entry_point code_start --stack_size=0x1000 --heap_size=0x1000 "
+    postBuildStep=
+       "$(PYTHON_TOOL) ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/postBuild.py --objcopy ${CG_TOOL_OBJCOPY} --proj-name ${ProjName} --scripts ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing --sign-script ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_rom_image_gen.py --sign-key ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_custMpk.pem --dummy-cert ${DUMMY_CERT} --dummy-cert-flash ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/dummycert/dummy_cert_crypto_unlock_flash.cert;
+        "
+    />
+    <configuration name="CPU1_FLASH" compilerBuildOptions="-I${PROJECT_ROOT}/Cdd_Cmpss_Example_Calibration -I${C2000MCAL_CONFIG_INCLUDE} -I${C2000MCAL_EXAMPLE_INCLUDE} -I${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/Cdd_Cmpss/Cdd_Cmpss_ExampleSupport/sdk_dac/include" compilerBuildOptions_c="$(COMMON_C_COMPILE_FLAGS) -DBUILD_DEVICE_F29P58x -D_FLASH" linkerBuildOptions="--emit_warnings_as_errors --diag_suppress=10068 --diag_suppress=10325 --diag_suppress=10063 --entry_point code_start --stack_size=0x1000 --heap_size=0x1000 "
+    postBuildStep=
+       "$(PYTHON_TOOL) ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/postBuild.py --objcopy ${CG_TOOL_OBJCOPY} --proj-name ${ProjName} --scripts ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing --sign-script ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_rom_image_gen.py --sign-key ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_custMpk.pem --dummy-cert ${DUMMY_CERT} --dummy-cert-flash ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/dummycert/dummy_cert_crypto_unlock_flash.cert;
+        "
+    />
+
+    <buildVariable name="DUMMY_CERT" value="1" scope="project" />
+
+    <pathVariable name="C2000MCAL_CONFIG_INCLUDE"  path="../Cdd_Cmpss_Example_Calibration_Config/output/include/" scope="project"/>
+    <pathVariable name="C2000MCAL_EXAMPLE_INCLUDE" path="../../"                                                scope="project"/>
+
+    <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/LinkerCMD/f29h85x_ram_lnk_cpu1_all.cmd" targetDirectory="" applicableConfigurations="CPU1_RAM"/>
+    <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/LinkerCMD/f29h85x_flash_lnk_cpu1.cmd"   targetDirectory="" applicableConfigurations="CPU1_FLASH"/>
+    <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/src/codestartbranch.asm"                targetDirectory=""/>
+    <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/src/DeviceSupport.c"                    targetDirectory=""/>
+    <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/targetconfigs/F29H850TU9.ccxml"         targetDirectory="targetConfigs"/>
+    <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/makefile.defs"                          targetDirectory=""/>
+    <file action="copy" path="../../Cdd_Cmpss_Example_Calibration.c"                                                                  targetDirectory="" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/Cdd_Cmpss/"                                              targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/Port/"                                                 targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/Mcu/"                                                  targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/Det/src/Det.c"                               targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/Dem/src/Dem.c"                               targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/Os/src/Os.c"                                 targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/EcuM/src/EcuM.c"                             targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/SchM/Cdd_Cmpss/src/SchM_Cdd_Cmpss.c"         targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/SchM/Mcu/src/SchM_Mcu.c"                     targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/SchM/Port/src/SchM_Port.c"                   targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/Mcal_Lib/"                                             targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/AppUtils/AppUtils.c"                                  targetDirectory="mcal" />
+    <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/Cdd_Cmpss/Cdd_Cmpss_ExampleSupport/sdk_dac/"                    targetDirectory="mcal" />
+    <file action="link" path="../Cdd_Cmpss_Example_Calibration_Config/output/"                                                     targetDirectory="mcal" />
+  </project>
+</projectSpec>

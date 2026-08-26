@@ -244,7 +244,7 @@ run([objcopy, "--remove-section=cert"] + SECCFG_SECTIONS + EXTRA_REMOVE_SECTIONS
 ###############################################################################
 # Step 2: Sign or apply dummy cert, then embed cert (+ sections) into .out
 ###############################################################################
-if has_cert and (hsse or dummy_cert == 0):
+if has_cert and dummy_cert == 0:
     run([
         sys.executable, sign_script,
         "--image-bin", bin_file,
@@ -258,13 +258,13 @@ if has_cert and (hsse or dummy_cert == 0):
         "--debug", "DBG_PUBLIC_ENABLE",
     ])
 
-    if not hsse:
-        run([objcopy, "--update-section", "cert=C29-cert-pad.bin"] + [out_file, out_file])
-    elif multi_core:
+    if multi_core:
         # HSSE: embed cert + seccfg only (no cpuNapp embed)
         extra_update_args = build_extra_update_args(include_cpuapp=False)
         run([objcopy, "--update-section", "cert=C29-cert-pad.bin"] + extra_update_args +
             [out_file, out_file])
+    else:
+        run([objcopy, "--update-section", "cert=C29-cert-pad.bin"] + [out_file, out_file])
 
 elif has_cert and dummy_cert == 1:
     cert_file = dummy_cert_flash
@@ -277,7 +277,7 @@ elif has_cert and dummy_cert == 1:
 ###############################################################################
 # Step 3: CPU2/3 bin update
 ###############################################################################
-if not hsse and multi_core:
+if multi_core:
     run([objcopy] + build_extra_update_args(include_cpuapp=True) + [out_file, out_file])
 
 ###############################################################################
@@ -318,16 +318,20 @@ if(multi_core):
 if hsse:
     run([sys.executable, gen_seccfg, objcopy, out_file,
          sign_script, sign_key, sys.executable])
-
-    if multi_core:
-        run("{} {}".format(delete_cmd, out_file))
-    else:
-        run("{} {} {}".format(delete_cmd, out_file, bin_file))
-
-###############################################################################
-# Step 7: Clean up intermediate binaries produced by this script and by
-# mcu_rom_image_gen.py (e.g. C29-cert-pad.bin).
-###############################################################################
-for intermediate_file in (bin_file, cert_bin_file, "C29-cert-pad.bin"):
-    if os.path.isfile(intermediate_file):
-        os.remove(intermediate_file)
+    # Remove seccfg sections
+    if probe_section(".TI.bound:CPU1_Cfg"):
+        elfContents    = lief.parse(out_file)
+        seccfgCpu1Addr = elfContents.get_section(".TI.bound:CPU1_Cfg").virtual_address
+        seccfgCpu2Addr = elfContents.get_section(".TI.bound:CPU2_Cfg").virtual_address
+        seccfgCpu3Addr = elfContents.get_section(".TI.bound:CPU3_Cfg").virtual_address
+        seccfgCpu4Addr = elfContents.get_section(".TI.bound:CPU4_Cfg").virtual_address
+        run([objcopy, "--remove-section=.TI.bound:CPU1_Cfg"] + ["--remove-section=.TI.bound:CPU2_Cfg"] +
+                    ["--remove-section=.TI.bound:CPU3_Cfg"] + ["--remove-section=.TI.bound:CPU4_Cfg"] +
+                    [out_file, out_file])
+        elfContents    = lief.parse(out_file)
+        for segment in elfContents.segments:
+            if (segment.type == lief.ELF.Segment.TYPE.LOAD and
+                ((segment.virtual_address == seccfgCpu1Addr) or (segment.virtual_address == seccfgCpu2Addr) or
+                (segment.virtual_address == seccfgCpu3Addr) or (segment.virtual_address == seccfgCpu4Addr))):
+                segment.type = lief.ELF.Segment.TYPE.PT_NULL_
+        elfContents.write(out_file)

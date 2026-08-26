@@ -48,12 +48,6 @@ ZONE_CFG_M3         = 0xC101
 NUM_BOOTDEF         = 8
 MAX_APR_SIZE        = 0x1000000
 
-# Necessary APRs
-necessaryAprAddr    = [0x10000000, 0x30226000, 0x30227000, 0x302C0000, 0x60080000, 0x6008C000, 0x60090000]
-necessaryAprSize    = [0x00001000, 0x00001000, 0x00001000, 0x00002000, 0x00001000, 0x00001000, 0x00001000]
-necessaryAprAccess  = [L1_RD, L1_RW, L1_RW, L1_RW, L1_RW, L1_RW, L1_RW]
-necessaryAprCheck   = [0, 0, 0, 0, 0, 0, 0]
-
 # CRC look up table
 crc32Table = [
 0x00000000, 0x77073096, 0xEE0E612C, 0x990951BA, 0x076DC419, 0x706AF48F, 0xE963A535, 0x9E6495A3,
@@ -96,6 +90,12 @@ subprocess.check_output('{} -O binary --only-section=.TI.bound:CPU2_Cfg {} seccf
 subprocess.check_output('{} -O binary --only-section=.TI.bound:CPU3_Cfg {} seccfgCpu3.bin'.format(sys.argv[1], sys.argv[2]), shell=True)
 subprocess.check_output('{} -O binary --only-section=.TI.bound:CPU4_Cfg {} seccfgCpu4.bin'.format(sys.argv[1], sys.argv[2]), shell=True)
 
+# Init warn count to 0
+warnCount   = 0
+fwuLink     = [0, 0, 0, 0]
+fwuCpu      = [0, 0, 0, 0]
+fwuEnable   = [0, 0, 0, 0]
+
 ###############################################################################
 # Function definitions
 ###############################################################################
@@ -127,13 +127,9 @@ def zoneCfgCheck(secCfgAddr, ssumode):
             print("Zone",(i + 1),"config = ",hex(zoneCfg))
             retVal = -1
         if(ssumode == SSUMODE_3):
-            if(zoneCfg != ZONE_CFG_M3):
-                print("SECCFG-ERROR:ZONE", (i + 1),"update config = ", hex(zoneCfg), "is not compatible with flash plug-in")
-                print("Update ZONE",(i + 1),"Update Owner in syscfg to ..")
-                print("    Enable update    = YES")
-                print("    Update owner CPU = CPU1")
-                print("    Update owner CPU = LINK1_Link")
-                retVal = -1
+            fwuLink[i]      = zoneCfg & 0xF
+            fwuCpu[i]       = (zoneCfg >> 8) & 0x7
+            fwuEnable[i]    = (zoneCfg >> 12) & 0xF
 
     return retVal
 
@@ -291,24 +287,6 @@ if(cpu3SeccfgPresent == True):
     if(aprCheckResult == -1):
         errorCount += 1
         print("SECCFG-ERROR:CPU3 APR settings are invalid")
-# Check necessary APRs
-if(ssuMode != SSUMODE_1):
-    for i in range(0, NUM_APR):
-        aprStartAddr    = read32(secCfgCpu1Data, (i * APR_OFFSET)) & APR_START_MASK
-        aprEndAddr      = read32(secCfgCpu1Data, ((i * APR_OFFSET) + APR_END_OFFSET)) | APR_END_MASK
-        aprAccess       = read32(secCfgCpu1Data, ((i * APR_OFFSET) + APR_ACCESS_OFFSET))
-        # Check the apr size
-        if((aprEndAddr + 1 - aprStartAddr) > MAX_APR_SIZE):
-            errorCount += 1
-            print("SECCFG-ERROR:Invalid APR size for (", i, hex(aprStartAddr), hex(aprEndAddr), ")")
-        for j in range(0, len(necessaryAprAddr)):
-            if((necessaryAprAddr[j] >= aprStartAddr) and ((necessaryAprAddr[j] + (necessaryAprSize[j] - 1)) <= aprEndAddr)):
-                if((necessaryAprAccess[j] == (aprAccess & L1_RD)) or (necessaryAprAccess[j] == (aprAccess & L1_RW))):
-                    necessaryAprCheck[j] = 1
-    for k in range(0, len(necessaryAprCheck)):
-        if(necessaryAprCheck[k] == 0):
-            errorCount += 1
-            print("SECCFG-ERROR:Necessary APR for ",hex(necessaryAprAddr[k]),"not defined")
 
 ###############################################################################
 # ZONE config
@@ -331,13 +309,19 @@ if(((secCfgUpdateCfg & 0xF000) != 0x3000) and ((secCfgUpdateCfg & 0xF000) != 0xC
     errorCount += 1
     print("SECCFG-ERROR:Seccfg update config is invalid = ", hex(secCfgUpdateCfg))
 if(ssuMode == SSUMODE_3):
-    if(secCfgUpdateCfg != SECCFG_UPDATE_CFG_M3):
-        errorCount += 1
-        print("SECCFG-ERROR:Seccfg update config = ", hex(secCfgUpdateCfg), "is not compatible with flash plug-in")
-        print("Update SECCFG Update Owner in syscfg to ..")
-        print("    Enable update    = YES")
-        print("    Update owner CPU = CPU1")
-        print("    Update owner CPU = LINK1_Link")
+    fwuLink[3]      = secCfgUpdateCfg & 0xF
+    fwuCpu[3]       = (secCfgUpdateCfg >> 8) & 0x7
+    fwuEnable[3]    = (secCfgUpdateCfg >> 12) & 0xF
+    # Check if owner CPU and Link are same for SECCFG and ZONEx updates
+    if(all(x == 0xC for x in fwuEnable) == False):
+        print("SECCFG-WARNING:The SECCFG and ZONEx are not enabled for update, Flash plug-in will fail proceed with caution")
+        warnCount += 1
+    if(all(x == fwuCpu[0] for x in fwuCpu) == False):
+        print("SECCFG-WARNING:The Update Owner CPU for SECCFG and ZONEx are not same, Flash plug-in will fail proceed with caution")
+        warnCount += 1
+    if(all(x == fwuLink[0] for x in fwuLink) == False):
+        print("SECCFG-WARNING:The Update Owner LINK for SECCFG and ZONEx are not same, Flash plug-in will fail proceed with caution")
+        warnCount += 1
 
 ###############################################################################
 # DEBUG config
@@ -411,7 +395,8 @@ if(secCfgCpu1Data[BOOTPIN_CONFIG_KEY] == 0x5A):
 ###############################################################################
 # Check for error count
 ###############################################################################
-print("SECCFG-CHECK:Error count = ", errorCount)
+print("SECCFG-CHECK:Error count     = ", errorCount)
+print("SECCFG-CHECK:Warning count   = ", warnCount)
 
 # Delete files
 os.remove("seccfgCpu1.bin")

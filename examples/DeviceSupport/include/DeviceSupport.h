@@ -84,6 +84,9 @@ extern "C" {
 #include "hw_asysctl.h"
 #include "hw_ssu.h"
 #include "hw_sysctl.h"
+#include "hw_esm_cpu.h"
+#include "hw_esm_sys.h"
+#include "hw_error_aggregator.h"
 
 /*********************************************************************************************************************
  * Version Check (if required)
@@ -135,6 +138,14 @@ extern "C" {
 //*****************************************************************************
 #define DEVICE_FLASH_WAITSTATES ((uint8)3)
 
+//*****************************************************************************
+//
+//! The number of groups in the ESM module. Used to size the ESM raw status
+//! array in DeviceSupport_NmiStatusType.
+//
+//*****************************************************************************
+#define DEVICESUPPORT_ESM_NUM_GROUPS ((uint8)8U)
+
 /*********************************************************************************************************************
  * Exported Preprocessor #define Macros
  *********************************************************************************************************************/
@@ -160,6 +171,86 @@ typedef enum
     DEVICE_F29P329SM2Q
 } Device_PartNumber;
 
+//*****************************************************************************
+//
+//! Error Aggregator error information structure. Holds the High/Low priority
+//! error address, error type and the PC address latched at the time of the
+//! first High priority error event.
+//
+//*****************************************************************************
+typedef struct
+{
+    /** \brief High priority error address. */
+    uint32 HighPriErrAddr;
+    /** \brief Low priority error address. */
+    uint32 LowPriErrAddr;
+    /** \brief Error Type. */
+    uint32 ErrorType;
+    /** \brief PC address. */
+    uint32 PcAddr;
+} DeviceSupport_EaErrorInfoType;
+
+//*****************************************************************************
+//
+//! Error Aggregator error information structure for a CPU source
+//! (PR/DR1/DR2/DW/INT sub-modules).
+//
+//*****************************************************************************
+typedef struct
+{
+    /** \brief PR error info. */
+    DeviceSupport_EaErrorInfoType Pr;
+    /** \brief DR1 error info. */
+    DeviceSupport_EaErrorInfoType Dr1;
+    /** \brief DR2 error info. */
+    DeviceSupport_EaErrorInfoType Dr2;
+    /** \brief DW error info. */
+    DeviceSupport_EaErrorInfoType Dw;
+    /** \brief INT error info. */
+    DeviceSupport_EaErrorInfoType Interrupt;
+} DeviceSupport_EaCpuErrorInfoType;
+
+//*****************************************************************************
+//
+//! Error Aggregator error information structure for an RTDMA source
+//! (DR/DW sub-modules).
+//
+//*****************************************************************************
+typedef struct
+{
+    /** \brief DR error info. */
+    DeviceSupport_EaErrorInfoType Dr;
+    /** \brief DW error info. */
+    DeviceSupport_EaErrorInfoType Dw;
+} DeviceSupport_EaRtdmaErrorInfoType;
+
+//*****************************************************************************
+//
+//! NMI status structure populated by DeviceSupport_ClearEsmEaFlags(). Holds
+//! the CPU1 ESM raw status for all groups, and the Error Aggregator status
+//! for CPU1/2/3, RTDMA1/2, SSU and Ethercat sources.
+//
+//*****************************************************************************
+typedef struct
+{
+    /** \brief CPU1 ESM raw status for all groups. */
+    uint32                             Cpu1EsmSts[DEVICESUPPORT_ESM_NUM_GROUPS];
+    /** \brief CPU1 EA status. */
+    DeviceSupport_EaCpuErrorInfoType   Cpu1EaSts;
+    /** \brief CPU2 EA status. */
+    DeviceSupport_EaCpuErrorInfoType   Cpu2EaSts;
+    /** \brief CPU3 EA status. */
+    DeviceSupport_EaCpuErrorInfoType   Cpu3EaSts;
+    /** \brief RTDMA1 EA status. */
+    DeviceSupport_EaRtdmaErrorInfoType Rtdma1EaSts;
+    /** \brief RTDMA2 EA status. */
+    DeviceSupport_EaRtdmaErrorInfoType Rtdma2EaSts;
+    /** \brief SSU EA status. */
+    DeviceSupport_EaErrorInfoType      SsuEaSts;
+    /** \brief Ethercat EA status. */
+    DeviceSupport_EaErrorInfoType      EthercatEaSts;
+} DeviceSupport_NmiStatusType;
+
 /*********************************************************************************************************************
  * Exported Object Declarations
  *********************************************************************************************************************/
@@ -178,6 +269,23 @@ extern uint32 CPU3_RESET_VECTOR;
  *********************************************************************************************************************/
 void DeviceSupport_Init();
 void DeviceSupport_EmulateDevice(Device_PartNumber partNumber);
+
+/** \brief Store and clear the ESM and Error Aggregator status.
+ *
+ * This function performs the following:
+ *  -> Stores CPU1 ESM raw status
+ *  -> Stores CPU1/2/3, RTDMA1/2, SSU and Ethercat Error Aggregator status
+ *  -> Clears CPU1/2/3 ESM status
+ *  -> Clears CPU1/2/3, RTDMA1/2, SSU and Ethercat Error Aggregator status
+ *
+ * \param[out] nmiStatus Pointer to the structure that will be populated with
+ * the ESM and Error Aggregator status prior to clearing.
+ *
+ * \pre None
+ * \post None
+ *
+ *********************************************************************************************************************/
+void DeviceSupport_ClearEsmEaFlags(DeviceSupport_NmiStatusType* nmiStatus);
 /*********************************************************************************************************************
  *  Exported Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/

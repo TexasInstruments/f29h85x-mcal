@@ -212,7 +212,7 @@ extern "C" {
 
 /*<MCU_CFG_CLOCKUSERCONFIG_LIST>*/
 [!LOOP "McuModuleConfiguration/*"!][!LOOP "McuClockSettingConfig/*"!]
-#define McuConf_McuClockSettingConfig_[!"@name"!] ([!"@index"!]u) /*~ASR~*/
+#define McuConf_McuClockSettingConfig_[!"@name"!] ([!"McuClockSettingId"!]u) /*~ASR~*/
 [!CR!][!ENDLOOP!][!ENDLOOP!]
 /*</MCU_CFG_CLOCKUSERCONFIG_LIST>*/
 

@@ -245,7 +245,7 @@ FUNC(int, AUTOMATIC) main(void)
 
     /* Check if NMI was triggered with 5 second timeout
        Get timeout ticks for 5 seconds (5,000,000 microseconds) */
-    (void)McalLib_GetTimerTickFromUs(5000000U, &timeoutTicks);
+    timeoutTicks = McalLib_GetTimerTickFromUs(5000000U).tickCounter;
 
     /* Get start time */
     McalLib_GetCounterValue(&startTime);
@@ -306,8 +306,12 @@ static inline void ESM_configureForNMI(void)
  *********************************************************************************************************************/
 void CPU1_NmiCallback(void)
 {
+    DeviceSupport_NmiStatusType nmiStatus;
+
     /* Increment NMI counter */
     g_nmiCount++;
+
+    DeviceSupport_ClearEsmEaFlags(&nmiStatus);
 }
 
 /*********************************************************************************************************************

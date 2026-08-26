@@ -130,7 +130,33 @@
 #pragma clang section text = ""
 #undef CDD_DMA_STOP_SEC_CODE
 #undef MEMMAP_ERROR
-            
+
+#elif defined CDD_DMA_START_SEC_PRIVILEGED_CODE
+#ifdef MEMMAP_SECTION_OPEN
+    #error "Memory section PRIVILEGED_CODE is already opened, Cannot reopen section using \
+           CDD_DMA_START_SEC_PRIVILEGED_CODE ."
+#endif
+#define MEMMAP_SECTION_OPEN
+#define CDD_DMA_PRIVILEGED_CODE_OPEN
+#pragma clang section text = ".CDD_DMA_PRIVILEGED_CODE"
+#undef CDD_DMA_START_SEC_PRIVILEGED_CODE
+#undef MEMMAP_ERROR
+
+#elif defined CDD_DMA_STOP_SEC_PRIVILEGED_CODE
+#ifndef MEMMAP_SECTION_OPEN
+    #error "Memory section PRIVILEGED_CODE is not open, Cannot close section using \
+         CDD_DMA_STOP_SEC_PRIVILEGED_CODE."
+#endif
+#undef MEMMAP_SECTION_OPEN
+#ifndef CDD_DMA_PRIVILEGED_CODE_OPEN
+    #error "Memory section PRIVILEGED_CODE is not open ,Cannot close section using \
+           CDD_DMA_STOP_SEC_PRIVILEGED_CODE."
+#endif
+#undef CDD_DMA_PRIVILEGED_CODE_OPEN
+#pragma clang section text = ""
+#undef CDD_DMA_STOP_SEC_PRIVILEGED_CODE
+#undef MEMMAP_ERROR
+
 #elif defined CDD_DMA_START_SEC_ISR_CODE
 #ifdef MEMMAP_SECTION_OPEN
     #error "Memory section ISR_CODE is already opened, Cannot reopen section using \
@@ -279,6 +305,15 @@
 #ifdef CDD_DMA_STOP_SEC_CODE
     #error "multiple memory allocation keywords are defined, Cannot use \
            CDD_DMA_STOP_SEC_CODE."
+#endif
+
+#ifdef CDD_DMA_START_SEC_PRIVILEGED_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           CDD_DMA_START_SEC_PRIVILEGED_CODE."
+#endif
+#ifdef CDD_DMA_STOP_SEC_PRIVILEGED_CODE
+    #error "multiple memory allocation keywords are defined, Cannot use \
+           CDD_DMA_STOP_SEC_PRIVILEGED_CODE."
 #endif
 
 #ifdef CDD_DMA_START_SEC_ISR_CODE

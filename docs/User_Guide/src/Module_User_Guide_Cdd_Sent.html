@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>5.17. CDD SENT Module &mdash; Documentation for F29H85x</title>
+  <title>5.18. CDD SENT Module &mdash; Documentation for F29H85x</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
       <link rel="stylesheet" href="../_static/theme_overrides.css" type="text/css" />
@@ -24,8 +24,8 @@
     <script src="https://www.ti.com/assets/js/headerfooter/analytics.js" type="text/javascript" charset="utf-8"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="5.18. CDD XBAR Module" href="Module_User_Guide_Cdd_Xbar.html" />
-    <link rel="prev" title="5.16. CDD PWM Module" href="Module_User_Guide_Cdd_Pwm.html" /> 
+    <link rel="next" title="5.19. CDD XBAR Module" href="Module_User_Guide_Cdd_Xbar.html" />
+    <link rel="prev" title="5.17. CDD PWM Module" href="Module_User_Guide_Cdd_Pwm.html" /> 
 </head>
 
 <body class="wy-body-for-nav"><!---- extra body elements for TI beyond RTD Sphinx Theme --->
@@ -77,57 +77,58 @@
 <li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Spi.html">5.9. SPI Module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Wdg.html">5.10. WDG Module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Adc.html">5.11. CDD ADC Module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Dma.html">5.12. CDD DMA Module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Ecap.html">5.13. CDD ECAP Module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_I2c.html">5.14. CDD I2C Module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Ipc.html">5.15. CDD IPC Module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Pwm.html">5.16. CDD PWM Module</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">5.17. CDD SENT Module</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#acronyms-and-definitions">5.17.1. Acronyms and Definitions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#introduction">5.17.2. Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#functional-overview">5.17.3. Functional Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#hardware-features">5.17.4. Hardware Features</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#hardware-features-supported">5.17.4.1. Hardware Features supported</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#not-supported-features">5.17.4.2. Not supported Features</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#non-compliance">5.17.4.3. Non compliance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Cmpss.html">5.12. CDD CMPSS Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Dma.html">5.13. CDD DMA Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Ecap.html">5.14. CDD ECAP Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_I2c.html">5.15. CDD I2C Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Ipc.html">5.16. CDD IPC Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Pwm.html">5.17. CDD PWM Module</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">5.18. CDD SENT Module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#acronyms-and-definitions">5.18.1. Acronyms and Definitions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#introduction">5.18.2. Introduction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#functional-overview">5.18.3. Functional Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hardware-features">5.18.4. Hardware Features</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-features-supported">5.18.4.1. Hardware Features supported</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#not-supported-features">5.18.4.2. Not supported Features</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#non-compliance">5.18.4.3. Non compliance</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#source-files">5.17.5. Source files</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#module-requirements">5.17.6. Module requirements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#memory-mapping">5.17.6.1. Memory Mapping</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scheduling">5.17.6.2. Scheduling</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#error-handling">5.17.6.3. Error handling</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#error-codes">5.17.6.4. Error codes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#source-files">5.18.5. Source files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-requirements">5.18.6. Module requirements</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#memory-mapping">5.18.6.1. Memory Mapping</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scheduling">5.18.6.2. Scheduling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#error-handling">5.18.6.3. Error handling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#error-codes">5.18.6.4. Error codes</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#safety-mechanism">5.17.7. Safety Mechanism</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#used-resources">5.17.8. Used resources</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#interrupt-handling">5.17.8.1. Interrupt Handling</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#instance-support">5.17.8.2. Instance support</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#hardware-software-mapping">5.17.8.3. Hardware-Software Mapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#safety-mechanism">5.18.7. Safety Mechanism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#used-resources">5.18.8. Used resources</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#interrupt-handling">5.18.8.1. Interrupt Handling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#instance-support">5.18.8.2. Instance support</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-software-mapping">5.18.8.3. Hardware-Software Mapping</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#integration-description">5.17.9. Integration description</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.17.9.1. Dependent modules</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#resource-allocator">5.17.9.2. Resource Allocator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#integration-description">5.18.9. Integration description</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.18.9.1. Dependent modules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#resource-allocator">5.18.9.2. Resource Allocator</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#configuration">5.17.10. Configuration</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#configuration-parameters">5.17.10.1. Configuration Parameters</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#steps-to-configure-cdd-sent-module">5.17.10.2. Steps To Configure Cdd_Sent Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration">5.18.10. Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-parameters">5.18.10.1. Configuration Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#steps-to-configure-cdd-sent-module">5.18.10.2. Steps To Configure Cdd_Sent Module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#examples">5.17.11. Examples</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#cdd-sent-standard">5.17.11.1. Cdd_Sent_standard</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cdd-sent-mtp-externaltrigger-source">5.17.11.2. Cdd_Sent_Mtp_ExternalTrigger_Source</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#file-structure">5.17.11.3. File Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#examples">5.18.11. Examples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-sent-standard">5.18.11.1. Cdd_Sent_standard</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-sent-mtp-externaltrigger-source">5.18.11.2. Cdd_Sent_Mtp_ExternalTrigger_Source</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#file-structure">5.18.11.3. File Structure</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Xbar.html">5.18. CDD XBAR Module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Uart.html">5.19. CDD UART Module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Rtdma.html">5.20. RTDMA Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Xbar.html">5.19. CDD XBAR Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Cdd_Uart.html">5.20. CDD UART Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Module_User_Guide_Rtdma.html">5.21. RTDMA Module</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="MigrationGuide_list.html">6. Migration Guide</a></li>
@@ -151,7 +152,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
           <li><a href="ModuleUserGuide_list.html"><span class="section-number">5. </span>Module User Guide</a> &raquo;</li>
-      <li><span class="section-number">5.17. </span>CDD SENT Module</li>
+      <li><span class="section-number">5.18. </span>CDD SENT Module</li>
       <li class="wy-breadcrumbs-aside">
       </li>
   </ul>
@@ -161,9 +162,9 @@
            <div itemprop="articleBody">
              
   <section id="cdd-sent-module">
-<h1><span class="section-number">5.17. </span>CDD SENT Module<a class="headerlink" href="#cdd-sent-module" title="Link to this heading"></a></h1>
+<h1><span class="section-number">5.18. </span>CDD SENT Module<a class="headerlink" href="#cdd-sent-module" title="Link to this heading"></a></h1>
 <section id="acronyms-and-definitions">
-<h2><span class="section-number">5.17.1. </span>Acronyms and Definitions<a class="headerlink" href="#acronyms-and-definitions" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.1. </span>Acronyms and Definitions<a class="headerlink" href="#acronyms-and-definitions" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Abbreviation/Term</p></th>
@@ -217,13 +218,13 @@
 </table>
 </section>
 <section id="introduction">
-<h2><span class="section-number">5.17.2. </span>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.2. </span>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
 <p>SENT stands for  Single Edge Nibble Transmission. The SENT protocol is unidirectional and uses single wire between two or more points to transmit signals from one or more sensors to a controller. This protocol can transmit high resolution data at a low cost to the system. The SENT module utilizes a Master Trigger Pulse Generator to control and receive data from one or more sensors, using a configurable pulse signal. The received data can be stored directly into memory or a FIFO and read by the CPU or RTDMA.</p>
 <p>SENT driver is part of complex device drivers which receive the data from the sensors and send the RX indication, support both fast channel and slow channel.</p>
 <figure class="align-center" id="id4">
 <img alt="CDD_SENT MCAL AUTOSAR" src="../_images/Cdd_Sent_Autosar_MCAL.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 5.80 </span><span class="caption-text">CDD_SENT MCAL AUTOSAR</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 5.84 </span><span class="caption-text">CDD_SENT MCAL AUTOSAR</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>This document details AUTOSAR BSW CDD_SENT module implementation</p>
@@ -247,7 +248,7 @@
 </table>
 </section>
 <section id="functional-overview">
-<h2><span class="section-number">5.17.3. </span>Functional Overview<a class="headerlink" href="#functional-overview" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.3. </span>Functional Overview<a class="headerlink" href="#functional-overview" title="Link to this heading"></a></h2>
 <p>F29X supports two modes of the SENT :</p>
 <p><strong>Standard SENT</strong>:</p>
 <ul class="simple">
@@ -265,9 +266,9 @@ Sent is communication protocol implemented in the Cdd Sent driver. Similar to ot
 Cdd Sent is a driver. This driver can directly act as a lower layer module for PduR without needing an interface layer in between. Integration of Cdd Sent driver with AUTOSAR com stack is optional and can be enabled by configuration parameter CddSentIntegrationWithAsrComStackEnable. When it is enabled, Cdd Sent driver is responsible to call the receive indication to PduR and PduR is responsible to call transmit function to Cdd Sent. In order to achieve this, correct handle Ids should be configured in both Cdd Sent and PduR. Please refer to the explanation of Cdd_Sent_Transmit() and PduR_Cdd_Sent_RxIndication() in Cdd Sent driver.</p>
 </section>
 <section id="hardware-features">
-<h2><span class="section-number">5.17.4. </span>Hardware Features<a class="headerlink" href="#hardware-features" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.4. </span>Hardware Features<a class="headerlink" href="#hardware-features" title="Link to this heading"></a></h2>
 <section id="hardware-features-supported">
-<h3><span class="section-number">5.17.4.1. </span>Hardware Features supported<a class="headerlink" href="#hardware-features-supported" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.4.1. </span>Hardware Features supported<a class="headerlink" href="#hardware-features-supported" title="Link to this heading"></a></h3>
 <p>The SENT module includes the following features:</p>
 <ul class="simple">
 <li><p>Based on SAE J2716 (J2716 January 2010 and J2716 April 2016)</p></li>
@@ -309,24 +310,24 @@ Cdd Sent is a driver. This driver can directly act as a lower layer module for P
 <figure class="align-center" id="id5">
 <img alt="Cdd_Sent Block diagram" src="../_images/Cdd_Sent_Block_Diagram.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 5.81 </span><span class="caption-text">Cdd_Sent Block Diagram</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 5.85 </span><span class="caption-text">Cdd_Sent Block Diagram</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="not-supported-features">
-<h3><span class="section-number">5.17.4.2. </span>Not supported Features<a class="headerlink" href="#not-supported-features" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.4.2. </span>Not supported Features<a class="headerlink" href="#not-supported-features" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>DMA</p></li>
 <li><p>Slow channel in MTP mode</p></li>
 </ul>
 </section>
 <section id="non-compliance">
-<h3><span class="section-number">5.17.4.3. </span>Non compliance<a class="headerlink" href="#non-compliance" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.4.3. </span>Non compliance<a class="headerlink" href="#non-compliance" title="Link to this heading"></a></h3>
 <p>None</p>
 </section>
 </section>
 <section id="source-files">
-<h2><span class="section-number">5.17.5. </span>Source files<a class="headerlink" href="#source-files" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.5. </span>Source files<a class="headerlink" href="#source-files" title="Link to this heading"></a></h2>
 <p>📦f29h85x_mcal<br />
 ┣ 📂build<br />
 ┣ 📂docs<br />
@@ -356,14 +357,14 @@ Cdd Sent is a driver. This driver can directly act as a lower layer module for P
 <figure class="align-center" id="id6">
 <img alt="Cdd_Sent Header File Structure" src="../_images/Cdd_Sent_Header_File_Structure.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 5.82 </span><span class="caption-text">Cdd_Sent Header File Structure</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 5.86 </span><span class="caption-text">Cdd_Sent Header File Structure</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="module-requirements">
-<h2><span class="section-number">5.17.6. </span>Module requirements<a class="headerlink" href="#module-requirements" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.6. </span>Module requirements<a class="headerlink" href="#module-requirements" title="Link to this heading"></a></h2>
 <section id="memory-mapping">
-<h3><span class="section-number">5.17.6.1. </span>Memory Mapping<a class="headerlink" href="#memory-mapping" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.6.1. </span>Memory Mapping<a class="headerlink" href="#memory-mapping" title="Link to this heading"></a></h3>
 <p>The driver follows the AUTOSAR memory mapping strategy. All memory sections should be stored in memory as per AUTOSAR specifications, considering initialization policy, alignment requirements, safety classification, and core scope where applicable.</p>
 <p>Reference memory map files can be found at:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{MCAL_INSTALL_PATH}\drivers\BSW_Stubs\MemMap\include
@@ -372,23 +373,23 @@ Cdd Sent is a driver. This driver can directly act as a lower layer module for P
 <p>The memory sections are organized according to AUTOSAR specifications to ensure proper placement of code and data in different memory regions based on their usage and access patterns.</p>
 </section>
 <section id="scheduling">
-<h3><span class="section-number">5.17.6.2. </span>Scheduling<a class="headerlink" href="#scheduling" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.6.2. </span>Scheduling<a class="headerlink" href="#scheduling" title="Link to this heading"></a></h3>
 <p>None</p>
 </section>
 <section id="error-handling">
-<h3><span class="section-number">5.17.6.3. </span>Error handling<a class="headerlink" href="#error-handling" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.6.3. </span>Error handling<a class="headerlink" href="#error-handling" title="Link to this heading"></a></h3>
 <section id="development-error-reporting">
-<h4><span class="section-number">5.17.6.3.1. </span>Development Error Reporting<a class="headerlink" href="#development-error-reporting" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.6.3.1. </span>Development Error Reporting<a class="headerlink" href="#development-error-reporting" title="Link to this heading"></a></h4>
 <p>Development errors are reported to the DET using the service Det_ReportError(), when enabled. The driver interface contains the MACRO declaration of the error codes to be returned.</p>
 </section>
 <section id="extended-production-error-reporting">
-<h4><span class="section-number">5.17.6.3.2. </span>Extended Production Error Reporting<a class="headerlink" href="#extended-production-error-reporting" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.6.3.2. </span>Extended Production Error Reporting<a class="headerlink" href="#extended-production-error-reporting" title="Link to this heading"></a></h4>
 <p>Extended production errors are reported to the DEM using the service Dem_SetEventStatus(),
 when enabled. The driver interface contains the MACRO declaration of the error codes to be returned.</p>
 </section>
 </section>
 <section id="error-codes">
-<h3><span class="section-number">5.17.6.4. </span>Error codes<a class="headerlink" href="#error-codes" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.6.4. </span>Error codes<a class="headerlink" href="#error-codes" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Type of Error</p></th>
@@ -418,7 +419,7 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 </section>
 </section>
 <section id="safety-mechanism">
-<h2><span class="section-number">5.17.7. </span>Safety Mechanism<a class="headerlink" href="#safety-mechanism" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.7. </span>Safety Mechanism<a class="headerlink" href="#safety-mechanism" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>TI Diagnostic Unique Identifier</p></th>
@@ -479,9 +480,9 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 </div>
 </section>
 <section id="used-resources">
-<h2><span class="section-number">5.17.8. </span>Used resources<a class="headerlink" href="#used-resources" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.8. </span>Used resources<a class="headerlink" href="#used-resources" title="Link to this heading"></a></h2>
 <section id="interrupt-handling">
-<h3><span class="section-number">5.17.8.1. </span>Interrupt Handling<a class="headerlink" href="#interrupt-handling" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.8.1. </span>Interrupt Handling<a class="headerlink" href="#interrupt-handling" title="Link to this heading"></a></h3>
 <p>Cdd_Sent driver provides ISR. The interrupt vector lines to be used is configurable in Cdd_Sent driver.
 The ISR functionality is implemented in the file Cdd_Sent_Irq.c.</p>
 <table class="docutils align-default">
@@ -524,7 +525,7 @@ The ISR functionality is implemented in the file Cdd_Sent_Irq.c.</p>
 </div>
 </section>
 <section id="instance-support">
-<h3><span class="section-number">5.17.8.2. </span>Instance support<a class="headerlink" href="#instance-support" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.8.2. </span>Instance support<a class="headerlink" href="#instance-support" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>CPU instances</p></th>
@@ -545,22 +546,22 @@ The ISR functionality is implemented in the file Cdd_Sent_Irq.c.</p>
 </table>
 </section>
 <section id="hardware-software-mapping">
-<h3><span class="section-number">5.17.8.3. </span>Hardware-Software Mapping<a class="headerlink" href="#hardware-software-mapping" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.8.3. </span>Hardware-Software Mapping<a class="headerlink" href="#hardware-software-mapping" title="Link to this heading"></a></h3>
 <p>Below image shows Cdd_Sent driver Hardware-Software mapping. For more information related to HW/SW mapping, refer the F29x Reference Manual.</p>
 <figure class="align-center" id="id7">
 <img alt="Cdd_Sent HW/SW Mapping" src="../_images/Cdd_Sent_Hw_Sw_Mapping.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 5.83 </span><span class="caption-text">Cdd_Sent HW/SW Mapping</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 5.87 </span><span class="caption-text">Cdd_Sent HW/SW Mapping</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 </section>
 <section id="integration-description">
-<h2><span class="section-number">5.17.9. </span>Integration description<a class="headerlink" href="#integration-description" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.9. </span>Integration description<a class="headerlink" href="#integration-description" title="Link to this heading"></a></h2>
 <section id="dependent-modules">
-<h3><span class="section-number">5.17.9.1. </span>Dependent modules<a class="headerlink" href="#dependent-modules" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.9.1. </span>Dependent modules<a class="headerlink" href="#dependent-modules" title="Link to this heading"></a></h3>
 <section id="pdur">
-<h4><span class="section-number">5.17.9.1.1. </span>PduR<a class="headerlink" href="#pdur" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.9.1.1. </span>PduR<a class="headerlink" href="#pdur" title="Link to this heading"></a></h4>
 <p>The PDU Router module provides services for routing of routing Protocol Data Units(I-PDUs) between various communication modules, ensuring seamless data transfer across different communication protocols.When the Cdd_Sent module receives sensor data, it encapsulates the data into PDUs and sends them to the PduR with PDU id’s. The PduR then routes these PDUs to the appropriate higher-layer modules. User need to configure configure PDUs in ECUC. Cdd_Sent will generate symbolic names for those PDUs in Cdd_Sent module.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -576,34 +577,34 @@ The ISR functionality is implemented in the file Cdd_Sent_Irq.c.</p>
 </div>
 </section>
 <section id="det">
-<h4><span class="section-number">5.17.9.1.2. </span>DET<a class="headerlink" href="#det" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.9.1.2. </span>DET<a class="headerlink" href="#det" title="Link to this heading"></a></h4>
 <p>This implementation depends on the DET in order to report development errors.
 The detection of development errors is configurable (ON / OFF), The switch CDD_SENT_CFG_DEV_ERROR_DETECT will activate or deactivate the detection of all development errors.</p>
 </section>
 <section id="dem">
-<h4><span class="section-number">5.17.9.1.3. </span>DEM<a class="headerlink" href="#dem" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.9.1.3. </span>DEM<a class="headerlink" href="#dem" title="Link to this heading"></a></h4>
 <p>This implementation depends on the DEM in order to report Extended production errors and can be turned OFF. The switch CDD_SENT_CFG_DEM_ENABLE will activate or deactivate the detection of all extended production errors. If hardware failure notification is enabled in the configuration set and a hardware source failure error occurs, the error code CDD_E_HARDWARE_ERROR shall be reported.</p>
 </section>
 <section id="mcu">
-<h4><span class="section-number">5.17.9.1.4. </span>MCU<a class="headerlink" href="#mcu" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.9.1.4. </span>MCU<a class="headerlink" href="#mcu" title="Link to this heading"></a></h4>
 <p>MCU Module is required to initialize all the clock to be used by different peripherals.</p>
 </section>
 <section id="port">
-<h4><span class="section-number">5.17.9.1.5. </span>Port<a class="headerlink" href="#port" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.9.1.5. </span>Port<a class="headerlink" href="#port" title="Link to this heading"></a></h4>
 <p>The Port module configures the port pins used for the SENT driver as input. Hence, the Port driver has to be initialized prior to the use of SENT functions. Otherwise
 Cdd_Sent driver functions will exhibit undefined behavior.</p>
 </section>
 <section id="os">
-<h4><span class="section-number">5.17.9.1.6. </span>OS<a class="headerlink" href="#os" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.9.1.6. </span>OS<a class="headerlink" href="#os" title="Link to this heading"></a></h4>
 <p>The Cdd_Sent driver uses interrupts and therefore there is a dependency on the OS, which configures the interrupt sources.</p>
 </section>
 </section>
 <section id="resource-allocator">
-<h3><span class="section-number">5.17.9.2. </span>Resource Allocator<a class="headerlink" href="#resource-allocator" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.9.2. </span>Resource Allocator<a class="headerlink" href="#resource-allocator" title="Link to this heading"></a></h3>
 <p>The SENT module uses the Resource Allocator to allocate SENT peripheral instances to CPU cores and configure their memory-mapped base addresses. Each allocation is placed inside a <strong>Context</strong> that maps to a CPU core (e.g. <code class="docutils literal notranslate"><span class="pre">CPU1</span></code>). The <strong>CurrentContext</strong> parameter in the Resource Allocator selects which Context is active for MCAL execution. See the <a class="reference internal" href="Module_User_Guide_ResourceAllocator.html"><span class="std std-doc">Resource Allocator Module User Guide</span></a> for details on configuring device-specific settings.</p>
 <p>The <strong>Frame</strong> parameter (<code class="docutils literal notranslate"><span class="pre">FRAME0</span></code>–<code class="docutils literal notranslate"><span class="pre">FRAME3</span></code>) selects the memory-mapped frame for the instance, enabling simultaneous access from different initiators without arbitration stalls. The <strong>BaseAddr</strong> is auto-calculated based on the selected instance and frame. The <strong>DebugHaltEnabled</strong> and <strong>StandbyModeEnabled</strong> parameters control peripheral behaviour during CPU debug halt and standby low-power modes respectively.</p>
 <section id="resource-allocator-usage-example">
-<h4><span class="section-number">5.17.9.2.1. </span>Resource Allocator Usage Example<a class="headerlink" href="#resource-allocator-usage-example" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.9.2.1. </span>Resource Allocator Usage Example<a class="headerlink" href="#resource-allocator-usage-example" title="Link to this heading"></a></h4>
 <p>To allocate SENT1 to CPU1 using FRAME0:</p>
 <ol class="arabic simple">
 <li><p>In the Resource Allocator configuration, create a new Sent instance allocation under the CPU1 Context</p></li>
@@ -626,21 +627,21 @@ Cdd_Sent driver functions will exhibit undefined behavior.</p>
 </section>
 </section>
 <section id="configuration">
-<h2><span class="section-number">5.17.10. </span>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.10. </span>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
 <p>The Cdd_Sent Driver implementation supports one configuration variant Pre-Compile config. The driver expects generated Cdd_Sent_Cfg.h to be present as input file.
 The associated Cdd_Sent driver configuration generated source files are Cdd_Sent_Cfg.c</p>
 <p>The generated configuration files should not be modified manually. The config tool <a class="reference external" href="https://www.elektrobit.com/products/ecu/eb-tresos/studio/">Elektrobit Tresos</a> should be used to modify the configuration files.</p>
 <section id="configuration-parameters">
-<h3><span class="section-number">5.17.10.1. </span>Configuration Parameters<a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.10.1. </span>Configuration Parameters<a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
 <section id="cddsentconfig">
-<h4><span class="section-number">5.17.10.1.1. </span>CddSentConfig<a class="headerlink" href="#cddsentconfig" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.10.1.1. </span>CddSentConfig<a class="headerlink" href="#cddsentconfig" title="Link to this heading"></a></h4>
 <p>This container contains the configuration parameters and sub containers of the CddSent module.</p>
 <section id="cddsentcontroller">
-<h5><span class="section-number">5.17.10.1.1.1. </span>CddSentController<a class="headerlink" href="#cddsentcontroller" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.1. </span>CddSentController<a class="headerlink" href="#cddsentcontroller" title="Link to this heading"></a></h5>
 <p>This container contains the configuration parameters of the CddSent HW units.</p>
 </section>
 <section id="cddsentbaseaddress">
-<h5><span class="section-number">5.17.10.1.1.2. </span>CddSentBaseAddress<a class="headerlink" href="#cddsentbaseaddress" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.2. </span>CddSentBaseAddress<a class="headerlink" href="#cddsentbaseaddress" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -673,7 +674,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsenthwunitid">
-<h5><span class="section-number">5.17.10.1.1.3. </span>CddSentHWUnitId<a class="headerlink" href="#cddsenthwunitid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.3. </span>CddSentHWUnitId<a class="headerlink" href="#cddsenthwunitid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -712,7 +713,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentclocktick">
-<h5><span class="section-number">5.17.10.1.1.4. </span>CddSentClockTick<a class="headerlink" href="#cddsentclocktick" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.4. </span>CddSentClockTick<a class="headerlink" href="#cddsentclocktick" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -751,7 +752,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentinterrupttype">
-<h5><span class="section-number">5.17.10.1.1.5. </span>CddSentInterruptType<a class="headerlink" href="#cddsentinterrupttype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.5. </span>CddSentInterruptType<a class="headerlink" href="#cddsentinterrupttype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -787,7 +788,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcrctype">
-<h5><span class="section-number">5.17.10.1.1.6. </span>CddSentCRCType<a class="headerlink" href="#cddsentcrctype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.6. </span>CddSentCRCType<a class="headerlink" href="#cddsentcrctype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -823,7 +824,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcrcwidth">
-<h5><span class="section-number">5.17.10.1.1.7. </span>CddSentCRCWidth<a class="headerlink" href="#cddsentcrcwidth" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.7. </span>CddSentCRCWidth<a class="headerlink" href="#cddsentcrcwidth" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -859,7 +860,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcrcwithstatus">
-<h5><span class="section-number">5.17.10.1.1.8. </span>CddSentCRCWithStatus<a class="headerlink" href="#cddsentcrcwithstatus" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.8. </span>CddSentCRCWithStatus<a class="headerlink" href="#cddsentcrcwithstatus" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -895,7 +896,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentdatanibblescount">
-<h5><span class="section-number">5.17.10.1.1.9. </span>CddSentDataNibblesCount<a class="headerlink" href="#cddsentdatanibblescount" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.9. </span>CddSentDataNibblesCount<a class="headerlink" href="#cddsentdatanibblescount" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -931,7 +932,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfifotriggerlevel">
-<h5><span class="section-number">5.17.10.1.1.10. </span>CddSentFIFOTriggerLevel<a class="headerlink" href="#cddsentfifotriggerlevel" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.10. </span>CddSentFIFOTriggerLevel<a class="headerlink" href="#cddsentfifotriggerlevel" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -976,7 +977,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentusercallbackfunction">
-<h5><span class="section-number">5.17.10.1.1.11. </span>CddSentUserCallbackFunction<a class="headerlink" href="#cddsentusercallbackfunction" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.11. </span>CddSentUserCallbackFunction<a class="headerlink" href="#cddsentusercallbackfunction" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1009,7 +1010,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentusererrorcallbackfunction">
-<h5><span class="section-number">5.17.10.1.1.12. </span>CddSentUserErrorCallbackFunction<a class="headerlink" href="#cddsentusererrorcallbackfunction" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.12. </span>CddSentUserErrorCallbackFunction<a class="headerlink" href="#cddsentusererrorcallbackfunction" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1042,7 +1043,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentsynctimeout">
-<h5><span class="section-number">5.17.10.1.1.13. </span>CddSentSyncTimeout<a class="headerlink" href="#cddsentsynctimeout" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.13. </span>CddSentSyncTimeout<a class="headerlink" href="#cddsentsynctimeout" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1081,7 +1082,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentglitchfilter">
-<h5><span class="section-number">5.17.10.1.1.14. </span>CddSentGlitchFilter<a class="headerlink" href="#cddsentglitchfilter" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.14. </span>CddSentGlitchFilter<a class="headerlink" href="#cddsentglitchfilter" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1120,7 +1121,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtp">
-<h5><span class="section-number">5.17.10.1.1.15. </span>CddSentMTP<a class="headerlink" href="#cddsentmtp" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.15. </span>CddSentMTP<a class="headerlink" href="#cddsentmtp" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1153,7 +1154,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentglobalwaittime">
-<h5><span class="section-number">5.17.10.1.1.16. </span>CddSentGlobalWaitTime<a class="headerlink" href="#cddsentglobalwaittime" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.16. </span>CddSentGlobalWaitTime<a class="headerlink" href="#cddsentglobalwaittime" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1201,7 +1202,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentaccepterrordata">
-<h5><span class="section-number">5.17.10.1.1.17. </span>CddSentAcceptErrorData<a class="headerlink" href="#cddsentaccepterrordata" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.17. </span>CddSentAcceptErrorData<a class="headerlink" href="#cddsentaccepterrordata" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1234,7 +1235,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentenabletimestamp">
-<h5><span class="section-number">5.17.10.1.1.18. </span>CddSentEnableTimeStamp<a class="headerlink" href="#cddsentenabletimestamp" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.18. </span>CddSentEnableTimeStamp<a class="headerlink" href="#cddsentenabletimestamp" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1267,7 +1268,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentinstanceref">
-<h5><span class="section-number">5.17.10.1.1.19. </span>CddSentInstanceRef<a class="headerlink" href="#cddsentinstanceref" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.19. </span>CddSentInstanceRef<a class="headerlink" href="#cddsentinstanceref" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1297,7 +1298,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcpuclockref">
-<h5><span class="section-number">5.17.10.1.1.20. </span>CddSentCpuClockRef<a class="headerlink" href="#cddsentcpuclockref" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.20. </span>CddSentCpuClockRef<a class="headerlink" href="#cddsentcpuclockref" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1327,11 +1328,11 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentchannelobject">
-<h5><span class="section-number">5.17.10.1.1.21. </span>CddSentChannelObject<a class="headerlink" href="#cddsentchannelobject" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.21. </span>CddSentChannelObject<a class="headerlink" href="#cddsentchannelobject" title="Link to this heading"></a></h5>
 <p>This container contains the configuration parameters of the CddSent channel object</p>
 </section>
 <section id="cddsentsensortype">
-<h5><span class="section-number">5.17.10.1.1.22. </span>CddSentSensorType<a class="headerlink" href="#cddsentsensortype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.22. </span>CddSentSensorType<a class="headerlink" href="#cddsentsensortype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1367,7 +1368,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentchanneltype">
-<h5><span class="section-number">5.17.10.1.1.23. </span>CddSentChannelType<a class="headerlink" href="#cddsentchanneltype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.23. </span>CddSentChannelType<a class="headerlink" href="#cddsentchanneltype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1403,7 +1404,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentchannelobjectid">
-<h5><span class="section-number">5.17.10.1.1.24. </span>CddSentChannelObjectID<a class="headerlink" href="#cddsentchannelobjectid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.24. </span>CddSentChannelObjectID<a class="headerlink" href="#cddsentchannelobjectid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1442,7 +1443,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmessageid">
-<h5><span class="section-number">5.17.10.1.1.25. </span>CddSentMessageID<a class="headerlink" href="#cddsentmessageid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.25. </span>CddSentMessageID<a class="headerlink" href="#cddsentmessageid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1490,7 +1491,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentpduid">
-<h5><span class="section-number">5.17.10.1.1.26. </span>CddSentPduID<a class="headerlink" href="#cddsentpduid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.26. </span>CddSentPduID<a class="headerlink" href="#cddsentpduid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1529,11 +1530,11 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentexternaldeviceconfig">
-<h5><span class="section-number">5.17.10.1.1.27. </span>CddSentExternalDeviceConfig<a class="headerlink" href="#cddsentexternaldeviceconfig" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.27. </span>CddSentExternalDeviceConfig<a class="headerlink" href="#cddsentexternaldeviceconfig" title="Link to this heading"></a></h5>
 <p>This container contains the configuration parameters of the CddSent MTP triggers.</p>
 </section>
 <section id="cddsentmtpsensortype">
-<h5><span class="section-number">5.17.10.1.1.28. </span>CddSentMTPSensorType<a class="headerlink" href="#cddsentmtpsensortype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.28. </span>CddSentMTPSensorType<a class="headerlink" href="#cddsentmtpsensortype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1569,7 +1570,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentsensortriggersource">
-<h5><span class="section-number">5.17.10.1.1.29. </span>CddSentSensorTriggerSource<a class="headerlink" href="#cddsentsensortriggersource" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.29. </span>CddSentSensorTriggerSource<a class="headerlink" href="#cddsentsensortriggersource" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1605,7 +1606,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorenable">
-<h5><span class="section-number">5.17.10.1.1.30. </span>CddSentMTPSensorEnable<a class="headerlink" href="#cddsentmtpsensorenable" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.30. </span>CddSentMTPSensorEnable<a class="headerlink" href="#cddsentmtpsensorenable" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1638,7 +1639,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare1">
-<h5><span class="section-number">5.17.10.1.1.31. </span>CddSentMTPSensorCompare1<a class="headerlink" href="#cddsentmtpsensorcompare1" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.31. </span>CddSentMTPSensorCompare1<a class="headerlink" href="#cddsentmtpsensorcompare1" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1677,7 +1678,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare2">
-<h5><span class="section-number">5.17.10.1.1.32. </span>CddSentMTPSensorCompare2<a class="headerlink" href="#cddsentmtpsensorcompare2" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.32. </span>CddSentMTPSensorCompare2<a class="headerlink" href="#cddsentmtpsensorcompare2" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1716,7 +1717,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare3">
-<h5><span class="section-number">5.17.10.1.1.33. </span>CddSentMTPSensorCompare3<a class="headerlink" href="#cddsentmtpsensorcompare3" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.33. </span>CddSentMTPSensorCompare3<a class="headerlink" href="#cddsentmtpsensorcompare3" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1755,7 +1756,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare4">
-<h5><span class="section-number">5.17.10.1.1.34. </span>CddSentMTPSensorCompare4<a class="headerlink" href="#cddsentmtpsensorcompare4" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.34. </span>CddSentMTPSensorCompare4<a class="headerlink" href="#cddsentmtpsensorcompare4" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1794,7 +1795,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare5">
-<h5><span class="section-number">5.17.10.1.1.35. </span>CddSentMTPSensorCompare5<a class="headerlink" href="#cddsentmtpsensorcompare5" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.35. </span>CddSentMTPSensorCompare5<a class="headerlink" href="#cddsentmtpsensorcompare5" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1833,7 +1834,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare6">
-<h5><span class="section-number">5.17.10.1.1.36. </span>CddSentMTPSensorCompare6<a class="headerlink" href="#cddsentmtpsensorcompare6" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.36. </span>CddSentMTPSensorCompare6<a class="headerlink" href="#cddsentmtpsensorcompare6" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1872,7 +1873,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare7">
-<h5><span class="section-number">5.17.10.1.1.37. </span>CddSentMTPSensorCompare7<a class="headerlink" href="#cddsentmtpsensorcompare7" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.37. </span>CddSentMTPSensorCompare7<a class="headerlink" href="#cddsentmtpsensorcompare7" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1911,7 +1912,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare8">
-<h5><span class="section-number">5.17.10.1.1.38. </span>CddSentMTPSensorCompare8<a class="headerlink" href="#cddsentmtpsensorcompare8" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.38. </span>CddSentMTPSensorCompare8<a class="headerlink" href="#cddsentmtpsensorcompare8" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1950,7 +1951,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare9">
-<h5><span class="section-number">5.17.10.1.1.39. </span>CddSentMTPSensorCompare9<a class="headerlink" href="#cddsentmtpsensorcompare9" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.39. </span>CddSentMTPSensorCompare9<a class="headerlink" href="#cddsentmtpsensorcompare9" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1989,7 +1990,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare10">
-<h5><span class="section-number">5.17.10.1.1.40. </span>CddSentMTPSensorCompare10<a class="headerlink" href="#cddsentmtpsensorcompare10" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.40. </span>CddSentMTPSensorCompare10<a class="headerlink" href="#cddsentmtpsensorcompare10" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2037,7 +2038,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorperiod">
-<h5><span class="section-number">5.17.10.1.1.41. </span>CddSentMTPSensorPeriod<a class="headerlink" href="#cddsentmtpsensorperiod" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.41. </span>CddSentMTPSensorPeriod<a class="headerlink" href="#cddsentmtpsensorperiod" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2076,7 +2077,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensortimeout">
-<h5><span class="section-number">5.17.10.1.1.42. </span>CddSentMTPSensorTimeout<a class="headerlink" href="#cddsentmtpsensortimeout" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.42. </span>CddSentMTPSensorTimeout<a class="headerlink" href="#cddsentmtpsensortimeout" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2124,7 +2125,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentexternaldeviceid">
-<h5><span class="section-number">5.17.10.1.1.43. </span>CddSentExternalDeviceID<a class="headerlink" href="#cddsentexternaldeviceid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.43. </span>CddSentExternalDeviceID<a class="headerlink" href="#cddsentexternaldeviceid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2172,7 +2173,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorpduid">
-<h5><span class="section-number">5.17.10.1.1.44. </span>CddSentMTPSensorPduID<a class="headerlink" href="#cddsentmtpsensorpduid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.44. </span>CddSentMTPSensorPduID<a class="headerlink" href="#cddsentmtpsensorpduid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2211,7 +2212,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfifointerrupts">
-<h5><span class="section-number">5.17.10.1.1.45. </span>CddSentFIFOInterrupts<a class="headerlink" href="#cddsentfifointerrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.45. </span>CddSentFIFOInterrupts<a class="headerlink" href="#cddsentfifointerrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2253,7 +2254,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentslowchannelinterrupts">
-<h5><span class="section-number">5.17.10.1.1.46. </span>CddSentSlowChannelInterrupts<a class="headerlink" href="#cddsentslowchannelinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.46. </span>CddSentSlowChannelInterrupts<a class="headerlink" href="#cddsentslowchannelinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2289,7 +2290,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfastchannelcrcerrorinterrupts">
-<h5><span class="section-number">5.17.10.1.1.47. </span>CddSentFastChannelCRCErrorInterrupts<a class="headerlink" href="#cddsentfastchannelcrcerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.47. </span>CddSentFastChannelCRCErrorInterrupts<a class="headerlink" href="#cddsentfastchannelcrcerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2322,7 +2323,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfastchannelframeerrorinterrupts">
-<h5><span class="section-number">5.17.10.1.1.48. </span>CddSentFastChannelFrameErrorInterrupts<a class="headerlink" href="#cddsentfastchannelframeerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.48. </span>CddSentFastChannelFrameErrorInterrupts<a class="headerlink" href="#cddsentfastchannelframeerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2355,7 +2356,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsenttimeouterrorinterrupts">
-<h5><span class="section-number">5.17.10.1.1.49. </span>CddSentTimeoutErrorInterrupts<a class="headerlink" href="#cddsenttimeouterrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.49. </span>CddSentTimeoutErrorInterrupts<a class="headerlink" href="#cddsenttimeouterrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2388,7 +2389,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentoverflowerrorinterrupts">
-<h5><span class="section-number">5.17.10.1.1.50. </span>CddSentOverflowErrorInterrupts<a class="headerlink" href="#cddsentoverflowerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.50. </span>CddSentOverflowErrorInterrupts<a class="headerlink" href="#cddsentoverflowerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2421,7 +2422,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentsyncerrorinterrupts">
-<h5><span class="section-number">5.17.10.1.1.51. </span>CddSentSyncErrorInterrupts<a class="headerlink" href="#cddsentsyncerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.51. </span>CddSentSyncErrorInterrupts<a class="headerlink" href="#cddsentsyncerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2455,18 +2456,18 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </section>
 </section>
 <section id="cddcomstackcontribution">
-<h4><span class="section-number">5.17.10.1.2. </span>CddComStackContribution<a class="headerlink" href="#cddcomstackcontribution" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.10.1.2. </span>CddComStackContribution<a class="headerlink" href="#cddcomstackcontribution" title="Link to this heading"></a></h4>
 <p>Contribution of COM Stack modules.</p>
 <section id="cddpdurlowerlayercontribution">
-<h5><span class="section-number">5.17.10.1.2.1. </span>CddPduRLowerLayerContribution<a class="headerlink" href="#cddpdurlowerlayercontribution" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.1. </span>CddPduRLowerLayerContribution<a class="headerlink" href="#cddpdurlowerlayercontribution" title="Link to this heading"></a></h5>
 <p>Parameters that are necessary for the configuration of a Complex Driver that serves as the LowerLayer of the Pdu Router module.</p>
 </section>
 <section id="cddpdurlowerlayerrxpdu">
-<h5><span class="section-number">5.17.10.1.2.2. </span>CddPduRLowerLayerRxPdu<a class="headerlink" href="#cddpdurlowerlayerrxpdu" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.2. </span>CddPduRLowerLayerRxPdu<a class="headerlink" href="#cddpdurlowerlayerrxpdu" title="Link to this heading"></a></h5>
 <p>This container specifies Rx PDUs that are exchanged between the CDD and the standardized BSW module.</p>
 </section>
 <section id="cddpdurapitype">
-<h5><span class="section-number">5.17.10.1.2.3. </span>CddPduRApiType<a class="headerlink" href="#cddpdurapitype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.3. </span>CddPduRApiType<a class="headerlink" href="#cddpdurapitype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2511,7 +2512,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddpdurlowerlayerhandleid">
-<h5><span class="section-number">5.17.10.1.2.4. </span>CddPduRLowerLayerHandleId<a class="headerlink" href="#cddpdurlowerlayerhandleid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.4. </span>CddPduRLowerLayerHandleId<a class="headerlink" href="#cddpdurlowerlayerhandleid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2559,7 +2560,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentpdurhandle">
-<h5><span class="section-number">5.17.10.1.2.5. </span>CddSentPduRHandle<a class="headerlink" href="#cddsentpdurhandle" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.5. </span>CddSentPduRHandle<a class="headerlink" href="#cddsentpdurhandle" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2601,7 +2602,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddpdurlowerlayerpduref">
-<h5><span class="section-number">5.17.10.1.2.6. </span>CddPduRLowerLayerPduRef<a class="headerlink" href="#cddpdurlowerlayerpduref" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.6. </span>CddPduRLowerLayerPduRef<a class="headerlink" href="#cddpdurlowerlayerpduref" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2631,11 +2632,11 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddpdurlowerlayertxpdu">
-<h5><span class="section-number">5.17.10.1.2.7. </span>CddPduRLowerLayerTxPdu<a class="headerlink" href="#cddpdurlowerlayertxpdu" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.7. </span>CddPduRLowerLayerTxPdu<a class="headerlink" href="#cddpdurlowerlayertxpdu" title="Link to this heading"></a></h5>
 <p>This container specifies Tx PDUs that are exchanged between the CDD and the standardized BSW module.</p>
 </section>
 <section id="id1">
-<h5><span class="section-number">5.17.10.1.2.8. </span>CddPduRApiType<a class="headerlink" href="#id1" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.8. </span>CddPduRApiType<a class="headerlink" href="#id1" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2680,7 +2681,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="id2">
-<h5><span class="section-number">5.17.10.1.2.9. </span>CddPduRLowerLayerHandleId<a class="headerlink" href="#id2" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.9. </span>CddPduRLowerLayerHandleId<a class="headerlink" href="#id2" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2728,7 +2729,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="id3">
-<h5><span class="section-number">5.17.10.1.2.10. </span>CddPduRLowerLayerPduRef<a class="headerlink" href="#id3" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.2.10. </span>CddPduRLowerLayerPduRef<a class="headerlink" href="#id3" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2759,10 +2760,10 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </section>
 </section>
 <section id="cddsentgeneral">
-<h4><span class="section-number">5.17.10.1.3. </span>CddSentGeneral<a class="headerlink" href="#cddsentgeneral" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.10.1.3. </span>CddSentGeneral<a class="headerlink" href="#cddsentgeneral" title="Link to this heading"></a></h4>
 <p>Contains the general configuration parameters of the module.</p>
 <section id="cddinstanceid">
-<h5><span class="section-number">5.17.10.1.3.1. </span>CddInstanceId<a class="headerlink" href="#cddinstanceid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.3.1. </span>CddInstanceId<a class="headerlink" href="#cddinstanceid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2801,7 +2802,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentdeverrordetect">
-<h5><span class="section-number">5.17.10.1.3.2. </span>CddSentDevErrorDetect<a class="headerlink" href="#cddsentdeverrordetect" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.3.2. </span>CddSentDevErrorDetect<a class="headerlink" href="#cddsentdeverrordetect" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2834,7 +2835,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentversioninfoapi">
-<h5><span class="section-number">5.17.10.1.3.3. </span>CddSentVersionInfoApi<a class="headerlink" href="#cddsentversioninfoapi" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.3.3. </span>CddSentVersionInfoApi<a class="headerlink" href="#cddsentversioninfoapi" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2867,7 +2868,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentintegrationwithasrcomstackenable">
-<h5><span class="section-number">5.17.10.1.3.4. </span>CddSentIntegrationWithAsrComStackEnable<a class="headerlink" href="#cddsentintegrationwithasrcomstackenable" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.3.4. </span>CddSentIntegrationWithAsrComStackEnable<a class="headerlink" href="#cddsentintegrationwithasrcomstackenable" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2901,7 +2902,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </section>
 </section>
 <section id="cddsentdemeventparameterrefs">
-<h4><span class="section-number">5.17.10.1.4. </span>CddSentDemEventParameterRefs<a class="headerlink" href="#cddsentdemeventparameterrefs" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.10.1.4. </span>CddSentDemEventParameterRefs<a class="headerlink" href="#cddsentdemeventparameterrefs" title="Link to this heading"></a></h4>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2945,7 +2946,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </section>
 </section>
 <section id="steps-to-configure-cdd-sent-module">
-<h3><span class="section-number">5.17.10.2. </span>Steps To Configure Cdd_Sent Module<a class="headerlink" href="#steps-to-configure-cdd-sent-module" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.10.2. </span>Steps To Configure Cdd_Sent Module<a class="headerlink" href="#steps-to-configure-cdd-sent-module" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Open EB Tresos configurator tool, load Cdd_Sent module. Select the Precompile Config Variant.</p></li>
 <li><p>Configure the required parameters.</p></li>
@@ -2954,12 +2955,12 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </section>
 </section>
 <section id="examples">
-<h2><span class="section-number">5.17.11. </span>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<h2><span class="section-number">5.18.11. </span>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
 <p>The example application demonstrates use of Cdd_Sent module, the list below identifies key steps performed in the example.</p>
 <section id="cdd-sent-standard">
-<h3><span class="section-number">5.17.11.1. </span>Cdd_Sent_standard<a class="headerlink" href="#cdd-sent-standard" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.11.1. </span>Cdd_Sent_standard<a class="headerlink" href="#cdd-sent-standard" title="Link to this heading"></a></h3>
 <section id="overview-of-cdd-sent-standard">
-<h4><span class="section-number">5.17.11.1.1. </span>Overview Of Cdd_Sent_standard<a class="headerlink" href="#overview-of-cdd-sent-standard" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.1.1. </span>Overview Of Cdd_Sent_standard<a class="headerlink" href="#overview-of-cdd-sent-standard" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Cdd_Sent_standard</p>
 <ul>
@@ -2976,7 +2977,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </ul>
 </section>
 <section id="setup-required-to-run-cdd-sent-standard">
-<h4><span class="section-number">5.17.11.1.2. </span>Setup required to run Cdd_Sent_standard<a class="headerlink" href="#setup-required-to-run-cdd-sent-standard" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.1.2. </span>Setup required to run Cdd_Sent_standard<a class="headerlink" href="#setup-required-to-run-cdd-sent-standard" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Connect the hardware, sensors and power up</p></li>
 <li><p>Connect the uart set up to check the log on serial console</p></li>
@@ -2985,35 +2986,35 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 <figure class="align-center" id="id8">
 <img alt="Cdd_Sent HW Setup" src="../_images/Sent_Hardware_Setup.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 5.84 </span><span class="caption-text">Cdd_Sent HW Setup</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 5.88 </span><span class="caption-text">Cdd_Sent HW Setup</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-to-run-cdd-sent-standard">
-<h4><span class="section-number">5.17.11.1.3. </span>How to run Cdd_Sent_standard<a class="headerlink" href="#how-to-run-cdd-sent-standard" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.1.3. </span>How to run Cdd_Sent_standard<a class="headerlink" href="#how-to-run-cdd-sent-standard" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Open CCS and import Cdd_Sent_standard Example</p></li>
 <li><p>Build project and start debug project</p></li>
 </ul>
 </section>
 <section id="sample-log-of-cdd-sent-standard">
-<h4><span class="section-number">5.17.11.1.4. </span>Sample Log of Cdd_Sent_standard<a class="headerlink" href="#sample-log-of-cdd-sent-standard" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.1.4. </span>Sample Log of Cdd_Sent_standard<a class="headerlink" href="#sample-log-of-cdd-sent-standard" title="Link to this heading"></a></h4>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">Driver</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Starts</span><span class="o">!!!</span>
 <span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">MCAL</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="n">Info</span>
 <span class="o">---------------------</span>
 <span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
 <span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="n">Initilizing</span><span class="w"> </span><span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">Driver</span>
-<span class="n">Cdd</span><span class="w"> </span><span class="n">Sent</span><span class="w"> </span><span class="n">Drive</span><span class="w"> </span><span class="n">initilId</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span>
-<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">239391150</span>
-<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1338222</span>
+<span class="n">Cdd</span><span class="w"> </span><span class="n">Sent</span><span class="w"> </span><span class="n">Drive</span><span class="w"> </span><span class="n">initilized</span>
 <span class="n">Id</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span>
-<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">239392478</span>
-<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1338238</span>
-<span class="n">ized</span>
+<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">813723497</span>
+<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">16759168</span>
+<span class="n">Id</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">813724787</span>
+<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">16759184</span>
 <span class="n">Id</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Slow</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Slow</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
 <span class="n">Id</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Slow</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
@@ -3040,34 +3041,34 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </div>
 </section>
 <section id="how-to-run-cdd-sent-mtpmode">
-<h4><span class="section-number">5.17.11.1.5. </span>How to run Cdd_Sent_MtpMode<a class="headerlink" href="#how-to-run-cdd-sent-mtpmode" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.1.5. </span>How to run Cdd_Sent_MtpMode<a class="headerlink" href="#how-to-run-cdd-sent-mtpmode" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Open CCS and import Cdd_Sent_MtpMode Example</p></li>
 <li><p>Build project and start debug project</p></li>
 </ul>
 </section>
 <section id="sample-log-of-cdd-sent-mtpmode">
-<h4><span class="section-number">5.17.11.1.6. </span>Sample Log of Cdd_Sent_MtpMode<a class="headerlink" href="#sample-log-of-cdd-sent-mtpmode" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.1.6. </span>Sample Log of Cdd_Sent_MtpMode<a class="headerlink" href="#sample-log-of-cdd-sent-mtpmode" title="Link to this heading"></a></h4>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">Driver</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Starts</span><span class="o">!!!</span>
 <span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">MCAL</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="n">Info</span>
 <span class="o">---------------------</span>
 <span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
 <span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="n">Initilizing</span><span class="w"> </span><span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">Driver</span>
 <span class="n">Cdd</span><span class="w"> </span><span class="n">Sent</span><span class="w"> </span><span class="n">Drive</span><span class="w"> </span><span class="n">initilized</span>
 <span class="n">Trigger</span><span class="w"> </span><span class="n">sensor</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">Sent</span><span class="w"> </span><span class="n">Handle</span><span class="w"> </span><span class="n">ID</span>
 <span class="n">Sensor</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
-<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1338302</span>
-<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1026</span>
+<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">443362831</span>
+<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">38221</span><span class="w"> </span><span class="p">(</span><span class="mh">0x954d</span><span class="p">)</span>
 <span class="n">trigger</span><span class="w"> </span><span class="n">successfully</span>
 <span class="n">Trigger</span><span class="w"> </span><span class="n">sensor</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">Sent</span><span class="w"> </span><span class="n">Handle</span><span class="w"> </span><span class="n">ID</span>
 <span class="n">Sensor</span><span class="w"> </span><span class="n">trigger</span><span class="w"> </span><span class="n">successfully</span>
 <span class="n">Id</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
-<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1338302</span>
-<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1026</span>
+<span class="n">Timestamp</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">443612675</span>
+<span class="n">Data</span><span class="w"> </span><span class="n">received</span><span class="w">  </span><span class="n">from</span><span class="w"> </span><span class="n">Fast</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">38222</span><span class="w"> </span><span class="p">(</span><span class="mh">0x954e</span><span class="p">)</span>
 <span class="nl">Cdd_Sent_MtpMode</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Completes</span><span class="w"> </span><span class="n">successfully</span><span class="w"> </span><span class="o">!!!</span>
 <span class="n">De</span><span class="o">-</span><span class="n">Initilizing</span><span class="w"> </span><span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">Driver</span>
 </pre></div>
@@ -3075,9 +3076,9 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </section>
 </section>
 <section id="cdd-sent-mtp-externaltrigger-source">
-<h3><span class="section-number">5.17.11.2. </span>Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.11.2. </span>Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h3>
 <section id="overview-of-cdd-sent-mtp-externaltrigger-source">
-<h4><span class="section-number">5.17.11.2.1. </span>Overview of Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#overview-of-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.2.1. </span>Overview of Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#overview-of-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Cdd_Sent_Mtp_ExternalTrigger_Source</p>
 <ul>
@@ -3116,7 +3117,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </ul>
 </section>
 <section id="setup-required-to-run-cdd-sent-mtp-externaltrigger-source">
-<h4><span class="section-number">5.17.11.2.2. </span>Setup required to run Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#setup-required-to-run-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.2.2. </span>Setup required to run Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#setup-required-to-run-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Connect the hardware and power up</p></li>
 <li><p>Connect the UART setup to check the log on serial console</p></li>
@@ -3124,21 +3125,21 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </ul>
 </section>
 <section id="how-to-run-cdd-sent-mtp-externaltrigger-source">
-<h4><span class="section-number">5.17.11.2.3. </span>How to run Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#how-to-run-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.2.3. </span>How to run Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#how-to-run-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Open CCS and import Cdd_Sent_Mtp_ExternalTrigger_Source</p></li>
 <li><p>Build project and start debug project</p></li>
 </ul>
 </section>
 <section id="sample-log-of-cdd-sent-mtp-externaltrigger-source">
-<h4><span class="section-number">5.17.11.2.4. </span>Sample Log of Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#sample-log-of-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.18.11.2.4. </span>Sample Log of Cdd_Sent_Mtp_ExternalTrigger_Source<a class="headerlink" href="#sample-log-of-cdd-sent-mtp-externaltrigger-source" title="Link to this heading"></a></h4>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">Driver</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Starts</span><span class="o">!!!</span>
 <span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">MCAL</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="n">Info</span>
 <span class="o">---------------------</span>
 <span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
 <span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="n">Initilizing</span><span class="w"> </span><span class="n">Cdd_Sent</span><span class="w"> </span><span class="n">Driver</span>
 <span class="n">Cdd</span><span class="w"> </span><span class="n">Sent</span><span class="w"> </span><span class="n">Drive</span><span class="w"> </span><span class="n">initilized</span>
@@ -3165,7 +3166,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </section>
 </section>
 <section id="file-structure">
-<h3><span class="section-number">5.17.11.3. </span>File Structure<a class="headerlink" href="#file-structure" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.18.11.3. </span>File Structure<a class="headerlink" href="#file-structure" title="Link to this heading"></a></h3>
 <p>📦f29h85x_mcal<br />
 ┣ 📂build<br />
 ┣ 📂docs<br />
@@ -3253,8 +3254,8 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="Module_User_Guide_Cdd_Pwm.html" class="btn btn-neutral float-left" title="5.16. CDD PWM Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="Module_User_Guide_Cdd_Xbar.html" class="btn btn-neutral float-right" title="5.18. CDD XBAR Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="Module_User_Guide_Cdd_Pwm.html" class="btn btn-neutral float-left" title="5.17. CDD PWM Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Module_User_Guide_Cdd_Xbar.html" class="btn btn-neutral float-right" title="5.19. CDD XBAR Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

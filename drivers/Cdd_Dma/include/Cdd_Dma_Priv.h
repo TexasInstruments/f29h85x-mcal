@@ -157,7 +157,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_DrvObjInit(P2CONST(Cdd_Dma_ConfigType, AUTOMATI
  * \return None
  * \retval None
  *********************************************************************************************************************/
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_HwUnitInit(void);
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_HwUnitInit(void);
 
 /** \brief Deinitialize the DMA HW instances
  * \pre None
@@ -165,7 +165,7 @@ FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_HwUnitInit(void);
  * \return None
  * \retval None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_HwUnitDeinit(void);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_HwUnitDeinit(void);
 
 /** \brief Initializes the MPU Region
  *
@@ -176,7 +176,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_HwUnitDeinit(void);
  * \return None
  * \retval None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuRegionInit(uint32 MpuBaseAddress, Cdd_Dma_MpuRegionCfgType MpuRegionCfg);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuRegionInit(uint32 MpuBaseAddress, Cdd_Dma_MpuRegionCfgType MpuRegionCfg);
 
 /** \brief Sets the data size for DMA channel
  *
@@ -456,7 +456,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_ClearErrorFlag_Priv(uint32 Base);
  * \post None
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE)
+FUNC(void, CDD_DMA_PRIVILEGED_CODE)
 Cdd_Dma_UpdateChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, VAR(uint8, AUTOMATIC) HwInstIdx,
                               Cdd_Dma_ChannelPriority Priority);
 
@@ -509,7 +509,7 @@ FUNC(boolean, CDD_DMA_CODE) Cdd_Dma_IsHwInstanceCommittedForChannel(VAR(uint8, A
  * \post None
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetDmaCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetDmaCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId);
 
 /** \brief Sets channel configuration commit (permanent lock) for a specific channel
  *
@@ -527,7 +527,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetChannelCommit_Priv(VAR(uint8, AUTOMATIC) Cha
  * \post None
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetMpuCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetMpuCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId);
 
 /** \brief Sets MPU region configuration commit (permanent lock) for a specific DMA MPU region
  *
@@ -537,7 +537,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetMpuCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwIn
  * \post None
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE)
+FUNC(void, CDD_DMA_PRIVILEGED_CODE)
 Cdd_Dma_SetMpuRegionCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId, VAR(uint8, AUTOMATIC) MpuRegionIdx);
 
 /** \brief Periodic readback of DMA channel registers
@@ -574,7 +574,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_ProcessIsr(Cdd_Dma_InstanceType InstanceId, Cdd
  * \post None
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_DmaCfgLockConfiguration(uint32 Base);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_DmaCfgLockConfiguration(uint32 Base);
 
 /** \brief Unlocks DMA instance configurations
  *
@@ -583,7 +583,7 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_DmaCfgLockConfiguration(uint32 Base);
  * \post None
  * \return None
  *********************************************************************************************************************/
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_DmaCfgUnlockConfiguration(uint32 Base);
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_DmaCfgUnlockConfiguration(uint32 Base);
 /** \brief Locks DMA Channel configurations
  *
  * \param[in]  Base Base address of the DMA Channel

@@ -94,7 +94,7 @@ extern "C" {
 
 #define CDD_DMA_CFG_MAJOR_VERSION           (1U)
 #define CDD_DMA_CFG_MINOR_VERSION           (1U)
-#define CDD_DMA_CFG_PATCH_VERSION           (0U)
+#define CDD_DMA_CFG_PATCH_VERSION           (1U)
 
 /* CDD DMA Build Variant. Pre-compile build Variant */
 #define CDD_DMA_PRE_COMPILE_VARIANT              STD_ON

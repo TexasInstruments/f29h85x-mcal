@@ -134,7 +134,7 @@ typedef uint16 Cdd_I2c_DataLengthType;
 /** \brief I2C configuration Minor Version */
 #define CDD_I2C_CFG_MINOR_VERSION       (4U)
 /** \brief I2C configuration Patch Version */
-#define CDD_I2C_CFG_PATCH_VERSION       (0U)
+#define CDD_I2C_CFG_PATCH_VERSION       (1U)
 /** @} */
 
 /**

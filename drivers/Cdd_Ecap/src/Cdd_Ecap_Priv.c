@@ -749,9 +749,9 @@ void Cdd_Ecap_ConfigEcap(uint32 baseAddr, Cdd_Ecap_ActivationType activation, Cd
     }
     /* TI_COVERAGE_GAP_START
      * Gap Type: Statement/Region/Branch/MC-DC
-     * Rationale: This cannot be covered when HR mode is ON. HR mode only supports ABSOLUTE MODE so
-     * the else part will never be true for that.
-     * Effect on this Unit: This condition will never be reached. */
+     * Rationale: The else part is uncovered only in the instantiation when HR mode is ON as HR
+     * mode only supports ABSOLUTE MODE.the else part is covered when HR mode is OFF.
+     * Effect on this Unit: No impact as else condition is satisfied when HR mode is OFF. */
     if (cntRst == CDD_ECAP_ABSOLUTE_MODE)
     {
         Cdd_Ecap_captureEvtCntrRstConfig(baseAddr, 0, 0, 0, 0); /* using absolute mode */
@@ -852,9 +852,9 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_Timestamp_ISR(Cdd_Ecap_ChannelType Channel)
     /* BufferPtr null check */
     /* TI_COVERAGE_GAP_START
      * Gap Type: Branch
-     * Rationale: This cannot be covered as the pointer will never be null (AUTOSAR requirement).
-     * Effect on this Unit: If buffer pointer is passed as NULL then DET error would be thrown by
-     * the driver. */
+     * Rationale: The else condition cannot be covered as the pointer will never be null (AUTOSAR requirement).
+     * Effect on this Unit: No impact as pointer will never be null due to AUTOSAR requirement. If buffer pointer
+     * is passed as NULL then DET error would be thrown by the driver. */
     if (Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndexPtr != NULL)
     {
         Cdd_Ecap_Timestamp_ISRProcess(Channel);
@@ -867,8 +867,8 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_Timestamp_ISR(Cdd_Ecap_ChannelType Channel)
     /* TI_COVERAGE_GAP_START
      * Gap Type: Branch/MC-DC
      * Rationale: This cannot be covered as the pointer will never be null (AUTOSAR requirement).
-     * Effect on this Unit: If buffer pointer is passed as NULL then DET error would be thrown by
-     * the driver. */
+     * Effect on this Unit: No impact as pointer will never be null due to AUTOSAR requirement.
+     * If buffer pointer is passed as NULL then DET error would be thrown by the driver. */
     if ((Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndex >= Cdd_Ecap_ObjPtr->chObj[Channel].TimeStampBufferSize) &&
         (Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndexPtr != NULL_PTR))
     {
@@ -897,7 +897,6 @@ static FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_Timestamp_ISRProcess(Cdd_Ecap_ChannelT
 {
     uint32 baseAddr;
     uint32 timestampRead;
-    uint32 avoidNesting_Flag = E_NOT_OK;
 
     baseAddr = Cdd_Ecap_CfgPtr->chCfg[Channel].base_addr;
     /* Check which capregister called the interrupt */
@@ -908,16 +907,14 @@ static FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_Timestamp_ISRProcess(Cdd_Ecap_ChannelT
         Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndexPtr[Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndex] =
             (Cdd_Ecap_ValueType)timestampRead;
         Cdd_Ecap_intrStatusClear(baseAddr, CDD_ECAP_CEVT1_INT);
-        avoidNesting_Flag = E_OK;
     }
-    if ((Cdd_Ecap_getIntrStatus(baseAddr, CDD_ECAP_CEVT2_INT) != 0U) && (avoidNesting_Flag != (uint32)E_OK))
+    if (Cdd_Ecap_getIntrStatus(baseAddr, CDD_ECAP_CEVT2_INT) != 0U)
     {
         /* interrupt occurred at CAP2, get the current timestamp from CAP2 */
         timestampRead = Cdd_Ecap_timeStampRead(baseAddr, (uint32)CDD_ECAP_EVENT_2);
         Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndexPtr[Cdd_Ecap_ObjPtr->chObj[Channel].NextTimeStampIndex] =
             (Cdd_Ecap_ValueType)timestampRead;
         Cdd_Ecap_intrStatusClear(baseAddr, CDD_ECAP_CEVT2_INT);
-        avoidNesting_Flag = E_OK;
     }
 
     /* Clear interrupt */
@@ -1389,9 +1386,10 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_CheckHrOverFlowStatus(uint8 chNum)
     {
         /* TI_COVERAGE_GAP_START
          * Gap Type: Statement/Region/Branch/MC-DC
-         * Rationale: This cannot be covered. Cannot simulate this condition as HRCLK changes with PVT
-         * and from device to device, making SYSCLK and HRCLK equal is not possible.
-         * Effect on this Unit: It will have no effect on the driver as it is taken care in the driver. */
+         * Rationale: The condition hrclkCount == sysclkCount cannot be simulated  as HRCLK changes with PVT
+         * (process voltage temperature) and this varies from device to device.
+         * Effect on this Unit: It will have no effect on the driver as it is taken care in the driver by making
+         * scalefactor as 1. */
 
         /* Both SYSCLK and HRCLK have overflowed */
         Cdd_Ecap_ObjPtr->chObj[chNum].scaleFactor = 1.0f;

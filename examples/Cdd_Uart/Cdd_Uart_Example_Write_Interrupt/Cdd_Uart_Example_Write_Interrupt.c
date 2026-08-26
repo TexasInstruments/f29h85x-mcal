@@ -191,7 +191,7 @@ int main(void)
     AppUtils_Printf("SW Minor Version    : %d\n", Cdd_Uart_VersionInfo.sw_minor_version);
     AppUtils_Printf("SW Patch Version    : %d\n", Cdd_Uart_VersionInfo.sw_patch_version);
 #endif
-    McalLib_GetTimerTickFromUs(uarttimeout, &timerTickCount);
+    timerTickCount = McalLib_GetTimerTickFromUs(uarttimeout).tickCounter;
 
     for (cycle = 0U; cycle < CDD_UART_EXAMPLE_WRITE_INTERRUPT_NUM_TEST_CYCLE; cycle++)
     {

@@ -47,8 +47,8 @@ def probe_section(section_name):
 
 parser = argparse.ArgumentParser(
     description="Post-build script for C29 multi-core CPU3 sub-projects. "
-                "Strips cert and seccfg sections, produces cpu3App.bin, "
-                "handles signing or dummy cert embedding, and "
+                "Strips cert and seccfg sections, produces cpu3App.bin, extracts "
+                "seccfgCpu3.bin, handles signing or dummy cert embedding, and "
                 "optionally deletes the .out (HSSE flow)."
 )
 
@@ -130,13 +130,7 @@ _env_group.add_argument(
     help="Output path for the CPU3 certified application binary (cpu3App.cert.bin). "
          "Default: ../../cpu3App.cert.bin (relative to build dir).",
 )
-_env_group.add_argument(
-    "--seccfg-cpu3-path",
-    metavar="PATH",
-    default=None,
-    help="Output path for the CPU3 seccfg binary (seccfgCpu3.bin). "
-         "Default: ../../seccfgCpu3.bin (relative to build dir).",
-)
+
 
 args = parser.parse_args()
 
@@ -151,6 +145,7 @@ if hsse:
 
 _win = sys.platform == "win32"
 delete_cmd = "del"  if _win else "rm"
+concat_cmd = "type" if _win else "cat"
 
 sign_script           = args.sign_script           or os.path.join(scripts_dir, "signing", "mcu_rom_image_gen.py")
 sign_key              = args.sign_key              or os.path.join(scripts_dir, "signing", "mcu_custMpk.pem")
@@ -161,8 +156,7 @@ cpu3app_cert_path     = args.cpu3app_cert_path     or os.path.join("..", "..", "
 out_file      = proj_name + ".out"
 cert_bin_file = proj_name + "_cert.bin"
 
-# For HSSE the binary goes to ProjName.bin (not the shared cpu3App.bin path)
-app_bin_out = proj_name + ".bin" if hsse else cpu3app_path
+app_bin_out = cpu3app_path
 
 ###############################################################################
 # Step 0: remove stale output binaries
@@ -187,7 +181,7 @@ run([objcopy, "--remove-section=cert"] + SECCFG_SECTIONS +
 # Step 2: Sign or apply dummy cert
 ###############################################################################
 if probe_section("cert"):
-    if hsse or dummy_cert == 0:
+    if dummy_cert == 0:
         run([
             sys.executable, sign_script,
             "--image-bin", app_bin_out,
@@ -202,25 +196,13 @@ if probe_section("cert"):
             "--fw_type", "CPU3",
         ])
 
-        if not hsse:
-            print("[postBuildCpu3] shutil.copy {} -> {}".format(
-                cert_bin_file, cpu3app_cert_path))
-            shutil.copy(cert_bin_file, cpu3app_cert_path)
-            run([objcopy, "--update-section", "cert=C29-cert-pad.bin", out_file, out_file])
+        print("[postBuildCpu3] shutil.copy {} -> {}".format(
+            cert_bin_file, cpu3app_cert_path))
+        shutil.copy(cert_bin_file, cpu3app_cert_path)
+        run([objcopy, "--update-section", "cert=C29-cert-pad.bin", out_file, out_file])
 
     elif dummy_cert == 1:
-        print("[postBuildCpu3] concat -> {} from {} {}".format(
-            cpu3app_cert_path, dummy_cert_flash_cpu3, app_bin_out))
-        with open(cpu3app_cert_path, "wb") as out_f, \
-             open(dummy_cert_flash_cpu3, "rb") as f1, \
-             open(app_bin_out, "rb") as f2:
-            shutil.copyfileobj(f1, out_f)
-            shutil.copyfileobj(f2, out_f)
+        run("{} {} {} > {}".format(
+            concat_cmd, dummy_cert_flash_cpu3, app_bin_out, cpu3app_cert_path))
         run([objcopy, "--update-section",
             "cert={}".format(dummy_cert_flash_cpu3), out_file, out_file])
-
-###############################################################################
-# Step 3: cleanup (HSSE only)
-###############################################################################
-if hsse:
-    run("{} {} {}".format(delete_cmd, out_file, app_bin_out))

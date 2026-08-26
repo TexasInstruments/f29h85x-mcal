@@ -118,7 +118,7 @@
 
 DELAY_ATTR FUNC(void, MCAL_LIB_CODE) McalLib_Delay(VAR(uint32, MCAL_LIB_DATA) delayCount)
 {
-    /* volatile: prevents the compiler from optimising away this block because it
+    /* volatile: prevents the compiler from optimizing away this block because it
      * produces no observable side-effects other than consuming CPU cycles. */
     __asm volatile(
         "  MV    A14, %[delayCount] \n" /* Move delayCount from D-class register into A14 */

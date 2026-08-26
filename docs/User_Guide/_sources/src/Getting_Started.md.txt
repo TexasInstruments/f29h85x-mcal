@@ -213,8 +213,9 @@ Compiler Option  |Description|
 -g                  | Debug information : The c29clang compiler generates DWARF debug information if the -g option is selected.|
 -Wall               | Enable most warning categories |
 -D                  | Predefined Symbol Options : <br> **-DDEBUG** |
--O                  | Level of optimization <br> **-O1 (for Debug build type) <br> -O2 (for Release build type)** |
+-O                  | Level of optimization <br> **-Og (for Debug build type) <br> -O3 (for Release build type)** |
 -I                  | Option to add directories to the include file directory path|
+-ffast-math         | Enable ‘fast-math’ mode during compilation. Enabling ‘fast-math’ mode allows the compiler to perform aggressive, not necessarily value-safe, assumptions about floating-point math |
 -cl-single-precision-constant | Option with the c29clang compiler to treat double precision floating-point constants as single precision constants|
 -Werror             | Treat detected warnings in the specified category as errors. |
 
@@ -263,6 +264,8 @@ Cdd_Uart |  Driver for Cdd_Uart module  | CPU 1 / CPU 2 / CPU 3 | CPU 1 |
 Cdd_Sent |  Driver for Cdd_Sent module  | CPU 1 / CPU 2 / CPU 3 | CPU 1 |
 Cdd_Xbar |  Driver for Cdd_Xbar module  | CPU 1 / CPU 2 / CPU 3 | CPU 1 |
 Cdd_I2c |  Driver for Cdd_I2c module  | CPU 1 / CPU 2 / CPU 3 | CPU 1 |
+Cdd_Dma |  Driver for Cdd_Dma module  | CPU 1 / CPU 2 / CPU 3 | CPU 1 |
+Cdd_Cmpss |  Driver for Cdd_Cmpss module  | CPU 1 / CPU 2 / CPU 3 | CPU 1 |
 
 ## Multi-core support
 
@@ -322,6 +325,7 @@ You can downloaded CCS from [ti.com](https://www.ti.com/tool/CCSTUDIO#downloads)
  ┃ ┣ 📂AppUtils\
  ┃ ┣ 📂Can\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\
@@ -377,6 +381,7 @@ Start-up code is for reference only, it should not be used as-is in a typical AU
  ┃ ┃ ┗ 📜CMakeLists.txt\
  ┃ ┣ 📂Can\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\
@@ -441,6 +446,7 @@ AppUtils source code is for reference only, it should not be used as-is in a typ
  ┃ ┃ ┗ 📜**SchM**\
  ┃ ┣ 📂Can\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\
@@ -478,6 +484,7 @@ BSW Stubs source code is for reference only, it should not be used as-is in a ty
  ┃ ┣ 📂AppUtils\
  ┃ ┣ 📂Can\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\
@@ -522,6 +529,55 @@ For using other variants of these device family, the linker file needs to be upd
 Device Support source code is for reference only, it should not be used as-is in a typical AUTOSAR applications.
  ```
 
+### McalLib
+
+📦**F29x_MCAL**\
+ ┣ 📂build\
+ ┣ 📂docs\
+ ┣ 📂**drivers**\
+ ┃ ┣ 📂**Mcal_Lib**\
+ ┃ ┃ ┣ 📂**include**\
+ ┃ ┃ ┃ ┣ 📜**Mcal_Lib.h** : *Contains delay and timer/tick related API declarations*\
+ ┃ ┃ ┃ ┣ 📜**Mcal_Lib_BootRom.h** : *Contains BootROM status and device calibration data structures / API declarations*\
+ ┃ ┃ ┃ ┣ 📜**Mcal_Lib_Cpu.h** : *Contains C29x CPU specific macros (interrupt enable/disable, NOP, ISR declarations, etc.)*\
+ ┃ ┃ ┃ ┗ 📜**Mcal_Lib_RegAccess.h** : *Contains register access macros and inline functions*\
+ ┃ ┃ ┣ 📂**src**\
+ ┃ ┃ ┃ ┣ 📜**Mcal_Lib.c** : *Contains delay and timer/tick related API definitions*\
+ ┃ ┃ ┃ ┣ 📜**Mcal_Lib_BootRom.c** : *Contains BootROM status and device calibration data API definitions*\
+ ┃ ┃ ┃ ┗ 📜**Mcal_Lib_Delay.c** : *Contains delay loop implementation*\
+ ┃ ┃ ┣ 📂**swcd**\
+ ┃ ┃ ┃ ┗ 📜**Mcal_Lib_BSWMD.arxml** : *Base Software Module Description*\
+ ┃ ┃ ┗ 📜CMakeLists.txt\
+ ┃ ┣ 📂Can\
+ ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
+ ┃ ┣ 📂Cdd_Dma\
+ ┃ ┣ 📂Cdd_Ecap\
+ ┃ ┣ 📂Cdd_I2c\
+ ┃ ┣ 📂Cdd_Ipc\
+ ┃ ┣ 📂Cdd_Pwm\
+ ┃ ┣ 📂Cdd_Sent\
+ ┃ ┣ 📂Cdd_Uart\
+ ┃ ┣ 📂Cdd_Xbar\
+ ┃ ┣ 📂Dio\
+ ┃ ┣ 📂Fls\
+ ┃ ┣ 📂Gpt\
+ ┃ ┣ 📂Lin\
+ ┃ ┣ 📂Mcu\
+ ┃ ┣ 📂Port\
+ ┃ ┣ 📂Spi\
+ ┃ ┗ 📂Wdg\
+ ┣ 📂examples\
+ ┣ 📂plugins\
+ ┣ 📜**CMakeLists.txt** : *Top-level CMake file*\
+ ┗ 📜CMakePresets.json
+
+McalLib provides a set of common, low-level helper functions and macros (delay/timer utilities, register access macros, CPU specific macros, and BootROM / device calibration data access) that are shared across multiple MCAL / CDD driver modules.
+
+```{Attention}
+The McalLib APIs are intended to be used only internally by TI MCAL / CDD drivers. Customer applications should not call these APIs directly.
+ ```
+
 ### Empty Projects
 
 📦**F29x_MCAL**\
@@ -532,6 +588,7 @@ Device Support source code is for reference only, it should not be used as-is in
  ┃ ┣ 📂AppUtils\
  ┃ ┣ 📂Can\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\
@@ -608,7 +665,9 @@ For more information on CMake, please refer CMake [official documentation](https
  ┃ ┣📂toolchain\
  ┃ ┃ ┣ 📂signing\
  ┃ ┃ ┣ 📜**c2000-f29h85x.cmake** : *Toolchain CMake file*\
- ┃ ┃ ┗ 📜**ti-cgt-c29-clang.cmake** : *Toolchain CMake file*\
+ ┃ ┃ ┣ 📜**ti-cgt-c29-clang.cmake** : *Toolchain CMake file*\
+ ┃ ┃ ┣ 📜**ti-cgt-c29-object-extension.cmake** : *Forces the native ".o" object-file extension expected by c29clang/CCS*\
+ ┃ ┃ ┗ 📜**tool-detection.cmake** : *Tool detection and dependency-declaration framework*\
  ┣ 📂drivers\
  ┃ ┣ 📂BSW_Stubs\
  ┃ ┣ 📂Can\
@@ -621,6 +680,7 @@ For more information on CMake, please refer CMake [official documentation](https
  ┃ ┃ ┃ ┗ 📜Can_Priv.c\
  ┃ ┃ ┗ 📜CMakeLists.txt : *CAN driver CMake file*\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\
@@ -682,6 +742,7 @@ For more information on CMake, please refer CMake [official documentation](https
  ┃ ┃ ┣ 📂Can_Example_Loopback\
  ┃ ┃ ┗ 📂Can_Example_Wakeup\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\
@@ -724,6 +785,8 @@ F29x MCAL specific CMake files are described below -
   * Since we need to perform cross-compilation toolchain files are defined to ease the compiler integration in CMake.
   * **c2000-f29h85x.cmake :** This file defines the required CPU Flags and is device / core specific.
   * **ti-cgt-c29-clang.cmake :** This file defines all necessary information required to use C29Clang compiler including Compiler path handling, standard library inclusion etc.
+  * **ti-cgt-c29-object-extension.cmake :** This file forces CMake to name compiled object files with the native c29clang/CCS ".o" extension (instead of CMake's Ninja/Makefiles default of ".obj" on Windows), which is required so that SysConfig-generated linker command files that reference objects by literal filename (e.g. `device.o(.text)`) resolve correctly.
+  * **tool-detection.cmake :** This file implements the tool detection and dependency-declaration framework used to locate optional external tools/dependencies (CCS, SysConfig, F29H85x SDK) and the C29Clang compiler version, and to gate examples on their availability. Refer [Tool Detection](#tool-detection) for details.
 
 * **CMakelists.txt** file at Root-level
   * This file defines the minimum required CMake version for the project.
@@ -758,13 +821,13 @@ F29x MCAL specific CMake files are described below -
 To configure CMake following command can be executed in terminal -
 
 ```{code-block} shell
-cmake -S {source_dir_path} --preset {preset_name} -DCMAKE_BUILD_TYPE = {build_type} -DBUILD_CONFIGURATION = {build_configuration} -DTCP={path-to-the-compiler}
+cmake -S {source_dir_path} --preset {preset_name} -DCMAKE_BUILD_TYPE = {build_type} -DBUILD_CONFIGURATION = {build_configuration} -DTCP={path-to-the-compiler} -DCCS_PATH={path-to-CCS} -DSYSCFG_PATH={path-to-SysConfig} -DF29H85X_SDK_PATH={path-to-F29H85x-SDK}
 ```
 
 For example,
 
 ```{code-block} shell
-cmake -S . --preset mingw-c2000-f29h85x  -DCMAKE_BUILD_TYPE=Debug -DBUILD_CONFIGURATION=RAM -DTCP="C:\ti\ti-cgt-c29_1.0.0LTS"
+cmake -S . --preset mingw-c2000-f29h85x  -DCMAKE_BUILD_TYPE=Debug -DBUILD_CONFIGURATION=RAM -DTCP="C:\ti\ti-cgt-c29_1.0.0LTS" -DCCS_PATH="C:\ti\ccs2100" -DSYSCFG_PATH="C:\ti\sysconfig_1.28.0" -DF29H85X_SDK_PATH="C:\ti\f29h85x-sdk_26_00_00"
 ```
 
 Configure Option  |Description|
@@ -772,6 +835,9 @@ Configure Option  |Description|
 **TCP**|Compiler path can be specified with this parameter, if the compiler is not already on the system's PATH environment variable.|
 **CMAKE_BUILD_TYPE**|Defines the build type for the project. Possible options are - <br> **Debug :** Includes debug information in the compiled files (allowing easy debugging). <br> **Release :** Has optimizations enabled (**default**) |
 **BUILD_CONFIGURATION**|Controls which memory area application executes from. Possible options are - <br> **RAM :** Application executes from RAM. Recommended with Debug mode for small size applications. <br> **FLASH :** Application executes from internal FLASH. Recommended with Release mode. (**default**)|
+**CCS_PATH**|Optional. Path to a Code Composer Studio (CCS) installation. If not specified, a default-path scan is used instead. Required to enable CCS-dependent targets. Refer [Tool Detection](#tool-detection) for details.|
+**SYSCFG_PATH**|Optional. Path to a SysConfig (SysCfg) installation. If not specified, SysConfig bundled within CCS (or a default-path scan) is used instead. Required to enable SysConfig-dependent targets. Refer [Tool Detection](#tool-detection) for details.|
+**F29H85X_SDK_PATH**|Optional. Path to a F29H85x SDK installation. If not specified, a default-path scan is used instead. Required to enable SDK-dependent targets. Refer [Tool Detection](#tool-detection) for details.|
 
 ##### F29x MCAL Specific options during *CMake build* (Stage 2)
 
@@ -810,6 +876,39 @@ Any MCAL example CMake file can be used as reference.
 For more information on CMake support by the C29Clang compiler you can refer [compiler documentation](https://software-dl.ti.com/codegen/docs/c29clang/rel1_0_0_LTS/getting_started_guide/building_simple_application.html#compile-and-link-using-build-automation-tools)
 ```
 
+##### Linking against the F29H85x SDK
+
+Examples that use the F29H85x SDK (e.g. SDK driverlib) declare the dependency using **target_requires(SDK)** near the top of their CMakeLists.txt — this skips the target cleanly if the SDK is unavailable (see [Tool Detection](#tool-detection)). The SDK library/include paths are then derived from the resolved **F29H85X_SDK_PATH** and linked like any other interface library using **target_link_libraries**.
+
+##### Linking a SysConfig-generated linker command file
+
+If a linker command (`.cmd`) file is generated by SysConfig, instead of using one of the static linker files under `examples/DeviceSupport/LinkerCMD`, it **cannot be added directly via `add_link_options()`**. It must instead be passed as a link input via `target_link_libraries()`, wrapped in `$<LINK_LIBRARY:RAW,...>`.
+
+```{Note}
+Refer to the **SSU_Example_FFI** example (`examples/SSU/SSU_Example_FFI/CMakeLists.txt`), which uses the SSU tool bundled with SysConfig, for a complete working reference of this pattern.
+```
+
+#### Tool Detection
+
+F29x MCAL CMake build includes a consolidated tool-detection and dependency-declaration framework, implemented in **build/toolchain/tool-detection.cmake**, which automatically detects the following optional external tools/dependencies:
+
+* **CCS** : Code Composer Studio installation
+* **SYSCFG** : SysConfig (SysCfg) installation
+* **F29H85X_SDK** : F29H85x SDK installation
+
+For each tool, detection follows this resolution order:
+
+1. **Explicit user-provided cache variable** — e.g. `-DCCS_PATH=<path>`, `-DSYSCFG_PATH=<path>`, `-DF29H85X_SDK_PATH=<path>`.
+2. **Automatic scan of default/standard installation directories** . When multiple candidate installations are found, the highest/latest version is preferred.
+3. Otherwise, the tool is treated as **unavailable**.
+
+Each tool/compiler is version-checked as follows:
+
+Tool / Compiler | Version Type | Cache Variable | Auto-detected mismatch | User-provided mismatch
+-----------------|---------------|------------------|--------------------------|--------------------------
+CCS, SysConfig | Minimum | `CCS_MIN_VERSION`, `SYSCFG_MIN_VERSION` | Error | Warning 
+F29H85x SDK, C29Clang | Recommended | `F29H85X_SDK_RECOMMENDED_VERSION`, `C29CLANG_RECOMMENDED_VERSION` | Warning | Warning 
+
 ### Code Composer Studio (CCS)
 
 #### Importing projects into CCS
@@ -834,6 +933,7 @@ For more information on CMake support by the C29Clang compiler you can refer [co
  ┃ ┃ ┣ 📂Can_Example_Loopback\
  ┃ ┃ ┗ 📂Can_Example_Wakeup\
  ┃ ┣ 📂Cdd_Adc\
+ ┃ ┣ 📂Cdd_Cmpss\
  ┃ ┣ 📂Cdd_Dma\
  ┃ ┣ 📂Cdd_Ecap\
  ┃ ┣ 📂Cdd_I2c\

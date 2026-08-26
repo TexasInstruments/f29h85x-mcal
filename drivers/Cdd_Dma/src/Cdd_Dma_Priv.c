@@ -166,9 +166,8 @@ static FUNC(Std_ReturnType, CDD_DMA_CODE)
 /*********************************************************************************************************************
  *  Local Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
-#define CDD_DMA_START_SEC_CODE
+#define CDD_DMA_START_SEC_PRIVILEGED_CODE
 #include "Cdd_Dma_MemMap.h"
-
 /** \brief Performs hard reset of the hardware instance
  *
  * \param[in]  Base Base address of the DMA hardware instance
@@ -176,7 +175,7 @@ static FUNC(Std_ReturnType, CDD_DMA_CODE)
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_HardReset(uint32 Base);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_HardReset(uint32 Base);
 
 /** \brief Writes priority value to SWPRIO1, i.e, priorities of CH1-CH8
  *
@@ -186,7 +185,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_HardReset(uint32 Base);
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPriority1(uint32 Base, uint32 SwPriority);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetPriority1(uint32 Base, uint32 SwPriority);
 
 /** \brief Writes priority value to SWPRIO2, i.e, priorities of CH9, CH10
  *
@@ -196,7 +195,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPriority1(uint32 Base, uint32 S
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPriority2(uint32 Base, uint32 SwPriority);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetPriority2(uint32 Base, uint32 SwPriority);
 
 /** \brief Enables MPU instance
  *
@@ -205,7 +204,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPriority2(uint32 Base, uint32 S
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnable(uint32 Base);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuEnable(uint32 Base);
 
 /** \brief Disables MPU instance
  *
@@ -214,7 +213,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnable(uint32 Base);
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuDisable(uint32 Base);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuDisable(uint32 Base);
 
 #if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
 /** \brief Locks DMA MPU instance configurations
@@ -224,7 +223,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuDisable(uint32 Base);
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnableLockConfiguration(uint32 Base);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuEnableLockConfiguration(uint32 Base);
 
 /** \brief Unlocks DMA MPU instance configurations
  *
@@ -233,7 +232,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnableLockConfiguration(uint32 
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnableUnlockConfiguration(uint32 Base);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuEnableUnlockConfiguration(uint32 Base);
 
 /** \brief Locks MPU Region configurations
  *
@@ -243,7 +242,8 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnableUnlockConfiguration(uint3
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuRegionLockConfiguration(uint32 Base, Cdd_Dma_MpuRegionType MpuRegion);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_MpuRegionLockConfiguration(uint32 Base, Cdd_Dma_MpuRegionType MpuRegion);
 
 /** \brief Unlocks MPU Region configurations
  *
@@ -253,7 +253,7 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuRegionLockConfiguration(uint32 
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
     Cdd_Dma_MpuRegionUnlockConfiguration(uint32 Base, Cdd_Dma_MpuRegionType MpuRegion);
 #endif
 
@@ -265,7 +265,8 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE)
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPrioritySelection(uint32 Base, Cdd_Dma_PriorityType PrioritySelection);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_SetPrioritySelection(uint32 Base, Cdd_Dma_PriorityType PrioritySelection);
 
 /** \brief Configures the emulation mode of the DMA hardware instance
  *
@@ -275,11 +276,182 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPrioritySelection(uint32 Base, 
  * \post None
  * \return None
  *********************************************************************************************************************/
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetEmulationMode(uint32 Base, Cdd_Dma_EmulationModeType EmulationMode);
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_SetEmulationMode(uint32 Base, Cdd_Dma_EmulationModeType EmulationMode);
 
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
+static FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_ProcessHwUnitInit(P2CONST(Cdd_Dma_HwInstanceCfgType, AUTOMATIC, CDD_DMA_CONST) hwunitcfg)
+{
+    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_OK;
+
+    /* Check if DMACFG_COMMIT is already set */
+    if (Cdd_Dma_CheckConfigurationCommit(hwunitcfg->baseaddress) == TRUE)
+    {
+        ret_val = E_NOT_OK;
+    }
+    else
+    {
+        /* Initialize basic DMA configuration */
+        Cdd_Dma_InitHwInstanceConfig(hwunitcfg);
+
+        /* Configure MPU */
+        ret_val = Cdd_Dma_ConfigureMpu(hwunitcfg);
+    }
+
+    return ret_val;
+}
+
+FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_HwUnitInit(void)
+{
+    VAR(uint8, AUTOMATIC) hwunit_idx;
+    P2CONST(Cdd_Dma_HwInstanceCfgType, AUTOMATIC, CDD_DMA_CONST) hwunitcfg;
+    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_OK;
+
+    /* Initialize each hw units from the configuration */
+    for (hwunit_idx = 0U; hwunit_idx < CDD_DMA_HW_INSTANCE_COUNT; hwunit_idx++)
+    {
+        /* Get pointer to current hardware unit configuration */
+        hwunitcfg = &(Cdd_Dma_ConfigPtr->hwinstcfg[hwunit_idx]);
+
+        /* Process hardware unit initialization */
+        ret_val = Cdd_Dma_ProcessHwUnitInit(hwunitcfg);
+
+        if (ret_val != E_OK)
+        {
+            break;
+        }
+    }
+
+    return ret_val;
+}
+
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_HwUnitDeinit(void)
+{
+    VAR(uint8, AUTOMATIC) hwunit_idx;
+    VAR(uint8, AUTOMATIC) ch_idx;
+
+    /* Disable interrupts for all configured channels before resetting hardware */
+    for (ch_idx = 0U; ch_idx < CDD_DMA_CHANNEL_COUNT; ch_idx++)
+    {
+        /* Disable channel interrupt */
+        Cdd_Dma_SetInterruptEnable(Cdd_Dma_ConfigPtr->chcfg[ch_idx].baseaddress, CDD_DMA_CHANNEL_INTERRUPT_DISABLED);
+        /* Disable overflow interrupt */
+        Cdd_Dma_SetOverflowInterruptEnable(Cdd_Dma_ConfigPtr->chcfg[ch_idx].baseaddress,
+                                           CDD_DMA_OVERFLOW_INTERRUPT_DISABLED);
+    }
+
+    /* Perform hard reset of the hardware instances */
+    for (hwunit_idx = 0U; hwunit_idx < CDD_DMA_HW_INSTANCE_COUNT; hwunit_idx++)
+    {
+        Cdd_Dma_HardReset(Cdd_Dma_ConfigPtr->hwinstcfg[hwunit_idx].baseaddress);
+    }
+}
+
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuRegionInit(uint32 MpuBaseAddress, Cdd_Dma_MpuRegionCfgType MpuRegionCfg)
+{
+    HWREG(MpuBaseAddress + RTDMA_O_MPUR_START((uint32)MpuRegionCfg.mpuregion)) = MpuRegionCfg.mpustartaddr;
+
+    HWREG(MpuBaseAddress + RTDMA_O_MPUR_END((uint32)MpuRegionCfg.mpuregion)) = MpuRegionCfg.mpuendaddr;
+
+    HWREGH(MpuBaseAddress + RTDMA_O_MPUR_CHMASK((uint32)MpuRegionCfg.mpuregion)) = MpuRegionCfg.chmask;
+
+    HWREG(MpuBaseAddress + RTDMA_O_MPUR_ACCESS((uint32)MpuRegionCfg.mpuregion)) = (uint32)MpuRegionCfg.access;
+}
+
+#if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_DmaCfgLockConfiguration(uint32 Base)
+{
+    HWREG(Base + RTDMA_O_DMACFG_LOCK) |= RTDMA_DMACFG_LOCK_LOCK;
+}
+
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_DmaCfgUnlockConfiguration(uint32 Base)
+{
+    HWREG(Base + RTDMA_O_DMACFG_LOCK) &= ~(RTDMA_DMACFG_LOCK_LOCK);
+}
+#endif
+
+FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+Cdd_Dma_UpdateChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, VAR(uint8, AUTOMATIC) HwInstIdx,
+                              Cdd_Dma_ChannelPriority Priority)
+{
+    VAR(Cdd_Dma_ChannelType, AUTOMATIC) channel;
+    VAR(uint32, AUTOMATIC) base_address;
+    VAR(uint32, AUTOMATIC) swpri_reg_value;
+    VAR(uint8, AUTOMATIC) priority_shift;
+    VAR(uint32, AUTOMATIC) priority_mask;
+
+    /* Get channel from configuration */
+    channel = Cdd_Dma_ConfigPtr->chcfg[ChannelId].channel;
+
+    /* Get the DMA instance base address */
+    base_address = Cdd_Dma_ConfigPtr->hwinstcfg[HwInstIdx].baseaddress;
+
+    /* Update priority based on channel number */
+    if (channel <= CDD_DMA_CH8)
+    {
+        /* Channels 1-8: Update SWPRI1 register */
+        /* Each channel uses CDD_DMA_PRIORITY_BITS_PER_CHANNEL bits, CDD_DMA_CH1 (0) starts at bit 0 */
+        priority_shift = ((uint8)channel) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
+        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
+
+        /* Read current SWPRI1 value */
+        swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI1);
+
+        /* Clear old priority bits and set new priority */
+        swpri_reg_value = (swpri_reg_value & ~priority_mask) | ((uint32)Priority << priority_shift);
+
+        /* Write back to SWPRI1 register */
+        Cdd_Dma_SetPriority1(base_address, swpri_reg_value);
+    }
+    else
+    {
+        /* Channels 9-10: Update SWPRI2 register */
+        /* CDD_DMA_CH9 (8) starts at bit 0, CDD_DMA_CH10 (9) at bit CDD_DMA_PRIORITY_BITS_PER_CHANNEL */
+        priority_shift = ((uint8)channel - CDD_DMA_SWPRI2_CHANNEL_OFFSET) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
+        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
+
+        /* Read current SWPRI2 value */
+        swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI2);
+
+        /* Clear old priority bits and set new priority */
+        swpri_reg_value = (swpri_reg_value & ~priority_mask) | ((uint32)Priority << priority_shift);
+
+        /* Write back to SWPRI2 register */
+        Cdd_Dma_SetPriority2(base_address, swpri_reg_value);
+    }
+}
+
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetDmaCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId)
+{
+    /* Set the DMA configuration commit bit for permanent lock */
+    HWREG(Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].baseaddress + RTDMA_O_DMACFG_COMMIT) = RTDMA_DMACFG_COMMIT_COMMIT;
+}
+
+FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+Cdd_Dma_SetMpuRegionCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId, VAR(uint8, AUTOMATIC) MpuRegionIdx)
+{
+    /* Set MPU region configuration commit bit for permanent lock for the specific region */
+    HWREG(Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].mpubaseaddress +
+          RTDMA_O_MPUR_COMMIT((uint32)Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].mpucfg[MpuRegionIdx].mpuregion)) |=
+        RTDMA_MPUR_COMMIT_COMMIT;
+}
+
+FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetMpuCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId)
+{
+    /* Set MPU configuration commit bit for permanent lock */
+    HWREG(Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].mpubaseaddress + RTDMA_O_MPUCFG_COMMIT) |=
+        RTDMA_MPUCFG_COMMIT_COMMIT;
+}
+
+#define CDD_DMA_STOP_SEC_PRIVILEGED_CODE
+#include "Cdd_Dma_MemMap.h"
+
+#define CDD_DMA_START_SEC_CODE
+#include "Cdd_Dma_MemMap.h"
+
 FUNC(void, CDD_DMA_CODE) Cdd_Dma_DrvObjInit(P2CONST(Cdd_Dma_ConfigType, AUTOMATIC, CDD_DMA_CONST) CfgPtr)
 {
     uint8                ch_idx;
@@ -308,86 +480,6 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_DrvObjInit(P2CONST(Cdd_Dma_ConfigType, AUTOMATI
         /* Store configuration array index in lookup table */
         Cdd_Dma_DrvObj.channelindex[instance][channel] = ch_idx;
     }
-}
-
-static FUNC(Std_ReturnType, CDD_DMA_CODE)
-    Cdd_Dma_ProcessHwUnitInit(P2CONST(Cdd_Dma_HwInstanceCfgType, AUTOMATIC, CDD_DMA_CONST) hwunitcfg)
-{
-    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_OK;
-
-    /* Check if DMACFG_COMMIT is already set */
-    if (Cdd_Dma_CheckConfigurationCommit(hwunitcfg->baseaddress) == TRUE)
-    {
-        ret_val = E_NOT_OK;
-    }
-    else
-    {
-        /* Initialize basic DMA configuration */
-        Cdd_Dma_InitHwInstanceConfig(hwunitcfg);
-
-        /* Configure MPU */
-        ret_val = Cdd_Dma_ConfigureMpu(hwunitcfg);
-    }
-
-    return ret_val;
-}
-
-FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_HwUnitInit(void)
-{
-    VAR(uint8, AUTOMATIC) hwunit_idx;
-    P2CONST(Cdd_Dma_HwInstanceCfgType, AUTOMATIC, CDD_DMA_CONST) hwunitcfg;
-    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_OK;
-
-    /* Initialize each hw units from the configuration */
-    for (hwunit_idx = 0U; hwunit_idx < CDD_DMA_HW_INSTANCE_COUNT; hwunit_idx++)
-    {
-        /* Get pointer to current hardware unit configuration */
-        hwunitcfg = &(Cdd_Dma_ConfigPtr->hwinstcfg[hwunit_idx]);
-
-        /* Process hardware unit initialization */
-        ret_val = Cdd_Dma_ProcessHwUnitInit(hwunitcfg);
-
-        if (ret_val != E_OK)
-        {
-            break;
-        }
-    }
-
-    return ret_val;
-}
-
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_HwUnitDeinit(void)
-{
-    VAR(uint8, AUTOMATIC) hwunit_idx;
-    VAR(uint8, AUTOMATIC) ch_idx;
-
-    /* Disable interrupts for all configured channels before resetting hardware */
-    for (ch_idx = 0U; ch_idx < CDD_DMA_CHANNEL_COUNT; ch_idx++)
-    {
-        /* Disable channel interrupt */
-        Cdd_Dma_SetInterruptEnable(Cdd_Dma_ConfigPtr->chcfg[ch_idx].baseaddress, CDD_DMA_CHANNEL_INTERRUPT_DISABLED);
-
-        /* Disable overflow interrupt */
-        Cdd_Dma_SetOverflowInterruptEnable(Cdd_Dma_ConfigPtr->chcfg[ch_idx].baseaddress,
-                                           CDD_DMA_OVERFLOW_INTERRUPT_DISABLED);
-    }
-
-    /* Perform hard reset of the hardware instances */
-    for (hwunit_idx = 0U; hwunit_idx < CDD_DMA_HW_INSTANCE_COUNT; hwunit_idx++)
-    {
-        Cdd_Dma_HardReset(Cdd_Dma_ConfigPtr->hwinstcfg[hwunit_idx].baseaddress);
-    }
-}
-
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuRegionInit(uint32 MpuBaseAddress, Cdd_Dma_MpuRegionCfgType MpuRegionCfg)
-{
-    HWREG(MpuBaseAddress + RTDMA_O_MPUR_START((uint32)MpuRegionCfg.mpuregion)) = MpuRegionCfg.mpustartaddr;
-
-    HWREG(MpuBaseAddress + RTDMA_O_MPUR_END((uint32)MpuRegionCfg.mpuregion)) = MpuRegionCfg.mpuendaddr;
-
-    HWREGH(MpuBaseAddress + RTDMA_O_MPUR_CHMASK((uint32)MpuRegionCfg.mpuregion)) = MpuRegionCfg.chmask;
-
-    HWREG(MpuBaseAddress + RTDMA_O_MPUR_ACCESS((uint32)MpuRegionCfg.mpuregion)) = (uint32)MpuRegionCfg.access;
 }
 
 FUNC(void, CDD_DMA_CODE)
@@ -579,16 +671,8 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_TriggerSoftReset_Priv(uint32 Base)
     HWREG(Base + RTDMA_O_CONTROL) |= RTDMA_CONTROL_SOFTRESET;
     MCAL_LIB_NOP;
 }
-#if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_DmaCfgLockConfiguration(uint32 Base)
-{
-    HWREG(Base + RTDMA_O_DMACFG_LOCK) |= RTDMA_DMACFG_LOCK_LOCK;
-}
 
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_DmaCfgUnlockConfiguration(uint32 Base)
-{
-    HWREG(Base + RTDMA_O_DMACFG_LOCK) &= ~(RTDMA_DMACFG_LOCK_LOCK);
-}
+#if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
 FUNC(void, CDD_DMA_CODE) Cdd_Dma_ChConfigLockConfiguration(uint32 Base)
 {
     /* Lock the DMA channel configuration */
@@ -664,57 +748,6 @@ FUNC(boolean, CDD_DMA_CODE) Cdd_Dma_IsHwInstanceCommittedForChannel(VAR(uint8, A
     }
 
     return is_committed;
-}
-
-FUNC(void, CDD_DMA_CODE)
-Cdd_Dma_UpdateChannelPriority(VAR(uint8, AUTOMATIC) ChannelId, VAR(uint8, AUTOMATIC) HwInstIdx,
-                              Cdd_Dma_ChannelPriority Priority)
-{
-    VAR(Cdd_Dma_ChannelType, AUTOMATIC) channel;
-    VAR(uint32, AUTOMATIC) base_address;
-    VAR(uint32, AUTOMATIC) swpri_reg_value;
-    VAR(uint8, AUTOMATIC) priority_shift;
-    VAR(uint32, AUTOMATIC) priority_mask;
-
-    /* Get channel from configuration */
-    channel = Cdd_Dma_ConfigPtr->chcfg[ChannelId].channel;
-
-    /* Get the DMA instance base address */
-    base_address = Cdd_Dma_ConfigPtr->hwinstcfg[HwInstIdx].baseaddress;
-
-    /* Update priority based on channel number */
-    if (channel <= CDD_DMA_CH8)
-    {
-        /* Channels 1-8: Update SWPRI1 register */
-        /* Each channel uses CDD_DMA_PRIORITY_BITS_PER_CHANNEL bits, CDD_DMA_CH1 (0) starts at bit 0 */
-        priority_shift = ((uint8)channel) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
-        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
-
-        /* Read current SWPRI1 value */
-        swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI1);
-
-        /* Clear old priority bits and set new priority */
-        swpri_reg_value = (swpri_reg_value & ~priority_mask) | ((uint32)Priority << priority_shift);
-
-        /* Write back to SWPRI1 register */
-        Cdd_Dma_SetPriority1(base_address, swpri_reg_value);
-    }
-    else
-    {
-        /* Channels 9-10: Update SWPRI2 register */
-        /* CDD_DMA_CH9 (8) starts at bit 0, CDD_DMA_CH10 (9) at bit CDD_DMA_PRIORITY_BITS_PER_CHANNEL */
-        priority_shift = ((uint8)channel - CDD_DMA_SWPRI2_CHANNEL_OFFSET) * CDD_DMA_PRIORITY_BITS_PER_CHANNEL;
-        priority_mask  = (uint32)CDD_DMA_PRIORITY_NIBBLE_MASK << priority_shift;
-
-        /* Read current SWPRI2 value */
-        swpri_reg_value = HWREG(base_address + RTDMA_O_SWPRI2);
-
-        /* Clear old priority bits and set new priority */
-        swpri_reg_value = (swpri_reg_value & ~priority_mask) | ((uint32)Priority << priority_shift);
-
-        /* Write back to SWPRI2 register */
-        Cdd_Dma_SetPriority2(base_address, swpri_reg_value);
-    }
 }
 
 FUNC(void, CDD_DMA_CODE)
@@ -887,28 +920,6 @@ FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetChannelCommit_Priv(VAR(uint8, AUTOMATIC) Cha
     HWREG(Cdd_Dma_ConfigPtr->chcfg[ChannelId].baseaddress + RTDMA_O_CHCFG_COMMIT) = RTDMA_CHCFG_COMMIT_COMMIT;
 }
 
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetDmaCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId)
-{
-    /* Set the DMA configuration commit bit for permanent lock */
-    HWREG(Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].baseaddress + RTDMA_O_DMACFG_COMMIT) = RTDMA_DMACFG_COMMIT_COMMIT;
-}
-
-FUNC(void, CDD_DMA_CODE)
-Cdd_Dma_SetMpuRegionCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId, VAR(uint8, AUTOMATIC) MpuRegionIdx)
-{
-    /* Set MPU region configuration commit bit for permanent lock for the specific region */
-    HWREG(Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].mpubaseaddress +
-          RTDMA_O_MPUR_COMMIT((uint32)Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].mpucfg[MpuRegionIdx].mpuregion)) |=
-        RTDMA_MPUR_COMMIT_COMMIT;
-}
-
-FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetMpuCfgCommit_Priv(VAR(uint8, AUTOMATIC) HwInstanceId)
-{
-    /* Set MPU configuration commit bit for permanent lock */
-    HWREG(Cdd_Dma_ConfigPtr->hwinstcfg[HwInstanceId].mpubaseaddress + RTDMA_O_MPUCFG_COMMIT) |=
-        RTDMA_MPUCFG_COMMIT_COMMIT;
-}
-
 FUNC(void, CDD_DMA_CODE)
 Cdd_Dma_ProcessIsr(Cdd_Dma_InstanceType InstanceId, Cdd_Dma_ChannelType ChannelId)
 {
@@ -952,11 +963,15 @@ Cdd_Dma_ProcessIsr(Cdd_Dma_InstanceType InstanceId, Cdd_Dma_ChannelType ChannelI
     }
 }
 
+#define CDD_DMA_STOP_SEC_CODE
+#include "Cdd_Dma_MemMap.h"
 /*********************************************************************************************************************
  *  Local Functions Definition
  *********************************************************************************************************************/
+#define CDD_DMA_START_SEC_PRIVILEGED_CODE
+#include "Cdd_Dma_MemMap.h"
 
-static FUNC(void, CDD_DMA_CODE)
+static FUNC(void, CDD_DMA_PRIVILEGED_CODE)
     Cdd_Dma_InitHwInstanceConfig(P2CONST(Cdd_Dma_HwInstanceCfgType, AUTOMATIC, CDD_DMA_CONST) hwunitcfg)
 {
 #if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
@@ -978,7 +993,7 @@ static FUNC(void, CDD_DMA_CODE)
 #endif
 }
 
-static FUNC(Std_ReturnType, CDD_DMA_CODE)
+static FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE)
     Cdd_Dma_InitMpuRegions(P2CONST(Cdd_Dma_HwInstanceCfgType, AUTOMATIC, CDD_DMA_CONST) hwunitcfg)
 {
     VAR(uint8, AUTOMATIC) mpu_idx;
@@ -1007,7 +1022,7 @@ static FUNC(Std_ReturnType, CDD_DMA_CODE)
     return ret_val;
 }
 
-static FUNC(Std_ReturnType, CDD_DMA_CODE)
+static FUNC(Std_ReturnType, CDD_DMA_PRIVILEGED_CODE)
     Cdd_Dma_ConfigureMpu(P2CONST(Cdd_Dma_HwInstanceCfgType, AUTOMATIC, CDD_DMA_CONST) hwunitcfg)
 {
     VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
@@ -1046,7 +1061,8 @@ static FUNC(Std_ReturnType, CDD_DMA_CODE)
     return ret_val;
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPrioritySelection(uint32 Base, Cdd_Dma_PriorityType PrioritySelection)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_SetPrioritySelection(uint32 Base, Cdd_Dma_PriorityType PrioritySelection)
 {
     if (PrioritySelection == CDD_DMA_PRIORITY_SOFTWARE_CONFIG)
     {
@@ -1060,7 +1076,8 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPrioritySelection(uint32 Base, 
     }
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetEmulationMode(uint32 Base, Cdd_Dma_EmulationModeType EmulationMode)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_SetEmulationMode(uint32 Base, Cdd_Dma_EmulationModeType EmulationMode)
 {
     if (EmulationMode == CDD_DMA_EMULATION_FREE_RUN)
     {
@@ -1074,51 +1091,59 @@ LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetEmulationMode(uint32 Base, Cdd_
     }
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPriority1(uint32 Base, uint32 SwPriority)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetPriority1(uint32 Base, uint32 SwPriority)
 {
     HWREG(Base + RTDMA_O_SWPRI1) = SwPriority;
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_SetPriority2(uint32 Base, uint32 SwPriority)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_SetPriority2(uint32 Base, uint32 SwPriority)
 {
     HWREG(Base + RTDMA_O_SWPRI2) = SwPriority;
 }
 
 #if (STD_ON == CDD_DMA_LOCK_CONFIGURATION)
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuRegionLockConfiguration(uint32 Base, Cdd_Dma_MpuRegionType MpuRegion)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_MpuRegionLockConfiguration(uint32 Base, Cdd_Dma_MpuRegionType MpuRegion)
 {
     HWREG(Base + RTDMA_O_MPUR_LOCK((uint32)MpuRegion)) |= RTDMA_MPUR_LOCK_LOCK;
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuRegionUnlockConfiguration(uint32 Base, Cdd_Dma_MpuRegionType MpuRegion)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE)
+    Cdd_Dma_MpuRegionUnlockConfiguration(uint32 Base, Cdd_Dma_MpuRegionType MpuRegion)
 {
     HWREG(Base + RTDMA_O_MPUR_LOCK((uint32)MpuRegion)) &= ~(RTDMA_MPUR_LOCK_LOCK);
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnableLockConfiguration(uint32 Base)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuEnableLockConfiguration(uint32 Base)
 {
     HWREG(Base + RTDMA_O_MPUCFG_LOCK) |= RTDMA_MPUCFG_LOCK_LOCK;
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnableUnlockConfiguration(uint32 Base)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuEnableUnlockConfiguration(uint32 Base)
 {
     HWREG(Base + RTDMA_O_MPUCFG_LOCK) &= ~(RTDMA_MPUCFG_LOCK_LOCK);
 }
 #endif
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuEnable(uint32 Base)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuEnable(uint32 Base)
 {
     HWREG(Base + RTDMA_O_MPUCTRL) |= RTDMA_MPUCTRL_MPUEN;
 }
 
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_MpuDisable(uint32 Base)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_MpuDisable(uint32 Base)
 {
     HWREG(Base + RTDMA_O_MPUCTRL) &= ~RTDMA_MPUCTRL_MPUEN;
 }
-LOCAL_INLINE FUNC(void, CDD_DMA_CODE) Cdd_Dma_HardReset(uint32 Base)
+LOCAL_INLINE FUNC(void, CDD_DMA_PRIVILEGED_CODE) Cdd_Dma_HardReset(uint32 Base)
 {
     HWREG(Base + RTDMA_O_DMACTRL) |= RTDMA_DMACTRL_HARDRESET;
     MCAL_LIB_NOP;
 }
+
+#define CDD_DMA_STOP_SEC_PRIVILEGED_CODE
+#include "Cdd_Dma_MemMap.h"
+
+#define CDD_DMA_START_SEC_CODE
+#include "Cdd_Dma_MemMap.h"
 
 FUNC(boolean, CDD_DMA_CODE) Cdd_Dma_CheckConfigurationCommit(uint32 Base)
 {

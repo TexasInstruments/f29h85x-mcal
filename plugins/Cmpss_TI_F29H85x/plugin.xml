@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.2"?>
+<!--
+  Copyright 2026 Texas Instruments Inc.  All rights reserved
+
+  Cdd_Cmpss F29H85x Module PlugIn with a Template-based Code Generator
+-->
+
+<plugin>
+
+    <!--
+      This extension defines the CDD_CMPSS module.
+    -->
+    <extension point="dreisoft.tresos.launcher2.plugin.module"
+               id="Cdd_Cmpss_F29H85x_ModuleId"
+               name="Cdd_Cmpss_F29H85x Module">
+
+        <module id="Cdd_Cmpss_F29H85x"
+                label="Cdd_Cmpss"
+                mandatory="false"
+                allowMultiple="false"
+                description="CDD CMPSS plugin for TI F29H85x — Comparator Subsystem MCAL driver"
+                copyright="(c) 2026 Texas Instruments Incorporated"
+
+                swVersionMajor="1"
+                swVersionMinor="0"
+                swVersionPatch="0"
+                swVersionSuffix=""
+
+                specVersionMajor="1"
+                specVersionMinor="0"
+                specVersionPatch="0"
+                specVersionSuffix=""
+
+                relVersionPrefix="AUTOSAR"
+                relVersionMajor="4"
+                relVersionMinor="3"
+                relVersionPatch="1"
+                relVersionSuffix=""
+
+                categoryType="Cdd_Cmpss"
+                categoryLayer="Complex Device Driver"
+                categoryCategory="IO"
+                categoryComponent="ECUC">
+            <ecuType target="C2000" derivate="F29H85x"/>
+            <cluster name="Basic Services"/>
+        </module>
+    </extension>
+
+    <!--
+      This extension registers the XDM schema and editor.
+    -->
+    <extension point="dreisoft.tresos.launcher2.plugin.configuration"
+               id="Cdd_Cmpss_F29H85x_ConfigId"
+               name="Cdd_Cmpss_F29H85x Configuration">
+        <configuration moduleId="Cdd_Cmpss_F29H85x">
+
+            <schema>
+                <manager
+                    class="dreisoft.tresos.autosar2.resourcehandling.AutosarSchemaManager"/>
+                <resource value="config/Cdd_Cmpss.xdm"
+                          type="xdm"
+                          id="res_default"/>
+            </schema>
+
+            <data>
+                <schemaNode path="ASPath:/TI_F29H85x/Cdd_Cmpss/Cdd"/>
+                <manager
+                    class="dreisoft.tresos.autosar2.resourcehandling.AutosarConfigManager">
+                </manager>
+            </data>
+
+            <editor id="Cdd_Cmpss_F29H85x_EditorId"
+                    label="Cdd_Cmpss"
+                    tooltip="CDD CMPSS plugin for TI F29H85x">
+                <class
+                    class="dreisoft.tresos.launcher2.editor.GenericConfigEditor">
+                    <parameter name="schema" value="ASPath:/TI_F29H85x/Cdd_Cmpss/Cdd"/>
+                    <parameter name="title" value="Cdd_Cmpss"/>
+                    <parameter name="noTabs" value="false"/>
+                    <parameter name="noLinks" value="true"/>
+                    <parameter name="groupLinks" value="false"/>
+                    <parameter name="groupContainers" value="false"/>
+                    <parameter name="groupTables" value="true"/>
+                    <parameter name="optionalGeneralTab" value="true"/>
+                </class>
+            </editor>
+        </configuration>
+    </extension>
+
+    <!--
+      Template-based code generator registration.
+    -->
+    <extension point="dreisoft.tresos.launcher2.plugin.generator"
+               id="Cdd_Cmpss_F29H85x_GeneratorId"
+               name="Cdd_Cmpss_F29H85x Generator">
+        <generator
+            class="dreisoft.tresos.launcher2.generator.TemplateBasedCodeGenerator"
+            id="Cdd_Cmpss_F29H85x_TemplateGeneratorId"
+            moduleId="Cdd_Cmpss_F29H85x">
+            <parameter name="templates" value="generate"/>
+            <parameter name="UnixLf" mode="generate" value="true"/>
+            <parameter name="UnixLf" mode="verify" value="false"/>
+            <parameter name="mode_type" mode="verify_SWC-T" value="verify"/>
+            <parameter name="mode_type" mode="generate_SWC-T" value="generate"/>
+            <parameter name="templates" mode="verify_SWC-T,generate_SWC-T" value="generate_swcd"/>
+            <parameter name="UnixLf" mode="*" value="false"/>
+        </generator>
+    </extension>
+
+    <extension
+        point="dreisoft.tresos.autosar2.api.plugin.ecuresourcefinder">
+        <ecuresourcefinder>
+            <finder
+                class="dreisoft.tresos.autosar2.api.ecuresource.DefaultEcuResourceFinder">
+            </finder>
+        </ecuresourcefinder>
+    </extension>
+
+</plugin>

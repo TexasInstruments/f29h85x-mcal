@@ -1,0 +1,41 @@
+---
+orphan: true
+---
+
+---
+title: Cdd_Cmpss_RampShadowParamsType
+summary: Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow(). 
+
+---
+
+# Cdd_Cmpss_RampShadowParamsType
+
+
+
+Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().  [More...](#detailed-description)
+
+
+`#include <Cdd_Cmpss.h>`
+
+## Structure Members
+
+|  Member Type   | Member name    | Brief |
+| -------------- | -------------- | ----- |
+|  uint16 | RefVal |  |
+|  uint16 | StepVal |  |
+|  uint16 | Delay |  |
+|  uint8 | ClkDiv |  |
+
+## Detailed Description
+
+```cpp
+struct Cdd_Cmpss_RampShadowParamsType;
+```
+
+
+**Brief**: 
+Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow(). 
+
+All four fields map to shadow registers loaded atomically into their ACTIVE counterparts on the next EPWMnSYNCPER event. The four shadow registers are written as separate, unprotected register writes; if a SYNCPER event can occur between them, the ACTIVE registers could load a partial mix of old and new values. Callers for whom that partial-update behaviour is unacceptable are responsible for ensuring all four writes complete before the next SYNCPER. 
+
+

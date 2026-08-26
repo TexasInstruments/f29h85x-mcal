@@ -12,58 +12,58 @@ Performance is also dependent on the overall system architecture and runtime env
 
 |Performance Test|Theoretical value|Measured value|Remarks|
 |------|------|------|-------|
-|Transmission time in polling|NA|146 us|Classic CAN : 8 byte : 1 Mbps|
+|Transmission time in polling|NA|145 us|Classic CAN : 8 byte : 1 Mbps|
 |Reception time in polling |NA|142 us|Classic CAN : 8 byte : 1 Mbps|
-|Transmission time in Interrupt |NA|123 us|Classic CAN : 8 byte : 1 Mbps|
-|Reception time in Interrupt|NA|120 us|Classic CAN : 8 byte : 1 Mbps|
-|Maximum packets Transmission per second in polling|9010|7937|Classic CAN : 8 byte : 1 Mbps|
-|Maximum packets Transmission per second in polling|7270|5885|CAN FD : 64 byte : 5 Mbps|
-|Maximum packets Transmission per second in Interrupt|9010|8271|Classic CAN : 8 byte : 1 Mbps|
-|Maximum packets Transmission per second in Interrupt|7270|5694|CAN FD : 64 byte : 5 Mbps|
+|Transmission time in Interrupt |NA|122 us|Classic CAN : 8 byte : 1 Mbps|
+|Reception time in Interrupt|NA|119 us|Classic CAN : 8 byte : 1 Mbps|
+|Maximum packets Transmission per second in polling|9010|8033|Classic CAN : 8 byte : 1 Mbps|
+|Maximum packets Transmission per second in polling|7270|5947|CAN FD : 64 byte : 5 Mbps|
+|Maximum packets Transmission per second in Interrupt|9010|8326|Classic CAN : 8 byte : 1 Mbps|
+|Maximum packets Transmission per second in Interrupt|7270|5737|CAN FD : 64 byte : 5 Mbps|
 
 ### CDD SENT Driver
 
 |Performance Test|Theoretical value|Measured value|Remarks|
 |------|------|------|-------|
-|STANDARD MODE interrupt execution time|NA|2 us|In STANDARD MODE, the total time it takes for the Cdd_Sent module to process sensor data, send the data to the PDU router.|
-|MTP MODE interrupt execution time|NA|1 us|In MTP MODE, the total time it takes for the Cdd_Sent module to process sensor data, send the data to the PDU router.|
-|MTP MODE trigger transmit time|NA|8058 us|In MTP MODE, the total time it takes for the Cdd_Sent module to trigger the sensor, Waiting for the response, process sensor data, send the data to the PDU router.|
+|STANDARD MODE interrupt execution time|NA|3 us|In STANDARD MODE, the total time it takes for the Cdd_Sent module to process sensor data, send the data to the PDU router.|
+|MTP MODE interrupt execution time|NA|2 us|In MTP MODE, the total time it takes for the Cdd_Sent module to process sensor data, send the data to the PDU router.|
+|MTP MODE trigger transmit time|NA|8053 us|In MTP MODE, the total time it takes for the Cdd_Sent module to trigger the sensor, Waiting for the response, process sensor data, send the data to the PDU router.|
 
 ### LIN Driver
 
 |Performance Test|Theoretical value|Measured value|Remarks|
 |------|------|------|-------|
-|Lin Master Response Performance |845312 us|867635 us|Total time taken to send 8 Bytes of data 128 times ~ 1KB |
-|Lin Slave Response Performance |6874 us|6862 us|Total time taken to receive 8 Bytes of data|
+|Lin Master Response Performance |845312 us|867882 us|Total time taken to send 8 Bytes of data 128 times ~ 1KB |
+|Lin Slave Response Performance |6874 us|6815 us|Total time taken to receive 8 Bytes of data|
 
 ### SPI Driver
 
 |Performance Test|Theoretical value in micro seconds|Measured value in micro seconds|Remarks|
 |------|------|------|-------|
 | Transmit 112000 words with 8 bit data width | 179200 |179207|BaudRate 5MHz, Sync Transmit|
-| Transmit 112000 words with 8 bit data width | 179200 |179209|BaudRate 5MHz, Async Transmit|
+| Transmit 112000 words with 8 bit data width | 179200 |179208|BaudRate 5MHz, Async Transmit|
 | Transmit 112000 words with 16 bit data width| 358400 |358407|BaudRate 5MHz, Sync Transmit|
-| Transmit 112000 words with 16 bit data width| 358400 |358409|BaudRate 5MHz, Async Transmit|
-| Transmit 112000 words with 8 bit data width | 89600 |89607|BaudRate 10MHz, Sync Transmit|
-| Transmit 112000 words with 8 bit data width | 89600 |89609|BaudRate 10MHz, Async Transmit|
-| Transmit 112000 words with 16 bit data width| 179200 |179208|BaudRate 10MHz, Sync Transmit|
-| Transmit 112000 words with 16 bit data width| 179200 |179207|BaudRate 10MHz, Async Transmit|
-| Transmit 112000 words with 8 bit data width| 17920 |23819|BaudRate 50MHz, Sync Transmit|
-| Transmit 112000 words with 8 bit data width| 17920 |29424|BaudRate 50MHz, Async Transmit|
-| Transmit 112000 words with 16 bit data width| 35880 |36475|BaudRate 50MHz, Sync Transmit|
-| Transmit 112000 words with 16 bit data width| 35840 |39660|BaudRate 50MHz, Async Transmit|
+| Transmit 112000 words with 16 bit data width| 358400 |358408|BaudRate 5MHz, Async Transmit|
+| Transmit 112000 words with 8 bit data width | 89600 |89608|BaudRate 10MHz, Sync Transmit|
+| Transmit 112000 words with 8 bit data width | 89600 |89608|BaudRate 10MHz, Async Transmit|
+| Transmit 112000 words with 16 bit data width| 179200 |179207|BaudRate 10MHz, Sync Transmit|
+| Transmit 112000 words with 16 bit data width| 179200 |179208|BaudRate 10MHz, Async Transmit|
+| Transmit 112000 words with 8 bit data width| 17920 |23340|BaudRate 50MHz, Sync Transmit|
+| Transmit 112000 words with 8 bit data width| 17920 |26682|BaudRate 50MHz, Async Transmit|
+| Transmit 112000 words with 16 bit data width| 35840 |36017|BaudRate 50MHz, Sync Transmit|
+| Transmit 112000 words with 16 bit data width| 35840 |37363|BaudRate 50MHz, Async Transmit|
 | Transmit 56000 words with 8 bit data width | 89600 |89605|BaudRate 5MHz, Sync Transmit|
 | Transmit 56000 words with 8 bit data width | 89600 |89605|BaudRate 5MHz, Async Transmit|
-| Transmit 56000 words with 16 bit data width| 179200 |179204|BaudRate 5MHz, Sync Transmit|
+| Transmit 56000 words with 16 bit data width| 179200 |179205|BaudRate 5MHz, Sync Transmit|
 | Transmit 56000 words with 16 bit data width| 179200 |179205|BaudRate 5MHz, Async Transmit|
 | Transmit 56000 words with 8 bit data width| 44800 |44804|BaudRate 10MHz, Sync Transmit|
 | Transmit 56000 words with 8 bit data width| 44800 |44806|BaudRate 10MHz, Async Transmit|
 | Transmit 56000 words with 16 bit data width| 89600 |89605|BaudRate 10MHz, Sync Transmit|
 | Transmit 56000 words with 16 bit data width| 89600 |89605|BaudRate 10MHz, Async Transmit|
-| Transmit 56000 words with 8 bit data width| 8960 |11910|BaudRate 50MHz, Sync Transmit|
-| Transmit 56000 words with 8 bit data width| 8960 |14694|BaudRate 50MHz, Async Transmit|
-| Transmit 56000 words with 16 bit data width| 17920 |18239|BaudRate 50MHz, Sync Transmit|
-| Transmit 56000 words with 16 bit data width| 17920 |19799|BaudRate 50MHz, Async Transmit|
+| Transmit 56000 words with 8 bit data width| 8960 |11671|BaudRate 50MHz, Sync Transmit|
+| Transmit 56000 words with 8 bit data width| 8960 |13362|BaudRate 50MHz, Async Transmit|
+| Transmit 56000 words with 16 bit data width| 17920 |18010|BaudRate 50MHz, Sync Transmit|
+| Transmit 56000 words with 16 bit data width| 17920 |18718|BaudRate 50MHz, Async Transmit|
 
 ### FLS Driver
 
@@ -82,7 +82,7 @@ In the Fls module, once the erase, program or read job is accepted, it is proces
 
 |Performance Test|Measured value (bytes)|
 |------|------|
-|Data transmitted per second|2380968|
+|Data transmitted per second|2380956|
 
 ```{NOTE}
 Please note that this performance result depends on, when the remote core acknowledges the data. This performance result is measured using a single channel in polling mode.
@@ -114,17 +114,17 @@ Please note that this performance result depends on, when the remote core acknow
 
 |Performance Test| Theoretical value (max)|Measured value|Remarks|
 |------|------|------|-------|
-|12-bit ADC with SW triggers | 3.84 Msps at 57MHz | 3.836 Msps (99.910042%) With 3.5 ADC Clock Divider : 57.14MHz| |
+|12-bit ADC with SW triggers | 3.84 Msps at 57MHz | 3.836 Msps (99.909760%) With 3.5 ADC Clock Divider : 57.14MHz| |
 |12-bit ADC with HW triggers | 3.84 Msps at 57MHz | 3.829 Msps (99.735458%) With 3.5 ADC Clock Divider : 57.14MHz | |
 |16-bit ADC with SW triggers | 1.19 Msps at 57MHz | 1.180 Msps (99.198814%) With 3.5 ADC Clock Divider : 57.14MHz | |
-|16-bit ADC with HW triggers | 1.19 Msps at 57MHz | 1.180 Msps (99.146255%) With 3.5 ADC Clock Divider : 57.14MHz | |
+|16-bit ADC with HW triggers | 1.19 Msps at 57MHz | 1.180 Msps (99.198814%) With 3.5 ADC Clock Divider : 57.14MHz | |
 
 ### CDD UART Driver
 
 |Performance Test|Theoretical value|Measured value|Remarks|
 |------|------|------|-------|
-|Transmission time in polling|NA|4 us|1 byte : baudrate 115200|
-|Transmission time in Interrupt |NA|6 us|1 byte : baudrate 115200|
+|Transmission time in polling|NA|2 us|1 byte : baudrate 115200|
+|Transmission time in Interrupt |NA|2 us|1 byte : baudrate 115200|
 |Maximum bytes transmission per second in polling|11520|11500|baudrate 115200|
 |Maximum bytes transmission per second in Interrupt|10473|10400|baudrate 115200|
 
@@ -132,13 +132,13 @@ Please note that this performance result depends on, when the remote core acknow
 
 |Performance Test|Theoretical value|Measured value|Remarks|
 |------|------|------|-------|
-|Time taken to transfer 16KB data at max throughput using 8-bit data size|164.170 us|164.560 us|16KB transfer, 8-bit word size, 200 MHz|
-|Time taken to transfer 16KB data at max throughput using 16-bit data size|82.250 us|82.645 us|16KB transfer, 16-bit word size, 200 MHz|
-|Time taken to transfer 16KB data at max throughput using 32-bit data size|41.290 us|41.680 us|16KB transfer, 32-bit word size, 200 MHz|
-|Time taken to transfer 16KB data at max throughput using 64-bit data size|20.810 us|21.220 us|16KB transfer, 64-bit word size, 200 MHz|
-|Time taken to transfer 16KB data using burst size 256 and transfer size 64 with 32-bit data size|41.290 us|41.680 us|16KB transfer, 32-bit word size, burst=256, transfer=64, 200 MHz|
-|Time taken to transfer 16KB data using burst size 128 and transfer size 128 with 32-bit data size|41.610 us|42.010 us|16KB transfer, 32-bit word size, burst=128, transfer=128, 200 MHz|
-|Time taken to transfer 16KB data using burst size 64 and transfer size 256 with 32-bit data size|42.250 us|42.655 us|16KB transfer, 32-bit word size, burst=64, transfer=256, 200 MHz|
+|Time taken to transfer 16KB data at max throughput using 8-bit data size|164.170 us|164.555 us|16KB transfer, 8-bit word size, 200 MHz|
+|Time taken to transfer 16KB data at max throughput using 16-bit data size|82.640 us|82.645 us|16KB transfer, 16-bit word size, 200 MHz|
+|Time taken to transfer 16KB data at max throughput using 32-bit data size|41.290 us|41.675 us|16KB transfer, 32-bit word size, 200 MHz|
+|Time taken to transfer 16KB data at max throughput using 64-bit data size|20.810 us|21.215 us|16KB transfer, 64-bit word size, 200 MHz|
+|Time taken to transfer 16KB data using burst size 256 and transfer size 64 with 32-bit data size|41.290 us|41.675 us|16KB transfer, 32-bit word size, burst=256, transfer=64, 200 MHz|
+|Time taken to transfer 16KB data using burst size 128 and transfer size 128 with 32-bit data size|41.610 us|42.005 us|16KB transfer, 32-bit word size, burst=128, transfer=128, 200 MHz|
+|Time taken to transfer 16KB data using burst size 64 and transfer size 256 with 32-bit data size|42.250 us|42.650 us|16KB transfer, 32-bit word size, burst=64, transfer=256, 200 MHz|
 
 ## Memory Footprints
 
@@ -227,21 +227,30 @@ The memory footprint values represent only the module-specific driver sections f
  | Cdd_Adc_Example_TempSensor   | 7472    | 0    | 81    | 220    |
  | Cdd_Adc_Example_DmaTransfer   | 5094    | 0    | 57    | 148    |
  
+### CDD CMPSS
+
+| Examples   | .text  |  .data  |  .bss  |  .rodata  |
+| ------------ | ----------| -------- | ---------- | ---------- |
+| Cdd_Cmpss_Example_Calibration   | 8740    | 0    | 5    | 176    |
+ | Cdd_Cmpss_Example_EpwmTripDE   | 8740    | 0    | 5    | 176    |
+ | Cdd_Cmpss_Example_RampGenerator   | 8740    | 0    | 5    | 176    |
+ | Cdd_Cmpss_Example_RuntimeConfig   | 8740    | 0    | 5    | 176    |
+ 
 ### CDD ECAP
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Ecap_Capture_Signal   | 9784    | 0    | 341    | 176    |
- | Cdd_Ecap_HrMode   | 9964    | 0    | 121    | 52    |
+| Cdd_Ecap_Capture_Signal   | 9768    | 0    | 341    | 176    |
+ | Cdd_Ecap_HrMode   | 9932    | 0    | 121    | 52    |
  
 ### CDD DMA
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Dma_Example_Adc_Data_Binning   | 8858    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Gpt_Ping_Pong_Buffer   | 8858    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Mem_Transfer   | 9516    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Mem_Transfer_Mpu   | 9506    | 0    | 29    | 76    |
+| Cdd_Dma_Example_Adc_Data_Binning   | 8834    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Gpt_Ping_Pong_Buffer   | 8834    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Mem_Transfer   | 9492    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Mem_Transfer_Mpu   | 9482    | 0    | 29    | 76    |
  
 ### CDD I2C
 
