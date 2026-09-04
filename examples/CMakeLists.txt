@@ -77,6 +77,7 @@ set(module_list
     "Cdd_Pwm"
     "Cdd_Ipc"
     "Cdd_Dma"
+    "RA"
     "SSU"
     "Cdd_Cmpss"
     "Fls"

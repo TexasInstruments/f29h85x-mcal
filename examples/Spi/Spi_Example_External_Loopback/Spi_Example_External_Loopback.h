@@ -65,8 +65,8 @@
  *  File:       Spi_Example_External_Loopback.h
  *  Generator:  None
  *
- *  Description:  This file contains data structures and function declarations or SPI sync Transfer
- *Example
+ *  Description:  This file contains data structures and function declarations for the SPI
+ *                external loopback example.
  *
  *********************************************************************************************************************/
 #ifndef SPI_EXAMPLE_EXTERNAL_LOOPBACK_H

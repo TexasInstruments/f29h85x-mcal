@@ -105,8 +105,8 @@ endfunction()
 # Determine the CCS version by reading the CCS_DOC property from the
 # ".installedComponents.properties" file shipped inside every CCS
 # installation, e.g.:
-#   C:/ti/ccs2100/ccs/.installedComponents.properties
-#     CCS_DOC=21.0.0.00014
+#   C:/ti/ccs2101/ccs/.installedComponents.properties
+#     CCS_DOC=21.0.1.00010
 # The value's build-number component (the trailing ".00014" segment) is
 # intentionally dropped -- only the first three MAJOR.MINOR.PATCH components
 # are used for version comparison purposes.
@@ -128,7 +128,7 @@ function(_ccs_get_version path out_version)
         return()
     endif()
 
-    # _ccs_doc_line looks like "CCS_DOC=21.0.0.00014"; extract just the
+    # _ccs_doc_line looks like "CCS_DOC=21.0.1.00010"; extract just the
     # first three MAJOR.MINOR.PATCH components (build number is ignored).
     string(REGEX MATCH "CCS_DOC=([0-9]+\\.[0-9]+\\.[0-9]+)" _ccs_doc_match
                  "${_ccs_doc_line}")

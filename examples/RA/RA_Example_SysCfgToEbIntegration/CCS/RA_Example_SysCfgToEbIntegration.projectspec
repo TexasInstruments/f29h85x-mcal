@@ -1,0 +1,155 @@
+<projectSpec>
+
+    <!-- Project 1 - SETUP mode (System Integrator). -->
+    <!-- Runs SysConfig with the enableResourceAllocationSetup option to author the -->
+    <!-- peripheral allocation and export the 3 ARXMLs + resourceAllocation.json -->
+    <!-- under RA_Example_SysCfgToEbIntegration_RA_SysCfg/. -->
+    <!-- Requires the Q1 device (F29H850TU9). -->
+    <project
+        name="RA_Example_SysCfgToEbIntegration_F29H85x_RA"
+        device="F29H850TU9"
+        cgtVersion="2.2.1.LTS"
+        outputFormat="ELF"
+        endianness="little"
+        linkerCommandFile=""
+        toolChain="TICLANG"
+        products="sysconfig;f29h85x-sdk"
+        outputType="system"
+        launchWizard="False"
+        enableSysConfigTool="true"
+        sysConfigBuildOptions="--enableResourceAllocationSetup">
+
+        <configuration name="RA"/>
+
+        <!-- RA (SETUP mode) SysCfg -->
+        <file action="copy" path="../CCS/RA_Example_SysCfgToEbIntegration_RA.syscfg" targetDirectory=""/>
+    </project>
+
+    <!-- Project 2 - CPU1 CONFIGURE consumer (EB Tresos, MCAL image). -->
+    <!-- Compiles the CPU1 image using MCAL drivers + EB Tresos generated -->
+    <!-- *_Cfg.c/h, already committed under ..._Config/output/; no EB Tresos -->
+    <!-- run is required to build this project. -->
+    <!-- preBuildStep converts the sibling CPU3 project's .out to a raw .bin -->
+    <!-- and regenerates ../cpuAppSec3.c sized from it for inclusion in this -->
+    <!-- CPU1 image. CCS has no inter-project build-order setting, so build -->
+    <!-- the CPU3 project (RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3, -->
+    <!-- matching RAM/FLASH configuration) manually before this CPU1 -->
+    <!-- project. -->
+    <project
+        name="RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x1"
+        device="F29H850TU9"
+        cgtVersion="2.2.1.LTS"
+        outputFormat="ELF"
+        outputType="executable"
+        endianness="little"
+        linkerCommandFile=""
+        toolChain="TICLANG"
+        products="f29h85x-mcal-sdk">
+
+        <configuration name="CPU1_RAM"
+            compilerBuildOptions="-I${PROJECT_ROOT}/RA_Example_SysCfgToEbIntegration -I${C2000MCAL_CONFIG_INCLUDE} -I${C2000MCAL_EXAMPLE_INCLUDE}"
+            compilerBuildOptions_c="$(COMMON_C_COMPILE_FLAGS) -DBUILD_DEVICE_F29H85x -DMULTICORE_ENABLE_CPU3 -DSKIP_APPUTILS"
+            linkerBuildOptions="--emit_warnings_as_errors --diag_suppress=10068 --diag_suppress=10325 --diag_suppress=10063 --entry_point code_start --stack_size=0x1000 --heap_size=0x1000"
+            preBuildStep=
+                "$(PYTHON_TOOL) ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/preBuild.py --cpu3-sec-file ../cpuAppSec3.c --cpu3app-path ../../RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3/CPU3_RAM/RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.bin;"
+            postBuildStep=
+                "$(PYTHON_TOOL) ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/postBuild.py --objcopy ${CG_TOOL_OBJCOPY} --proj-name ${ProjName} --scripts ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing --sign-script ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_rom_image_gen.py --sign-key ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_custMpk.pem --dummy-cert 0 --cpu3app-path ../../RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3/CPU3_RAM/RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.bin;"
+        />
+        <configuration name="CPU1_FLASH"
+            compilerBuildOptions="-I${PROJECT_ROOT}/RA_Example_SysCfgToEbIntegration -I${C2000MCAL_CONFIG_INCLUDE} -I${C2000MCAL_EXAMPLE_INCLUDE}"
+            compilerBuildOptions_c="$(COMMON_C_COMPILE_FLAGS) -DBUILD_DEVICE_F29H85x -DMULTICORE_ENABLE_CPU3 -D_FLASH -DSKIP_APPUTILS"
+            linkerBuildOptions="--emit_warnings_as_errors --diag_suppress=10068 --diag_suppress=10325 --diag_suppress=10063 --entry_point code_start --stack_size=0x1000 --heap_size=0x1000"
+            preBuildStep=
+                "$(PYTHON_TOOL) ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/preBuild.py --cpu3-sec-file ../cpuAppSec3.c --cpu3app-path ../../RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3/CPU3_FLASH/RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.bin --cpu3app-cert-path ../../RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3/CPU3_FLASH/RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.cert.bin;"
+            postBuildStep=
+                "$(PYTHON_TOOL) ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/postBuild.py --objcopy ${CG_TOOL_OBJCOPY} --proj-name ${ProjName} --scripts ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing --sign-script ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_rom_image_gen.py --sign-key ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/mcu_custMpk.pem --dummy-cert ${DUMMY_CERT} --dummy-cert-flash ${COM_TI_F29H85X_MCAL_INSTALL_DIR}/build/toolchain/signing/dummycert/dummy_cert_crypto_unlock_flash.cert --cpu3app-path ../../RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3/CPU3_FLASH/RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.bin --cpu3app-cert-path ../../RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3/CPU3_FLASH/RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.cert.bin;"
+        />
+        <buildVariable name="DUMMY_CERT" value="1" scope="project" />
+
+        <pathVariable name="C2000MCAL_CONFIG_INCLUDE"  path="../C29x1/RA_Example_SysCfgToEbIntegration_Config/output/include/" scope="project"/>
+        <pathVariable name="C2000MCAL_EXAMPLE_INCLUDE" path="../"                                                                                       scope="project"/>
+
+        <!-- Default CPU1 linker files (RAM / FLASH). No linker.cmd from SysCfg is used. -->
+        <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/LinkerCMD/f29h85x_ram_lnk_cpu1.cmd"   targetDirectory="" applicableConfigurations="CPU1_RAM"/>
+        <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/LinkerCMD/f29h85x_flash_lnk_cpu1.cmd" targetDirectory="" applicableConfigurations="CPU1_FLASH"/>
+
+        <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/src/codestartbranch.asm"              targetDirectory=""/>
+        <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/src/DeviceSupport.c"                  targetDirectory=""/>
+        <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/targetconfigs/F29H850TU9.ccxml"       targetDirectory="targetConfigs"/>
+        <file action="copy" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/examples/DeviceSupport/makefile.defs"                        targetDirectory=""/>
+
+        <!-- Main CPU1 application source -->
+        <file action="link" path="../C29x1/RA_Example_SysCfgToEbIntegration.c" targetDirectory=""/>
+        <file action="link" path="../RA_Example_SysCfgToEbIntegration.h" targetDirectory=""/>
+
+        <!-- CPU1 driver sources (matches the modules EB Tresos generated config for: Mcu + Port). -->
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/Mcu/"      targetDirectory="mcal"/>
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/Port/"     targetDirectory="mcal"/>
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/Mcal_Lib/" targetDirectory="mcal"/>
+
+        <!-- BSW stubs -->
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/Det/src/Det.c"                             targetDirectory="mcal"/>
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/Os/src/Os.c"                               targetDirectory="mcal"/>
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/EcuM/src/EcuM.c"                           targetDirectory="mcal"/>
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/SchM/Mcu/src/SchM_Mcu.c"                   targetDirectory="mcal"/>
+        <file action="link" path="${COM_TI_F29H85X_MCAL_INSTALL_DIR}/drivers/BSW_Stubs/SchM/Port/src/SchM_Port.c"                 targetDirectory="mcal"/>
+
+        <!-- EB Tresos generated CPU1 config (committed) -->
+        <file action="link" path="../C29x1/RA_Example_SysCfgToEbIntegration_Config/" targetDirectory="mcal"/>
+    </project>
+
+    <!-- Project 3 - CPU3 CONFIGURE consumer (SysConfig CONFIGURE mode). -->
+    <!-- SDK-based image (driverlib). The CPU3 .syscfg is run with -->
+    <!-- the resourceAllocation option pointing at the SETUP-mode .syscfg to produce -->
+    <!-- the generated sources, which are already committed under -->
+    <!-- ..._RA_c29x3_SysCfg/. Uses the default CPU3 linker file. -->
+    <project
+        name="RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3"
+        device="F29H850TU9"
+        cgtVersion="2.2.1.LTS"
+        outputFormat="ELF"
+        outputType="executable"
+        endianness="little"
+        linkerCommandFile=""
+        toolChain="TICLANG"
+        products="sysconfig;f29h85x-sdk"
+        enableSysConfigTool="true"
+        sysConfigBuildOptions="--resourceAllocation ../../RA_Example_SysCfgToEbIntegration_F29H85x_RA/RA_Example_SysCfgToEbIntegration_RA.syscfg">
+
+        <configuration name="CPU3_RAM"
+            compilerBuildOptions="-I${PROJECT_ROOT}/RA_Example_SysCfgToEbIntegration -I${C2000MCAL_EXAMPLE_INCLUDE} -I${C2000SDK_DRIVERLIB_INCLUDE}"
+            compilerBuildOptions_c="$(COMMON_C_COMPILE_FLAGS) -DBUILD_DEVICE_F29H85x -Wno-bitwise-op-parentheses"
+            linkerBuildOptions="--emit_warnings_as_errors --diag_suppress=10068 --diag_suppress=10325 --diag_suppress=10063 --entry_point code_start --stack_size=0x1000 --heap_size=0x1000"
+            postBuildStep=
+                "$(PYTHON_TOOL) ${COM_TI_MCU_SDK_INSTALL_DIR}/tools/scripts/postBuildCpu3.py --objcopy ${CG_TOOL_OBJCOPY} --proj-name ${ProjName} --scripts ${COM_TI_MCU_SDK_INSTALL_DIR}/tools/scripts --dummy-cert 0 --cpu3app-path RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.bin --cpu3app-cert-path RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.cert.bin;"
+        />
+        <configuration name="CPU3_FLASH"
+            compilerBuildOptions="-I${PROJECT_ROOT}/RA_Example_SysCfgToEbIntegration -I${C2000MCAL_EXAMPLE_INCLUDE} -I${C2000SDK_DRIVERLIB_INCLUDE}"
+            compilerBuildOptions_c="$(COMMON_C_COMPILE_FLAGS) -DBUILD_DEVICE_F29H85x -D_FLASH -Wno-bitwise-op-parentheses"
+            linkerBuildOptions="--emit_warnings_as_errors --diag_suppress=10068 --diag_suppress=10325 --diag_suppress=10063 --entry_point code_start --stack_size=0x1000 --heap_size=0x1000"
+            postBuildStep=
+                "$(PYTHON_TOOL) ${COM_TI_MCU_SDK_INSTALL_DIR}/tools/scripts/postBuildCpu3.py --objcopy ${CG_TOOL_OBJCOPY} --proj-name ${ProjName} --scripts ${COM_TI_MCU_SDK_INSTALL_DIR}/tools/scripts --dummy-cert ${DUMMY_CERT} --dummy-cert-flash-cpu3 ${COM_TI_MCU_SDK_INSTALL_DIR}/source/dummycert/dummy_cert_flash_cpu3.cert --cpu3app-path RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.bin --cpu3app-cert-path RA_Example_SysCfgToEbIntegration_F29H85x_RA_c29x3.cert.bin;"
+        />
+        <buildVariable name="DUMMY_CERT" value="1" scope="project" />
+
+        <pathVariable name="C2000MCAL_EXAMPLE_INCLUDE" path="../"                                                                                       scope="project"/>
+        <pathVariable name="C2000SDK_DRIVERLIB_INCLUDE" path="${COM_TI_F29H85X_SDK_INSTALL_DIR}/source/driverlib"                        scope="project"/>
+
+        <!-- Default CPU3 linker files (RAM / FLASH). No linker.cmd from SysCfg is used. -->
+        <file action="copy" path="../../../DeviceSupport/LinkerCMD/f29h85x_ram_lnk_cpu3.cmd"   targetDirectory="" applicableConfigurations="CPU3_RAM"/>
+        <file action="copy" path="../../../DeviceSupport/LinkerCMD/f29h85x_flash_lnk_cpu3.cmd" targetDirectory="" applicableConfigurations="CPU3_FLASH"/>
+
+        <file action="copy" path="../../../DeviceSupport/src/codestartbranch.asm"              targetDirectory=""/>
+        <file action="copy" path="../../../DeviceSupport/targetconfigs/F29H850TU9.ccxml"       targetDirectory="targetConfigs"/>
+        <file action="copy" path="../../../DeviceSupport/makefile.defs"                        targetDirectory=""/>
+
+        <!-- Core-specific SysCfg (CPU3 CONFIGURE mode) -->
+        <file action="copy" path="../CCS/RA_Example_SysCfgToEbIntegration_RA_c29x3.syscfg" targetDirectory=""/>
+
+        <!-- Main CPU3 application source -->
+        <file action="link" path="../C29x3/RA_Example_SysCfgToEbIntegration_RA_c29x3.c" targetDirectory=""/>
+        <file action="link" path="../RA_Example_SysCfgToEbIntegration.h"          targetDirectory=""/>
+
+    </project>
+
+</projectSpec>

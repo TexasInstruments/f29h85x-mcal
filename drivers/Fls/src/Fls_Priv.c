@@ -399,8 +399,11 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
     /* Capture the start time once per erase FSM operation. While polling POSTCHECK across multiple
      * Fls_MainFunction calls, both stage variables remain at FLS_S_ERASE_POSTCHECK so the start
      * time is preserved, giving a cumulative elapsed time for that single sector/bank erase cycle.
+     * Only capture when semaphore was claimed (retVal==E_OK); the semaphore-fail else branch below
+     * handles the one-shot capture for the retry-timeout path.
      */
-    if ((Fls_DrvObj.sectorEraseStage != FLS_S_ERASE_POSTCHECK) && (Fls_DrvObj.bankEraseStage != FLS_S_ERASE_POSTCHECK))
+    if ((retVal == E_OK) && (Fls_DrvObj.sectorEraseStage != FLS_S_ERASE_POSTCHECK) &&
+        (Fls_DrvObj.bankEraseStage != FLS_S_ERASE_POSTCHECK))
     {
         (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
     }
@@ -518,25 +521,26 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
             /* TI_COVERAGE_GAP_STOP */
         }
     }
-    /* TI_COVERAGE_GAP_START
-     * Gap Type: Branch
-     * Rationale: Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns E_NOT_OK only if
-     * another CPU or LINK holds the flash semaphore.
-     * Effect on this Unit: Condition occurs if another CPU or LINK has claimed the Flash semaphore already.
-     * Return without updates, so MainFunction can reinitiate the job */
     else
-    /* TI_COVERAGE_GAP_STOP */
     {
 /* Flash semaphore not claimed, retry */
 #if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-        /* TI_COVERAGE_GAP_START
-         * Gap Type: Branch
-         * Rationale: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK
-         * when a timeout occurs. This happens when the Flash semaphore is not claimed
-         * and the application continuously tries to run the Erase job
-         * Effect on this Unit: Condition occurs when Flash semaphore is not claimed. Timeout occurs */
+        /* Capture start time on the FIRST semaphore-fail call only. The active stage variable
+         * is FLS_S_EDEFAULT at job start (set by Fls_Erase()). Advancing it to FLS_S_ERASE_PRECHECK
+         * ensures subsequent semaphore-fail calls skip the capture (letting elapsed time accumulate)
+         * and that Fls_Callf29Erase() enters the PRECHECK block when the semaphore is acquired.
+         */
+        if ((Fls_DrvObj.typeoferase == FLS_SECTOR_ERASE) && (Fls_DrvObj.sectorEraseStage == FLS_S_EDEFAULT))
+        {
+            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
+            Fls_DrvObj.sectorEraseStage = FLS_S_ERASE_PRECHECK;
+        }
+        if ((Fls_DrvObj.typeoferase == FLS_BANK_ERASE) && (Fls_DrvObj.bankEraseStage == FLS_S_EDEFAULT))
+        {
+            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
+            Fls_DrvObj.bankEraseStage = FLS_S_ERASE_PRECHECK;
+        }
         if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
-        /* TI_COVERAGE_GAP_STOP */
         {
             failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
             Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
@@ -560,8 +564,10 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
     /* Capture the start time once per programming FSM operation. PostFapiFsmReady is 0 when
      * starting a new chunk and 1 while polling POSTCHECK, so the start time is preserved across
      * the polling calls, giving cumulative elapsed time for that single programming cycle.
+     * Only capture when semaphore was claimed; the semaphore-fail else branch handles the
+     * one-shot capture for the retry-timeout path.
      */
-    if (Fls_DrvObj.writePostFapiFsmBusy != 0x1U)
+    if ((retVal == E_OK) && (Fls_DrvObj.writePostFapiFsmBusy != 0x1U))
     {
         (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
     }
@@ -670,26 +676,23 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
             Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
         }
     }
-    /* TI_COVERAGE_GAP_START
-     * Gap Type: Branch
-     * Rationale: Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns E_NOT_OK only if
-     * another CPU or LINK holds the flash semaphore. This condition cannot occur in a single-CPU validation
-     * environment.
-     * Effect on this Unit: Condition occurs if another CPU or LINK has claimed the Flash semaphore already.
-     * Return without updates, so MainFunction can reinitiate the job */
     else
-    /* TI_COVERAGE_GAP_STOP */
     {
         /* Flash semaphore not claimed, retry */
 #if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-        /* TI_COVERAGE_GAP_START
-         * Gap Type: Branch
-         * Rationale: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK
-         * when a timeout occurs. This happens when the Flash semaphore is not claimed
-         * and the application continuously tries to run the Write job
-         * Effect on this Unit: Condition occurs when Flash semaphore is not claimed. Timeout occurs */
+        /* Capture start time on the FIRST semaphore-fail call only (flashWriteStage is
+         * FLS_S_WDEFAULT at that point, same as the erase-path pattern). Advance the stage to
+         * FLS_S_WRITE_PRECHECK so subsequent calls skip the capture and let the elapsed time
+         * accumulate until Fls_TimeoutVerification fires. When the semaphore is eventually
+         * acquired, Fls_F29AsyncWrite() only does the WDEFAULT->PRECHECK transition (no other
+         * init), so entering with FLS_S_WRITE_PRECHECK is functionally identical.
+         */
+        if (Fls_DrvObj.flashWriteStage == FLS_S_WDEFAULT)
+        {
+            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
+            Fls_DrvObj.flashWriteStage = FLS_S_WRITE_PRECHECK;
+        }
         if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
-        /* TI_COVERAGE_GAP_STOP */
         {
             failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
             Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);

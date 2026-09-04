@@ -1,162 +1,39 @@
 cmake_minimum_required(VERSION 3.26)
 project(Spi_Example_External_Loopback LANGUAGES C ASM)
 
-if(NOT TARGET hw_include)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/hw_include/
-                     ${CMAKE_BINARY_DIR}/hw_include)
+# This example is available for the F29H85x device only. The CPU3 companion
+# application (F29H85x/C29x3/) is written directly against the F29H85x SDK and
+# is not available on other devices.
+if(NOT BUILD_DEVICE STREQUAL "F29H85x")
+    message(STATUS "Skipping ${PROJECT_NAME}: only F29H85x is supported "
+                   "(current BUILD_DEVICE=${BUILD_DEVICE}).")
+    return()
 endif()
 
-if(NOT TARGET MemMap)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/MemMap/
-                     ${CMAKE_BINARY_DIR}/MemMap)
-endif()
+# The CPU3 companion application uses the F29H85x SDK (driverlib) directly
+# instead of MCAL. Skip this example cleanly if the SDK cannot be resolved.
+target_requires(SDK)
+target_requires(SYSCFG)
 
-if(NOT TARGET Mcal_Lib)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/Mcal_Lib/
-                     ${CMAKE_BINARY_DIR}/Mcal_Lib)
-endif()
+# This example builds two executables: - CPU1 (F29H85x/C29x1/): the MCAL-based
+# SPI master and main entry point for this example. - CPU3 (F29H85x/C29x3/): an
+# SDK-based SPI slave used to exercise the external loopback wiring.
+#
+# The variables below are shared between both subdirectories so each side of the
+# example can reference the other's target name and the example's root
+# directory.
+set(_Spi_Example_External_Loopback_root ${CMAKE_CURRENT_SOURCE_DIR})
+set(_Spi_Example_External_Loopback_project_name ${PROJECT_NAME})
+set(_Spi_Example_External_Loopback_cpu1_target ${PROJECT_NAME}_c29x1)
+set(_Spi_Example_External_Loopback_cpu3_target ${PROJECT_NAME}_c29x3)
 
-if(NOT TARGET AUTOSAR_Types)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/AUTOSAR_Types/
-                     ${CMAKE_BINARY_DIR}/AUTOSAR_Types)
-endif()
+# The CPU3 image is built first: the CPU1 image is merged with the CPU3
+# application image during its own build, which requires the CPU3 target to
+# already exist.
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/F29H85x/C29x3)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/F29H85x/C29x1)
 
-if(NOT TARGET Spi)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/Spi/
-                     ${CMAKE_BINARY_DIR}/Spi)
-endif()
-
-if(NOT TARGET Det)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/Det/
-                     ${CMAKE_BINARY_DIR}/Det)
-endif()
-
-if(NOT TARGET Dem)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/Dem/
-                     ${CMAKE_BINARY_DIR}/Dem)
-endif()
-
-if(NOT TARGET EcuM)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/EcuM/
-                     ${CMAKE_BINARY_DIR}/EcuM)
-endif()
-
-if(NOT TARGET Os)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/Os/
-                     ${CMAKE_BINARY_DIR}/Os)
-endif()
-
-if(NOT TARGET Port)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/Port
-                     ${CMAKE_BINARY_DIR}/Port)
-endif()
-
-if(NOT TARGET Dio)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/Dio
-                     ${CMAKE_BINARY_DIR}/Dio)
-endif()
-
-if(NOT TARGET Mcu)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/Mcu
-                     ${CMAKE_BINARY_DIR}/Mcu)
-endif()
-
-if(NOT TARGET SchM_Mcu)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/SchM/Mcu/
-                     ${CMAKE_BINARY_DIR}/SchM_Mcu)
-endif()
-
-if(NOT TARGET SchM_Port)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/SchM/Port/
-                     ${CMAKE_BINARY_DIR}/Port/SchM_Port)
-endif()
-
-if(NOT TARGET SchM_Spi)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/drivers/BSW_Stubs/SchM/Spi/
-                     ${CMAKE_BINARY_DIR}/Spi/SchM_Spi)
-endif()
-
-if(NOT TARGET Spi_Example_External_Loopback_Config)
-    add_subdirectory(
-        ${CMAKE_CURRENT_SOURCE_DIR}/${BUILD_DEVICE}/Spi_Example_External_Loopback_Config/
-        ${CMAKE_BINARY_DIR}/Spi_Example_External_Loopback/Spi_Example_External_Loopback_Config
-    )
-endif()
-
-if(NOT TARGET AppUtils)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/examples/AppUtils
-                     ${CMAKE_BINARY_DIR}/AppUtils)
-endif()
-
-if(NOT TARGET DeviceSupport)
-    add_subdirectory(${PROJECT_ROOT_DIRECTORY}/examples/DeviceSupport
-                     ${CMAKE_BINARY_DIR}/DeviceSupport)
-endif()
-
-include_directories("${CMAKE_CURRENT_LIST_DIR}/drivers/hw_include/f29h85x/"
-                    "${CMAKE_CURRENT_SOURCE_DIR}/")
-# Define MULTICORE_ENABLE_CPU3 macro and only for C and CXX files
-add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-DMULTICORE_ENABLE_CPU3>)
-add_link_options(-Wl,--stack_size=0x1000)
-add_link_options(
-    -Wl,--xml_link_info=${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}_linkInfo.xml
-)
-add_link_options(-Wl,-m=${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.map)
-
-select_linker_file("DEFAULT" "cpu1")
-
-# This command is used to move the .out file
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY
-    ${PROJECT_ROOT_DIRECTORY}/build/assets/examples/${PROJECT_NAME}/)
-
-add_executable(${PROJECT_NAME} Spi_Example_External_Loopback.c)
-
-target_link_libraries(
-    ${PROJECT_NAME}
-    PRIVATE Spi_Example_External_Loopback_Config
-            Spi
-            SchM_Spi
-            hw_include
-            AUTOSAR_Types
-            Det
-            Dem
-            Mcal_Lib
-            MemMap
-            EcuM
-            Os
-            Mcu
-            SchM_Mcu
-            AppUtils
-            DeviceSupport
-            Port
-            Dio
-            SchM_Port)
-
-# This command is used to move the .xml and .map files
-add_custom_command(
-    TARGET ${PROJECT_NAME}
-    POST_BUILD
-    COMMAND
-        ${CMAKE_COMMAND} -E copy
-        "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}_linkInfo.xml"
-        "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.map"
-        ${PROJECT_ROOT_DIRECTORY}/build/assets/examples/${PROJECT_NAME}/)
-
-if(BUILD_CONFIGURATION MATCHES "FLASH")
-    set(CPU3_OUT_DIRECTORY
-        "${CMAKE_CURRENT_SOURCE_DIR}/${BUILD_DEVICE}/Cpu3App/FLASH")
-else()
-    set(CPU3_OUT_DIRECTORY
-        "${CMAKE_CURRENT_SOURCE_DIR}/${BUILD_DEVICE}/Cpu3App/RAM")
-endif()
-set(CPU3_OUT_PATH "${CPU3_OUT_DIRECTORY}/spi_slave_tester.out")
-
-# Generate a per-target cpuAppSec3.c (added to this target's sources) whose
-# cpu3App[] size reflects the current CPU3 .out image size
-prebuild(${PROJECT_NAME} CPU3_APP_PATH ${CPU3_OUT_PATH})
-
-# Sign the CPU1 .out and merge the CPU3 image (generated by PREBUILD above) into
-# it
-postbuild(${PROJECT_NAME}
-          ${PROJECT_ROOT_DIRECTORY}/build/assets/examples/${PROJECT_NAME}
-          CPU3_APP_PATH ${${PROJECT_NAME}_CPU3_APP_BIN})
+# Umbrella target that builds both the CPU1 and CPU3 executables.
+add_custom_target(
+    ${PROJECT_NAME} ALL DEPENDS ${_Spi_Example_External_Loopback_cpu1_target}
+                                ${_Spi_Example_External_Loopback_cpu3_target})

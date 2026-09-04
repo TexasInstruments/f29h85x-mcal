@@ -78,7 +78,7 @@ endif()
 # version is rejected (treated unavailable); an explicit user-provided path
 # below this version only warns and is still accepted.
 set(CCS_MIN_VERSION
-    "21.0.0"
+    "21.0.1"
     CACHE
         STRING
         "Minimum required Code Composer Studio (CCS) version for auto-detected installs.\n"
@@ -216,11 +216,13 @@ macro(POSTBUILD PROJECT_NAME PROJECT_BIN_PATH)
     cmake_parse_arguments(ARG "" "CPU2_APP_PATH;CPU3_APP_PATH" "" ${ARGN})
 
     set(DUMMY_CERT_FLASH_ARG "")
-    if(DUMMY_CERT)
+    if(DUMMY_CERT AND NOT BUILD_CONFIGURATION MATCHES "RAM")
         set(DUMMY_CERT_ARG "1")
         set(DUMMY_CERT_FLASH_ARG "--dummy-cert-flash"
                                  "${DUMMY_CERT_FLASH_PATH}")
     else()
+        # Dummy certificate signing applies only to FLASH builds; RAM builds
+        # always use 0, regardless of the DUMMY_CERT option value.
         set(DUMMY_CERT_ARG "0")
     endif()
     set(SIGNING_CMD

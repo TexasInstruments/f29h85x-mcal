@@ -26,7 +26,6 @@ import os
 import subprocess
 import tempfile
 import argparse
-import shutil
 import lief
 
 def run(cmd):
@@ -122,8 +121,8 @@ _env_group.add_argument(
     "--cpu3app-cert-path",
     metavar="PATH",
     default=None,
-    help="Path to the CPU3 certified application binary (cpu3App.cert.bin) produced by "
-         "postBuildCpu3.py. Used instead of --cpu3app-path when present. "
+    help="Path to the CPU3 application binary's cert-signed variant. If this file "
+         "exists, it is embedded instead of --cpu3app-path. "
          "Default: ../../cpu3App.cert.bin (relative to build dir).",
 )
 _env_group.add_argument(
@@ -155,16 +154,17 @@ if hsse:
 # Platform helpers
 _win = sys.platform == "win32"
 delete_cmd = "del"  if _win else "rm"
+concat_cmd = "type" if _win else "cat"
 
 # Resolve paths: use explicit CLI override if given, else derive from scripts_dir.
-sign_script       = args.sign_script      or os.path.join(scripts_dir, "signing", "mcu_rom_image_gen.py")
-sign_key          = args.sign_key         or os.path.join(scripts_dir, "signing", "mcu_custMpk.pem")
-dummy_cert_flash  = args.dummy_cert_flash or os.path.join("..", "dummy_cert_crypto_unlock_flash.cert")
-cpu2app_path      = args.cpu2app_path     or os.path.join("..", "..", "cpu2App.bin")
-cpu3app_path      = args.cpu3app_path     or os.path.join("..", "..", "cpu3App.bin")
-cpu3app_cert_path = args.cpu3app_cert_path or os.path.join("..", "..", "cpu3App.cert.bin")
-seccfg_checker    = args.seccfg_checker   or os.path.join(scripts_dir,"internal", "seccfgChecker.py")
-gen_seccfg        = args.gen_seccfg       or os.path.join(scripts_dir,"internal", "genSeccfgBin.py")
+sign_script       = os.path.abspath(args.sign_script      or os.path.join(scripts_dir, "signing", "mcu_rom_image_gen.py"))
+sign_key          = os.path.abspath(args.sign_key         or os.path.join(scripts_dir, "signing", "mcu_custMpk.pem"))
+dummy_cert_flash  = os.path.abspath(args.dummy_cert_flash or os.path.join("..", "dummy_cert_crypto_unlock_flash.cert"))
+cpu2app_path      = os.path.abspath(args.cpu2app_path     or os.path.join("..", "..", "cpu2App.bin"))
+cpu3app_path      = os.path.abspath(args.cpu3app_path      or os.path.join("..", "..", "cpu3App.bin"))
+cpu3app_cert_path = os.path.abspath(args.cpu3app_cert_path or os.path.join("..", "..", "cpu3App.cert.bin"))
+seccfg_checker    = os.path.abspath(args.seccfg_checker   or os.path.join(scripts_dir,"internal", "seccfgChecker.py"))
+gen_seccfg        = os.path.abspath(args.gen_seccfg       or os.path.join(scripts_dir,"internal", "genSeccfgBin.py"))
 
 out_file      = proj_name + ".out"
 bin_file      = proj_name + ".bin"
@@ -176,6 +176,10 @@ SECCFG_SECTIONS = [
     "--remove-section=.TI.bound:CPU3_Cfg",
     "--remove-section=.TI.bound:CPU4_Cfg",
 ]
+
+SSU_MODE    = 0x7F8
+SSUMODE_2   = 0x0C
+SSUMODE_3   = 0x03
 
 ###############################################################################
 # Helper: extract a named section from the .out to a temp file.
@@ -218,15 +222,17 @@ if has_cpu3app:
     EXTRA_REMOVE_SECTIONS += ["--remove-section=cpu3app"]
 
 ###############################################################################
-# Build --update-section args for embedding cpuNapp payloads into the .out.
+# Build --update-section args for cpuNapp payloads and their seccfg sections.
+# seccfg data is read from the per-CPU seccfg .bin files produced by the
+# corresponding postBuildCpuN.py (not re-extracted from the CPU1 .out).
 ###############################################################################
 def build_extra_update_args(include_cpuapp=True):
     args = []
 
     cpu3_app_path = cpu3app_cert_path if os.path.isfile(cpu3app_cert_path) else cpu3app_path
-    for present, app_path, cpu_num in (
-        (has_cpu2app, cpu2app_path, "2"),
-        (has_cpu3app, cpu3_app_path, "3"),
+    for present, app_path, cpu_num, cpu_tag in (
+        (has_cpu2app, cpu2app_path, "2", "CPU2"),
+        (has_cpu3app, cpu3_app_path, "3", "CPU3"),
     ):
         if not present:
             continue
@@ -268,10 +274,7 @@ if has_cert and dummy_cert == 0:
 
 elif has_cert and dummy_cert == 1:
     cert_file = dummy_cert_flash
-    print("[postBuild] concat -> {} from {} {}".format(cert_bin_file, cert_file, bin_file))
-    with open(cert_bin_file, "wb") as out_f, open(cert_file, "rb") as f1, open(bin_file, "rb") as f2:
-        shutil.copyfileobj(f1, out_f)
-        shutil.copyfileobj(f2, out_f)
+    run("{} {} {} > {}".format(concat_cmd, cert_file, bin_file, cert_bin_file))
     run([objcopy, "--update-section", "cert={}".format(cert_file)] + [out_file, out_file])
 
 ###############################################################################
@@ -286,10 +289,28 @@ if multi_core:
 run([sys.executable, seccfg_checker, objcopy, out_file])
 
 ###############################################################################
+# Warn if default sections are present for SSUMODE_2
+###############################################################################
+cpu1_cfg = extract_section(".TI.bound:CPU1_Cfg")
+if cpu1_cfg:
+    with open(cpu1_cfg, "rb") as f:
+        seccfg_data = f.read()
+    os.unlink(cpu1_cfg)
+
+    ssu_mode = (seccfg_data[SSU_MODE] | (seccfg_data[SSU_MODE + 1] << 8) |
+                (seccfg_data[SSU_MODE + 2] << 16) | (seccfg_data[SSU_MODE + 3] << 24))
+    if ssu_mode in (SSUMODE_2, SSUMODE_3):
+        for section_name in [".text", ".bss", ".rodata", ".data", ".const"]:
+            if probe_section(section_name):
+                print("WARNING:Section", section_name, "is present. Kindly ensure that "
+                      "this is intended behaviour as compiler generated artifacts will be "
+                      "placed in these sections by default")
+
+###############################################################################
 # Step 5: Remove CPU2 and CPU3 bin to create CPU1 only out
 ###############################################################################
 if(multi_core):
-    out_file_cpu1 = proj_name + "_core1.out"
+    out_file_cpu1 = proj_name + "_standalone.out"
     # Get the address of cpu2app and cpu3app sections
     cpu2appAddr = 0
     cpu3appAddr = 0

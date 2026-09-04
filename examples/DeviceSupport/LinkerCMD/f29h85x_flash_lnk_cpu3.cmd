@@ -9,7 +9,8 @@ MEMORY
     SRAM_CDA2_11    : o=0x20128000, l=0x28000
     SRAM_CPA1       : o=0x20118000, l=0x8000
 
-    FLASH_RP0       : o=0x10400000, l=0x100000
+    CERT            : o=0x10400000, l=0x1000
+    FLASH_RP0       : o=0x10401000, l=0xFF000
 }
 
 
@@ -17,7 +18,8 @@ MEMORY
 
 SECTIONS
 {
-    resetvector   : {} > 0x10400000,      palign(8)
+    cert          : {} > CERT,            palign(8)
+    resetvector   : {} > 0x10401000,      palign(8)
     codestart     : {} > FLASH_RP0,       palign(8)
     .text         : {} > FLASH_RP0,       palign(8)
     .binit        : {} > FLASH_RP0,       palign(8)

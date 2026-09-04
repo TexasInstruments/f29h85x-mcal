@@ -149,9 +149,12 @@ Example:
        - Fixed: `EcuM.c` used `ECUM_STOP_SEC_CODE` instead of `ECUM_START_SEC_CODE` to open its code section MemMap block.
     4. **Mcal_Lib:**
        - Changed `McalLib_GetTimerTickFromUs()` to return a new `McalLib_TickResultType` structure (containing the status and computed tick count) by value, instead of writing the tick count through an output pointer parameter. This removes the need for callers to perform a `NULL_PTR` check. **Note:** This is a breaking API change; existing callers must be updated to use the new by-value return type.
+    5. **Resource Allocator:**
+       - The Resource Allocator ARXML (AUTOSAR XML) exporter is now available in SysConfig as part of the F29H85x SDK. When a System Architect runs SysConfig in Resource Allocator SETUP mode (`--enableResourceAllocationSetup`) on a Q1-variant device configured as an AUTOSAR core, the tool exports the peripheral allocation as three ARXML files — `ResourceAllocatorModuleExport.arxml`, `PortModuleExport.arxml`, and `McuModuleExport.arxml` — along with a `resourceAllocation.json` file. These artifacts give EB Tresos (on one CPU) and SysConfig CONFIGURE mode (via `--resourceAllocation`, on another CPU) a single, common source of truth for the peripheral allocation, removing the need to manually keep multi-CPU peripheral assignments in sync across tools. **Note:** This feature requires F29H85X-SDK v26.01.00 or later to be installed.
 
 - Examples:
   - Added `DeviceSupport_ClearEsmEaFlags()` to the DeviceSupport reference code. This API captures the CPU1 Error Status Manager (ESM) status for all groups and the Error Aggregator (EA) status for CPU1/CPU2/CPU3, RTDMA1/RTDMA2, SSU, and EtherCAT sources when an NMI occurs, then clears the corresponding status flags, giving applications visibility into the diagnostic status that triggered the NMI.
+  - Added a new example, `RA_Example_SysCfgToEbIntegration` (under `examples/RA/`), demonstrating the end-to-end, two-persona Resource Allocator workflow: a System Architect allocates peripherals to CPU1 and CPU3 using SysConfig Resource Allocator SETUP mode, after which the CPU1 developer consumes that allocation via EB Tresos and the CPU3 developer independently consumes it via SysConfig CONFIGURE mode; the two resulting images are then merged into a single output binary using the `PREBUILD()`/`POSTBUILD()` build-system macros. This is a compile-only example (no hardware/runtime validation) intended purely to illustrate the Resource Allocator hand-off and multi-tool integration path.
 
 - Build System:
   - Added a centralized tool/dependency detection framework (`build/toolchain/tool-detection.cmake`) that automatically locates Code Composer Studio (CCS), SysConfig, and the F29H85x SDK installations, checking them against required minimum or recommended versions and reporting a clear status summary during CMake configuration. If a tool is not installed in its default directory, its path can be provided explicitly via `-DCCS_PATH=<path>`, `-DSYSCFG_PATH=<path>`, or `-DF29H85X_SDK_PATH=<path>`.
@@ -186,7 +189,7 @@ Format: XX.YY.ZZ where:
 | MCU | 02.03.01 |
 | PORT | 04.01.00 |
 | DIO | 01.01.00 |
-| GPT | 02.00.03 |
+| GPT | 02.00.04 |
 | CAN | 04.01.01 |
 | WDG | 02.00.02 |
 | LIN | 03.01.03 |
@@ -202,7 +205,7 @@ Format: XX.YY.ZZ where:
 | CDD I2C | 01.04.01 |
 | CDD DMA | 01.02.00 |
 | CDD CMPSS | 01.00.00 |
-| Resource Allocator | 01.02.00 |
+| Resource Allocator | 01.02.01 |
 
 ### Note
 
@@ -242,6 +245,7 @@ Example:
 | MCAL-40422 | Fls | S3-Minor | Failure to claim flash semaphore should not trigger job failure | C29xMCAL_26.00.01 | Erase or Write job fails if Flash semaphore acquisition fails | Run Fls with the semaphore already owned by CPU3 or another LINK on CPU1 | Fixed the Fls driver so that a failure to acquire the flash semaphore no longer results in the Erase/Write job being reported as failed; the driver now retries semaphore acquisition and only fails the job for genuine flash hardware errors. |
 | MCAL-40841 | Resource Allocator | S3-Minor | Resource Allocator: Modules could reference CPU3 instances when no instance was allocated on CPU1 | C29xMCAL_26.00.01 | When a module had no instance allocated on CPU1 but did have an instance allocated on CPU3, the CPU3 instance was incorrectly selectable when configuring that module on CPU1, allowing an invalid cross-core instance reference. | 1. In the Resource Allocator, allocate an instance of a module (e.g. MCAN) to CPU3 only, with no instance of that module allocated to CPU1. 2. Open the configuration for that module on CPU1. 3. Observe that the CPU3 instance is selectable as a reference within the module's configuration. | Fixed the Resource Allocator XPath used for module instance reference parameters so that when no matching instance is allocated in the current CPU context, the picker no longer falls back to showing instances allocated to other CPU contexts. |
 | MCAL-41325 | Mcu | S3-Minor | Mcu: McuClockSettingId is neither auto-calculated nor has duplicate check implemented in plugin | C29xMCAL_26.00.01 | This could lead to incorrect index mapping in the generated code, potentially causing the wrong MCU clock setting to be referenced at runtime | 1. In Mcu add a new McuClockSettingConfig; keep the value same as any other McuClockSettingConfig or give a random value 2. Check the generated code and observe that the generated value for the symbolic name matches the index and not the value in the field | Fixed the McuClockSettingId validation in xdm by adding checks to detect duplicate or non-sequential Id's and report an appropriate error during configuartion. This ensures that each McuClockSettingId is unique.|
+| MCAL-41733 | Resource Allocator | S3-Minor | Resource Allocator: Device, Variant, and Package selections fail to resolve when only a minimal set of plugins is loaded | C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01 | If an EB Tresos project loaded only a small subset of MCAL plugins (for example, only Mcu and Can) together with Resource Allocator, the Device, Variant, and Package parameters in the Resource Allocator configuration could not calculate their available values or defaults. This happened because Resource Allocator relied on another, unrelated plugin to be loaded in order to supply a required ECU Resource Finder. | 1. Create an EB Tresos configuration project that includes only the Mcu, Can, and Resource Allocator plugins. 2. Open the Resource Allocator module configuration. 3. Observe that the Device, Variant, and Package fields cannot resolve their available values or default selection. | Resource Allocator now registers its own ECU Resource Finder so that its Device, Variant, and Package parameters resolve correctly on their own, regardless of which other plugins are loaded. |
 
 ## Known Issues And Limitations
 
@@ -298,7 +302,7 @@ Example:
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Workaround |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| - | - | - | - | - | - | - | - |
+| [EXT_EP-13552](https://sir.ext.ti.com/jira/browse/EXT_EP-13552) | C/C++ Compiler (cl) | S3-Minor | C29Clang Compiler: Incorrect results from left-shift paired with right-shift-by-16-or-24 expressions at -Os/-Oz/-O2/-O3 | C29Clang 1.0.2.LTS, C29Clang 2.1.1.LTS | This is a compiler defect, not an MCAL defect. At -Os/-Oz/-O2/-O3, an expression of the form `(x << N) >> 16` or `(x << N) >> 24` (32-bit `x`, immediate `N` between 0-31) may be miscompiled and produce an incorrect result. | Compile such a shift expression at -Os/-Oz/-O2/-O3 and compare the result against the expected value. | MCAL has verified that none of its drivers use this shift pattern, so MCAL is not impacted. MCAL is delivered and tested with C29Clang 2.2.1 LTS; a future release will migrate to a compiler version with the issue resolved. Customers with application code using this pattern should migrate to one of the following compiler versions: C29_2.2.2.LTS, C29_1.0.3.LTS*, or C29_3.0.0.LTS*. |
 
 ### Existing Known Issues
 
@@ -409,8 +413,9 @@ Long Term Support releases are production-ready releases that provide the highes
 
 This release has dependency on the following tools:
 
-- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.0.0 or above version.
+- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.0.1 or above version.
 - [C29Clang Compiler](https://www.ti.com/tool/C2000-CGT) 2.2.1 LTS.
 - [EB Tresos](https://www.ti.com/drr/opn/PROCESSOR-SDK-MCAL-EB-TRESOS) (ACG 8.8.12)
 - [OpenSSL](https://slproweb.com/products/Win32OpenSSL.html) v3.x.x
 - [LIEF](https://pypi.org/project/lief/) v1.0.0
+- [F29H85X-SDK](https://www.ti.com/tool/download/F29H85X-SDK) v26.01.00 or above version (required for the Resource Allocator ARXML exporter in SysConfig).

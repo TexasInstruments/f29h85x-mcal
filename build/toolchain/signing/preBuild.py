@@ -2,13 +2,10 @@
 # Pre-build script for C29 projects (multi-core CPU1)
 #
 # Usage:
-#   python preBuild.py [--cpu2-sec-file ../cpuAppSec2.c] [--cpu3-sec-file ../cpuAppSec3.c]
+#   python preBuild.py --cpu2-sec-file ../cpuAppSec2.c --cpu3-sec-file ../cpuAppSec3.c
 #
-# Updates the C source file(s) that define the cpu2app/cpu3app section sizes
+# Updates the C source files that define the cpu2app/cpu3app section sizes
 # based on the current sizes of the CPU2/3 application binaries.
-# --cpu2-sec-file and --cpu3-sec-file are both optional and independent: pass
-# one, the other, or both. Only the CPU(s) whose sec file argument is
-# provided are updated; at least one of the two must be given.
 ###############################################################################
 import sys
 import os
@@ -16,13 +13,14 @@ import argparse
 
 parser = argparse.ArgumentParser(
     description="Pre-build script for C29 multi-core CPU1 projects. "
-                "Updates the C source file(s) defining the cpu2app and/or cpu3app "
+                "Updates the C source files defining the cpu2app and cpu3app "
                 "section sizes based on the current binary sizes."
 )
 
 # --- Optional arguments (at least one required) ---
 parser.add_argument(
     "--cpu2-sec-file",
+    required=False,
     default=None,
     metavar="PATH",
     help="Path to the C source file defining the cpu2app section (e.g. ../cpuAppSec2.c). "
@@ -30,6 +28,7 @@ parser.add_argument(
 )
 parser.add_argument(
     "--cpu3-sec-file",
+    required=False,
     default=None,
     metavar="PATH",
     help="Path to the C source file defining the cpu3app section (e.g. ../cpuAppSec3.c). "
@@ -66,14 +65,17 @@ _path_group.add_argument(
 
 args = parser.parse_args()
 
-if not args.cpu2_sec_file and not args.cpu3_sec_file:
-    parser.error("at least one of --cpu2-sec-file or --cpu3-sec-file is required.")
+cpu2_sec_file     = os.path.abspath(args.cpu2_sec_file) if args.cpu2_sec_file else None
+cpu3_sec_file     = os.path.abspath(args.cpu3_sec_file) if args.cpu3_sec_file else None
+cpu2app_path      = os.path.abspath(args.cpu2app_path      or os.path.join("..", "..", "cpu2App.bin"))
+cpu3app_path      = os.path.abspath(args.cpu3app_path      or os.path.join("..", "..", "cpu3App.bin"))
+cpu3app_cert_path = os.path.abspath(args.cpu3app_cert_path or os.path.join("..", "..", "cpu3App.cert.bin"))
 
-cpu2_sec_file     = args.cpu2_sec_file
-cpu3_sec_file     = args.cpu3_sec_file
-cpu2app_path      = args.cpu2app_path      or os.path.join("..", "..", "cpu2App.bin")
-cpu3app_path      = args.cpu3app_path      or os.path.join("..", "..", "cpu3App.bin")
-cpu3app_cert_path = args.cpu3app_cert_path or os.path.join("..", "..", "cpu3App.cert.bin")
+if not (os.path.isfile(cpu2app_path) or os.path.isfile(cpu3app_path) or os.path.isfile(cpu3app_cert_path)):
+    sys.exit(
+        "Error: neither the CPU2 application binary ({}) nor the CPU3 application "
+        "binary ({} or {}) could be found.".format(cpu2app_path, cpu3app_path, cpu3app_cert_path)
+    )
 
 ###############################################################################
 # CPU IDs
@@ -104,6 +106,8 @@ def updateCpuBinSize(cpuId):
 
     if cpuAppSecFile:
         with open(cpuAppSecFile, "w") as f:
+            # MCAL uses Platform_Types.h file in contrast to stdint.h file used by SDK
+            # MCAL uses uint8 data type in contrast to uint8_t data type used by SDK
             f.write("#include \"Platform_Types.h\"\n")
             f.write("\n")
             if cpuId == 2:
@@ -112,13 +116,11 @@ def updateCpuBinSize(cpuId):
                 f.write("__attribute__((retain, section(\"cpu3app\"))) const uint8 cpu3App[{}] = {{0U}};\n".format(appImgSize))
 
 ###############################################################################
-# Step 1: cpu2 app bin size update (only if --cpu2-sec-file was provided)
+# Step 1: cpu2 app bin size update
 ###############################################################################
-if cpu2_sec_file:
-    updateCpuBinSize(CPU2)
+updateCpuBinSize(CPU2)
 
 ###############################################################################
-# Step 2: cpu3 app bin size update (only if --cpu3-sec-file was provided)
+# Step 2: cpu3 app bin size update
 ###############################################################################
-if cpu3_sec_file:
-    updateCpuBinSize(CPU3)
+updateCpuBinSize(CPU3)

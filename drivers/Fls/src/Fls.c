@@ -370,7 +370,11 @@ FUNC(Std_ReturnType, FLS_CODE) Fls_Erase(Fls_AddressType TargetAddress, Fls_Leng
         retVal = (Std_ReturnType)E_NOT_OK;
     }
     else
+    {
+        /* All parameter checks passed */
+    }
 #endif /*  #if (STD_ON == FLS_DEV_ERROR_DETECT) */
+    if (retVal == (Std_ReturnType)E_OK)
     {
         if (Fls_DrvObj.status == MEMIF_IDLE)
         {
@@ -501,7 +505,11 @@ Fls_Read(Fls_AddressType SourceAddress, P2VAR(uint8, AUTOMATIC, FLS_APPL_DATA) T
     /* SWS_Fls_00340*/
     /* After initiating a read job, the function Fls_Read shall return with E_OK.*/
     else
+    {
+        /* All parameter checks passed */
+    }
 #endif /* #if (STD_ON == FLS_DEV_ERROR_DETECT) */
+    if (retVal == (Std_ReturnType)E_OK)
     {
         if (Fls_DrvObj.status == MEMIF_IDLE)
         {
@@ -628,7 +636,11 @@ Fls_Write(Fls_AddressType TargetAddress, P2VAR(const uint8, AUTOMATIC, FLS_APPL_
         retVal = (Std_ReturnType)E_NOT_OK;
     }
     else
+    {
+        /* All parameter checks passed */
+    }
 #endif /*  #if (STD_ON == FLS_DEV_ERROR_DETECT) */
+    if (retVal == (Std_ReturnType)E_OK)
     {
         if (Fls_DrvObj.status == MEMIF_IDLE)
         {
@@ -757,7 +769,11 @@ Fls_Compare(Fls_AddressType SourceAddress, P2VAR(const uint8, AUTOMATIC, FLS_APP
         retVal = (Std_ReturnType)E_NOT_OK;
     }
     else
+    {
+        /* All parameter checks passed */
+    }
 #endif /*  #if (STD_ON == FLS_DEV_ERROR_DETECT) */
+    if (retVal == (Std_ReturnType)E_OK)
     {
         if (Fls_DrvObj.status == MEMIF_IDLE)
         {
@@ -874,7 +890,11 @@ FUNC(Std_ReturnType, FLS_CODE) Fls_BlankCheck(Fls_AddressType TargetAddress, Fls
     /* SWS_Fls_00377*/
     /* After initiating the verification job, the function Fls_BlankCheck shall return with E_OK*/
     else
+    {
+        /* All parameter checks passed */
+    }
 #endif /*  #if (STD_ON == FLS_DEV_ERROR_DETECT) */
+    if (retVal == (Std_ReturnType)E_OK)
     {
         if (Fls_DrvObj.status == MEMIF_IDLE)
         {

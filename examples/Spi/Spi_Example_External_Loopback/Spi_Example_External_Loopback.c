@@ -71,10 +71,12 @@
  *               C29x1 running MCAL (as master) and C29x3 running SDK (as slave). The master transmits
  *               data in incremental order (128 bytes) and the slave responds with the same data.
  *               This example will be run on C29x1 with a corresponding SDK example application running on C29x3.
- *               The SDK example application files can be found at: './Cpu3App/spi_slave_tester.syscfg'
- *               and './Cpu3App/spi_slave_tester.c'.
+ *               The SDK example application files can be found at:
+ *               './F29H85x/C29x3/spi_slave_tester.c' and './F29H85x/C29x3/spi_slave_tester.syscfg',
+ *               with the SysConfig-generated sources under
+ *               './F29H85x/C29x3/Spi_Example_External_Loopback_c29x3_SysCfg/'.
  *
- *  Note:        Note that when runing this example on SOM board, please note that the S2 POCI switch on the XDS110
+ *  Note:        When running this example on the SOM board, the S2 POCI switch on the XDS110
  *               board should be set to OFF.
  *               For FLASH configuration, this example is run in FLASH BANKMODE2, where CPU3 has access to FLASH
  *               (FRI-2).
@@ -82,7 +84,7 @@
  *
  *  When using CCS for debugging this Multi-core example, after launching the
  *  debug session,
- *              - Connect to CPU1 and load only the Spi_Example_External_Loopback.out
+ *              - Connect to CPU1 and load only the *_c29x1.out
  *              - After the program is loaded, run CPU1.
  *              - C29x1 configures and releases CPU3 out of reset
  *              - Connect to CPU3 target now. C29x3.out would have started execution as soon as it is released

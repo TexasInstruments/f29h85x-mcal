@@ -149,9 +149,12 @@ Example:
        - Fixed: `EcuM.c` used `ECUM_STOP_SEC_CODE` instead of `ECUM_START_SEC_CODE` to open its code section MemMap block.
     4. **Mcal_Lib:**
        - Changed `McalLib_GetTimerTickFromUs()` to return a new `McalLib_TickResultType` structure (containing the status and computed tick count) by value, instead of writing the tick count through an output pointer parameter. This removes the need for callers to perform a `NULL_PTR` check. **Note:** This is a breaking API change; existing callers must be updated to use the new by-value return type.
+    5. **Resource Allocator:**
+       - The Resource Allocator ARXML (AUTOSAR XML) exporter is now available in SysConfig as part of the F29H85x SDK. When a System Architect runs SysConfig in Resource Allocator SETUP mode (`--enableResourceAllocationSetup`) on a Q1-variant device configured as an AUTOSAR core, the tool exports the peripheral allocation as three ARXML files — `ResourceAllocatorModuleExport.arxml`, `PortModuleExport.arxml`, and `McuModuleExport.arxml` — along with a `resourceAllocation.json` file. These artifacts give EB Tresos (on one CPU) and SysConfig CONFIGURE mode (via `--resourceAllocation`, on another CPU) a single, common source of truth for the peripheral allocation, removing the need to manually keep multi-CPU peripheral assignments in sync across tools. **Note:** This feature requires F29H85X-SDK v26.01.00 or later to be installed.
 
 - Examples:
   - Added `DeviceSupport_ClearEsmEaFlags()` to the DeviceSupport reference code. This API captures the CPU1 Error Status Manager (ESM) status for all groups and the Error Aggregator (EA) status for CPU1/CPU2/CPU3, RTDMA1/RTDMA2, SSU, and EtherCAT sources when an NMI occurs, then clears the corresponding status flags, giving applications visibility into the diagnostic status that triggered the NMI.
+  - Added a new example, `RA_Example_SysCfgToEbIntegration` (under `examples/RA/`), demonstrating the end-to-end, two-persona Resource Allocator workflow: a System Architect allocates peripherals to CPU1 and CPU3 using SysConfig Resource Allocator SETUP mode, after which the CPU1 developer consumes that allocation via EB Tresos and the CPU3 developer independently consumes it via SysConfig CONFIGURE mode; the two resulting images are then merged into a single output binary using the `PREBUILD()`/`POSTBUILD()` build-system macros. This is a compile-only example (no hardware/runtime validation) intended purely to illustrate the Resource Allocator hand-off and multi-tool integration path.
 
 - Build System:
   - Added a centralized tool/dependency detection framework (`build/toolchain/tool-detection.cmake`) that automatically locates Code Composer Studio (CCS), SysConfig, and the F29H85x SDK installations, checking them against required minimum or recommended versions and reporting a clear status summary during CMake configuration. If a tool is not installed in its default directory, its path can be provided explicitly via `-DCCS_PATH=<path>`, `-DSYSCFG_PATH=<path>`, or `-DF29H85X_SDK_PATH=<path>`.
@@ -186,7 +189,7 @@ Format: XX.YY.ZZ where:
 | MCU | 02.03.01 |
 | PORT | 04.01.00 |
 | DIO | 01.01.00 |
-| GPT | 02.00.03 |
+| GPT | 02.00.04 |
 | CAN | 04.01.01 |
 | WDG | 02.00.02 |
 | LIN | 03.01.03 |
@@ -202,7 +205,7 @@ Format: XX.YY.ZZ where:
 | CDD I2C | 01.04.01 |
 | CDD DMA | 01.02.00 |
 | CDD CMPSS | 01.00.00 |
-| Resource Allocator | 01.02.00 |
+| Resource Allocator | 01.02.01 |
 
 ### Note
 
@@ -242,6 +245,7 @@ Example:
 | MCAL-40422 | Fls | S3-Minor | Failure to claim flash semaphore should not trigger job failure | C29xMCAL_26.00.01 | Erase or Write job fails if Flash semaphore acquisition fails | Run Fls with the semaphore already owned by CPU3 or another LINK on CPU1 | Fixed the Fls driver so that a failure to acquire the flash semaphore no longer results in the Erase/Write job being reported as failed; the driver now retries semaphore acquisition and only fails the job for genuine flash hardware errors. |
 | MCAL-40841 | Resource Allocator | S3-Minor | Resource Allocator: Modules could reference CPU3 instances when no instance was allocated on CPU1 | C29xMCAL_26.00.01 | When a module had no instance allocated on CPU1 but did have an instance allocated on CPU3, the CPU3 instance was incorrectly selectable when configuring that module on CPU1, allowing an invalid cross-core instance reference. | 1. In the Resource Allocator, allocate an instance of a module (e.g. MCAN) to CPU3 only, with no instance of that module allocated to CPU1. 2. Open the configuration for that module on CPU1. 3. Observe that the CPU3 instance is selectable as a reference within the module's configuration. | Fixed the Resource Allocator XPath used for module instance reference parameters so that when no matching instance is allocated in the current CPU context, the picker no longer falls back to showing instances allocated to other CPU contexts. |
 | MCAL-41325 | Mcu | S3-Minor | Mcu: McuClockSettingId is neither auto-calculated nor has duplicate check implemented in plugin | C29xMCAL_26.00.01 | This could lead to incorrect index mapping in the generated code, potentially causing the wrong MCU clock setting to be referenced at runtime | 1. In Mcu add a new McuClockSettingConfig; keep the value same as any other McuClockSettingConfig or give a random value 2. Check the generated code and observe that the generated value for the symbolic name matches the index and not the value in the field | Fixed the McuClockSettingId validation in xdm by adding checks to detect duplicate or non-sequential Id's and report an appropriate error during configuartion. This ensures that each McuClockSettingId is unique.|
+| MCAL-41733 | Resource Allocator | S3-Minor | Resource Allocator: Device, Variant, and Package selections fail to resolve when only a minimal set of plugins is loaded | C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01 | If an EB Tresos project loaded only a small subset of MCAL plugins (for example, only Mcu and Can) together with Resource Allocator, the Device, Variant, and Package parameters in the Resource Allocator configuration could not calculate their available values or defaults. This happened because Resource Allocator relied on another, unrelated plugin to be loaded in order to supply a required ECU Resource Finder. | 1. Create an EB Tresos configuration project that includes only the Mcu, Can, and Resource Allocator plugins. 2. Open the Resource Allocator module configuration. 3. Observe that the Device, Variant, and Package fields cannot resolve their available values or default selection. | Resource Allocator now registers its own ECU Resource Finder so that its Device, Variant, and Package parameters resolve correctly on their own, regardless of which other plugins are loaded. |
 
 ## Known Issues And Limitations
 
@@ -298,7 +302,7 @@ Example:
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Workaround |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| - | - | - | - | - | - | - | - |
+| [EXT_EP-13552](https://sir.ext.ti.com/jira/browse/EXT_EP-13552) | C/C++ Compiler (cl) | S3-Minor | C29Clang Compiler: Incorrect results from left-shift paired with right-shift-by-16-or-24 expressions at -Os/-Oz/-O2/-O3 | C29Clang 1.0.2.LTS, C29Clang 2.1.1.LTS | This is a compiler defect, not an MCAL defect. At -Os/-Oz/-O2/-O3, an expression of the form `(x << N) >> 16` or `(x << N) >> 24` (32-bit `x`, immediate `N` between 0-31) may be miscompiled and produce an incorrect result. | Compile such a shift expression at -Os/-Oz/-O2/-O3 and compare the result against the expected value. | MCAL has verified that none of its drivers use this shift pattern, so MCAL is not impacted. MCAL is delivered and tested with C29Clang 2.2.1 LTS; a future release will migrate to a compiler version with the issue resolved. Customers with application code using this pattern should migrate to one of the following compiler versions: C29_2.2.2.LTS, C29_1.0.3.LTS*, or C29_3.0.0.LTS*. |
 
 ### Existing Known Issues
 
@@ -409,11 +413,12 @@ Long Term Support releases are production-ready releases that provide the highes
 
 This release has dependency on the following tools:
 
-- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.0.0 or above version.
+- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.0.1 or above version.
 - [C29Clang Compiler](https://www.ti.com/tool/C2000-CGT) 2.2.1 LTS.
 - [EB Tresos](https://www.ti.com/drr/opn/PROCESSOR-SDK-MCAL-EB-TRESOS) (ACG 8.8.12)
 - [OpenSSL](https://slproweb.com/products/Win32OpenSSL.html) v3.x.x
 - [LIEF](https://pypi.org/project/lief/) v1.0.0
+- [F29H85X-SDK](https://www.ti.com/tool/download/F29H85X-SDK) v26.01.00 or above version (required for the Resource Allocator ARXML exporter in SysConfig).
 
 
 # AUTOSAR Integration Guide
@@ -6525,7 +6530,7 @@ Please note that this performance result depends on, when the remote core acknow
 
 |Performance Test| Theoretical value (max)|Measured value|Remarks|
 |------|------|------|-------|
-|I2C Data Transmission polling in 1s | 43584 bytes | 41664 bytes : 400KHz|Total bytes written in 1 sec at 400KHz |
+|I2C Data Transmission polling in 1s | 43584 bytes | 41600 bytes : 400KHz|Total bytes written in 1 sec at 400KHz |
 |I2C Data Transmission Interrupt in 1s | 43584 bytes | 41664 bytes : 400KHz |Total bytes written in 1 sec at 400KHz |
 |Write latency (interrupt) for 1 byte | 50 us | 57 us |Time taken to write 1byte at 400KHz |
 |I2C Write latency (polled) for 1 byte | 50 us | 57 us |Time taken to write 1byte at 400KHz |
@@ -6596,7 +6601,7 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Fls_App_Example   | 7408    | 0    | 168    | 76    |
+| Fls_App_Example   | 7582    | 0    | 168    | 76    |
  
 ### GPT
 
@@ -6638,7 +6643,6 @@ The memory footprint values represent only the module-specific driver sections f
 | Spi_Example_Sync_AsyncTransfer   | 15960    | 0    | 948    | 260    |
  | Spi_Example_AsyncTransfer_Interrupt   | 15974    | 0    | 836    | 284    |
  | Spi_Example_SyncTransfer   | 15626    | 0    | 676    | 164    |
- | Spi_Example_External_Loopback   | 16166    | 0    | 424    | 104    |
  
 ### WDG
 
@@ -10877,132 +10881,668 @@ Module_User_Guide_Rtdma
 
 ### Acronyms and Definitions
 
-|Abbreviation/Term|Explanation|
-|------|------|
-|ADC|Analog-to-Digital Converter|
-|API|Application Programming Interface|
-|ASysCtl|Analog System Control|
-|AUTOSAR|Automotive Open System Architecture|
-|BORL|Brown-Out Reset Level|
-|BSW|Basic Software|
-|CMPSS|Comparator Subsystem|
-|EB Tresos|Elektrobit Tresos Studio - AUTOSAR Configuration Tool|
-|MCAL|Micro Controller Abstraction Layer|
-|MCU|Micro Controller Unit|
-|RA|Resource Allocator|
-|SoC|System on Chip|
+| Abbreviation/Term | Explanation |
+| --- | --- |
+| ADC | Analog-to-Digital Converter |
+| API | Application Programming Interface |
+| ARXML | AUTOSAR XML - the file format used to exchange AUTOSAR module descriptions |
+| ASysCtl | Analog System Control |
+| AUTOSAR | Automotive Open System Architecture |
+| BORL | Brown-Out Reset Level |
+| BSW | Basic Software |
+| CCS | Code Composer Studio (Texas Instruments IDE) |
+| CMPSS | Comparator Subsystem |
+| CONFIGURE mode | The SysConfig operating mode used per-CPU that consumes the SETUP-mode `.syscfg` (supplied via `--resourceAllocation`) to generate one CPU's sources |
+| CPUSEL | CPU Select - hardware register field that assigns peripheral clock ownership to a specific CPU core |
+| EB Tresos | Elektrobit Tresos Studio - the AUTOSAR configuration tool used by MCAL |
+| FRAMESEL | Frame Select - hardware register field that selects one of four memory-mapped register frames for a peripheral |
+| JSON | JavaScript Object Notation - the format of the SETUP-mode `resourceAllocation.json` reference file |
+| MCAL | Micro-Controller Abstraction Layer |
+| MCU | Micro-Controller Unit |
+| Q1 | Automotive-qualified variant designator. Only Q1 variants are supported by MCAL / CDD (EB Tresos); the RA ARXML generation from SysConfig is therefore gated to Q1 devices. |
+| RA | Resource Allocator |
+| SDK | Software Development Kit (in this document, the F29H85x SDK, driverlib-based) |
+| SETUP mode | The SysConfig operating mode used by the System Integrator to allocate device-wide resources and export SETUP artefacts consumed by CPU-level tools |
+| SoC | System-on-Chip |
+| SysConfig | Texas Instruments System Configuration tool. Hosts the Resource Allocator front-end |
+| SysCtl | System Control |
 
-### Introduction
+---
 
-The Resource Allocator is a system-level configuration module that provides centralized management of device, package, and variant selection for F29x devices. It is a **configuration-only module** that:
+### Introduction to the Resource Allocator Concept
 
-- Defines the target device family (F29H85x, F29P32x, F29P58x)
-- Specifies the device variant within the selected family
-- Configures the package type for the selected variant
-- Provides device-specific configuration to other MCAL modules
+#### Purpose and Motivation
 
-### Functional Overview
+On F29x devices the AUTOSAR MCAL / CDD driver stack is **supported only on CPU1**. CPU2 and CPU3 are driven by the TI F29H85x SDK (driverlib). A typical multi-core application therefore requires two configuration tools in parallel:
 
-The Resource Allocator provides a centralized location for device configuration that is shared across all MCAL modules. This ensures consistency in device-specific settings throughout the MCAL configuration.
+- **EB Tresos** - Elektrobit's AUTOSAR configuration tool, used to configure the CPU1 MCAL image.
+- **SysConfig** - Texas Instruments' System Configuration tool, used to configure the CPU2 and CPU3 SDK images.
 
-#### Purpose
+The device-wide, SoC-level settings - resource allocation, clocktree, pin muxing, SysCtl and ASysCtl - must be consistent across all three cores for the device to boot and behave correctly. Historically these two tools have not interacted with each other. In practice this leaves projects with only two workable options, both undesirable:
 
-The Resource Allocator serves as the single source of truth for:
+- **Duplicate and manually keep in sync.** The SoC-level settings are entered in both EB Tresos and SysConfig, and re-synced by hand whenever either side changes. This approach is time-consuming and drifts silently.
+- **Split and hope for no conflict.** Only what each tool strictly needs is configured on that side, on the assumption that the two independent sets of decisions will not overlap at the hardware level. Overlaps and conflicts are common in practice.
 
-- Device family selection
-- Device variant identification
-- Package type configuration
+The problem is amplified because the MCAL configuration team and the SDK configuration team are usually different groups in the customer organisation. Neither team has full visibility into the other's tool, and no single owner holds the whole SoC picture.
 
-This centralized approach ensures that all MCAL modules reference the same device configuration, preventing inconsistencies that could arise from configuring device parameters in multiple locations.
+The **Resource Allocator (RA)** removes this coupling. SysConfig becomes the single authoring surface for every SoC-wide decision, and EB Tresos gains a direct import path so that the CPU1 MCAL configuration is derived from the same authoritative source that CPU2 and CPU3 SysConfig consume:
 
-#### Integration with MCAL Modules
+- The SoC-wide allocation is authored **once** in SysConfig (SETUP mode).
+- Three AUTOSAR ARXML files produced by SETUP mode are imported into EB Tresos, giving CPU1 a pre-populated, consistent MCAL configuration.
+- CPU2 and CPU3 continue to be configured in SysConfig, but the SoC-wide settings are now locked-down. A resource assigned to CPU1 cannot inadvertently be reused on CPU2 / CPU3, and an SoC-wide decision cannot be silently overwritten from a CPU context.
 
-Other MCAL modules reference the Resource Allocator configuration to:
+A second benefit follows directly from the bridge. SysConfig offers two capabilities that are not natively available in EB Tresos:
 
-- Determine available peripheral instances for the selected device
-- Apply device-specific constraints and validation rules
-- Generate appropriate configuration for the target hardware
-- Configure CPU selection (CPUSEL) for peripheral clock gating
-- Configure frame selection (FRAMESEL) for peripheral memory access
+- A **diagrammatic clocktree editor** - PLLs, dividers and clock sources are authored visually.
+- **Automatic pin-mux allocation and configuration** - SysConfig computes valid pin/peripheral bindings.
+
+Because the CPU1 MCAL configuration is now imported from SysConfig, both features become implicitly available to EB Tresos consumers at no additional effort.
+
+The Resource Allocator itself is a **configuration-only module** - it adds no runtime code to the image. Its role is to:
+
+- Define the target device family (F29H85x, F29P32x, F29P58x).
+- Pin down the device variant and package.
+- Record which CPU owns each shared peripheral (CPUSEL) and which register frame each peripheral uses (FRAMESEL).
+- Capture device-wide analog and system-control settings (ASysCtl, Clocktree, SysCtl, SSU, Memory).
+- Make those decisions available consistently to every MCAL and CDD driver.
+
+Because every MCAL and CDD driver reads its device-specific settings from the same Resource Allocator, two drivers cannot end up with conflicting assumptions about the same device.
 
 ```{Note}
-The available variants and packages may be updated as new devices are released. Refer to the device-specific datasheet for the most current information.
+This document describes the **CPU1 / MCAL / EB Tresos** side of the Resource Allocator workflow. For the SysConfig side - SETUP-mode authoring, the resource-allocation editor, and CONFIGURE-mode consumption on CPU2 / CPU3 - refer to the [Resource Allocator tool overview](https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/RA_TOOL_MAIN.html) in the F29H85x SDK User Guide.
 ```
 
-### Hardware Features
+#### Key Terminology
 
-The Resource Allocator configures several critical hardware features that affect system operation and peripheral access on F29x devices.
+| Term | Meaning |
+| --- | --- |
+| **SETUP mode** | The SysConfig operating mode entered via **Define Resource Allocations** on the start page (or via the `--enableResourceAllocationSetup` CLI flag). Runs in a special "system" context that is not tied to any single core. Produces the SETUP artefacts described below. |
+| **CONFIGURE mode** | The SysConfig operating mode entered via **Configure using Predefined Resource Allocations** on the start page (or via `--resourceAllocation <path/to/RA.syscfg>` on the CLI). Runs per-CPU and consumes the **SETUP-mode `.syscfg`** to lock down the shared settings while leaving per-CPU details free to edit. |
+| **SETUP artefacts** | The files produced by SETUP mode: three AUTOSAR module-export ARXMLs (`ResourceAllocatorModuleExport.arxml`, `PortModuleExport.arxml`, `McuModuleExport.arxml`) - imported into EB Tresos on MCAL cores - plus `resourceAllocation.json`, a reference-only consolidated view of the allocation. The SETUP-mode `.syscfg` itself is the input that CONFIGURE mode consumes on SDK cores. |
+| **`resourceAllocation.json`** | A reference-only consolidated JSON produced in SETUP mode that records every SoC-wide setting and every peripheral allocation. It is emitted for human inspection, diffing and auditing; it is **not** the input passed to CONFIGURE mode. CONFIGURE mode consumes the SETUP `.syscfg` instead (via `--resourceAllocation`). |
+| **`*ModuleExport.arxml`** | AUTOSAR module descriptions that mirror the allocation in a form suitable for direct import into EB Tresos. Three are emitted today: for the Resource Allocator module itself, for Port, and for Mcu. Additional modules may be added as MCAL coverage expands. |
+| **Q1 variant gating** | RA SETUP mode itself runs on any F29x device supported by SysConfig. However, TI MCAL / CDD (the EB Tresos side) supports only **Q1** (automotive-qualified) variants. As a consequence, SysConfig only emits the three `*ModuleExport.arxml` files that EB Tresos consumes when the SETUP context targets a Q1 device. The reference example ships targeting the F29H859TU-Q1 (`F29H850TU9`, `F29H859TU8QZEX`, package `256ZEX`). |
+| **AUTOSAR Core Type** | AUTOSAR's model of which CPU owns which BSW partition. On F29x, the RA-assigned CPUSEL for each peripheral is what ultimately drives the AUTOSAR Core Type for that peripheral's driver instance. |
+| **System Integrator** | The role that authors the SoC-wide allocation in SysConfig SETUP mode. See the Roles chapter. |
+| **CPU1 MCAL Developer** | The role that consumes the SETUP ARXMLs in EB Tresos on CPU1. See the Roles chapter. |
+| **CPU2 / CPU3 SDK Developer** | The role that consumes the SETUP `.syscfg` in SysConfig CONFIGURE mode on CPU2 or CPU3. See the Roles chapter. |
 
-#### CPU1 Lockstep Mode
+#### Architectural Overview
 
-CPU1 Lockstep Mode is a functional safety feature where CPU1 and CPU2 operate in redundant comparison mode. In this mode:
+At a very high level, the RA flow is a **producer / two-consumer** pipeline. The System Integrator produces the SETUP outputs once; the CPU1 MCAL Developer consumes the three ARXMLs in EB Tresos; the CPU2 / CPU3 SDK Developer consumes the SETUP `.syscfg` in SysConfig CONFIGURE mode. The `resourceAllocation.json` is emitted alongside as a reference-only view - produced by SETUP mode but not consumed as input by either downstream tool. The three ARXMLs are emitted only when the SETUP context targets a Q1 device, because MCAL / CDD (EB Tresos) supports only Q1 variants.
 
-- CPU1 and CPU2 execute the same instructions simultaneously
-- Hardware compares the outputs of both CPUs cycle-by-cycle
-- Any mismatch triggers a safety error response
-- Provides fault detection for transient and permanent CPU errors
+```{figure} Assets/images/RA_ArchitecturalOverview.png
+:alt: Resource Allocator - Architectural Overview
+:align: center
+:width: 100%
+
+Resource Allocator - Architectural Overview
+```
+
+The two consumers never need to be open at the same time. Each consumer works from files committed by the System Integrator: EB Tresos on CPU1 imports the three ARXMLs; SysConfig CONFIGURE mode on CPU2 / CPU3 re-opens the SETUP `.syscfg` in a locked-down view.
+
+#### Hardware Features Configured by the Resource Allocator
+
+The RA configures several critical hardware features that determine how peripherals behave on F29x devices. These are conceptual features of the platform; the RA is where they are authored, but they are enforced by the `Mcu` driver at initialization time on CPU1.
+
+##### CPU1 Lockstep Mode
+
+CPU1 Lockstep Mode is a functional-safety feature in which CPU1 and CPU2 execute the same instruction stream in redundant comparison mode:
+
+- CPU1 and CPU2 execute the same instructions simultaneously.
+- Hardware compares the outputs of both CPUs cycle-by-cycle.
+- Any mismatch triggers a safety error response.
+- Provides fault detection for transient and permanent CPU errors.
 
 **Configuration:**
 
-- Enabled via the `CPU1_Lockstep` parameter
-- Requires CPU2 availability for the selected device
-- Implemented by the [`Mcu_Init()`](Module_User_Guide_Mcu.md) function in the Mcu module
+- Enabled via the `CPU1_Lockstep` parameter of the Resource Allocator.
+- Requires CPU2 availability for the selected device.
+- Applied to hardware by [`Mcu_Init()`](Module_User_Guide_Mcu.md) at start-up.
 
-**Use Cases:**
+**Use cases:**
 
-- Automotive safety-critical applications (ASIL-B, ASIL-D)
-- Industrial functional safety systems (SIL-2, SIL-3)
-- Applications requiring IEC 61508 or ISO 26262 compliance
+- Automotive safety-critical applications (ASIL-B, ASIL-D).
+- Industrial functional safety systems (SIL-2, SIL-3).
+- Applications requiring IEC 61508 or ISO 26262 compliance.
 
 ```{Note}
 When lockstep mode is enabled, CPU2 cannot be used independently. Both cores operate as a single logical processing unit.
 ```
 
-#### CPU Selection (CPUSEL)
+##### CPU Selection (CPUSEL)
 
-CPU Selection determines which CPU core owns and controls a peripheral instance. This configuration:
+CPU Selection determines which CPU core owns and controls a peripheral instance:
 
-- Is automatically assigned based on the Context configuration
-- Peripherals inherit CPU selection from their parent Context's `Core` parameter
-- Controls peripheral clock gating - only the owning CPU can enable/disable the peripheral clock
+- Is automatically assigned based on the Context configuration.
+- Peripherals inherit CPU selection from their parent Context's `Core` parameter.
+- Controls peripheral clock gating - only the owning CPU can enable/disable the peripheral clock.
 
 **Behavior:**
 
-- The owning CPU has exclusive control over the peripheral's clock enable
-- Other CPUs can access the peripheral's registers (if frame access is configured) but cannot control its clock
-- Ensures deterministic peripheral initialization and power management
+- The owning CPU has exclusive control over the peripheral's clock enable.
+- Other CPUs can access the peripheral's registers (if a frame is granted to them via FRAMESEL) but cannot control its clock.
+- Ensures deterministic peripheral initialization and power management.
 
 ```{Note}
-CPUSEL is automatically configured by the Resource Allocator based on the Context assignment. Users do not directly configure CPUSEL values.
+CPUSEL is automatically configured by the Resource Allocator based on the Context assignment. Users do not directly write CPUSEL values. Only CPU1 can write the CPUSEL registers; therefore the CPUSEL programming for the entire device is performed once during CPU1's `Mcu_Init()`.
 ```
 
-#### Frame Selection (FRAMESEL)
+##### Frame Selection (FRAMESEL)
 
-Frame Selection enables optimized multi-core peripheral access by providing multiple memory-mapped address spaces for each peripheral. This feature:
+Frame Selection enables optimized multi-core peripheral access by providing multiple memory-mapped address spaces for each peripheral:
 
-- Provides four independent frames (FRAME0, FRAME1, FRAME2, FRAME3) per peripheral
-- Each frame has its own base address for memory-mapped access
-- Enables simultaneous access from different CPU cores without arbitration stalls
-- Reduces bus contention in multi-core applications
+- Provides four independent frames (`FRAME0`, `FRAME1`, `FRAME2`, `FRAME3`) per peripheral.
+- Each frame has its own base address for memory-mapped access.
+- Enables simultaneous access from different CPU cores without arbitration stalls.
+- Reduces bus contention in multi-core applications.
 
 **Configuration:**
 
-- User-configurable via the `Frame` parameter for each peripheral instance
-- Available for all peripheral types (CAN, SPI, LIN, UART, etc.)
+- User-configurable via the `Frame` parameter for each peripheral instance in the Resource Allocator.
+- Available for all peripheral types (CAN, SPI, LIN, UART, etc.).
 
-**Use Cases:**
+**Use cases:**
 
-- Multi-core applications where different CPUs need concurrent peripheral access
-- Reducing bus arbitration delays in time-critical applications
-- Optimizing peripheral bandwidth utilization across multiple initiators
+- Multi-core applications where different CPUs need concurrent peripheral access.
+- Reducing bus arbitration delays in time-critical applications.
+- Optimizing peripheral bandwidth utilization across multiple initiators.
 
 ```{Note}
 All frames access the same physical peripheral hardware. Frame selection only affects the memory-mapped address used for register access, not the peripheral functionality.
 ```
 
-### Source Files
+---
 
-The Resource Allocator is implemented as an EB Tresos plugin:
+### Roles Involved in the Resource Allocator Workflow
+
+The Resource Allocator workflow separates the SoC-wide configuration authority from the per-CPU configuration authority. Three distinct project roles are involved. Depending on team size, one person may hold more than one role, but the tools, responsibilities and deliverables remain distinct in each case.
+
+- **System Integrator.** Authors the SoC-wide allocation in SysConfig (SETUP mode). Typically a one-time step at project start, revisited only when the SoC-wide layout changes.
+- **CPU1 MCAL Developer.** Configures the AUTOSAR MCAL / CDD stack in EB Tresos. Imports the ARXMLs produced by the System Integrator and refines the CPU1 configuration.
+- **CPU2 / CPU3 SDK Developer.** Configures the SDK (driverlib) stack for CPU2 or CPU3 in SysConfig (CONFIGURE mode), consuming the SETUP allocation.
+
+#### Roles at a Glance
+
+| Aspect | **System Integrator** | **CPU1 MCAL Developer** | **CPU2 / CPU3 SDK Developer** |
+| --- | --- | --- | --- |
+| Tool | SysConfig - **SETUP mode** (Define Resource Allocations) | EB Tresos (importing SETUP ARXMLs) | SysConfig - **CONFIGURE mode** (Configure using Predefined Resource Allocations) |
+| Software stack | - | AUTOSAR MCAL / CDD | TI F29H85x SDK (driverlib) |
+| Frequency | Once per project (revisited when the SoC-wide layout changes) | Ongoing throughout development | Ongoing throughout development |
+| Scope | Whole device - every core, every shared peripheral, every pin | CPU1 only | The relevant CPU only (CPU2 or CPU3) |
+| Owns | The SETUP `.syscfg`, the three `*ModuleExport.arxml` files, and the reference `resourceAllocation.json` | The EB Tresos project (`.xdm` files, importer preferences, generated `output/`) | The per-CPU `.syscfg` |
+| Cannot change | Another CPU's driver-level details | Anything locked by the System Integrator in SETUP | Anything locked in SETUP; resources not allocated to the CPU |
+| Deliverable | System-wide allocation files, consumed once by MCAL and once by SDK | The CPU1 MCAL `.out` | The CPU2 or CPU3 SDK `.out` |
+
+The System Integrator decides **what** - which peripheral goes where, which core owns which pin, and what the clocktree looks like. The MCAL Developer and the SDK Developer decide **how** - how each CPU's peripherals are actually driven and how the CPU-local application logic behaves. In many customer organizations these roles sit in separate teams; the Resource Allocator lets those teams work independently without stepping on each other's decisions.
+
+#### Hand-off Between Roles
+
+The three roles interact only through files that the System Integrator commits to the project. No two roles need to work simultaneously or share a live environment.
+
+1. **From the System Integrator to the CPU1 MCAL Developer.** The System Integrator commits three ARXML files (`ResourceAllocatorModuleExport.arxml`, `PortModuleExport.arxml`, `McuModuleExport.arxml`) alongside the reference-only `resourceAllocation.json`. The CPU1 MCAL Developer imports the three ARXMLs into EB Tresos via three matched importer preferences (`SysCfg_ResourceAllocator_Importer`, `SysCfg_Port_Importer`, `SysCfg_Mcu_Importer`) that point at those files. EB Tresos then generates the CPU1 MCAL configuration in `output/{include,src,swcd}/` as usual. See [Chapter 4](#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos) for details.
+
+2. **From the System Integrator to the CPU2 / CPU3 SDK Developer.** The System Integrator also commits the SETUP `.syscfg` itself. The CPU2 / CPU3 SDK Developer opens the per-CPU `.syscfg` in SysConfig with the SETUP `.syscfg` supplied via `--resourceAllocation` (or, in the GUI, by selecting **Configure using Predefined Resource Allocations** and pointing at the SETUP file). SysConfig loads the allocation and enforces every SoC-wide decision as read-only in the CPU context. Only the resources allocated to that CPU can be added; SETUP-locked fields are greyed out. The `resourceAllocation.json` is not consumed here - it exists purely as a reference view.
+
+Once these hand-offs are complete, each CPU builds independently. The CPU1 MCAL binary and the CPU2 / CPU3 SDK binaries are produced by their respective owners and merged into the final image at build time.
+
+#### What Each Role Does
+
+**System Integrator responsibilities:**
+
+- Select the device, variant and package. To produce ARXMLs for EB Tresos, a **Q1** variant must be selected (MCAL / CDD supports only Q1 devices; SysConfig emits the `*ModuleExport.arxml` files only in that case). SETUP mode itself is not restricted to Q1.
+- Configure every SoC-wide setting: Clocktree, SysCtl, ASysCtl (temperature sensor, analog reference, VREG, BORL, internal test node, CMPSS mux), SSU, Memory Regions, LINK and STACK.
+- Allocate every shared peripheral instance to a specific CPU using the **Assigned CPU** field. This includes MCAL-driven peripherals (Can, Spi, Lin, Uart, Adc, Pwm, Ecap, Sent, I2c, Xbar, Cmpss) and non-MCAL peripherals owned by the SDK on CPU2 / CPU3 (Eqep, Sdfm, Pmbus, Dac, Clb, FsiTx, FsiRx, Dcc, Epg, Wadi, DLTFifoRegs, Error_Aggregator, ESM - see [Non-MCAL Peripheral Allocation](#non-mcal-peripheral-allocation)).
+- Give each allocation a **descriptive, functionally meaningful name** - for example, `mySPI_MotorControl` rather than `mySPI1`. CONFIGURE-mode consumers select allocations by these names; meaningful naming greatly improves the downstream experience.
+- Configure pin muxing for the entire device and per-peripheral frame selection.
+- Commit the SETUP `.syscfg` (consumed by SysConfig CONFIGURE mode) and the three `*ModuleExport.arxml` files (imported by EB Tresos). The `resourceAllocation.json` is typically committed alongside for auditability.
+
+**CPU1 MCAL Developer responsibilities (the primary audience of this User Guide):**
+
+- Import the three SETUP ARXMLs into EB Tresos and refresh the project, following the strategy per module described in [Step-by-Step Guide: Export from SysConfig and Import into EB Tresos](#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos).
+- Once imported, the SoC-wide settings appear in EB Tresos. The remaining focus is on AUTOSAR-specific parameters that SysConfig does not author - notifications, DEM / DET mapping, module-level tuning, interrupt handlers, application data flow - plus per-driver refinement.
+- Verify that every needed parameter has been imported. Fill in what the SysConfig side does not know about (see [What the Importer Does and Does Not Cover](#what-the-importer-does-and-does-not-cover) and [Parameters Requiring Manual Configuration in EB Tresos](#parameters-requiring-manual-configuration-in-eb-tresos)).
+- Build and integrate the CPU1 MCAL application.
+
+**CPU2 / CPU3 SDK Developer responsibilities:**
+
+- Open the per-CPU `.syscfg` in SysConfig with the SETUP `.syscfg` supplied via `--resourceAllocation`.
+- Add instances of the modules allocated to the CPU, and use the **Allocation** field to bind each instance to the slot authored by the System Integrator.
+- Configure the CPU-local details that remain editable. Everything locked in SETUP is read-only.
+- Build the CPU2 or CPU3 SDK application. The result is merged with the CPU1 MCAL image at build time.
+
+```{Note}
+For the SysConfig side of the workflow - SETUP-mode authoring in detail and CONFIGURE-mode UX on CPU2 / CPU3 - refer to the [Resource Allocator tool overview](https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/RA_TOOL_MAIN.html) in the F29H85x SDK User Guide. This User Guide focuses on the CPU1 / MCAL / EB Tresos side of the same workflow.
+```
+
+#### Practical Considerations
+
+- **Independence between roles.** Once the SETUP artefacts are committed, CPU images build with no live dependency on SysConfig or EB Tresos being open on any other host. Every host has everything needed locally.
+- **Tool-version matching.** Both the SETUP `.syscfg` header and the reference `resourceAllocation.json` record the SysConfig version used to author them. CONFIGURE mode should use the same SysConfig version for reproducible results.
+- **Override for RA-locked EB Tresos parameters.** RA-locked parameters are non-editable in EB Tresos by default. EB Tresos provides an option to re-enable editing for projects that choose not to use the SysConfig-based flow.
+
+#### Visual Overview
+
+The complete producer / two-consumer pipeline - including the ARXML hand-off to EB Tresos on CPU1 and the SETUP `.syscfg` hand-off to SysConfig CONFIGURE on CPU2 / CPU3 - is illustrated by the [Architectural Overview](#architectural-overview) diagram. A concrete instance of the same flow is walked through end-to-end in [Reference Example: RA_Example_SysCfgToEbIntegration](#reference-example-ra_example_syscfgtoebintegration).
+
+---
+
+### Configuration in SysConfig (SETUP and CONFIGURE Modes)
+
+This chapter walks through opening SysConfig with the SETUP flag enabled, authoring the resource allocation for the whole SoC, and producing the SETUP-mode outputs — the SETUP `.syscfg` itself (consumed by SysConfig CONFIGURE mode on CPU2 / CPU3), the three `*ModuleExport.arxml` files (imported into EB Tresos on CPU1, and emitted only when the SETUP context targets a Q1 device because MCAL / CDD supports only Q1 variants), and the reference-only `resourceAllocation.json`.
+
+For background reading on the SysConfig-side UI, see the F29H85x SDK User Guide:
+
+- [SETUP mode — Define Resource Allocations](https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/SETUP_PAGE.html)
+- [CONFIGURE mode — Configure using Predefined Resource Allocations](https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/CONFIGURE_PAGE.html)
+
+#### SysConfig Step-by-Step Walk-through
+
+1. Open SysConfig, select the board, device package and variant as needed, and under **Mode**, select **Define Resource Allocations**.
+
+```{figure} Assets/images/RA_SysConfig_DefineResourceAllocations.png
+:alt: SysConfig - Define Resource Allocations
+:align: center
+
+Selecting Define Resource Allocations in SysConfig
+```
+
+2. Under **Software Platforms**, add a CPU1 container and select **Platform Type** as **AUTOSAR**. The right-hand side section of the SysConfig window shows a live preview of the generated ARXML files, which updates as the allocation is configured in the following steps.
+
+```{figure} Assets/images/RA_SysConfig_CPU1_AUTOSAR_PlatformType.png
+:alt: SysConfig - CPU1 container with Platform Type AUTOSAR
+:align: center
+
+Adding a CPU1 container and selecting Platform Type AUTOSAR
+```
+
+3. For clock settings, you can either configure them in the **CLOCKTREE** container on the main page, or select the **Clock Tree** window to get a more visual representation of the clock architecture and flow.
+
+```{figure} Assets/images/RA_SysConfig_ClocktreeContainer.png
+:alt: SysConfig - CLOCKTREE container
+:align: center
+
+Configuring clock settings in the CLOCKTREE container
+```
+
+```{figure} Assets/images/RA_SysConfig_ClockTreeWindow.png
+:alt: SysConfig - Clock Tree window
+:align: center
+
+Configuring clock settings in the Clock Tree window
+```
+
+4. Allocate the modules you want to use and configure the CPU associated with each module. Fill in the parameters under **System Configuration**, **PinMux Qualification**, **PinMux Peripheral** and **Pin Configuration** as required.
+
+```{figure} Assets/images/RA_SysConfig_ModuleAllocationAndPinMux.png
+:alt: SysConfig - module allocation and pin mux configuration
+:align: center
+
+Allocating modules, assigning CPU ownership, and configuring pin mux settings
+```
+
+5. Save the `.syscfg` file, then open the same file with **Mode** set to **Configure using Predefined Resource Allocations** to configure the allocated modules.
+
+```{figure} Assets/images/RA_SysConfig_ConfigureUsingPredefinedResourceAllocations.png
+:alt: SysConfig - Configure using Predefined Resource Allocations
+:align: center
+
+Opening the SETUP .syscfg with Mode set to Configure using Predefined Resource Allocations
+```
+
+6. In the opened `.syscfg` file, you can find the modules allocated to the picked CPU and further configure them.
+
+```{figure} Assets/images/RA_SysConfig_AllocatedModulesConfigure.png
+:alt: SysConfig - allocated modules for the selected CPU
+:align: center
+
+Viewing and configuring the modules allocated to the selected CPU
+```
+
+Once SETUP mode has been completed and its outputs are on disk, continue with the [Step-by-Step Guide: Export from SysConfig and Import into EB Tresos](#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos) chapter to import the ARXMLs into the EB Tresos project for CPU1.
+
+```{Note}
+The three `*ModuleExport.arxml` files are only emitted by SETUP mode when the SETUP context targets a **Q1** device, because MCAL / CDD (EB Tresos) supports only Q1 variants. See [ARXML Files Are Not Produced on a Non-Q1 Device](#arxml-files-are-not-produced-on-a-non-q1-device) for the corresponding troubleshooting entry.
+```
+
+---
+
+### Step-by-Step Guide: Export from SysConfig and Import into EB Tresos
+
+Once SETUP mode has produced the three `*ModuleExport.arxml` files (and the reference `resourceAllocation.json` alongside), the ARXMLs must be surfaced to EB Tresos so that the MCAL side of the project can consume them. This chapter walks through the CPU1 side of the hand-off: locating the SETUP outputs, wiring the three EB Tresos importers (`SysCfg_ResourceAllocator_Importer`, `SysCfg_Port_Importer`, `SysCfg_Mcu_Importer`) to those files, choosing the right import **Strategy** for each module, running the import, and refreshing the EB Tresos project so that the RA-locked parameters appear correctly and the usual `*_Cfg.{c,h}` / `*_PBcfg.c` / `*_BSWMD.arxml` are generated under `output/{include,src,swcd}/`.
+
+#### Recommended Import Strategy per Module
+
+Every EB Tresos importer supports a **Strategy** field (visible as `Strategy=Replace` / `Strategy=Merge` in the underlying `pref_imp_exp_SysCfg_*_Importer.xdm` files). The correct choice depends both on which module is being imported and on whether the EB Tresos project has been manually edited since the last import.
+
+Recommended defaults **when the project is first started** (i.e. the EB Tresos project has just been created and no user edits have been made yet):
+
+| Module | Preparation before first import | Import Strategy |
+| --- | --- | --- |
+| `ResourceAllocator` | None (module is added by the import itself) | **Replace** |
+| `Port` | None (module is added by the import itself) | **Replace** |
+| `Mcu` | **Load the Recommended Configuration first** (see [Recommended Configuration (EB Tresos)](#recommended-configuration-eb-tresos)) so that AUTOSAR-specific parameters that SysConfig does not know about are pre-populated. | **Merge** |
+
+The reason `Mcu` is treated differently is that the SysConfig-generated `McuModuleExport.arxml` only contains what SysConfig itself authored (clocks, PLL, CPUSEL / FRAMESEL, ASysCtl runtime settings applied by `Mcu_Init()`). The recommended `Mcu` configuration additionally supplies AUTOSAR-specific containers and parameters (mode configurations, notifications, error handling, etc.) that SysConfig has no awareness of. Loading the Recommended Configuration first and then importing the SysConfig ARXML with `Strategy=Merge` combines both sources - SysConfig's device-specific values on top of a fully-populated AUTOSAR configuration.
+
+#### What the Importer Does and Does Not Cover
+
+The ARXML import in EB Tresos does **not** necessarily configure every configurable parameter present in the three imported modules - especially AUTOSAR-specific parameters that SysConfig has no visibility into. Concretely:
+
+- Any parameter that exists in the module's AUTOSAR container schema but is not authored by SysConfig will remain at its EB Tresos default after import (or blank, if the container itself was created only for the SysConfig-authored subset).
+- SysConfig cannot supply AUTOSAR notification callbacks, DEM/DET error mapping, service-layer references, or any parameter that lives above the pure device-configuration layer.
+
+Users are therefore recommended to:
+
+1. **Verify which configurations were imported** - open each of the three imported modules (`ResourceAllocator`, `Port`, `Mcu`) and inspect every container that the project needs.
+2. **Manually configure any parameters that were not imported**, using EB Tresos's normal editors. These are the parameters that SysConfig does not (and cannot) author.
+3. Re-run `Auto-Calc` in EB Tresos after the manual step so any derived values are recomputed against the merged configuration.
+
+#### Parameter Value Origin Icons
+
+EB Tresos overlays a small icon on a parameter's type icon to indicate the origin of its current value - default, calculated, preconfigured, recommended, or imported. Use these overlays to quickly distinguish parameters that were imported from SysConfig from those still at their EB Tresos default.
+
+To verify the imported values, check for an **I** mark on the parameter's type icon.
+
+```{figure} Assets/images/RA_EBTresos_ImportedValueIcon.png
+:alt: EB Tresos - imported value I icon
+:align: center
+
+The I overlay icon indicating an imported parameter value
+```
+
+```{Note}
+For more details on parameter icons and their behavior, refer to **Section 5.4.1.1 Sections and parameters** in *{EB_INSTALLATION_PATH}/tresos/doc/2.0_EB_tresos_Studio/2.1_Studio_documentation_users_guide.pdf*
+```
+
+#### Parameters Requiring Manual Configuration in EB Tresos
+
+SysConfig does not author every parameter present in the `ResourceAllocator`, `Mcu` and `Port` module schemas. The items listed below have no corresponding collateral in SysConfig - after import, they are either left at their EB Tresos default or left unpopulated - and must be reviewed and configured manually.
+
+**ResourceAllocator**
+
+| Container | Manual configuration required |
+| --- | --- |
+| CMPSS | `CMPSSHNMux` and `CMPSSLNMux` have no SysConfig equivalent and are populated with default values in the imported ARXML. |
+| PWM | High-Resolution (HR) calibration values are not available in SysConfig. |
+| Epg | Not available in SysConfig. |
+| ASysCtl | The voltage regulator and Brown-Out Reset switch settings are not present in SysConfig; the external voltage defaults to 3.3 V. |
+| ADC | Only the `Cdd_AdcAllocatedInstance` container is mapped from SysConfig - the remaining ADC containers are not present in SysConfig. |
+| Wadi | Not available in SysConfig. |
+| ESM | Not available in SysConfig. |
+| Error_Aggregator | Not available in SysConfig. |
+
+**Mcu**
+
+| Container | Manual configuration required |
+| --- | --- |
+| CPU Timer | Not available in SysConfig. |
+
+**Port**
+
+| Container | Manual configuration required |
+| --- | --- |
+| ADC external mux | Not available in SysConfig. |
+
+#### Re-Import Strategy After Manual Edits
+
+Once the EB Tresos project has been manually modified (either to fill in AUTOSAR-specific parameters that SysConfig did not author, or to tune module-level behavior), subsequent imports of updated `*ModuleExport.arxml` files should use **`Strategy=Merge`** for **all three modules** - not just for `Mcu`.
+
+The rationale is symmetric to the initial-import guidance:
+
+- `Strategy=Replace` on a subsequent import will overwrite the user's manual edits with the SysConfig-authored subset only, silently losing every AUTOSAR-specific parameter the user filled in.
+- `Strategy=Merge` preserves the manually configured settings and layers the fresh SysConfig-authored values on top, updating only the SysConfig-owned parameters.
+
+The rule of thumb:
+
+> **`Replace` is only safe on a virgin project. Once any parameter has been touched by hand in EB Tresos, always re-import with `Merge`.**
+
+```{Note}
+The current committed EB Tresos preferences in the reference example `RA_Example_SysCfgToEbIntegration` (see [Reference Example: RA_Example_SysCfgToEbIntegration](#reference-example-ra_example_syscfgtoebintegration)) match this per-module recommendation - `Strategy=Replace` for `ResourceAllocator` and `Port`, `Strategy=Merge` for `Mcu`. See CPU1 - EB Tresos Path (MCAL) for details. Projects derived from the example that begin hand-editing the EB Tresos configuration for `ResourceAllocator` or `Port` should switch those two importers to `Strategy=Merge` as well before re-importing.
+```
+
+#### EB Tresos Step-by-Step Walk-through
+
+For installing EB Tresos and activating the license, follow the "Getting started with EB Tresos" guide: [`MCAL_Configuration_and_EB_Tresos.md`](./MCAL_Configuration_and_EB_Tresos.md).
+
+1. Create an EB Tresos configuration project. The `Mcu`, `ResourceAllocator`, and `Port` modules are mandatory and must be added to the project.
+
+2. Create Importers for the three `*ModuleExport.arxml` files generated by SysConfig - one each for `ResourceAllocator`, `Mcu` and `Port`.
+
+```{figure} Assets/images/RA_EBTresos_RA_Importer.png
+:alt: EB Tresos - ResourceAllocator importer
+:align: center
+
+Adding the ResourceAllocator ARXML as an importer
+```
+
+```{figure} Assets/images/RA_EBTresos_Mcu_Importer.png
+:alt: EB Tresos - Mcu importer
+:align: center
+
+Adding the Mcu ARXML as an importer
+```
+
+```{figure} Assets/images/RA_EBTresos_Port_Importer.png
+:alt: EB Tresos - Port importer
+:align: center
+
+Adding the Port ARXML as an importer
+```
+
+3. We recommend to also create a MultiTask Wizard in EB Tresos for ease of use, with the tasks in the order given in the image below.
+
+```{figure} Assets/images/RA_EBTresos_MultiTaskOrder.png
+:alt: EB Tresos - MultiTask task order
+:align: center
+
+Adding a MultiTask with tasks in the required order
+```
+
+4. Once the MultiTask command is run, the importer imports the values present in ARXMLs coming from SysConfig and updates the corresponding parameters in your project XDMs. Go through each modules and check for the updated parameters.
+
+5. Open the `ResourceAllocator` module and check the device info reflected on the **General** page.
+
+```{figure} Assets/images/RA_EBTresos_RA_GeneralPage.jpg
+:alt: EB Tresos - ResourceAllocator General page device info
+:align: center
+
+Checking the device info reflected on the ResourceAllocator General page
+```
+
+Then check the CPU being configured according to the SysConfig configuration.
+
+```{figure} Assets/images/RA_EBTresos_RA_CPUContainer.jpg
+:alt: EB Tresos - ResourceAllocator CPU container
+:align: center
+
+Checking the CPU configured in the ResourceAllocator module
+```
+
+Then, within the CPU container, check the modules being allocated to that CPU.
+
+```{figure} Assets/images/RA_EBTresos_RA_AllocatedModules.jpg
+:alt: EB Tresos - modules allocated to the CPU
+:align: center
+
+Checking the modules allocated to the CPU within the CPU container
+```
+
+6. Within `Mcu`, the `McuClockSettingConfig` container is updated based on the configurations made in the SysConfig Clock Tree. The `McuClockSettingId` parameter is not populated by the import and must be configured manually to match the ID passed to the `Mcu_InitClock` API call.
+
+```{figure} Assets/images/RA_EBTresos_Mcu_McuClockSettingConfig.jpg
+:alt: EB Tresos - McuClockSettingConfig container
+:align: center
+
+McuClockSettingConfig container updated from SysConfig Clock Tree settings
+```
+
+7. Then check if the pin mux of the selected modules is reflected in the `Port` module as well.
+
+```{figure} Assets/images/RA_EBTresos_Port_PinMux.jpg
+:alt: EB Tresos - Port module pin mux
+:align: center
+
+Verifying the pin mux of the selected modules in the Port module
+```
+
+Then, within the container, check each parameter's origin icon (see [Parameter Value Origin Icons](#parameter-value-origin-icons)) to distinguish values that were auto-calculated or imported from SysConfig from those that still require manual configuration.
+
+```{figure} Assets/images/RA_EBTresos_Port_PinMuxContainer.png
+:alt: EB Tresos - PortPin container parameters
+:align: center
+
+PortPin container - greyed-out parameters are auto-calculated or imported
+```
+
+The reference example described in [Reference Example: RA_Example_SysCfgToEbIntegration](#reference-example-ra_example_syscfgtoebintegration) ships the three importer preferences already wired up, so it can be used as a template for the paths and strategy values required in a new project.
+
+---
+
+### Reference Example: RA_Example_SysCfgToEbIntegration
+
+The MCAL package ships a compile-only reference example named `RA_Example_SysCfgToEbIntegration` (under `examples/RA/` in the MCAL delivery). It is the concrete instance of every abstract concept introduced earlier - the System Integrator authors the SoC allocation once in SysConfig SETUP mode, EB Tresos on CPU1 imports the three ARXMLs, and SysConfig CONFIGURE mode on CPU3 consumes the SETUP `.syscfg`.
+
+The example targets the F29H85x **Q1** variant (`F29H859TU-Q1` / `F29H859TU8QZEX`, package `256ZEX`; CCS device string `F29H850TU9`). It is intentionally a **compile-only** smoke test - `main()` only initializes the drivers and spins; no runtime traffic. The intent is to validate that the SETUP → EB Tresos / SETUP → SysConfig CONFIGURE toolchain paths compile end-to-end and produce a single linkable image.
+
+All EB Tresos and SysConfig CONFIGURE-mode outputs are committed in the example folder, so the example builds standalone with **zero prior tool runs**.
+
+```{Note}
+The description in this chapter is deliberately kept concise. Every file mentioned below carries a self-contained comment block that explains the design decisions and back-end details. Refer to the file's own comments for build-topology, PREBUILD / POSTBUILD merge internals, CCS `.projectspec` parity notes and other implementation-specific commentary.
+```
+
+#### Folder Layout
+
+The example uses a flat, per-CPU folder structure. All files shared between the two CPUs live at the example root; each CPU's build unit and generated configuration live under its own subdirectory.
+
+📦f29h85x_mcal\
+ ┣ 📂build\
+ ┣ 📂docs\
+ ┣ 📂drivers\
+ ┣ 📂examples\
+ ┃ ┣ 📂AppUtils\
+ ┃ ┣ 📂Can\
+ ┃ ┣ 📂DeviceSupport\
+ ┃ ┣ 📂Dio\
+ ┃ ┣ 📂Gpt\
+ ┃ ┣ 📂Mcu\
+ ┃ ┣ 📂Port\
+ ┃ ┗ 📂**RA**\
+ ┃ ┃ ┗ 📂**RA_Example_SysCfgToEbIntegration**\
+ ┃ ┃ ┃ ┣ 📂**CCS**\
+ ┃ ┃ ┃ ┃ ┣ 📜**RA_Example_SysCfgToEbIntegration_RA.syscfg** : *SETUP-mode SysCfg (System Integrator input)*\
+ ┃ ┃ ┃ ┃ ┣ 📜**RA_Example_SysCfgToEbIntegration_RA_c29x3.syscfg** : *CPU3 CONFIGURE-mode SysCfg*\
+ ┃ ┃ ┃ ┃ ┗ 📜**RA_Example_SysCfgToEbIntegration.projectspec** : *Three CCS project entries (SETUP, CPU1, CPU3)*\
+ ┃ ┃ ┃ ┣ 📂**RA_Example_SysCfgToEbIntegration_RA_SysCfg**\
+ ┃ ┃ ┃ ┃ ┣ 📜**ResourceAllocatorModuleExport.arxml** : *SETUP-mode ARXML - imported into EB Tresos (RA importer)*\
+ ┃ ┃ ┃ ┃ ┣ 📜**PortModuleExport.arxml** : *SETUP-mode ARXML - imported into EB Tresos (Port importer)*\
+ ┃ ┃ ┃ ┃ ┣ 📜**McuModuleExport.arxml** : *SETUP-mode ARXML - imported into EB Tresos (Mcu importer)*\
+ ┃ ┃ ┃ ┃ ┗ 📜**resourceAllocation.json** : *Reference-only consolidated view of the SETUP allocation*\
+ ┃ ┃ ┃ ┣ 📂**C29x1** : *CPU1 - MCAL image*\
+ ┃ ┃ ┃ ┃ ┣ 📜**RA_Example_SysCfgToEbIntegration.c** : *CPU1 application source*\
+ ┃ ┃ ┃ ┃ ┣ 📜CMakeLists.txt\
+ ┃ ┃ ┃ ┃ ┗ 📂**RA_Example_SysCfgToEbIntegration_Config** : *EB Tresos project - CPU1 CONFIGURE*\
+ ┃ ┃ ┃ ┃ ┃ ┣ 📂**.prefs** : *EB Tresos importer preferences (three SysCfg → EB importers)*\
+ ┃ ┃ ┃ ┃ ┃ ┣ 📂**config**\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜**ResourceAllocator.xdm** : *Committed EB Tresos configuration for the RA module*\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜**Mcu.xdm** : *Committed EB Tresos configuration for the Mcu driver*\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜**Port.xdm** : *Committed EB Tresos configuration for the Port driver*\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜EcuM.xdm\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Os.xdm\
+ ┃ ┃ ┃ ┃ ┃ ┣ 📂**output**\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📂**include**\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜**Mcu_Cfg.h** : *Generated pre-compile configuration header for Mcu*\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜**Port_Cfg.h** : *Generated pre-compile configuration header for Port*\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜EcuM_Cfg.h\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Os_Cfg.h\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📂**src**\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜**Mcu_Cfg.c** : *Generated configuration source for Mcu (clock, CPUSEL, FRAMESEL tables)*\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜**Port_Cfg.c** : *Generated configuration source for Port (pin table)*\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜EcuM_Cfg.c\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Os_Cfg.c\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📂**swcd**\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜Mcu_BSWMD.arxml\
+ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Port_BSWMD.arxml\
+ ┃ ┃ ┃ ┃ ┃ ┗ 📜CMakeLists.txt\
+ ┃ ┃ ┃ ┣ 📂**C29x3** : *CPU3 - SDK (driverlib) image*\
+ ┃ ┃ ┃ ┃ ┣ 📜**RA_Example_SysCfgToEbIntegration_RA_c29x3.c** : *CPU3 application source*\
+ ┃ ┃ ┃ ┃ ┣ 📜CMakeLists.txt\
+ ┃ ┃ ┃ ┃ ┗ 📂**RA_Example_SysCfgToEbIntegration_RA_c29x3_SysCfg** : *SysConfig CONFIGURE-mode generated CPU3 sources*\
+ ┃ ┃ ┃ ┃ ┃ ┗ 📜CMakeLists.txt\
+ ┃ ┃ ┃ ┣ 📜**RA_Example_SysCfgToEbIntegration.h** : *Shared header (documents the tree)*\
+ ┃ ┃ ┃ ┗ 📜CMakeLists.txt\
+ ┃ ┗ 📜CMakeLists.txt\
+ ┣ 📂plugins\
+ ┣ 📜CMakeLists.txt\
+ ┗ 📜CMakePresets.json
+
+Each `CMakeLists.txt` and each top-of-file source-comment block in the tree above explains the corresponding component in detail. The MCAL / EB Tresos content is concentrated in `C29x1/`.
+
+#### SETUP Outputs
+
+SETUP mode produces the four files listed below. Their roles were introduced in [Hand-off Between Roles](#hand-off-between-roles); this table shows where each file lands in the example:
+
+| Artefact | Consumer(s) | Purpose |
+| --- | --- | --- |
+| CCS/RA_Example_SysCfgToEbIntegration_RA.syscfg | SysConfig CONFIGURE mode on CPU3 (via `--resourceAllocation`) | The SETUP allocation itself - the file consumed as input by CONFIGURE mode. |
+| RA_Example_SysCfgToEbIntegration_RA_SysCfg/ResourceAllocatorModuleExport.arxml | EB Tresos on CPU1 (RA importer) | AUTOSAR description of the RA module (device / variant / package, ASysCtl, MCAL and non-MCAL allocations). |
+| RA_Example_SysCfgToEbIntegration_RA_SysCfg/PortModuleExport.arxml | EB Tresos on CPU1 (Port importer) | Pin-muxing decisions and per-pin attributes. |
+| RA_Example_SysCfgToEbIntegration_RA_SysCfg/McuModuleExport.arxml | EB Tresos on CPU1 (Mcu importer) | Clock, PLL, CPUSEL / FRAMESEL bindings, ASysCtl start-up settings. |
+| RA_Example_SysCfgToEbIntegration_RA_SysCfg/resourceAllocation.json | Reference / audit only | Consolidated JSON view of the SETUP allocation. Not consumed as input by any tool. |
+
+The SETUP `.syscfg` header records the SysConfig invocation used to author the file, including the Q1 part number (a Q1 device is selected because the ARXML export path targets EB Tresos, and MCAL / CDD supports only Q1 devices) and the `--enableResourceAllocationSetup` flag. Refer to the `.syscfg` file itself for the exact command line.
+
+#### CPU1 - EB Tresos Path (MCAL)
+
+The CPU1 EB Tresos project lives under `C29x1/RA_Example_SysCfgToEbIntegration_Config/` and contains:
+
+- **`config/`** - the five committed `.xdm` files: `ResourceAllocator.xdm`, `Mcu.xdm`, `Port.xdm`, `EcuM.xdm`, `Os.xdm`.
+- **`.prefs/`** - the three importer preferences that wire the SETUP ARXMLs into EB Tresos:
+  - `pref_imp_exp_SysCfg_ResourceAllocator_Importer.xdm`
+  - `pref_imp_exp_SysCfg_Port_Importer.xdm`
+  - `pref_imp_exp_SysCfg_Mcu_Importer.xdm`
+  
+  Each of these preference files uses a path relative to the EB Tresos project directory to locate its ARXML in the sibling `RA_Example_SysCfgToEbIntegration_RA_SysCfg/` folder. All three use `Mode=import`, `ContentType=asc:4.3.1`. The per-module **Strategy** matches the recommendation in [Recommended Import Strategy per Module](#recommended-import-strategy-per-module): `Strategy=Replace` for `ResourceAllocator` and `Port` (fresh-project import), and `Strategy=Merge` for `Mcu` (so that the SysConfig-authored device-specific values are layered onto the Recommended Configuration, preserving AUTOSAR-specific `Mcu` parameters that SysConfig does not author). Projects derived from the example that begin hand-editing the EB Tresos configuration for `ResourceAllocator` or `Port` should switch those two importers to `Strategy=Merge` as well before re-importing, to preserve manual edits (see [Re-Import Strategy After Manual Edits](#re-import-strategy-after-manual-edits)).
+- **`output/{include,src,swcd}/`** - the committed EB Tresos output: `Mcu_Cfg.{c,h}`, `Port_Cfg.{c,h}`, `EcuM_Cfg.{c,h}`, `Os_Cfg.{c,h}`, `Mcu_BSWMD.arxml`, `Port_BSWMD.arxml`.
+
+The CPU1 image (`C29x1/RA_Example_SysCfgToEbIntegration.c`) is a standard MCAL application: it links the drivers configured by EB Tresos (`Mcu`, `Port`, plus the BSW stubs) and calls `EcuM_Init()`. Refer to the C source file for its README-style doxygen comment, which documents the CPU1 side of the workflow end-to-end.
+
+#### CPU3 - SysConfig CONFIGURE Path (SDK)
+
+The CPU3 image is intentionally **SDK-based (driverlib), not MCAL**. It exists so that the example exercises the CONFIGURE-mode side of the workflow on a real CPU. Sources:
+
+- `CCS/RA_Example_SysCfgToEbIntegration_RA_c29x3.syscfg` - the CPU3 per-CPU `.syscfg`.
+- `C29x3/RA_Example_SysCfgToEbIntegration_RA_c29x3_SysCfg/` - the SysConfig CONFIGURE-mode generated CPU3 sources, wrapped by an INTERFACE library and linked with `driverlib`.
+- `C29x3/RA_Example_SysCfgToEbIntegration_RA_c29x3.c` - the CPU3 entry point.
+
+Both the CPU3 `CMakeLists.txt` and the CPU3 CCS `.projectspec` entry pass the SETUP `.syscfg` to SysConfig via `--resourceAllocation`, which is what puts SysConfig into CONFIGURE mode.
+
+#### Build Topology (in brief)
+
+Two executables are produced (a CPU1 MCAL image and a CPU3 SDK image), but only **one final `.out` ships**: the CPU3 image is merged into the CPU1 image as part of the CPU1 target's build. This is done via the MCAL `PREBUILD` / `POSTBUILD` macros on CMake, and via matching `preBuildStep` / `postBuildStep` entries in the CCS `.projectspec`.
+
+For the exact CMake construction, dependency order, umbrella-target details and per-configuration signing arguments, refer to:
+
+- `examples/RA/RA_Example_SysCfgToEbIntegration/CMakeLists.txt` (umbrella)
+- `examples/RA/RA_Example_SysCfgToEbIntegration/C29x1/CMakeLists.txt` (CPU1 project)
+- `examples/RA/RA_Example_SysCfgToEbIntegration/C29x3/CMakeLists.txt` (CPU3 project)
+- `examples/RA/RA_Example_SysCfgToEbIntegration/CCS/RA_Example_SysCfgToEbIntegration.projectspec` (CCS project spec, three `<project>` entries)
+
+Each file carries an in-source comment block explaining its role, gating conditions, and merge logic.
+
+```{Note}
+**CCS build-order caveat.** CCS does not enforce inter-project build order. When building this example in CCS, the `_c29x3` project must be built manually first (matching the RAM or FLASH configuration to whichever CPU1 configuration is being built) before the `_c29x1` project. CMake handles the ordering automatically via `add_dependencies()`.
+```
+
+---
+
+### Reference Material
+
+This chapter groups everything that does not belong in the narrative flow: how the RA plugin ships, recommended-configuration presets, cross-module wiring, non-MCAL peripheral allocation, ASysCtl, the configuration parameter reference, troubleshooting, FAQs, limitations, glossary, references and revision history.
+
+#### Source Files (EB Tresos Plugin Layout)
+
+The Resource Allocator ships as an EB Tresos plugin under `plugins/ResourceAllocator_TI_F29H85x/`:
 
 📦**plugins**\
  ┗ 📂**ResourceAllocator_TI_F29H85x**\
@@ -11023,16 +11563,16 @@ The Resource Allocator is implemented as an EB Tresos plugin:
  ┃ ┣ 📂**resources** : *Properties for all devices, variants, packages etc.*\
  ┃ ┗ 📜**plugin.xml** : *XML file to register plugin with EB Tresos Studio*
 
-### Recommended Configuration
+#### Recommended Configuration (EB Tresos)
 
-When adding the Resource Allocator plugin to an EB Tresos project, users can select a **Recommended Configuration** as a starting point. This feature provides pre-configured settings for various F29x device variants, simplifying the initial setup process.
+When adding the Resource Allocator plugin to an EB Tresos project directly (i.e., without importing SETUP-mode ARXMLs), users can select a **Recommended Configuration** as a starting point. This feature provides pre-configured settings for various F29x device variants, simplifying the initial set-up.
 
-#### Selecting a Recommended Configuration
+##### Selecting a Recommended Configuration
 
-1. In EB Tresos, navigate to **Module Configurations**
-2. Add the **ResourceAllocator** module to your project
-3. In the **Details of "ResourceAllocator"** panel, locate the **Recommended Configuration** dropdown
-4. Select the appropriate configuration for your target device
+1. In EB Tresos, navigate to **Module Configurations**.
+2. Add the **ResourceAllocator** module to your project.
+3. In the **Details of "ResourceAllocator"** panel, locate the **Recommended Configuration** dropdown.
+4. Select the appropriate configuration for your target device.
 
 ```{figure} Assets/images/RA_RecommendedConfig.png
 :alt: Resource Allocator Recommended Configuration
@@ -11041,18 +11581,18 @@ When adding the Resource Allocator plugin to an EB Tresos project, users can sel
 Selecting Recommended Configuration in EB Tresos
 ```
 
-### Integration Description
+#### Integration with Other MCAL Modules
 
-#### Dependent Modules
+##### Dependent Modules
 
 The Resource Allocator is a **foundational module** with no dependencies on other MCAL modules. It should be configured before other peripheral modules to ensure device-specific settings are available.
 
-#### Modules that Reference Resource Allocator
+##### Modules that Reference the Resource Allocator
 
 The following MCAL modules reference the Resource Allocator for device configuration:
 
 | Module | Purpose |
-|--------|---------|
+| --- | --- |
 | CAN | Device-specific CAN instance availability |
 | SPI | Device-specific SPI instance availability |
 | LIN | Device-specific LIN instance availability |
@@ -11067,7 +11607,81 @@ The following MCAL modules reference the Resource Allocator for device configura
 | Mcu | Device-specific clock and system configuration, CPU ownership and frame assignment for all allocated peripherals (including SDK-managed peripherals) |
 | Port | Device-specific pin availability |
 
-### Non-MCAL Peripheral Allocation
+##### Configuration Workflow (EB Tresos Only)
+
+The following sequence applies when the RA is used **directly in EB Tresos** (not via SysConfig SETUP mode). This is the traditional pre-RA workflow and is retained for backward compatibility.
+
+**Step 1 - Create EB Tresos Project.**
+
+1. Launch EB Tresos Studio.
+2. Create a new configuration project.
+3. Select the target device C2000/F29H85x.
+4. Load the ResourceAllocator plugin.
+
+**Step 2 - Configure Device Settings.**
+
+1. Open the ResourceAllocator module configuration.
+2. Navigate to the `ResourceAllocatorGeneral` container.
+3. Select the appropriate:
+   - `ResourceAllocatorDevice` (e.g., `F29H85x`)
+   - `ResourceAllocatorVariant` (e.g., `F29H859TU_Q1`)
+   - `ResourceAllocatorPackage` (e.g., `F29H859TU8_Q_256ZEX`)
+4. Run the **Auto-Calc** wizard in EB Tresos to compute derived values.
+
+**Step 3 - Configure Other MCAL Modules.**
+
+1. Add required MCAL modules (CAN, SPI, ADC, etc.).
+2. The modules will reference the device configuration from Resource Allocator.
+3. Configure each module according to application requirements.
+4. Run the **Auto-Calc** wizard in EB Tresos.
+
+**Step 4 - Generate Configuration.**
+
+1. Validate all module configurations.
+2. Generate the configuration files.
+3. The generated code will include device-specific settings.
+
+##### Configuration Examples
+
+**Example - F29H85x device.**
+
+```text
+ResourceAllocatorGeneral
+├── Device: F29H85x
+├── Variant: F29H859TU_Q1
+└── Package: F29H859TU8_Q_256ZEX
+```
+
+Result:
+
+- All MCAL modules will be configured for the F29H85x device family.
+- Device-specific peripheral instances will be available.
+- Appropriate constraints will be applied based on the selected variant.
+
+**Example - F29P58x device.**
+
+```text
+ResourceAllocatorGeneral
+├── Device: F29P58x
+├── Variant: F29P589DU_Q1
+└── Package: F29P589DU5_Q_256ZEX
+```
+
+Result:
+
+- All MCAL modules will be configured for the F29P58x device family.
+- Device-specific peripheral instances will be available.
+- Appropriate constraints will be applied based on the selected variant.
+
+```{Note}
+The Resource Allocator should be configured before other MCAL modules to ensure device-specific settings are available for all module configurations.
+```
+
+```{Note}
+The available variants and packages may be updated as new devices are released. Refer to the device-specific datasheet for the most current information.
+```
+
+#### Non-MCAL Peripheral Allocation
 
 The Resource Allocator defines allocation containers for several peripherals that are **not supported by TI MCAL or CDD drivers**. These peripherals are listed in the table below.
 
@@ -11078,68 +11692,66 @@ These peripherals are not driven by MCAL APIs. Customers who need to use these p
 ```
 
 | Peripheral Container | Allocated Instance Container | Description |
-|----------------------|------------------------------|-------------|
-| Eqep | EqepAllocatedInstance | Enhanced Quadrature Encoder Pulse (EQEP) instances — CPU ownership and frame assignment configured by Mcu |
-| Sdfm | SdfmAllocatedInstance | Sigma-Delta Filter Module (SDFM) instances — CPU ownership and frame assignment configured by Mcu |
-| Pmbus | PmbusAllocatedInstance | Power Management Bus (PMBus) instances — CPU ownership and frame assignment configured by Mcu |
-| Dac | DacAllocatedInstance | Digital-to-Analog Converter (DAC) instances — CPU ownership and frame assignment configured by Mcu |
-| Clb | ClbAllocatedInstance | Configurable Logic Block (CLB) instances — CPU ownership and frame assignment configured by Mcu |
-| FsiTx | FsiTxAllocatedInstance | Fast Serial Interface Transmit (FSI-TX) instances — CPU ownership and frame assignment configured by Mcu |
-| FsiRx | FsiRxAllocatedInstance | Fast Serial Interface Receive (FSI-RX) instances — CPU ownership and frame assignment configured by Mcu |
-| Dcc | DccAllocatedInstance | Dual Clock Comparator (DCC) instances — CPU ownership and frame assignment configured by Mcu |
-| Epg | EpgAllocatedInstance | Embedded Pattern Generator (EPG) instances — CPU ownership and frame assignment configured by Mcu |
-| Wadi | WadiAllocatedInstance | Windowed Analog-to-Digital Input (WADI) instances — CPU ownership and frame assignment configured by Mcu |
-| DLTFifoRegs | DLTFifoRegsAllocatedInstance | Data Logger Tool FIFO registers — frame assignment configured by Mcu |
-| Error_Aggregator | Error_AggregatorAllocatedInstance | Error Aggregator — frame assignment configured by Mcu |
-| ESM | ESMAllocatedInstance | Error Signaling Module (ESM) — frame assignment configured by Mcu |
+| --- | --- | --- |
+| Eqep | EqepAllocatedInstance | Enhanced Quadrature Encoder Pulse (EQEP) instances - CPU ownership and frame assignment configured by Mcu |
+| Sdfm | SdfmAllocatedInstance | Sigma-Delta Filter Module (SDFM) instances - CPU ownership and frame assignment configured by Mcu |
+| Pmbus | PmbusAllocatedInstance | Power Management Bus (PMBus) instances - CPU ownership and frame assignment configured by Mcu |
+| Dac | DacAllocatedInstance | Digital-to-Analog Converter (DAC) instances - CPU ownership and frame assignment configured by Mcu |
+| Clb | ClbAllocatedInstance | Configurable Logic Block (CLB) instances - CPU ownership and frame assignment configured by Mcu |
+| FsiTx | FsiTxAllocatedInstance | Fast Serial Interface Transmit (FSI-TX) instances - CPU ownership and frame assignment configured by Mcu |
+| FsiRx | FsiRxAllocatedInstance | Fast Serial Interface Receive (FSI-RX) instances - CPU ownership and frame assignment configured by Mcu |
+| Dcc | DccAllocatedInstance | Dual Clock Comparator (DCC) instances - CPU ownership and frame assignment configured by Mcu |
+| Epg | EpgAllocatedInstance | Embedded Pattern Generator (EPG) instances - CPU ownership and frame assignment configured by Mcu |
+| Wadi | WadiAllocatedInstance | Windowed Analog-to-Digital Input (WADI) instances - CPU ownership and frame assignment configured by Mcu |
+| DLTFifoRegs | DLTFifoRegsAllocatedInstance | Data Logger Tool FIFO registers - frame assignment configured by Mcu |
+| Error_Aggregator | Error_AggregatorAllocatedInstance | Error Aggregator - frame assignment configured by Mcu |
+| ESM | ESMAllocatedInstance | Error Signaling Module (ESM) - frame assignment configured by Mcu |
 
 Each of these containers follows the same parameter pattern as MCAL-supported peripherals:
 
 | Parameter | Description |
-|-----------|-------------|
+| --- | --- |
 | InstanceName | Identifies the specific hardware instance to be owned by the configured CPU context |
 | Frame | Selects the peripheral frame (FRAME0–FRAME3) for memory-mapped register access |
 | BaseAddr | Auto-calculated base address macro from `hw_memmap.h` (read-only; set by Auto-Calc) |
 | DebugHaltEnabled | (where present) Controls DBGHALT signal activation when CPU enters HALT mode |
 | StandbyModeEnabled | (where present) Controls peripheral clock gating when CPU enters STANDBY mode |
 
-### ASysCtl (Analog System Control)
+#### ASysCtl (Analog System Control)
 
-The `ASysCtl` container centralizes all Analog System Control (ASysCtl) hardware configuration for F29x devices. The settings defined here are applied automatically during [`Mcu_Init()`](Module_User_Guide_Mcu.md) — no additional API calls are required for the startup configuration.
+The `ASysCtl` container centralises all Analog System Control (ASysCtl) hardware configuration for F29x devices. The settings defined here are applied automatically during [`Mcu_Init()`](Module_User_Guide_Mcu.md) - no additional API calls are required for the start-up configuration.
 
 ```{Note}
 The `ASysCtl` container does not allocate a peripheral to a CPU core. It configures analog system control registers that are global to the device.
 ```
 
-#### TemperatureSensor
+##### TemperatureSensor
 
 Controls the on-chip temperature sensor. The sensor must be enabled before performing temperature-based ADC conversions.
 
-#### AnalogReference
+##### AnalogReference
 
 Configures the voltage reference source and level for the ADC modules. Each ADC group (A/B and C/D/E) can independently use either an internal reference or an external reference signal. When the internal reference is selected, the reference voltage level (3.3 V or 2.5 V) is also configurable per group.
 
-#### VoltageRegulator
+##### VoltageRegulator
 
-Controls the behavior of the internal analog voltage regulator, including the VMON mask and the option to power down the regulator when an external supply is used.
+Controls the behaviour of the internal analog voltage regulator, including the VMON mask and the option to power down the regulator when an external supply is used.
 
-#### BrownOutReset
+##### BrownOutReset
 
 Configures the Brown-Out Reset Level (BORL) voltage monitor. By default the BORL monitor is enabled and will trigger a reset if the supply voltage drops below the threshold. It can be disabled when the application provides an alternative undervoltage protection mechanism.
 
-#### InternalTestNode
+##### InternalTestNode
 
-Selects the internal signal connected to the analog test bus at startup. The default selection leaves the test bus disconnected. This setting can also be changed at runtime after [`Mcu_Init()`](Module_User_Guide_Mcu.md) has completed — refer to the Mcu API guide for the available runtime API.
+Selects the internal signal connected to the analog test bus at start-up. The default selection leaves the test bus disconnected. This setting can also be changed at runtime after [`Mcu_Init()`](Module_User_Guide_Mcu.md) has completed - refer to the Mcu API guide for the available runtime API.
 
-#### CMPSSControl
+##### CMPSSControl
 
 Each CMPSS instance allocated in the `Cdd_Cmpss` container has a corresponding `CMPSSControl` sub-container that configures the analog input mux for the comparator subsystem. The mux selects determine which device signals are routed to the high-side positive (HP), low-side positive (LP), high-side negative (HN), and low-side negative (LN) comparator inputs. The available signal choices are device- and package-specific and are populated automatically based on the device selected in `ResourceAllocatorGeneral`.
 
-### Configuration
+#### Configuration Parameters
 
 The Resource Allocator configuration defines the target device for the MCAL configuration.
-
-#### Configuration Parameters
 
 ##### ResourceAllocatorGeneral
 
@@ -11854,82 +12466,83 @@ Configuration container for ESM module.
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | FRAME0 |
 | **Range** | FRAME0<br>FRAME1<br>FRAME2<br>FRAME3 |
-### Usage Procedures
+#### Troubleshooting
 
-#### Configuration Workflow
+##### EB Tresos Import Fails: Cannot Resolve ARXML Path
 
-##### Step 1: Create EB Tresos Project
+- **Symptom:** The three importer preferences under `.prefs/` fail to locate their `*ModuleExport.arxml` files.
+- **Cause:** The importer path is relative to the EB Tresos project folder. If the SETUP artefacts are not in the expected sibling `..._RA_SysCfg/` directory (two levels up from `.prefs/`), the import silently fails.
+- **Resolution:** Ensure the SETUP artefacts are committed under `<example-root>/<example-name>_RA_SysCfg/` with the exact filenames `ResourceAllocatorModuleExport.arxml`, `PortModuleExport.arxml`, `McuModuleExport.arxml`. Check the `FileName` value in each `pref_imp_exp_SysCfg_*_Importer.xdm` matches your actual project's relative depth.
 
-1. Launch EB Tresos Studio
-2. Create a new configuration project
-3. Select the target device C2000/F29H85x
-4. Load the ResourceAllocator plugin
+##### ARXML Files Are Not Produced on a Non-Q1 Device
 
-##### Step 2: Configure Device Settings
+- **Symptom:** SysConfig SETUP mode runs on a non-Q1 device, but the three `*ModuleExport.arxml` files are not produced (only the SETUP `.syscfg` and `resourceAllocation.json` appear).
+- **Cause:** SysConfig gates the ARXML export to Q1 devices because MCAL / CDD (EB Tresos) supports only Q1 variants. SETUP mode itself runs on any supported device, but the ARXML generation is intentionally suppressed off-Q1.
+- **Resolution:** To use the EB Tresos import path, select a Q1 part number (for example `F29H859TU8QZEX`, CCS device string `F29H850TU9`) in the SETUP `.syscfg` and re-run SETUP mode. Non-Q1 device targets can still use the CONFIGURE-mode `.syscfg` hand-off for their SDK cores; they simply cannot feed an EB Tresos project.
 
-1. Open the ResourceAllocator module configuration
-2. Navigate to the `ResourceAllocatorGeneral` container
-3. Select the appropriate:
-   - `ResourceAllocatorDevice` (e.g., F29H85x)
-   - `ResourceAllocatorVariant` (e.g., F29H859TU_Q1)
-   - `ResourceAllocatorPackage` (e.g., F29H859TU8_Q_256ZEX)
-4. Run **Auto-Calc** wizard in EB Tresos to calculated required values.
+##### CCS Builds the CPU1 Project but Cannot Find the CPU3 `.bin`
 
-##### Step 3: Configure Other MCAL Modules
+- **Symptom:** In CCS, building the `_c29x1` project fails during `preBuildStep` complaining about a missing `..._c29x3.bin`.
+- **Cause:** CCS does not enforce inter-project build order. The CPU3 project must be built manually first in the **matching** configuration (CPU3_RAM before CPU1_RAM, CPU3_FLASH before CPU1_FLASH).
+- **Resolution:** Right-click the `_c29x3` project → **Build Configurations** → **Build**, then build the `_c29x1` project. CMake handles this automatically via `add_dependencies()`.
 
-1. Add required MCAL modules (CAN, SPI, ADC, etc.)
-2. The modules will reference the device configuration from Resource Allocator
-3. Configure each module according to application requirements
-4. Run **Auto-Calc** wizard in EB Tresos to calculated required values.
+##### SysConfig Version Mismatch in CONFIGURE Mode
 
-##### Step 4: Generate Configuration
+- **Symptom:** CONFIGURE-mode SysConfig warns about or misparses fields when opening a per-CPU `.syscfg` with a SETUP `.syscfg` authored by a different tool version.
+- **Cause:** Both the SETUP `.syscfg` header and the reference `resourceAllocation.json` record the SysConfig version used to author them. Loading with a different version can yield unpredictable behaviour.
+- **Resolution:** Use the same SysConfig version for CONFIGURE mode as was used for SETUP mode. The version is recorded in the SETUP `.syscfg` header (see the `@versions` line) and in the reference JSON.
 
-1. Validate all module configurations
-2. Generate the configuration files
-3. The generated code will include device-specific settings
+#### Frequently Asked Questions
 
-### Examples
+**Q. Do all cores' SysConfig files need to be open at the same time?**
+No. That was the pre-RA behaviour. With RA, once SETUP mode has produced its outputs (the SETUP `.syscfg` + the three ARXMLs), each CPU can be configured completely independently - the MCAL side from the ARXMLs, the SDK side from the SETUP `.syscfg`.
 
-#### Example: Configuring for F29H85x Device
+**Q. Is RA mandatory?**
+No. STANDARD mode is still the default on device power-on for SysConfig, and is still supported by MCAL. RA is opt-in.
 
-This example demonstrates configuring the Resource Allocator for an F29H85x device:
+**Q. Will my generated code change if I move from STANDARD to RA mode?**
+No changes are expected in the generated code for equivalent input allocations. RA is a work-flow change, not a code-generation change.
 
-**Configuration:**
+**Q. Can I make an RA-locked EB Tresos parameter editable again?**
+Yes. EB Tresos provides an override option for customers who do not want to use the SysConfig-based flow. See EB Tresos preferences for the RA importers.
 
-```text
-ResourceAllocatorGeneral
-├── Device: F29H85x
-├── Variant: F29H859TU_Q1
-└── Package: F29H859TU8_Q_256ZEX
-```
+**Q. Can I migrate an existing STANDARD project to RA?**
+Not programmatically in the current release. Create a new project (or modify the existing project) that uses RA from the start.
 
-**Result:**
+**Q. Can I migrate from RA back to STANDARD?**
+Not supported. Settings that only exist in the SETUP view would be lost. Reverse migration is not planned.
 
-- All MCAL modules will be configured for F29H85x device family
-- Device-specific peripheral instances will be available
-- Appropriate constraints will be applied based on the selected variant
+**Q. Which CPU authors CPUSEL?**
+Only CPU1 can write the CPUSEL registers. Therefore SETUP-mode configuration must be applied by CPU1's `Mcu_Init()` at run-time. This is why every non-MCAL peripheral allocation still lives in the RA - so `Mcu_Init()` can program CPUSEL/FRAMESEL for the whole device before any core's application code runs.
 
-#### Example: Configuring for F29P58x Device
+**Q. What is the AUTOSAR release supported by the plugin?**
+AUTOSAR 4.3.1 (matches the `ContentType` in the importer preferences).
 
-This example demonstrates configuring the Resource Allocator for an F29P58x device:
+#### Limitations
 
-**Configuration:**
+- **ARXML generation is Q1-only.** SysConfig SETUP mode itself runs on any supported F29x device, but the three `*ModuleExport.arxml` files consumed by EB Tresos are emitted only when the SETUP context targets a Q1 device. This mirrors the MCAL / CDD scope (Q1-only). Non-Q1 device targets can still use the CONFIGURE-mode hand-off on their SDK cores.
+- **Compile-only reference example.** `RA_Example_SysCfgToEbIntegration` (see [Reference Example: RA_Example_SysCfgToEbIntegration](#reference-example-ra_example_syscfgtoebintegration)) is a compile-only smoke test. `main()` does not exercise any driver runtime API; no transmissions, interrupts or notifications occur. It validates the toolchain path, not register-level correctness.
+- **CCS build order is manual.** CCS has no built-in inter-project build-order setting. The CPU3 project must be built manually before the CPU1 project (matching RAM/FLASH configurations).
+- **STANDARD ↔ RA migration.** Not supported in either direction in the current release.
+- **Tabular summary views deferred.** The "Memory Region Summary" and "SSU Summary" tabular views are not yet available in SETUP mode; support is planned for a future release.
+- **Memory Region / System Security / LINK / STACK UI in CONFIGURE mode.** These modules are not yet directly available in the CONFIGURE-mode UI. Associated code is still auto-generated on all applicable cores from the SETUP allocation. UI support is planned for a future release. The `Sections` module is available in CONFIGURE mode.
+- **Non-MCAL peripherals.** The peripherals listed in [Non-MCAL Peripheral Allocation](#non-mcal-peripheral-allocation) are not driven by MCAL APIs - the RA entries exist only to let `Mcu_Init()` configure CPUSEL/FRAMESEL. Customer applications must use the F29H85x SDK drivers on the appropriate CPU to actually drive those peripherals.
 
-```text
-ResourceAllocatorGeneral
-├── Device: F29P58x
-├── Variant: F29P589DU_Q1
-└── Package: F29P589DU5_Q_256ZEX
-```
+#### References
 
-**Result:**
-
-- All MCAL modules will be configured for F29P58x device family
-- Device-specific peripheral instances will be available
-- Appropriate constraints will be applied based on the selected variant
-
-```{Note}
-The Resource Allocator should be configured before other MCAL modules to ensure device-specific settings are available for all module configurations.
+- Reference example (shipped with the MCAL delivery):
+  - `RA_Example_SysCfgToEbIntegration` - see [Reference Example: RA_Example_SysCfgToEbIntegration](#reference-example-ra_example_syscfgtoebintegration).
+- EB Tresos plugin (shipped with the MCAL delivery):
+  - `plugins/ResourceAllocator_TI_F29H85x/`
+- SDK documentation (SysConfig side of the RA workflow):
+  - [Resource Allocator tool overview](https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/RA_TOOL_MAIN.html)
+  - [SETUP mode - Define Resource Allocations](https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/SETUP_PAGE.html)
+  - [CONFIGURE mode - Configure using Predefined Resource Allocations](https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/CONFIGURE_PAGE.html)
+- Related module user guides:
+  - [Module_User_Guide_Mcu](Module_User_Guide_Mcu.md)
+  - [Module_User_Guide_Port](Module_User_Guide_Port.md)
+- Migration guide:
+  - [Migration_Guide_ResourceAllocator](Migration_Guide_ResourceAllocator.md)
 
 
 ## CAN Module
@@ -21035,7 +21648,7 @@ SPI Example External Loopback Connections
 ##### How to run Spi_Example_External_Loopback
 
 * Build the example to generate .out.
-* Connect to CPU1 and load only the Spi_Example_External_Loopback.out.
+* Connect to CPU1 and load only the *_c29x1.out.
 * After the program is loaded, run CPU1.
 * CPU1 configures and releases CPU3 out of reset.
 * CPU1 pauses due to software breakpoint (EMUSTOP0).
@@ -24206,7 +24819,7 @@ Per-instance CMPSS hardware configuration.
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | CMPSS_INPUT_SIGNAL_MUX0_AIO160 |
-| **Range** | CMPSS_INPUT_SIGNAL_MUX0_AIO160 |
+| **Range** | CMPSS_INPUT_SIGNAL_MUX0_AIO160<br>CMPSS_INPUT_SIGNAL_MUX0_AIO164<br>CMPSS_INPUT_SIGNAL_MUX0_AIO172<br>CMPSS_INPUT_SIGNAL_MUX0_AIO180<br>CMPSS_INPUT_SIGNAL_MUX0_AIO181<br>CMPSS_INPUT_SIGNAL_MUX0_AIO193<br>CMPSS_INPUT_SIGNAL_MUX0_AIO195<br>CMPSS_INPUT_SIGNAL_MUX0_AIO198<br>CMPSS_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_INPUT_SIGNAL_MUX0_GPIO238<br>CMPSS_INPUT_SIGNAL_MUX0_GPIO244<br>CMPSS_INPUT_SIGNAL_MUX1_AIO162<br>CMPSS_INPUT_SIGNAL_MUX1_AIO170<br>CMPSS_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_INPUT_SIGNAL_MUX1_AIO203<br>CMPSS_INPUT_SIGNAL_MUX1_AIO206<br>CMPSS_INPUT_SIGNAL_MUX1_AIO208<br>CMPSS_INPUT_SIGNAL_MUX1_AIO209<br>CMPSS_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_INPUT_SIGNAL_MUX1_GPIO248<br>CMPSS_INPUT_SIGNAL_MUX2_0p9xVREF_HIAB<br>CMPSS_INPUT_SIGNAL_MUX2_AIO163<br>CMPSS_INPUT_SIGNAL_MUX2_AIO171<br>CMPSS_INPUT_SIGNAL_MUX2_AIO175<br>CMPSS_INPUT_SIGNAL_MUX2_AIO192<br>CMPSS_INPUT_SIGNAL_MUX2_AIO207<br>CMPSS_INPUT_SIGNAL_MUX2_AIO210<br>CMPSS_INPUT_SIGNAL_MUX2_AIO211<br>CMPSS_INPUT_SIGNAL_MUX2_AIO212<br>CMPSS_INPUT_SIGNAL_MUX2_GPIO225<br>CMPSS_INPUT_SIGNAL_MUX2_GPIO247<br>CMPSS_INPUT_SIGNAL_MUX2_GPIO249<br>CMPSS_INPUT_SIGNAL_MUX3_0p9xVREF_HIAB<br>CMPSS_INPUT_SIGNAL_MUX3_0p9xVREF_HICDE<br>CMPSS_INPUT_SIGNAL_MUX3_AIO173<br>CMPSS_INPUT_SIGNAL_MUX3_AIO194<br>CMPSS_INPUT_SIGNAL_MUX3_AIO195<br>CMPSS_INPUT_SIGNAL_MUX3_AIO199<br>CMPSS_INPUT_SIGNAL_MUX3_AIO203<br>CMPSS_INPUT_SIGNAL_MUX3_GPIO226<br>CMPSS_INPUT_SIGNAL_MUX3_GPIO239<br>CMPSS_INPUT_SIGNAL_MUX3_TemperatureSensor<br>CMPSS_INPUT_SIGNAL_MUX4_AIO204<br>CMPSS_INPUT_SIGNAL_MUX4_AIO205<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO226<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO227<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO228<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO229<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO230<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO231<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO232<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO233<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO242<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO243<br>CMPSS_INPUT_SIGNAL_MUX5_AIO166<br>CMPSS_INPUT_SIGNAL_MUX5_AIO167<br>CMPSS_INPUT_SIGNAL_MUX5_AIO168<br>CMPSS_INPUT_SIGNAL_MUX5_AIO169<br>CMPSS_INPUT_SIGNAL_MUX5_AIO178<br>CMPSS_INPUT_SIGNAL_MUX5_AIO179<br>CMPSS_INPUT_SIGNAL_MUX5_AIO186<br>CMPSS_INPUT_SIGNAL_MUX5_AIO187<br>CMPSS_INPUT_SIGNAL_MUX5_AIO188<br>CMPSS_INPUT_SIGNAL_MUX5_GPIO237<br>CMPSS_INPUT_SIGNAL_MUX5_GPIO238<br>CMPSS_INPUT_SIGNAL_MUX5_GPIO239<br>CMPSS_INPUT_SIGNAL_MUX6_AIO160<br>CMPSS_INPUT_SIGNAL_MUX6_AIO161<br>CMPSS_INPUT_SIGNAL_MUX6_AIO168<br>CMPSS_INPUT_SIGNAL_MUX6_AIO169<br>CMPSS_INPUT_SIGNAL_MUX6_AIO170<br>CMPSS_INPUT_SIGNAL_MUX6_AIO172<br>CMPSS_INPUT_SIGNAL_MUX6_AIO180<br>CMPSS_INPUT_SIGNAL_MUX6_AIO192<br>CMPSS_INPUT_SIGNAL_MUX6_AIO193<br>CMPSS_INPUT_SIGNAL_MUX6_AIO202<br>CMPSS_INPUT_SIGNAL_MUX6_GPIO232<br>CMPSS_INPUT_SIGNAL_MUX6_GPIO233 |
 
 ###### CddCmpssLPMuxSelect
 
@@ -24219,7 +24832,7 @@ Per-instance CMPSS hardware configuration.
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | CMPSS_INPUT_SIGNAL_MUX0_AIO160 |
-| **Range** | CMPSS_INPUT_SIGNAL_MUX0_AIO160 |
+| **Range** | CMPSS_INPUT_SIGNAL_MUX0_AIO160<br>CMPSS_INPUT_SIGNAL_MUX0_AIO164<br>CMPSS_INPUT_SIGNAL_MUX0_AIO172<br>CMPSS_INPUT_SIGNAL_MUX0_AIO180<br>CMPSS_INPUT_SIGNAL_MUX0_AIO181<br>CMPSS_INPUT_SIGNAL_MUX0_AIO193<br>CMPSS_INPUT_SIGNAL_MUX0_AIO195<br>CMPSS_INPUT_SIGNAL_MUX0_AIO198<br>CMPSS_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_INPUT_SIGNAL_MUX0_GPIO238<br>CMPSS_INPUT_SIGNAL_MUX0_GPIO244<br>CMPSS_INPUT_SIGNAL_MUX1_AIO162<br>CMPSS_INPUT_SIGNAL_MUX1_AIO170<br>CMPSS_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_INPUT_SIGNAL_MUX1_AIO203<br>CMPSS_INPUT_SIGNAL_MUX1_AIO206<br>CMPSS_INPUT_SIGNAL_MUX1_AIO208<br>CMPSS_INPUT_SIGNAL_MUX1_AIO209<br>CMPSS_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_INPUT_SIGNAL_MUX1_GPIO248<br>CMPSS_INPUT_SIGNAL_MUX2_0p9xVREF_HIAB<br>CMPSS_INPUT_SIGNAL_MUX2_AIO163<br>CMPSS_INPUT_SIGNAL_MUX2_AIO171<br>CMPSS_INPUT_SIGNAL_MUX2_AIO175<br>CMPSS_INPUT_SIGNAL_MUX2_AIO192<br>CMPSS_INPUT_SIGNAL_MUX2_AIO207<br>CMPSS_INPUT_SIGNAL_MUX2_AIO210<br>CMPSS_INPUT_SIGNAL_MUX2_AIO211<br>CMPSS_INPUT_SIGNAL_MUX2_AIO212<br>CMPSS_INPUT_SIGNAL_MUX2_GPIO225<br>CMPSS_INPUT_SIGNAL_MUX2_GPIO247<br>CMPSS_INPUT_SIGNAL_MUX2_GPIO249<br>CMPSS_INPUT_SIGNAL_MUX3_0p9xVREF_HIAB<br>CMPSS_INPUT_SIGNAL_MUX3_0p9xVREF_HICDE<br>CMPSS_INPUT_SIGNAL_MUX3_AIO173<br>CMPSS_INPUT_SIGNAL_MUX3_AIO194<br>CMPSS_INPUT_SIGNAL_MUX3_AIO195<br>CMPSS_INPUT_SIGNAL_MUX3_AIO199<br>CMPSS_INPUT_SIGNAL_MUX3_AIO203<br>CMPSS_INPUT_SIGNAL_MUX3_GPIO226<br>CMPSS_INPUT_SIGNAL_MUX3_GPIO239<br>CMPSS_INPUT_SIGNAL_MUX3_GPIO240<br>CMPSS_INPUT_SIGNAL_MUX3_GPIO245<br>CMPSS_INPUT_SIGNAL_MUX4_AIO176<br>CMPSS_INPUT_SIGNAL_MUX4_AIO177<br>CMPSS_INPUT_SIGNAL_MUX4_AIO183<br>CMPSS_INPUT_SIGNAL_MUX4_AIO184<br>CMPSS_INPUT_SIGNAL_MUX4_AIO185<br>CMPSS_INPUT_SIGNAL_MUX4_AIO204<br>CMPSS_INPUT_SIGNAL_MUX4_AIO205<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO234<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO235<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO236<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO242<br>CMPSS_INPUT_SIGNAL_MUX4_GPIO243<br>CMPSS_INPUT_SIGNAL_MUX5_AIO166<br>CMPSS_INPUT_SIGNAL_MUX5_AIO167<br>CMPSS_INPUT_SIGNAL_MUX5_AIO168<br>CMPSS_INPUT_SIGNAL_MUX5_AIO169<br>CMPSS_INPUT_SIGNAL_MUX5_AIO189<br>CMPSS_INPUT_SIGNAL_MUX5_AIO190<br>CMPSS_INPUT_SIGNAL_MUX5_AIO191<br>CMPSS_INPUT_SIGNAL_MUX5_AIO196<br>CMPSS_INPUT_SIGNAL_MUX5_AIO197<br>CMPSS_INPUT_SIGNAL_MUX5_AIO200<br>CMPSS_INPUT_SIGNAL_MUX5_AIO201<br>CMPSS_INPUT_SIGNAL_MUX5_AIO202<br>CMPSS_INPUT_SIGNAL_MUX6_AIO160<br>CMPSS_INPUT_SIGNAL_MUX6_AIO161<br>CMPSS_INPUT_SIGNAL_MUX6_AIO168<br>CMPSS_INPUT_SIGNAL_MUX6_AIO169<br>CMPSS_INPUT_SIGNAL_MUX6_AIO170<br>CMPSS_INPUT_SIGNAL_MUX6_AIO172<br>CMPSS_INPUT_SIGNAL_MUX6_AIO180<br>CMPSS_INPUT_SIGNAL_MUX6_AIO192<br>CMPSS_INPUT_SIGNAL_MUX6_AIO193<br>CMPSS_INPUT_SIGNAL_MUX6_AIO202<br>CMPSS_INPUT_SIGNAL_MUX6_GPIO232<br>CMPSS_INPUT_SIGNAL_MUX6_GPIO233 |
 
 ###### CddCmpssHNMuxSelect
 
@@ -24231,8 +24844,8 @@ Per-instance CMPSS hardware configuration.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN |
-| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN |
+| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161 |
+| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
 
 ###### CddCmpssLNMuxSelect
 
@@ -24244,8 +24857,8 @@ Per-instance CMPSS hardware configuration.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN |
-| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_OPEN |
+| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161 |
+| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
 
 ###### CddCmpssHysteresis
 

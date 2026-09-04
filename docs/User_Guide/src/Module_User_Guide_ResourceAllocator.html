@@ -68,49 +68,53 @@
 <li class="toctree-l1 current"><a class="reference internal" href="ModuleUserGuide_list.html">5. Module User Guide</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">5.1. Resource Allocator Module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#acronyms-and-definitions">5.1.1. Acronyms and Definitions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#introduction">5.1.2. Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#functional-overview">5.1.3. Functional Overview</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#purpose">5.1.3.1. Purpose</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#integration-with-mcal-modules">5.1.3.2. Integration with MCAL Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#introduction-to-the-resource-allocator-concept">5.1.2. Introduction to the Resource Allocator Concept</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#purpose-and-motivation">5.1.2.1. Purpose and Motivation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#key-terminology">5.1.2.2. Key Terminology</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#architectural-overview">5.1.2.3. Architectural Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-features-configured-by-the-resource-allocator">5.1.2.4. Hardware Features Configured by the Resource Allocator</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#hardware-features">5.1.4. Hardware Features</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#cpu1-lockstep-mode">5.1.4.1. CPU1 Lockstep Mode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cpu-selection-cpusel">5.1.4.2. CPU Selection (CPUSEL)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#frame-selection-framesel">5.1.4.3. Frame Selection (FRAMESEL)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#roles-involved-in-the-resource-allocator-workflow">5.1.3. Roles Involved in the Resource Allocator Workflow</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#roles-at-a-glance">5.1.3.1. Roles at a Glance</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hand-off-between-roles">5.1.3.2. Hand-off Between Roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-each-role-does">5.1.3.3. What Each Role Does</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#practical-considerations">5.1.3.4. Practical Considerations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#visual-overview">5.1.3.5. Visual Overview</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#source-files">5.1.5. Source Files</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#recommended-configuration">5.1.6. Recommended Configuration</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#selecting-a-recommended-configuration">5.1.6.1. Selecting a Recommended Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration-in-sysconfig-setup-and-configure-modes">5.1.4. Configuration in SysConfig (SETUP and CONFIGURE Modes)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#sysconfig-step-by-step-walk-through">5.1.4.1. SysConfig Step-by-Step Walk-through</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#integration-description">5.1.7. Integration Description</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.1.7.1. Dependent Modules</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#modules-that-reference-resource-allocator">5.1.7.2. Modules that Reference Resource Allocator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos">5.1.5. Step-by-Step Guide: Export from SysConfig and Import into EB Tresos</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#recommended-import-strategy-per-module">5.1.5.1. Recommended Import Strategy per Module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-the-importer-does-and-does-not-cover">5.1.5.2. What the Importer Does and Does Not Cover</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameter-value-origin-icons">5.1.5.3. Parameter Value Origin Icons</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters-requiring-manual-configuration-in-eb-tresos">5.1.5.4. Parameters Requiring Manual Configuration in EB Tresos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#re-import-strategy-after-manual-edits">5.1.5.5. Re-Import Strategy After Manual Edits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#eb-tresos-step-by-step-walk-through">5.1.5.6. EB Tresos Step-by-Step Walk-through</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#non-mcal-peripheral-allocation">5.1.8. Non-MCAL Peripheral Allocation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#asysctl-analog-system-control">5.1.9. ASysCtl (Analog System Control)</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#temperaturesensor">5.1.9.1. TemperatureSensor</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#analogreference">5.1.9.2. AnalogReference</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#voltageregulator">5.1.9.3. VoltageRegulator</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#brownoutreset">5.1.9.4. BrownOutReset</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#internaltestnode">5.1.9.5. InternalTestNode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cmpsscontrol">5.1.9.6. CMPSSControl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reference-example-ra-example-syscfgtoebintegration">5.1.6. Reference Example: RA_Example_SysCfgToEbIntegration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#folder-layout">5.1.6.1. Folder Layout</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#setup-outputs">5.1.6.2. SETUP Outputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cpu1-eb-tresos-path-mcal">5.1.6.3. CPU1 - EB Tresos Path (MCAL)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cpu3-sysconfig-configure-path-sdk">5.1.6.4. CPU3 - SysConfig CONFIGURE Path (SDK)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#build-topology-in-brief">5.1.6.5. Build Topology (in brief)</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#configuration">5.1.10. Configuration</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#configuration-parameters">5.1.10.1. Configuration Parameters</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#usage-procedures">5.1.11. Usage Procedures</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#configuration-workflow">5.1.11.1. Configuration Workflow</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#examples">5.1.12. Examples</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#example-configuring-for-f29h85x-device">5.1.12.1. Example: Configuring for F29H85x Device</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#example-configuring-for-f29p58x-device">5.1.12.2. Example: Configuring for F29P58x Device</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reference-material">5.1.7. Reference Material</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#source-files-eb-tresos-plugin-layout">5.1.7.1. Source Files (EB Tresos Plugin Layout)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#recommended-configuration-eb-tresos">5.1.7.2. Recommended Configuration (EB Tresos)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#integration-with-other-mcal-modules">5.1.7.3. Integration with Other MCAL Modules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#non-mcal-peripheral-allocation">5.1.7.4. Non-MCAL Peripheral Allocation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#asysctl-analog-system-control">5.1.7.5. ASysCtl (Analog System Control)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-parameters">5.1.7.6. Configuration Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#troubleshooting">5.1.7.7. Troubleshooting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#frequently-asked-questions">5.1.7.8. Frequently Asked Questions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#limitations">5.1.7.9. Limitations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#references">5.1.7.10. References</a></li>
 </ul>
 </li>
 </ul>
@@ -184,101 +188,190 @@
 <tr class="row-odd"><td><p>API</p></td>
 <td><p>Application Programming Interface</p></td>
 </tr>
-<tr class="row-even"><td><p>ASysCtl</p></td>
+<tr class="row-even"><td><p>ARXML</p></td>
+<td><p>AUTOSAR XML - the file format used to exchange AUTOSAR module descriptions</p></td>
+</tr>
+<tr class="row-odd"><td><p>ASysCtl</p></td>
 <td><p>Analog System Control</p></td>
 </tr>
-<tr class="row-odd"><td><p>AUTOSAR</p></td>
+<tr class="row-even"><td><p>AUTOSAR</p></td>
 <td><p>Automotive Open System Architecture</p></td>
 </tr>
-<tr class="row-even"><td><p>BORL</p></td>
+<tr class="row-odd"><td><p>BORL</p></td>
 <td><p>Brown-Out Reset Level</p></td>
 </tr>
-<tr class="row-odd"><td><p>BSW</p></td>
+<tr class="row-even"><td><p>BSW</p></td>
 <td><p>Basic Software</p></td>
+</tr>
+<tr class="row-odd"><td><p>CCS</p></td>
+<td><p>Code Composer Studio (Texas Instruments IDE)</p></td>
 </tr>
 <tr class="row-even"><td><p>CMPSS</p></td>
 <td><p>Comparator Subsystem</p></td>
 </tr>
+<tr class="row-odd"><td><p>CONFIGURE mode</p></td>
+<td><p>The SysConfig operating mode used per-CPU that consumes the SETUP-mode <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> (supplied via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code>) to generate one CPU’s sources</p></td>
+</tr>
+<tr class="row-even"><td><p>CPUSEL</p></td>
+<td><p>CPU Select - hardware register field that assigns peripheral clock ownership to a specific CPU core</p></td>
+</tr>
 <tr class="row-odd"><td><p>EB Tresos</p></td>
-<td><p>Elektrobit Tresos Studio - AUTOSAR Configuration Tool</p></td>
+<td><p>Elektrobit Tresos Studio - the AUTOSAR configuration tool used by MCAL</p></td>
+</tr>
+<tr class="row-even"><td><p>FRAMESEL</p></td>
+<td><p>Frame Select - hardware register field that selects one of four memory-mapped register frames for a peripheral</p></td>
+</tr>
+<tr class="row-odd"><td><p>JSON</p></td>
+<td><p>JavaScript Object Notation - the format of the SETUP-mode <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> reference file</p></td>
 </tr>
 <tr class="row-even"><td><p>MCAL</p></td>
-<td><p>Micro Controller Abstraction Layer</p></td>
+<td><p>Micro-Controller Abstraction Layer</p></td>
 </tr>
 <tr class="row-odd"><td><p>MCU</p></td>
-<td><p>Micro Controller Unit</p></td>
+<td><p>Micro-Controller Unit</p></td>
 </tr>
-<tr class="row-even"><td><p>RA</p></td>
+<tr class="row-even"><td><p>Q1</p></td>
+<td><p>Automotive-qualified variant designator. Only Q1 variants are supported by MCAL / CDD (EB Tresos); the RA ARXML generation from SysConfig is therefore gated to Q1 devices.</p></td>
+</tr>
+<tr class="row-odd"><td><p>RA</p></td>
 <td><p>Resource Allocator</p></td>
 </tr>
-<tr class="row-odd"><td><p>SoC</p></td>
-<td><p>System on Chip</p></td>
+<tr class="row-even"><td><p>SDK</p></td>
+<td><p>Software Development Kit (in this document, the F29H85x SDK, driverlib-based)</p></td>
+</tr>
+<tr class="row-odd"><td><p>SETUP mode</p></td>
+<td><p>The SysConfig operating mode used by the System Integrator to allocate device-wide resources and export SETUP artefacts consumed by CPU-level tools</p></td>
+</tr>
+<tr class="row-even"><td><p>SoC</p></td>
+<td><p>System-on-Chip</p></td>
+</tr>
+<tr class="row-odd"><td><p>SysConfig</p></td>
+<td><p>Texas Instruments System Configuration tool. Hosts the Resource Allocator front-end</p></td>
+</tr>
+<tr class="row-even"><td><p>SysCtl</p></td>
+<td><p>System Control</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="introduction">
-<h2><span class="section-number">5.1.2. </span>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
-<p>The Resource Allocator is a system-level configuration module that provides centralized management of device, package, and variant selection for F29x devices. It is a <strong>configuration-only module</strong> that:</p>
+<hr class="docutils" />
+<section id="introduction-to-the-resource-allocator-concept">
+<h2><span class="section-number">5.1.2. </span>Introduction to the Resource Allocator Concept<a class="headerlink" href="#introduction-to-the-resource-allocator-concept" title="Link to this heading"></a></h2>
+<section id="purpose-and-motivation">
+<h3><span class="section-number">5.1.2.1. </span>Purpose and Motivation<a class="headerlink" href="#purpose-and-motivation" title="Link to this heading"></a></h3>
+<p>On F29x devices the AUTOSAR MCAL / CDD driver stack is <strong>supported only on CPU1</strong>. CPU2 and CPU3 are driven by the TI F29H85x SDK (driverlib). A typical multi-core application therefore requires two configuration tools in parallel:</p>
 <ul class="simple">
-<li><p>Defines the target device family (F29H85x, F29P32x, F29P58x)</p></li>
-<li><p>Specifies the device variant within the selected family</p></li>
-<li><p>Configures the package type for the selected variant</p></li>
-<li><p>Provides device-specific configuration to other MCAL modules</p></li>
+<li><p><strong>EB Tresos</strong> - Elektrobit’s AUTOSAR configuration tool, used to configure the CPU1 MCAL image.</p></li>
+<li><p><strong>SysConfig</strong> - Texas Instruments’ System Configuration tool, used to configure the CPU2 and CPU3 SDK images.</p></li>
 </ul>
-</section>
-<section id="functional-overview">
-<h2><span class="section-number">5.1.3. </span>Functional Overview<a class="headerlink" href="#functional-overview" title="Link to this heading"></a></h2>
-<p>The Resource Allocator provides a centralized location for device configuration that is shared across all MCAL modules. This ensures consistency in device-specific settings throughout the MCAL configuration.</p>
-<section id="purpose">
-<h3><span class="section-number">5.1.3.1. </span>Purpose<a class="headerlink" href="#purpose" title="Link to this heading"></a></h3>
-<p>The Resource Allocator serves as the single source of truth for:</p>
+<p>The device-wide, SoC-level settings - resource allocation, clocktree, pin muxing, SysCtl and ASysCtl - must be consistent across all three cores for the device to boot and behave correctly. Historically these two tools have not interacted with each other. In practice this leaves projects with only two workable options, both undesirable:</p>
 <ul class="simple">
-<li><p>Device family selection</p></li>
-<li><p>Device variant identification</p></li>
-<li><p>Package type configuration</p></li>
+<li><p><strong>Duplicate and manually keep in sync.</strong> The SoC-level settings are entered in both EB Tresos and SysConfig, and re-synced by hand whenever either side changes. This approach is time-consuming and drifts silently.</p></li>
+<li><p><strong>Split and hope for no conflict.</strong> Only what each tool strictly needs is configured on that side, on the assumption that the two independent sets of decisions will not overlap at the hardware level. Overlaps and conflicts are common in practice.</p></li>
 </ul>
-<p>This centralized approach ensures that all MCAL modules reference the same device configuration, preventing inconsistencies that could arise from configuring device parameters in multiple locations.</p>
-</section>
-<section id="integration-with-mcal-modules">
-<h3><span class="section-number">5.1.3.2. </span>Integration with MCAL Modules<a class="headerlink" href="#integration-with-mcal-modules" title="Link to this heading"></a></h3>
-<p>Other MCAL modules reference the Resource Allocator configuration to:</p>
+<p>The problem is amplified because the MCAL configuration team and the SDK configuration team are usually different groups in the customer organisation. Neither team has full visibility into the other’s tool, and no single owner holds the whole SoC picture.</p>
+<p>The <strong>Resource Allocator (RA)</strong> removes this coupling. SysConfig becomes the single authoring surface for every SoC-wide decision, and EB Tresos gains a direct import path so that the CPU1 MCAL configuration is derived from the same authoritative source that CPU2 and CPU3 SysConfig consume:</p>
 <ul class="simple">
-<li><p>Determine available peripheral instances for the selected device</p></li>
-<li><p>Apply device-specific constraints and validation rules</p></li>
-<li><p>Generate appropriate configuration for the target hardware</p></li>
-<li><p>Configure CPU selection (CPUSEL) for peripheral clock gating</p></li>
-<li><p>Configure frame selection (FRAMESEL) for peripheral memory access</p></li>
+<li><p>The SoC-wide allocation is authored <strong>once</strong> in SysConfig (SETUP mode).</p></li>
+<li><p>Three AUTOSAR ARXML files produced by SETUP mode are imported into EB Tresos, giving CPU1 a pre-populated, consistent MCAL configuration.</p></li>
+<li><p>CPU2 and CPU3 continue to be configured in SysConfig, but the SoC-wide settings are now locked-down. A resource assigned to CPU1 cannot inadvertently be reused on CPU2 / CPU3, and an SoC-wide decision cannot be silently overwritten from a CPU context.</p></li>
 </ul>
+<p>A second benefit follows directly from the bridge. SysConfig offers two capabilities that are not natively available in EB Tresos:</p>
+<ul class="simple">
+<li><p>A <strong>diagrammatic clocktree editor</strong> - PLLs, dividers and clock sources are authored visually.</p></li>
+<li><p><strong>Automatic pin-mux allocation and configuration</strong> - SysConfig computes valid pin/peripheral bindings.</p></li>
+</ul>
+<p>Because the CPU1 MCAL configuration is now imported from SysConfig, both features become implicitly available to EB Tresos consumers at no additional effort.</p>
+<p>The Resource Allocator itself is a <strong>configuration-only module</strong> - it adds no runtime code to the image. Its role is to:</p>
+<ul class="simple">
+<li><p>Define the target device family (F29H85x, F29P32x, F29P58x).</p></li>
+<li><p>Pin down the device variant and package.</p></li>
+<li><p>Record which CPU owns each shared peripheral (CPUSEL) and which register frame each peripheral uses (FRAMESEL).</p></li>
+<li><p>Capture device-wide analog and system-control settings (ASysCtl, Clocktree, SysCtl, SSU, Memory).</p></li>
+<li><p>Make those decisions available consistently to every MCAL and CDD driver.</p></li>
+</ul>
+<p>Because every MCAL and CDD driver reads its device-specific settings from the same Resource Allocator, two drivers cannot end up with conflicting assumptions about the same device.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The available variants and packages may be updated as new devices are released. Refer to the device-specific datasheet for the most current information.</p>
+<p>This document describes the <strong>CPU1 / MCAL / EB Tresos</strong> side of the Resource Allocator workflow. For the SysConfig side - SETUP-mode authoring, the resource-allocation editor, and CONFIGURE-mode consumption on CPU2 / CPU3 - refer to the <a class="reference external" href="https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/RA_TOOL_MAIN.html">Resource Allocator tool overview</a> in the F29H85x SDK User Guide.</p>
 </div>
 </section>
+<section id="key-terminology">
+<h3><span class="section-number">5.1.2.2. </span>Key Terminology<a class="headerlink" href="#key-terminology" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>SETUP mode</strong></p></td>
+<td><p>The SysConfig operating mode entered via <strong>Define Resource Allocations</strong> on the start page (or via the <code class="docutils literal notranslate"><span class="pre">--enableResourceAllocationSetup</span></code> CLI flag). Runs in a special “system” context that is not tied to any single core. Produces the SETUP artefacts described below.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>CONFIGURE mode</strong></p></td>
+<td><p>The SysConfig operating mode entered via <strong>Configure using Predefined Resource Allocations</strong> on the start page (or via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span> <span class="pre">&lt;path/to/RA.syscfg&gt;</span></code> on the CLI). Runs per-CPU and consumes the <strong>SETUP-mode <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code></strong> to lock down the shared settings while leaving per-CPU details free to edit.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>SETUP artefacts</strong></p></td>
+<td><p>The files produced by SETUP mode: three AUTOSAR module-export ARXMLs (<code class="docutils literal notranslate"><span class="pre">ResourceAllocatorModuleExport.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">PortModuleExport.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">McuModuleExport.arxml</span></code>) - imported into EB Tresos on MCAL cores - plus <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code>, a reference-only consolidated view of the allocation. The SETUP-mode <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> itself is the input that CONFIGURE mode consumes on SDK cores.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong><code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code></strong></p></td>
+<td><p>A reference-only consolidated JSON produced in SETUP mode that records every SoC-wide setting and every peripheral allocation. It is emitted for human inspection, diffing and auditing; it is <strong>not</strong> the input passed to CONFIGURE mode. CONFIGURE mode consumes the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> instead (via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong><code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code></strong></p></td>
+<td><p>AUTOSAR module descriptions that mirror the allocation in a form suitable for direct import into EB Tresos. Three are emitted today: for the Resource Allocator module itself, for Port, and for Mcu. Additional modules may be added as MCAL coverage expands.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Q1 variant gating</strong></p></td>
+<td><p>RA SETUP mode itself runs on any F29x device supported by SysConfig. However, TI MCAL / CDD (the EB Tresos side) supports only <strong>Q1</strong> (automotive-qualified) variants. As a consequence, SysConfig only emits the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files that EB Tresos consumes when the SETUP context targets a Q1 device. The reference example ships targeting the F29H859TU-Q1 (<code class="docutils literal notranslate"><span class="pre">F29H850TU9</span></code>, <code class="docutils literal notranslate"><span class="pre">F29H859TU8QZEX</span></code>, package <code class="docutils literal notranslate"><span class="pre">256ZEX</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>AUTOSAR Core Type</strong></p></td>
+<td><p>AUTOSAR’s model of which CPU owns which BSW partition. On F29x, the RA-assigned CPUSEL for each peripheral is what ultimately drives the AUTOSAR Core Type for that peripheral’s driver instance.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>System Integrator</strong></p></td>
+<td><p>The role that authors the SoC-wide allocation in SysConfig SETUP mode. See the Roles chapter.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>CPU1 MCAL Developer</strong></p></td>
+<td><p>The role that consumes the SETUP ARXMLs in EB Tresos on CPU1. See the Roles chapter.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>CPU2 / CPU3 SDK Developer</strong></p></td>
+<td><p>The role that consumes the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> in SysConfig CONFIGURE mode on CPU2 or CPU3. See the Roles chapter.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="hardware-features">
-<h2><span class="section-number">5.1.4. </span>Hardware Features<a class="headerlink" href="#hardware-features" title="Link to this heading"></a></h2>
-<p>The Resource Allocator configures several critical hardware features that affect system operation and peripheral access on F29x devices.</p>
+<section id="architectural-overview">
+<h3><span class="section-number">5.1.2.3. </span>Architectural Overview<a class="headerlink" href="#architectural-overview" title="Link to this heading"></a></h3>
+<p>At a very high level, the RA flow is a <strong>producer / two-consumer</strong> pipeline. The System Integrator produces the SETUP outputs once; the CPU1 MCAL Developer consumes the three ARXMLs in EB Tresos; the CPU2 / CPU3 SDK Developer consumes the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> in SysConfig CONFIGURE mode. The <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> is emitted alongside as a reference-only view - produced by SETUP mode but not consumed as input by either downstream tool. The three ARXMLs are emitted only when the SETUP context targets a Q1 device, because MCAL / CDD (EB Tresos) supports only Q1 variants.</p>
+<figure class="align-center" id="id8">
+<a class="reference internal image-reference" href="../_images/RA_ArchitecturalOverview.png"><img alt="Resource Allocator - Architectural Overview" src="../_images/RA_ArchitecturalOverview.png" style="width: 100%;" /></a>
+<figcaption>
+<p><span class="caption-number">Fig. 5.1 </span><span class="caption-text">Resource Allocator - Architectural Overview</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The two consumers never need to be open at the same time. Each consumer works from files committed by the System Integrator: EB Tresos on CPU1 imports the three ARXMLs; SysConfig CONFIGURE mode on CPU2 / CPU3 re-opens the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> in a locked-down view.</p>
+</section>
+<section id="hardware-features-configured-by-the-resource-allocator">
+<h3><span class="section-number">5.1.2.4. </span>Hardware Features Configured by the Resource Allocator<a class="headerlink" href="#hardware-features-configured-by-the-resource-allocator" title="Link to this heading"></a></h3>
+<p>The RA configures several critical hardware features that determine how peripherals behave on F29x devices. These are conceptual features of the platform; the RA is where they are authored, but they are enforced by the <code class="docutils literal notranslate"><span class="pre">Mcu</span></code> driver at initialization time on CPU1.</p>
 <section id="cpu1-lockstep-mode">
-<h3><span class="section-number">5.1.4.1. </span>CPU1 Lockstep Mode<a class="headerlink" href="#cpu1-lockstep-mode" title="Link to this heading"></a></h3>
-<p>CPU1 Lockstep Mode is a functional safety feature where CPU1 and CPU2 operate in redundant comparison mode. In this mode:</p>
+<h4><span class="section-number">5.1.2.4.1. </span>CPU1 Lockstep Mode<a class="headerlink" href="#cpu1-lockstep-mode" title="Link to this heading"></a></h4>
+<p>CPU1 Lockstep Mode is a functional-safety feature in which CPU1 and CPU2 execute the same instruction stream in redundant comparison mode:</p>
 <ul class="simple">
-<li><p>CPU1 and CPU2 execute the same instructions simultaneously</p></li>
-<li><p>Hardware compares the outputs of both CPUs cycle-by-cycle</p></li>
-<li><p>Any mismatch triggers a safety error response</p></li>
-<li><p>Provides fault detection for transient and permanent CPU errors</p></li>
+<li><p>CPU1 and CPU2 execute the same instructions simultaneously.</p></li>
+<li><p>Hardware compares the outputs of both CPUs cycle-by-cycle.</p></li>
+<li><p>Any mismatch triggers a safety error response.</p></li>
+<li><p>Provides fault detection for transient and permanent CPU errors.</p></li>
 </ul>
 <p><strong>Configuration:</strong></p>
 <ul class="simple">
-<li><p>Enabled via the <code class="docutils literal notranslate"><span class="pre">CPU1_Lockstep</span></code> parameter</p></li>
-<li><p>Requires CPU2 availability for the selected device</p></li>
-<li><p>Implemented by the <a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code></span></a> function in the Mcu module</p></li>
+<li><p>Enabled via the <code class="docutils literal notranslate"><span class="pre">CPU1_Lockstep</span></code> parameter of the Resource Allocator.</p></li>
+<li><p>Requires CPU2 availability for the selected device.</p></li>
+<li><p>Applied to hardware by <a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code></span></a> at start-up.</p></li>
 </ul>
-<p><strong>Use Cases:</strong></p>
+<p><strong>Use cases:</strong></p>
 <ul class="simple">
-<li><p>Automotive safety-critical applications (ASIL-B, ASIL-D)</p></li>
-<li><p>Industrial functional safety systems (SIL-2, SIL-3)</p></li>
-<li><p>Applications requiring IEC 61508 or ISO 26262 compliance</p></li>
+<li><p>Automotive safety-critical applications (ASIL-B, ASIL-D).</p></li>
+<li><p>Industrial functional safety systems (SIL-2, SIL-3).</p></li>
+<li><p>Applications requiring IEC 61508 or ISO 26262 compliance.</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -286,43 +379,43 @@
 </div>
 </section>
 <section id="cpu-selection-cpusel">
-<h3><span class="section-number">5.1.4.2. </span>CPU Selection (CPUSEL)<a class="headerlink" href="#cpu-selection-cpusel" title="Link to this heading"></a></h3>
-<p>CPU Selection determines which CPU core owns and controls a peripheral instance. This configuration:</p>
+<h4><span class="section-number">5.1.2.4.2. </span>CPU Selection (CPUSEL)<a class="headerlink" href="#cpu-selection-cpusel" title="Link to this heading"></a></h4>
+<p>CPU Selection determines which CPU core owns and controls a peripheral instance:</p>
 <ul class="simple">
-<li><p>Is automatically assigned based on the Context configuration</p></li>
-<li><p>Peripherals inherit CPU selection from their parent Context’s <code class="docutils literal notranslate"><span class="pre">Core</span></code> parameter</p></li>
-<li><p>Controls peripheral clock gating - only the owning CPU can enable/disable the peripheral clock</p></li>
+<li><p>Is automatically assigned based on the Context configuration.</p></li>
+<li><p>Peripherals inherit CPU selection from their parent Context’s <code class="docutils literal notranslate"><span class="pre">Core</span></code> parameter.</p></li>
+<li><p>Controls peripheral clock gating - only the owning CPU can enable/disable the peripheral clock.</p></li>
 </ul>
 <p><strong>Behavior:</strong></p>
 <ul class="simple">
-<li><p>The owning CPU has exclusive control over the peripheral’s clock enable</p></li>
-<li><p>Other CPUs can access the peripheral’s registers (if frame access is configured) but cannot control its clock</p></li>
-<li><p>Ensures deterministic peripheral initialization and power management</p></li>
+<li><p>The owning CPU has exclusive control over the peripheral’s clock enable.</p></li>
+<li><p>Other CPUs can access the peripheral’s registers (if a frame is granted to them via FRAMESEL) but cannot control its clock.</p></li>
+<li><p>Ensures deterministic peripheral initialization and power management.</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>CPUSEL is automatically configured by the Resource Allocator based on the Context assignment. Users do not directly configure CPUSEL values.</p>
+<p>CPUSEL is automatically configured by the Resource Allocator based on the Context assignment. Users do not directly write CPUSEL values. Only CPU1 can write the CPUSEL registers; therefore the CPUSEL programming for the entire device is performed once during CPU1’s <code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code>.</p>
 </div>
 </section>
 <section id="frame-selection-framesel">
-<h3><span class="section-number">5.1.4.3. </span>Frame Selection (FRAMESEL)<a class="headerlink" href="#frame-selection-framesel" title="Link to this heading"></a></h3>
-<p>Frame Selection enables optimized multi-core peripheral access by providing multiple memory-mapped address spaces for each peripheral. This feature:</p>
+<h4><span class="section-number">5.1.2.4.3. </span>Frame Selection (FRAMESEL)<a class="headerlink" href="#frame-selection-framesel" title="Link to this heading"></a></h4>
+<p>Frame Selection enables optimized multi-core peripheral access by providing multiple memory-mapped address spaces for each peripheral:</p>
 <ul class="simple">
-<li><p>Provides four independent frames (FRAME0, FRAME1, FRAME2, FRAME3) per peripheral</p></li>
-<li><p>Each frame has its own base address for memory-mapped access</p></li>
-<li><p>Enables simultaneous access from different CPU cores without arbitration stalls</p></li>
-<li><p>Reduces bus contention in multi-core applications</p></li>
+<li><p>Provides four independent frames (<code class="docutils literal notranslate"><span class="pre">FRAME0</span></code>, <code class="docutils literal notranslate"><span class="pre">FRAME1</span></code>, <code class="docutils literal notranslate"><span class="pre">FRAME2</span></code>, <code class="docutils literal notranslate"><span class="pre">FRAME3</span></code>) per peripheral.</p></li>
+<li><p>Each frame has its own base address for memory-mapped access.</p></li>
+<li><p>Enables simultaneous access from different CPU cores without arbitration stalls.</p></li>
+<li><p>Reduces bus contention in multi-core applications.</p></li>
 </ul>
 <p><strong>Configuration:</strong></p>
 <ul class="simple">
-<li><p>User-configurable via the <code class="docutils literal notranslate"><span class="pre">Frame</span></code> parameter for each peripheral instance</p></li>
-<li><p>Available for all peripheral types (CAN, SPI, LIN, UART, etc.)</p></li>
+<li><p>User-configurable via the <code class="docutils literal notranslate"><span class="pre">Frame</span></code> parameter for each peripheral instance in the Resource Allocator.</p></li>
+<li><p>Available for all peripheral types (CAN, SPI, LIN, UART, etc.).</p></li>
 </ul>
-<p><strong>Use Cases:</strong></p>
+<p><strong>Use cases:</strong></p>
 <ul class="simple">
-<li><p>Multi-core applications where different CPUs need concurrent peripheral access</p></li>
-<li><p>Reducing bus arbitration delays in time-critical applications</p></li>
-<li><p>Optimizing peripheral bandwidth utilization across multiple initiators</p></li>
+<li><p>Multi-core applications where different CPUs need concurrent peripheral access.</p></li>
+<li><p>Reducing bus arbitration delays in time-critical applications.</p></li>
+<li><p>Optimizing peripheral bandwidth utilization across multiple initiators.</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -330,9 +423,585 @@
 </div>
 </section>
 </section>
-<section id="source-files">
-<h2><span class="section-number">5.1.5. </span>Source Files<a class="headerlink" href="#source-files" title="Link to this heading"></a></h2>
-<p>The Resource Allocator is implemented as an EB Tresos plugin:</p>
+</section>
+<hr class="docutils" />
+<section id="roles-involved-in-the-resource-allocator-workflow">
+<h2><span class="section-number">5.1.3. </span>Roles Involved in the Resource Allocator Workflow<a class="headerlink" href="#roles-involved-in-the-resource-allocator-workflow" title="Link to this heading"></a></h2>
+<p>The Resource Allocator workflow separates the SoC-wide configuration authority from the per-CPU configuration authority. Three distinct project roles are involved. Depending on team size, one person may hold more than one role, but the tools, responsibilities and deliverables remain distinct in each case.</p>
+<ul class="simple">
+<li><p><strong>System Integrator.</strong> Authors the SoC-wide allocation in SysConfig (SETUP mode). Typically a one-time step at project start, revisited only when the SoC-wide layout changes.</p></li>
+<li><p><strong>CPU1 MCAL Developer.</strong> Configures the AUTOSAR MCAL / CDD stack in EB Tresos. Imports the ARXMLs produced by the System Integrator and refines the CPU1 configuration.</p></li>
+<li><p><strong>CPU2 / CPU3 SDK Developer.</strong> Configures the SDK (driverlib) stack for CPU2 or CPU3 in SysConfig (CONFIGURE mode), consuming the SETUP allocation.</p></li>
+</ul>
+<section id="roles-at-a-glance">
+<h3><span class="section-number">5.1.3.1. </span>Roles at a Glance<a class="headerlink" href="#roles-at-a-glance" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Aspect</p></th>
+<th class="head"><p><strong>System Integrator</strong></p></th>
+<th class="head"><p><strong>CPU1 MCAL Developer</strong></p></th>
+<th class="head"><p><strong>CPU2 / CPU3 SDK Developer</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Tool</p></td>
+<td><p>SysConfig - <strong>SETUP mode</strong> (Define Resource Allocations)</p></td>
+<td><p>EB Tresos (importing SETUP ARXMLs)</p></td>
+<td><p>SysConfig - <strong>CONFIGURE mode</strong> (Configure using Predefined Resource Allocations)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Software stack</p></td>
+<td><p>-</p></td>
+<td><p>AUTOSAR MCAL / CDD</p></td>
+<td><p>TI F29H85x SDK (driverlib)</p></td>
+</tr>
+<tr class="row-even"><td><p>Frequency</p></td>
+<td><p>Once per project (revisited when the SoC-wide layout changes)</p></td>
+<td><p>Ongoing throughout development</p></td>
+<td><p>Ongoing throughout development</p></td>
+</tr>
+<tr class="row-odd"><td><p>Scope</p></td>
+<td><p>Whole device - every core, every shared peripheral, every pin</p></td>
+<td><p>CPU1 only</p></td>
+<td><p>The relevant CPU only (CPU2 or CPU3)</p></td>
+</tr>
+<tr class="row-even"><td><p>Owns</p></td>
+<td><p>The SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code>, the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files, and the reference <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code></p></td>
+<td><p>The EB Tresos project (<code class="docutils literal notranslate"><span class="pre">.xdm</span></code> files, importer preferences, generated <code class="docutils literal notranslate"><span class="pre">output/</span></code>)</p></td>
+<td><p>The per-CPU <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cannot change</p></td>
+<td><p>Another CPU’s driver-level details</p></td>
+<td><p>Anything locked by the System Integrator in SETUP</p></td>
+<td><p>Anything locked in SETUP; resources not allocated to the CPU</p></td>
+</tr>
+<tr class="row-even"><td><p>Deliverable</p></td>
+<td><p>System-wide allocation files, consumed once by MCAL and once by SDK</p></td>
+<td><p>The CPU1 MCAL <code class="docutils literal notranslate"><span class="pre">.out</span></code></p></td>
+<td><p>The CPU2 or CPU3 SDK <code class="docutils literal notranslate"><span class="pre">.out</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The System Integrator decides <strong>what</strong> - which peripheral goes where, which core owns which pin, and what the clocktree looks like. The MCAL Developer and the SDK Developer decide <strong>how</strong> - how each CPU’s peripherals are actually driven and how the CPU-local application logic behaves. In many customer organizations these roles sit in separate teams; the Resource Allocator lets those teams work independently without stepping on each other’s decisions.</p>
+</section>
+<section id="hand-off-between-roles">
+<h3><span class="section-number">5.1.3.2. </span>Hand-off Between Roles<a class="headerlink" href="#hand-off-between-roles" title="Link to this heading"></a></h3>
+<p>The three roles interact only through files that the System Integrator commits to the project. No two roles need to work simultaneously or share a live environment.</p>
+<ol class="arabic simple">
+<li><p><strong>From the System Integrator to the CPU1 MCAL Developer.</strong> The System Integrator commits three ARXML files (<code class="docutils literal notranslate"><span class="pre">ResourceAllocatorModuleExport.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">PortModuleExport.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">McuModuleExport.arxml</span></code>) alongside the reference-only <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code>. The CPU1 MCAL Developer imports the three ARXMLs into EB Tresos via three matched importer preferences (<code class="docutils literal notranslate"><span class="pre">SysCfg_ResourceAllocator_Importer</span></code>, <code class="docutils literal notranslate"><span class="pre">SysCfg_Port_Importer</span></code>, <code class="docutils literal notranslate"><span class="pre">SysCfg_Mcu_Importer</span></code>) that point at those files. EB Tresos then generates the CPU1 MCAL configuration in <code class="docutils literal notranslate"><span class="pre">output/{include,src,swcd}/</span></code> as usual. See <a class="reference internal" href="#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos">Chapter 4</a> for details.</p></li>
+<li><p><strong>From the System Integrator to the CPU2 / CPU3 SDK Developer.</strong> The System Integrator also commits the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> itself. The CPU2 / CPU3 SDK Developer opens the per-CPU <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> in SysConfig with the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> supplied via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code> (or, in the GUI, by selecting <strong>Configure using Predefined Resource Allocations</strong> and pointing at the SETUP file). SysConfig loads the allocation and enforces every SoC-wide decision as read-only in the CPU context. Only the resources allocated to that CPU can be added; SETUP-locked fields are greyed out. The <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> is not consumed here - it exists purely as a reference view.</p></li>
+</ol>
+<p>Once these hand-offs are complete, each CPU builds independently. The CPU1 MCAL binary and the CPU2 / CPU3 SDK binaries are produced by their respective owners and merged into the final image at build time.</p>
+</section>
+<section id="what-each-role-does">
+<h3><span class="section-number">5.1.3.3. </span>What Each Role Does<a class="headerlink" href="#what-each-role-does" title="Link to this heading"></a></h3>
+<p><strong>System Integrator responsibilities:</strong></p>
+<ul class="simple">
+<li><p>Select the device, variant and package. To produce ARXMLs for EB Tresos, a <strong>Q1</strong> variant must be selected (MCAL / CDD supports only Q1 devices; SysConfig emits the <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files only in that case). SETUP mode itself is not restricted to Q1.</p></li>
+<li><p>Configure every SoC-wide setting: Clocktree, SysCtl, ASysCtl (temperature sensor, analog reference, VREG, BORL, internal test node, CMPSS mux), SSU, Memory Regions, LINK and STACK.</p></li>
+<li><p>Allocate every shared peripheral instance to a specific CPU using the <strong>Assigned CPU</strong> field. This includes MCAL-driven peripherals (Can, Spi, Lin, Uart, Adc, Pwm, Ecap, Sent, I2c, Xbar, Cmpss) and non-MCAL peripherals owned by the SDK on CPU2 / CPU3 (Eqep, Sdfm, Pmbus, Dac, Clb, FsiTx, FsiRx, Dcc, Epg, Wadi, DLTFifoRegs, Error_Aggregator, ESM - see <a class="reference internal" href="#non-mcal-peripheral-allocation">Non-MCAL Peripheral Allocation</a>).</p></li>
+<li><p>Give each allocation a <strong>descriptive, functionally meaningful name</strong> - for example, <code class="docutils literal notranslate"><span class="pre">mySPI_MotorControl</span></code> rather than <code class="docutils literal notranslate"><span class="pre">mySPI1</span></code>. CONFIGURE-mode consumers select allocations by these names; meaningful naming greatly improves the downstream experience.</p></li>
+<li><p>Configure pin muxing for the entire device and per-peripheral frame selection.</p></li>
+<li><p>Commit the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> (consumed by SysConfig CONFIGURE mode) and the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files (imported by EB Tresos). The <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> is typically committed alongside for auditability.</p></li>
+</ul>
+<p><strong>CPU1 MCAL Developer responsibilities (the primary audience of this User Guide):</strong></p>
+<ul class="simple">
+<li><p>Import the three SETUP ARXMLs into EB Tresos and refresh the project, following the strategy per module described in <a class="reference internal" href="#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos">Step-by-Step Guide: Export from SysConfig and Import into EB Tresos</a>.</p></li>
+<li><p>Once imported, the SoC-wide settings appear in EB Tresos. The remaining focus is on AUTOSAR-specific parameters that SysConfig does not author - notifications, DEM / DET mapping, module-level tuning, interrupt handlers, application data flow - plus per-driver refinement.</p></li>
+<li><p>Verify that every needed parameter has been imported. Fill in what the SysConfig side does not know about (see <a class="reference internal" href="#what-the-importer-does-and-does-not-cover">What the Importer Does and Does Not Cover</a> and <a class="reference internal" href="#parameters-requiring-manual-configuration-in-eb-tresos">Parameters Requiring Manual Configuration in EB Tresos</a>).</p></li>
+<li><p>Build and integrate the CPU1 MCAL application.</p></li>
+</ul>
+<p><strong>CPU2 / CPU3 SDK Developer responsibilities:</strong></p>
+<ul class="simple">
+<li><p>Open the per-CPU <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> in SysConfig with the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> supplied via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code>.</p></li>
+<li><p>Add instances of the modules allocated to the CPU, and use the <strong>Allocation</strong> field to bind each instance to the slot authored by the System Integrator.</p></li>
+<li><p>Configure the CPU-local details that remain editable. Everything locked in SETUP is read-only.</p></li>
+<li><p>Build the CPU2 or CPU3 SDK application. The result is merged with the CPU1 MCAL image at build time.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For the SysConfig side of the workflow - SETUP-mode authoring in detail and CONFIGURE-mode UX on CPU2 / CPU3 - refer to the <a class="reference external" href="https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/RA_TOOL_MAIN.html">Resource Allocator tool overview</a> in the F29H85x SDK User Guide. This User Guide focuses on the CPU1 / MCAL / EB Tresos side of the same workflow.</p>
+</div>
+</section>
+<section id="practical-considerations">
+<h3><span class="section-number">5.1.3.4. </span>Practical Considerations<a class="headerlink" href="#practical-considerations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Independence between roles.</strong> Once the SETUP artefacts are committed, CPU images build with no live dependency on SysConfig or EB Tresos being open on any other host. Every host has everything needed locally.</p></li>
+<li><p><strong>Tool-version matching.</strong> Both the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> header and the reference <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> record the SysConfig version used to author them. CONFIGURE mode should use the same SysConfig version for reproducible results.</p></li>
+<li><p><strong>Override for RA-locked EB Tresos parameters.</strong> RA-locked parameters are non-editable in EB Tresos by default. EB Tresos provides an option to re-enable editing for projects that choose not to use the SysConfig-based flow.</p></li>
+</ul>
+</section>
+<section id="visual-overview">
+<h3><span class="section-number">5.1.3.5. </span>Visual Overview<a class="headerlink" href="#visual-overview" title="Link to this heading"></a></h3>
+<p>The complete producer / two-consumer pipeline - including the ARXML hand-off to EB Tresos on CPU1 and the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> hand-off to SysConfig CONFIGURE on CPU2 / CPU3 - is illustrated by the <a class="reference internal" href="#architectural-overview">Architectural Overview</a> diagram. A concrete instance of the same flow is walked through end-to-end in <a class="reference internal" href="#reference-example-ra-example-syscfgtoebintegration">Reference Example: RA_Example_SysCfgToEbIntegration</a>.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="configuration-in-sysconfig-setup-and-configure-modes">
+<h2><span class="section-number">5.1.4. </span>Configuration in SysConfig (SETUP and CONFIGURE Modes)<a class="headerlink" href="#configuration-in-sysconfig-setup-and-configure-modes" title="Link to this heading"></a></h2>
+<p>This chapter walks through opening SysConfig with the SETUP flag enabled, authoring the resource allocation for the whole SoC, and producing the SETUP-mode outputs — the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> itself (consumed by SysConfig CONFIGURE mode on CPU2 / CPU3), the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files (imported into EB Tresos on CPU1, and emitted only when the SETUP context targets a Q1 device because MCAL / CDD supports only Q1 variants), and the reference-only <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code>.</p>
+<p>For background reading on the SysConfig-side UI, see the F29H85x SDK User Guide:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/SETUP_PAGE.html">SETUP mode — Define Resource Allocations</a></p></li>
+<li><p><a class="reference external" href="https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/CONFIGURE_PAGE.html">CONFIGURE mode — Configure using Predefined Resource Allocations</a></p></li>
+</ul>
+<section id="sysconfig-step-by-step-walk-through">
+<h3><span class="section-number">5.1.4.1. </span>SysConfig Step-by-Step Walk-through<a class="headerlink" href="#sysconfig-step-by-step-walk-through" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Open SysConfig, select the board, device package and variant as needed, and under <strong>Mode</strong>, select <strong>Define Resource Allocations</strong>.</p></li>
+</ol>
+<figure class="align-center" id="id9">
+<img alt="SysConfig - Define Resource Allocations" src="../_images/RA_SysConfig_DefineResourceAllocations.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.2 </span><span class="caption-text">Selecting Define Resource Allocations in SysConfig</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="2">
+<li><p>Under <strong>Software Platforms</strong>, add a CPU1 container and select <strong>Platform Type</strong> as <strong>AUTOSAR</strong>. The right-hand side section of the SysConfig window shows a live preview of the generated ARXML files, which updates as the allocation is configured in the following steps.</p></li>
+</ol>
+<figure class="align-center" id="id10">
+<img alt="SysConfig - CPU1 container with Platform Type AUTOSAR" src="../_images/RA_SysConfig_CPU1_AUTOSAR_PlatformType.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.3 </span><span class="caption-text">Adding a CPU1 container and selecting Platform Type AUTOSAR</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="3">
+<li><p>For clock settings, you can either configure them in the <strong>CLOCKTREE</strong> container on the main page, or select the <strong>Clock Tree</strong> window to get a more visual representation of the clock architecture and flow.</p></li>
+</ol>
+<figure class="align-center" id="id11">
+<img alt="SysConfig - CLOCKTREE container" src="../_images/RA_SysConfig_ClocktreeContainer.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.4 </span><span class="caption-text">Configuring clock settings in the CLOCKTREE container</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id12">
+<img alt="SysConfig - Clock Tree window" src="../_images/RA_SysConfig_ClockTreeWindow.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.5 </span><span class="caption-text">Configuring clock settings in the Clock Tree window</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="4">
+<li><p>Allocate the modules you want to use and configure the CPU associated with each module. Fill in the parameters under <strong>System Configuration</strong>, <strong>PinMux Qualification</strong>, <strong>PinMux Peripheral</strong> and <strong>Pin Configuration</strong> as required.</p></li>
+</ol>
+<figure class="align-center" id="id13">
+<img alt="SysConfig - module allocation and pin mux configuration" src="../_images/RA_SysConfig_ModuleAllocationAndPinMux.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.6 </span><span class="caption-text">Allocating modules, assigning CPU ownership, and configuring pin mux settings</span><a class="headerlink" href="#id13" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="5">
+<li><p>Save the <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> file, then open the same file with <strong>Mode</strong> set to <strong>Configure using Predefined Resource Allocations</strong> to configure the allocated modules.</p></li>
+</ol>
+<figure class="align-center" id="id14">
+<img alt="SysConfig - Configure using Predefined Resource Allocations" src="../_images/RA_SysConfig_ConfigureUsingPredefinedResourceAllocations.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.7 </span><span class="caption-text">Opening the SETUP .syscfg with Mode set to Configure using Predefined Resource Allocations</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="6">
+<li><p>In the opened <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> file, you can find the modules allocated to the picked CPU and further configure them.</p></li>
+</ol>
+<figure class="align-center" id="id15">
+<img alt="SysConfig - allocated modules for the selected CPU" src="../_images/RA_SysConfig_AllocatedModulesConfigure.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.8 </span><span class="caption-text">Viewing and configuring the modules allocated to the selected CPU</span><a class="headerlink" href="#id15" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Once SETUP mode has been completed and its outputs are on disk, continue with the <a class="reference internal" href="#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos">Step-by-Step Guide: Export from SysConfig and Import into EB Tresos</a> chapter to import the ARXMLs into the EB Tresos project for CPU1.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files are only emitted by SETUP mode when the SETUP context targets a <strong>Q1</strong> device, because MCAL / CDD (EB Tresos) supports only Q1 variants. See <a class="reference internal" href="#arxml-files-are-not-produced-on-a-non-q1-device">ARXML Files Are Not Produced on a Non-Q1 Device</a> for the corresponding troubleshooting entry.</p>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos">
+<h2><span class="section-number">5.1.5. </span>Step-by-Step Guide: Export from SysConfig and Import into EB Tresos<a class="headerlink" href="#step-by-step-guide-export-from-sysconfig-and-import-into-eb-tresos" title="Link to this heading"></a></h2>
+<p>Once SETUP mode has produced the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files (and the reference <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> alongside), the ARXMLs must be surfaced to EB Tresos so that the MCAL side of the project can consume them. This chapter walks through the CPU1 side of the hand-off: locating the SETUP outputs, wiring the three EB Tresos importers (<code class="docutils literal notranslate"><span class="pre">SysCfg_ResourceAllocator_Importer</span></code>, <code class="docutils literal notranslate"><span class="pre">SysCfg_Port_Importer</span></code>, <code class="docutils literal notranslate"><span class="pre">SysCfg_Mcu_Importer</span></code>) to those files, choosing the right import <strong>Strategy</strong> for each module, running the import, and refreshing the EB Tresos project so that the RA-locked parameters appear correctly and the usual <code class="docutils literal notranslate"><span class="pre">*_Cfg.{c,h}</span></code> / <code class="docutils literal notranslate"><span class="pre">*_PBcfg.c</span></code> / <code class="docutils literal notranslate"><span class="pre">*_BSWMD.arxml</span></code> are generated under <code class="docutils literal notranslate"><span class="pre">output/{include,src,swcd}/</span></code>.</p>
+<section id="recommended-import-strategy-per-module">
+<h3><span class="section-number">5.1.5.1. </span>Recommended Import Strategy per Module<a class="headerlink" href="#recommended-import-strategy-per-module" title="Link to this heading"></a></h3>
+<p>Every EB Tresos importer supports a <strong>Strategy</strong> field (visible as <code class="docutils literal notranslate"><span class="pre">Strategy=Replace</span></code> / <code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code> in the underlying <code class="docutils literal notranslate"><span class="pre">pref_imp_exp_SysCfg_*_Importer.xdm</span></code> files). The correct choice depends both on which module is being imported and on whether the EB Tresos project has been manually edited since the last import.</p>
+<p>Recommended defaults <strong>when the project is first started</strong> (i.e. the EB Tresos project has just been created and no user edits have been made yet):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Module</p></th>
+<th class="head"><p>Preparation before first import</p></th>
+<th class="head"><p>Import Strategy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code></p></td>
+<td><p>None (module is added by the import itself)</p></td>
+<td><p><strong>Replace</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Port</span></code></p></td>
+<td><p>None (module is added by the import itself)</p></td>
+<td><p><strong>Replace</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Mcu</span></code></p></td>
+<td><p><strong>Load the Recommended Configuration first</strong> (see <a class="reference internal" href="#recommended-configuration-eb-tresos">Recommended Configuration (EB Tresos)</a>) so that AUTOSAR-specific parameters that SysConfig does not know about are pre-populated.</p></td>
+<td><p><strong>Merge</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>The reason <code class="docutils literal notranslate"><span class="pre">Mcu</span></code> is treated differently is that the SysConfig-generated <code class="docutils literal notranslate"><span class="pre">McuModuleExport.arxml</span></code> only contains what SysConfig itself authored (clocks, PLL, CPUSEL / FRAMESEL, ASysCtl runtime settings applied by <code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code>). The recommended <code class="docutils literal notranslate"><span class="pre">Mcu</span></code> configuration additionally supplies AUTOSAR-specific containers and parameters (mode configurations, notifications, error handling, etc.) that SysConfig has no awareness of. Loading the Recommended Configuration first and then importing the SysConfig ARXML with <code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code> combines both sources - SysConfig’s device-specific values on top of a fully-populated AUTOSAR configuration.</p>
+</section>
+<section id="what-the-importer-does-and-does-not-cover">
+<h3><span class="section-number">5.1.5.2. </span>What the Importer Does and Does Not Cover<a class="headerlink" href="#what-the-importer-does-and-does-not-cover" title="Link to this heading"></a></h3>
+<p>The ARXML import in EB Tresos does <strong>not</strong> necessarily configure every configurable parameter present in the three imported modules - especially AUTOSAR-specific parameters that SysConfig has no visibility into. Concretely:</p>
+<ul class="simple">
+<li><p>Any parameter that exists in the module’s AUTOSAR container schema but is not authored by SysConfig will remain at its EB Tresos default after import (or blank, if the container itself was created only for the SysConfig-authored subset).</p></li>
+<li><p>SysConfig cannot supply AUTOSAR notification callbacks, DEM/DET error mapping, service-layer references, or any parameter that lives above the pure device-configuration layer.</p></li>
+</ul>
+<p>Users are therefore recommended to:</p>
+<ol class="arabic simple">
+<li><p><strong>Verify which configurations were imported</strong> - open each of the three imported modules (<code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code>, <code class="docutils literal notranslate"><span class="pre">Port</span></code>, <code class="docutils literal notranslate"><span class="pre">Mcu</span></code>) and inspect every container that the project needs.</p></li>
+<li><p><strong>Manually configure any parameters that were not imported</strong>, using EB Tresos’s normal editors. These are the parameters that SysConfig does not (and cannot) author.</p></li>
+<li><p>Re-run <code class="docutils literal notranslate"><span class="pre">Auto-Calc</span></code> in EB Tresos after the manual step so any derived values are recomputed against the merged configuration.</p></li>
+</ol>
+</section>
+<section id="parameter-value-origin-icons">
+<h3><span class="section-number">5.1.5.3. </span>Parameter Value Origin Icons<a class="headerlink" href="#parameter-value-origin-icons" title="Link to this heading"></a></h3>
+<p>EB Tresos overlays a small icon on a parameter’s type icon to indicate the origin of its current value - default, calculated, preconfigured, recommended, or imported. Use these overlays to quickly distinguish parameters that were imported from SysConfig from those still at their EB Tresos default.</p>
+<p>To verify the imported values, check for an <strong>I</strong> mark on the parameter’s type icon.</p>
+<figure class="align-center" id="id16">
+<img alt="EB Tresos - imported value I icon" src="../_images/RA_EBTresos_ImportedValueIcon.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.9 </span><span class="caption-text">The I overlay icon indicating an imported parameter value</span><a class="headerlink" href="#id16" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For more details on parameter icons and their behavior, refer to <strong>Section 5.4.1.1 Sections and parameters</strong> in <em>{EB_INSTALLATION_PATH}/tresos/doc/2.0_EB_tresos_Studio/2.1_Studio_documentation_users_guide.pdf</em></p>
+</div>
+</section>
+<section id="parameters-requiring-manual-configuration-in-eb-tresos">
+<h3><span class="section-number">5.1.5.4. </span>Parameters Requiring Manual Configuration in EB Tresos<a class="headerlink" href="#parameters-requiring-manual-configuration-in-eb-tresos" title="Link to this heading"></a></h3>
+<p>SysConfig does not author every parameter present in the <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code>, <code class="docutils literal notranslate"><span class="pre">Mcu</span></code> and <code class="docutils literal notranslate"><span class="pre">Port</span></code> module schemas. The items listed below have no corresponding collateral in SysConfig - after import, they are either left at their EB Tresos default or left unpopulated - and must be reviewed and configured manually.</p>
+<p><strong>ResourceAllocator</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Container</p></th>
+<th class="head"><p>Manual configuration required</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CMPSS</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CMPSSHNMux</span></code> and <code class="docutils literal notranslate"><span class="pre">CMPSSLNMux</span></code> have no SysConfig equivalent and are populated with default values in the imported ARXML.</p></td>
+</tr>
+<tr class="row-odd"><td><p>PWM</p></td>
+<td><p>High-Resolution (HR) calibration values are not available in SysConfig.</p></td>
+</tr>
+<tr class="row-even"><td><p>Epg</p></td>
+<td><p>Not available in SysConfig.</p></td>
+</tr>
+<tr class="row-odd"><td><p>ASysCtl</p></td>
+<td><p>The voltage regulator and Brown-Out Reset switch settings are not present in SysConfig; the external voltage defaults to 3.3 V.</p></td>
+</tr>
+<tr class="row-even"><td><p>ADC</p></td>
+<td><p>Only the <code class="docutils literal notranslate"><span class="pre">Cdd_AdcAllocatedInstance</span></code> container is mapped from SysConfig - the remaining ADC containers are not present in SysConfig.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Wadi</p></td>
+<td><p>Not available in SysConfig.</p></td>
+</tr>
+<tr class="row-even"><td><p>ESM</p></td>
+<td><p>Not available in SysConfig.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Error_Aggregator</p></td>
+<td><p>Not available in SysConfig.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mcu</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Container</p></th>
+<th class="head"><p>Manual configuration required</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CPU Timer</p></td>
+<td><p>Not available in SysConfig.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Port</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Container</p></th>
+<th class="head"><p>Manual configuration required</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ADC external mux</p></td>
+<td><p>Not available in SysConfig.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="re-import-strategy-after-manual-edits">
+<h3><span class="section-number">5.1.5.5. </span>Re-Import Strategy After Manual Edits<a class="headerlink" href="#re-import-strategy-after-manual-edits" title="Link to this heading"></a></h3>
+<p>Once the EB Tresos project has been manually modified (either to fill in AUTOSAR-specific parameters that SysConfig did not author, or to tune module-level behavior), subsequent imports of updated <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files should use <strong><code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code></strong> for <strong>all three modules</strong> - not just for <code class="docutils literal notranslate"><span class="pre">Mcu</span></code>.</p>
+<p>The rationale is symmetric to the initial-import guidance:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Strategy=Replace</span></code> on a subsequent import will overwrite the user’s manual edits with the SysConfig-authored subset only, silently losing every AUTOSAR-specific parameter the user filled in.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code> preserves the manually configured settings and layers the fresh SysConfig-authored values on top, updating only the SysConfig-owned parameters.</p></li>
+</ul>
+<p>The rule of thumb:</p>
+<blockquote>
+<div><p><strong><code class="docutils literal notranslate"><span class="pre">Replace</span></code> is only safe on a virgin project. Once any parameter has been touched by hand in EB Tresos, always re-import with <code class="docutils literal notranslate"><span class="pre">Merge</span></code>.</strong></p>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The current committed EB Tresos preferences in the reference example <code class="docutils literal notranslate"><span class="pre">RA_Example_SysCfgToEbIntegration</span></code> (see <a class="reference internal" href="#reference-example-ra-example-syscfgtoebintegration">Reference Example: RA_Example_SysCfgToEbIntegration</a>) match this per-module recommendation - <code class="docutils literal notranslate"><span class="pre">Strategy=Replace</span></code> for <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code> and <code class="docutils literal notranslate"><span class="pre">Port</span></code>, <code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code> for <code class="docutils literal notranslate"><span class="pre">Mcu</span></code>. See CPU1 - EB Tresos Path (MCAL) for details. Projects derived from the example that begin hand-editing the EB Tresos configuration for <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code> or <code class="docutils literal notranslate"><span class="pre">Port</span></code> should switch those two importers to <code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code> as well before re-importing.</p>
+</div>
+</section>
+<section id="eb-tresos-step-by-step-walk-through">
+<h3><span class="section-number">5.1.5.6. </span>EB Tresos Step-by-Step Walk-through<a class="headerlink" href="#eb-tresos-step-by-step-walk-through" title="Link to this heading"></a></h3>
+<p>For installing EB Tresos and activating the license, follow the “Getting started with EB Tresos” guide: <a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MCAL_Configuration_and_EB_Tresos.md</span></code></span></a>.</p>
+<ol class="arabic simple">
+<li><p>Create an EB Tresos configuration project. The <code class="docutils literal notranslate"><span class="pre">Mcu</span></code>, <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code>, and <code class="docutils literal notranslate"><span class="pre">Port</span></code> modules are mandatory and must be added to the project.</p></li>
+<li><p>Create Importers for the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files generated by SysConfig - one each for <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code>, <code class="docutils literal notranslate"><span class="pre">Mcu</span></code> and <code class="docutils literal notranslate"><span class="pre">Port</span></code>.</p></li>
+</ol>
+<figure class="align-center" id="id17">
+<img alt="EB Tresos - ResourceAllocator importer" src="../_images/RA_EBTresos_RA_Importer.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.10 </span><span class="caption-text">Adding the ResourceAllocator ARXML as an importer</span><a class="headerlink" href="#id17" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id18">
+<img alt="EB Tresos - Mcu importer" src="../_images/RA_EBTresos_Mcu_Importer.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.11 </span><span class="caption-text">Adding the Mcu ARXML as an importer</span><a class="headerlink" href="#id18" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id19">
+<img alt="EB Tresos - Port importer" src="../_images/RA_EBTresos_Port_Importer.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.12 </span><span class="caption-text">Adding the Port ARXML as an importer</span><a class="headerlink" href="#id19" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="3">
+<li><p>We recommend to also create a MultiTask Wizard in EB Tresos for ease of use, with the tasks in the order given in the image below.</p></li>
+</ol>
+<figure class="align-center" id="id20">
+<img alt="EB Tresos - MultiTask task order" src="../_images/RA_EBTresos_MultiTaskOrder.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.13 </span><span class="caption-text">Adding a MultiTask with tasks in the required order</span><a class="headerlink" href="#id20" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="4">
+<li><p>Once the MultiTask command is run, the importer imports the values present in ARXMLs coming from SysConfig and updates the corresponding parameters in your project XDMs. Go through each modules and check for the updated parameters.</p></li>
+<li><p>Open the <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code> module and check the device info reflected on the <strong>General</strong> page.</p></li>
+</ol>
+<figure class="align-center" id="id21">
+<img alt="EB Tresos - ResourceAllocator General page device info" src="../_images/RA_EBTresos_RA_GeneralPage.jpg" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.14 </span><span class="caption-text">Checking the device info reflected on the ResourceAllocator General page</span><a class="headerlink" href="#id21" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Then check the CPU being configured according to the SysConfig configuration.</p>
+<figure class="align-center" id="id22">
+<img alt="EB Tresos - ResourceAllocator CPU container" src="../_images/RA_EBTresos_RA_CPUContainer.jpg" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.15 </span><span class="caption-text">Checking the CPU configured in the ResourceAllocator module</span><a class="headerlink" href="#id22" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Then, within the CPU container, check the modules being allocated to that CPU.</p>
+<figure class="align-center" id="id23">
+<img alt="EB Tresos - modules allocated to the CPU" src="../_images/RA_EBTresos_RA_AllocatedModules.jpg" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.16 </span><span class="caption-text">Checking the modules allocated to the CPU within the CPU container</span><a class="headerlink" href="#id23" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="6">
+<li><p>Within <code class="docutils literal notranslate"><span class="pre">Mcu</span></code>, the <code class="docutils literal notranslate"><span class="pre">McuClockSettingConfig</span></code> container is updated based on the configurations made in the SysConfig Clock Tree. The <code class="docutils literal notranslate"><span class="pre">McuClockSettingId</span></code> parameter is not populated by the import and must be configured manually to match the ID passed to the <code class="docutils literal notranslate"><span class="pre">Mcu_InitClock</span></code> API call.</p></li>
+</ol>
+<figure class="align-center" id="id24">
+<img alt="EB Tresos - McuClockSettingConfig container" src="../_images/RA_EBTresos_Mcu_McuClockSettingConfig.jpg" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.17 </span><span class="caption-text">McuClockSettingConfig container updated from SysConfig Clock Tree settings</span><a class="headerlink" href="#id24" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple" start="7">
+<li><p>Then check if the pin mux of the selected modules is reflected in the <code class="docutils literal notranslate"><span class="pre">Port</span></code> module as well.</p></li>
+</ol>
+<figure class="align-center" id="id25">
+<img alt="EB Tresos - Port module pin mux" src="../_images/RA_EBTresos_Port_PinMux.jpg" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.18 </span><span class="caption-text">Verifying the pin mux of the selected modules in the Port module</span><a class="headerlink" href="#id25" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Then, within the container, check each parameter’s origin icon (see <a class="reference internal" href="#parameter-value-origin-icons">Parameter Value Origin Icons</a>) to distinguish values that were auto-calculated or imported from SysConfig from those that still require manual configuration.</p>
+<figure class="align-center" id="id26">
+<img alt="EB Tresos - PortPin container parameters" src="../_images/RA_EBTresos_Port_PinMuxContainer.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 5.19 </span><span class="caption-text">PortPin container - greyed-out parameters are auto-calculated or imported</span><a class="headerlink" href="#id26" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The reference example described in <a class="reference internal" href="#reference-example-ra-example-syscfgtoebintegration">Reference Example: RA_Example_SysCfgToEbIntegration</a> ships the three importer preferences already wired up, so it can be used as a template for the paths and strategy values required in a new project.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="reference-example-ra-example-syscfgtoebintegration">
+<h2><span class="section-number">5.1.6. </span>Reference Example: RA_Example_SysCfgToEbIntegration<a class="headerlink" href="#reference-example-ra-example-syscfgtoebintegration" title="Link to this heading"></a></h2>
+<p>The MCAL package ships a compile-only reference example named <code class="docutils literal notranslate"><span class="pre">RA_Example_SysCfgToEbIntegration</span></code> (under <code class="docutils literal notranslate"><span class="pre">examples/RA/</span></code> in the MCAL delivery). It is the concrete instance of every abstract concept introduced earlier - the System Integrator authors the SoC allocation once in SysConfig SETUP mode, EB Tresos on CPU1 imports the three ARXMLs, and SysConfig CONFIGURE mode on CPU3 consumes the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code>.</p>
+<p>The example targets the F29H85x <strong>Q1</strong> variant (<code class="docutils literal notranslate"><span class="pre">F29H859TU-Q1</span></code> / <code class="docutils literal notranslate"><span class="pre">F29H859TU8QZEX</span></code>, package <code class="docutils literal notranslate"><span class="pre">256ZEX</span></code>; CCS device string <code class="docutils literal notranslate"><span class="pre">F29H850TU9</span></code>). It is intentionally a <strong>compile-only</strong> smoke test - <code class="docutils literal notranslate"><span class="pre">main()</span></code> only initializes the drivers and spins; no runtime traffic. The intent is to validate that the SETUP → EB Tresos / SETUP → SysConfig CONFIGURE toolchain paths compile end-to-end and produce a single linkable image.</p>
+<p>All EB Tresos and SysConfig CONFIGURE-mode outputs are committed in the example folder, so the example builds standalone with <strong>zero prior tool runs</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The description in this chapter is deliberately kept concise. Every file mentioned below carries a self-contained comment block that explains the design decisions and back-end details. Refer to the file’s own comments for build-topology, PREBUILD / POSTBUILD merge internals, CCS <code class="docutils literal notranslate"><span class="pre">.projectspec</span></code> parity notes and other implementation-specific commentary.</p>
+</div>
+<section id="folder-layout">
+<h3><span class="section-number">5.1.6.1. </span>Folder Layout<a class="headerlink" href="#folder-layout" title="Link to this heading"></a></h3>
+<p>The example uses a flat, per-CPU folder structure. All files shared between the two CPUs live at the example root; each CPU’s build unit and generated configuration live under its own subdirectory.</p>
+<p>📦f29h85x_mcal<br />
+┣ 📂build<br />
+┣ 📂docs<br />
+┣ 📂drivers<br />
+┣ 📂examples<br />
+┃ ┣ 📂AppUtils<br />
+┃ ┣ 📂Can<br />
+┃ ┣ 📂DeviceSupport<br />
+┃ ┣ 📂Dio<br />
+┃ ┣ 📂Gpt<br />
+┃ ┣ 📂Mcu<br />
+┃ ┣ 📂Port<br />
+┃ ┗ 📂<strong>RA</strong><br />
+┃ ┃ ┗ 📂<strong>RA_Example_SysCfgToEbIntegration</strong><br />
+┃ ┃ ┃ ┣ 📂<strong>CCS</strong><br />
+┃ ┃ ┃ ┃ ┣ 📜<strong>RA_Example_SysCfgToEbIntegration_RA.syscfg</strong> : <em>SETUP-mode SysCfg (System Integrator input)</em><br />
+┃ ┃ ┃ ┃ ┣ 📜<strong>RA_Example_SysCfgToEbIntegration_RA_c29x3.syscfg</strong> : <em>CPU3 CONFIGURE-mode SysCfg</em><br />
+┃ ┃ ┃ ┃ ┗ 📜<strong>RA_Example_SysCfgToEbIntegration.projectspec</strong> : <em>Three CCS project entries (SETUP, CPU1, CPU3)</em><br />
+┃ ┃ ┃ ┣ 📂<strong>RA_Example_SysCfgToEbIntegration_RA_SysCfg</strong><br />
+┃ ┃ ┃ ┃ ┣ 📜<strong>ResourceAllocatorModuleExport.arxml</strong> : <em>SETUP-mode ARXML - imported into EB Tresos (RA importer)</em><br />
+┃ ┃ ┃ ┃ ┣ 📜<strong>PortModuleExport.arxml</strong> : <em>SETUP-mode ARXML - imported into EB Tresos (Port importer)</em><br />
+┃ ┃ ┃ ┃ ┣ 📜<strong>McuModuleExport.arxml</strong> : <em>SETUP-mode ARXML - imported into EB Tresos (Mcu importer)</em><br />
+┃ ┃ ┃ ┃ ┗ 📜<strong>resourceAllocation.json</strong> : <em>Reference-only consolidated view of the SETUP allocation</em><br />
+┃ ┃ ┃ ┣ 📂<strong>C29x1</strong> : <em>CPU1 - MCAL image</em><br />
+┃ ┃ ┃ ┃ ┣ 📜<strong>RA_Example_SysCfgToEbIntegration.c</strong> : <em>CPU1 application source</em><br />
+┃ ┃ ┃ ┃ ┣ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┃ ┗ 📂<strong>RA_Example_SysCfgToEbIntegration_Config</strong> : <em>EB Tresos project - CPU1 CONFIGURE</em><br />
+┃ ┃ ┃ ┃ ┃ ┣ 📂**.prefs** : <em>EB Tresos importer preferences (three SysCfg → EB importers)</em><br />
+┃ ┃ ┃ ┃ ┃ ┣ 📂<strong>config</strong><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜<strong>ResourceAllocator.xdm</strong> : <em>Committed EB Tresos configuration for the RA module</em><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜<strong>Mcu.xdm</strong> : <em>Committed EB Tresos configuration for the Mcu driver</em><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜<strong>Port.xdm</strong> : <em>Committed EB Tresos configuration for the Port driver</em><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜EcuM.xdm<br />
+┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Os.xdm<br />
+┃ ┃ ┃ ┃ ┃ ┣ 📂<strong>output</strong><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┣ 📂<strong>include</strong><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜<strong>Mcu_Cfg.h</strong> : <em>Generated pre-compile configuration header for Mcu</em><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜<strong>Port_Cfg.h</strong> : <em>Generated pre-compile configuration header for Port</em><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜EcuM_Cfg.h<br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Os_Cfg.h<br />
+┃ ┃ ┃ ┃ ┃ ┃ ┣ 📂<strong>src</strong><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜<strong>Mcu_Cfg.c</strong> : <em>Generated configuration source for Mcu (clock, CPUSEL, FRAMESEL tables)</em><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜<strong>Port_Cfg.c</strong> : <em>Generated configuration source for Port (pin table)</em><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜EcuM_Cfg.c<br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Os_Cfg.c<br />
+┃ ┃ ┃ ┃ ┃ ┃ ┗ 📂<strong>swcd</strong><br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜Mcu_BSWMD.arxml<br />
+┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Port_BSWMD.arxml<br />
+┃ ┃ ┃ ┃ ┃ ┗ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┣ 📂<strong>C29x3</strong> : <em>CPU3 - SDK (driverlib) image</em><br />
+┃ ┃ ┃ ┃ ┣ 📜<strong>RA_Example_SysCfgToEbIntegration_RA_c29x3.c</strong> : <em>CPU3 application source</em><br />
+┃ ┃ ┃ ┃ ┣ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┃ ┗ 📂<strong>RA_Example_SysCfgToEbIntegration_RA_c29x3_SysCfg</strong> : <em>SysConfig CONFIGURE-mode generated CPU3 sources</em><br />
+┃ ┃ ┃ ┃ ┃ ┗ 📜CMakeLists.txt<br />
+┃ ┃ ┃ ┣ 📜<strong>RA_Example_SysCfgToEbIntegration.h</strong> : <em>Shared header (documents the tree)</em><br />
+┃ ┃ ┃ ┗ 📜CMakeLists.txt<br />
+┃ ┗ 📜CMakeLists.txt<br />
+┣ 📂plugins<br />
+┣ 📜CMakeLists.txt<br />
+┗ 📜CMakePresets.json</p>
+<p>Each <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> and each top-of-file source-comment block in the tree above explains the corresponding component in detail. The MCAL / EB Tresos content is concentrated in <code class="docutils literal notranslate"><span class="pre">C29x1/</span></code>.</p>
+</section>
+<section id="setup-outputs">
+<h3><span class="section-number">5.1.6.2. </span>SETUP Outputs<a class="headerlink" href="#setup-outputs" title="Link to this heading"></a></h3>
+<p>SETUP mode produces the four files listed below. Their roles were introduced in <a class="reference internal" href="#hand-off-between-roles">Hand-off Between Roles</a>; this table shows where each file lands in the example:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Artefact</p></th>
+<th class="head"><p>Consumer(s)</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CCS/RA_Example_SysCfgToEbIntegration_RA.syscfg</p></td>
+<td><p>SysConfig CONFIGURE mode on CPU3 (via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code>)</p></td>
+<td><p>The SETUP allocation itself - the file consumed as input by CONFIGURE mode.</p></td>
+</tr>
+<tr class="row-odd"><td><p>RA_Example_SysCfgToEbIntegration_RA_SysCfg/ResourceAllocatorModuleExport.arxml</p></td>
+<td><p>EB Tresos on CPU1 (RA importer)</p></td>
+<td><p>AUTOSAR description of the RA module (device / variant / package, ASysCtl, MCAL and non-MCAL allocations).</p></td>
+</tr>
+<tr class="row-even"><td><p>RA_Example_SysCfgToEbIntegration_RA_SysCfg/PortModuleExport.arxml</p></td>
+<td><p>EB Tresos on CPU1 (Port importer)</p></td>
+<td><p>Pin-muxing decisions and per-pin attributes.</p></td>
+</tr>
+<tr class="row-odd"><td><p>RA_Example_SysCfgToEbIntegration_RA_SysCfg/McuModuleExport.arxml</p></td>
+<td><p>EB Tresos on CPU1 (Mcu importer)</p></td>
+<td><p>Clock, PLL, CPUSEL / FRAMESEL bindings, ASysCtl start-up settings.</p></td>
+</tr>
+<tr class="row-even"><td><p>RA_Example_SysCfgToEbIntegration_RA_SysCfg/resourceAllocation.json</p></td>
+<td><p>Reference / audit only</p></td>
+<td><p>Consolidated JSON view of the SETUP allocation. Not consumed as input by any tool.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> header records the SysConfig invocation used to author the file, including the Q1 part number (a Q1 device is selected because the ARXML export path targets EB Tresos, and MCAL / CDD supports only Q1 devices) and the <code class="docutils literal notranslate"><span class="pre">--enableResourceAllocationSetup</span></code> flag. Refer to the <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> file itself for the exact command line.</p>
+</section>
+<section id="cpu1-eb-tresos-path-mcal">
+<h3><span class="section-number">5.1.6.3. </span>CPU1 - EB Tresos Path (MCAL)<a class="headerlink" href="#cpu1-eb-tresos-path-mcal" title="Link to this heading"></a></h3>
+<p>The CPU1 EB Tresos project lives under <code class="docutils literal notranslate"><span class="pre">C29x1/RA_Example_SysCfgToEbIntegration_Config/</span></code> and contains:</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">config/</span></code></strong> - the five committed <code class="docutils literal notranslate"><span class="pre">.xdm</span></code> files: <code class="docutils literal notranslate"><span class="pre">ResourceAllocator.xdm</span></code>, <code class="docutils literal notranslate"><span class="pre">Mcu.xdm</span></code>, <code class="docutils literal notranslate"><span class="pre">Port.xdm</span></code>, <code class="docutils literal notranslate"><span class="pre">EcuM.xdm</span></code>, <code class="docutils literal notranslate"><span class="pre">Os.xdm</span></code>.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">.prefs/</span></code></strong> - the three importer preferences that wire the SETUP ARXMLs into EB Tresos:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pref_imp_exp_SysCfg_ResourceAllocator_Importer.xdm</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pref_imp_exp_SysCfg_Port_Importer.xdm</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pref_imp_exp_SysCfg_Mcu_Importer.xdm</span></code></p></li>
+</ul>
+<p>Each of these preference files uses a path relative to the EB Tresos project directory to locate its ARXML in the sibling <code class="docutils literal notranslate"><span class="pre">RA_Example_SysCfgToEbIntegration_RA_SysCfg/</span></code> folder. All three use <code class="docutils literal notranslate"><span class="pre">Mode=import</span></code>, <code class="docutils literal notranslate"><span class="pre">ContentType=asc:4.3.1</span></code>. The per-module <strong>Strategy</strong> matches the recommendation in <a class="reference internal" href="#recommended-import-strategy-per-module">Recommended Import Strategy per Module</a>: <code class="docutils literal notranslate"><span class="pre">Strategy=Replace</span></code> for <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code> and <code class="docutils literal notranslate"><span class="pre">Port</span></code> (fresh-project import), and <code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code> for <code class="docutils literal notranslate"><span class="pre">Mcu</span></code> (so that the SysConfig-authored device-specific values are layered onto the Recommended Configuration, preserving AUTOSAR-specific <code class="docutils literal notranslate"><span class="pre">Mcu</span></code> parameters that SysConfig does not author). Projects derived from the example that begin hand-editing the EB Tresos configuration for <code class="docutils literal notranslate"><span class="pre">ResourceAllocator</span></code> or <code class="docutils literal notranslate"><span class="pre">Port</span></code> should switch those two importers to <code class="docutils literal notranslate"><span class="pre">Strategy=Merge</span></code> as well before re-importing, to preserve manual edits (see <a class="reference internal" href="#re-import-strategy-after-manual-edits">Re-Import Strategy After Manual Edits</a>).</p>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">output/{include,src,swcd}/</span></code></strong> - the committed EB Tresos output: <code class="docutils literal notranslate"><span class="pre">Mcu_Cfg.{c,h}</span></code>, <code class="docutils literal notranslate"><span class="pre">Port_Cfg.{c,h}</span></code>, <code class="docutils literal notranslate"><span class="pre">EcuM_Cfg.{c,h}</span></code>, <code class="docutils literal notranslate"><span class="pre">Os_Cfg.{c,h}</span></code>, <code class="docutils literal notranslate"><span class="pre">Mcu_BSWMD.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">Port_BSWMD.arxml</span></code>.</p></li>
+</ul>
+<p>The CPU1 image (<code class="docutils literal notranslate"><span class="pre">C29x1/RA_Example_SysCfgToEbIntegration.c</span></code>) is a standard MCAL application: it links the drivers configured by EB Tresos (<code class="docutils literal notranslate"><span class="pre">Mcu</span></code>, <code class="docutils literal notranslate"><span class="pre">Port</span></code>, plus the BSW stubs) and calls <code class="docutils literal notranslate"><span class="pre">EcuM_Init()</span></code>. Refer to the C source file for its README-style doxygen comment, which documents the CPU1 side of the workflow end-to-end.</p>
+</section>
+<section id="cpu3-sysconfig-configure-path-sdk">
+<h3><span class="section-number">5.1.6.4. </span>CPU3 - SysConfig CONFIGURE Path (SDK)<a class="headerlink" href="#cpu3-sysconfig-configure-path-sdk" title="Link to this heading"></a></h3>
+<p>The CPU3 image is intentionally <strong>SDK-based (driverlib), not MCAL</strong>. It exists so that the example exercises the CONFIGURE-mode side of the workflow on a real CPU. Sources:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CCS/RA_Example_SysCfgToEbIntegration_RA_c29x3.syscfg</span></code> - the CPU3 per-CPU <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">C29x3/RA_Example_SysCfgToEbIntegration_RA_c29x3_SysCfg/</span></code> - the SysConfig CONFIGURE-mode generated CPU3 sources, wrapped by an INTERFACE library and linked with <code class="docutils literal notranslate"><span class="pre">driverlib</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">C29x3/RA_Example_SysCfgToEbIntegration_RA_c29x3.c</span></code> - the CPU3 entry point.</p></li>
+</ul>
+<p>Both the CPU3 <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> and the CPU3 CCS <code class="docutils literal notranslate"><span class="pre">.projectspec</span></code> entry pass the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> to SysConfig via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code>, which is what puts SysConfig into CONFIGURE mode.</p>
+</section>
+<section id="build-topology-in-brief">
+<h3><span class="section-number">5.1.6.5. </span>Build Topology (in brief)<a class="headerlink" href="#build-topology-in-brief" title="Link to this heading"></a></h3>
+<p>Two executables are produced (a CPU1 MCAL image and a CPU3 SDK image), but only <strong>one final <code class="docutils literal notranslate"><span class="pre">.out</span></code> ships</strong>: the CPU3 image is merged into the CPU1 image as part of the CPU1 target’s build. This is done via the MCAL <code class="docutils literal notranslate"><span class="pre">PREBUILD</span></code> / <code class="docutils literal notranslate"><span class="pre">POSTBUILD</span></code> macros on CMake, and via matching <code class="docutils literal notranslate"><span class="pre">preBuildStep</span></code> / <code class="docutils literal notranslate"><span class="pre">postBuildStep</span></code> entries in the CCS <code class="docutils literal notranslate"><span class="pre">.projectspec</span></code>.</p>
+<p>For the exact CMake construction, dependency order, umbrella-target details and per-configuration signing arguments, refer to:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/RA/RA_Example_SysCfgToEbIntegration/CMakeLists.txt</span></code> (umbrella)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/RA/RA_Example_SysCfgToEbIntegration/C29x1/CMakeLists.txt</span></code> (CPU1 project)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/RA/RA_Example_SysCfgToEbIntegration/C29x3/CMakeLists.txt</span></code> (CPU3 project)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/RA/RA_Example_SysCfgToEbIntegration/CCS/RA_Example_SysCfgToEbIntegration.projectspec</span></code> (CCS project spec, three <code class="docutils literal notranslate"><span class="pre">&lt;project&gt;</span></code> entries)</p></li>
+</ul>
+<p>Each file carries an in-source comment block explaining its role, gating conditions, and merge logic.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>CCS build-order caveat.</strong> CCS does not enforce inter-project build order. When building this example in CCS, the <code class="docutils literal notranslate"><span class="pre">_c29x3</span></code> project must be built manually first (matching the RAM or FLASH configuration to whichever CPU1 configuration is being built) before the <code class="docutils literal notranslate"><span class="pre">_c29x1</span></code> project. CMake handles the ordering automatically via <code class="docutils literal notranslate"><span class="pre">add_dependencies()</span></code>.</p>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="reference-material">
+<h2><span class="section-number">5.1.7. </span>Reference Material<a class="headerlink" href="#reference-material" title="Link to this heading"></a></h2>
+<p>This chapter groups everything that does not belong in the narrative flow: how the RA plugin ships, recommended-configuration presets, cross-module wiring, non-MCAL peripheral allocation, ASysCtl, the configuration parameter reference, troubleshooting, FAQs, limitations, glossary, references and revision history.</p>
+<section id="source-files-eb-tresos-plugin-layout">
+<h3><span class="section-number">5.1.7.1. </span>Source Files (EB Tresos Plugin Layout)<a class="headerlink" href="#source-files-eb-tresos-plugin-layout" title="Link to this heading"></a></h3>
+<p>The Resource Allocator ships as an EB Tresos plugin under <code class="docutils literal notranslate"><span class="pre">plugins/ResourceAllocator_TI_F29H85x/</span></code>:</p>
 <p>📦<strong>plugins</strong><br />
 ┗ 📂<strong>ResourceAllocator_TI_F29H85x</strong><br />
 ┃ ┣ 📂<strong>config</strong><br />
@@ -352,33 +1021,33 @@
 ┃ ┣ 📂<strong>resources</strong> : <em>Properties for all devices, variants, packages etc.</em><br />
 ┃ ┗ 📜<strong>plugin.xml</strong> : <em>XML file to register plugin with EB Tresos Studio</em></p>
 </section>
-<section id="recommended-configuration">
-<h2><span class="section-number">5.1.6. </span>Recommended Configuration<a class="headerlink" href="#recommended-configuration" title="Link to this heading"></a></h2>
-<p>When adding the Resource Allocator plugin to an EB Tresos project, users can select a <strong>Recommended Configuration</strong> as a starting point. This feature provides pre-configured settings for various F29x device variants, simplifying the initial setup process.</p>
+<section id="recommended-configuration-eb-tresos">
+<h3><span class="section-number">5.1.7.2. </span>Recommended Configuration (EB Tresos)<a class="headerlink" href="#recommended-configuration-eb-tresos" title="Link to this heading"></a></h3>
+<p>When adding the Resource Allocator plugin to an EB Tresos project directly (i.e., without importing SETUP-mode ARXMLs), users can select a <strong>Recommended Configuration</strong> as a starting point. This feature provides pre-configured settings for various F29x device variants, simplifying the initial set-up.</p>
 <section id="selecting-a-recommended-configuration">
-<h3><span class="section-number">5.1.6.1. </span>Selecting a Recommended Configuration<a class="headerlink" href="#selecting-a-recommended-configuration" title="Link to this heading"></a></h3>
+<h4><span class="section-number">5.1.7.2.1. </span>Selecting a Recommended Configuration<a class="headerlink" href="#selecting-a-recommended-configuration" title="Link to this heading"></a></h4>
 <ol class="arabic simple">
-<li><p>In EB Tresos, navigate to <strong>Module Configurations</strong></p></li>
-<li><p>Add the <strong>ResourceAllocator</strong> module to your project</p></li>
-<li><p>In the <strong>Details of “ResourceAllocator”</strong> panel, locate the <strong>Recommended Configuration</strong> dropdown</p></li>
-<li><p>Select the appropriate configuration for your target device</p></li>
+<li><p>In EB Tresos, navigate to <strong>Module Configurations</strong>.</p></li>
+<li><p>Add the <strong>ResourceAllocator</strong> module to your project.</p></li>
+<li><p>In the <strong>Details of “ResourceAllocator”</strong> panel, locate the <strong>Recommended Configuration</strong> dropdown.</p></li>
+<li><p>Select the appropriate configuration for your target device.</p></li>
 </ol>
-<figure class="align-center" id="id8">
+<figure class="align-center" id="id27">
 <img alt="Resource Allocator Recommended Configuration" src="../_images/RA_RecommendedConfig.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 5.1 </span><span class="caption-text">Selecting Recommended Configuration in EB Tresos</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 5.20 </span><span class="caption-text">Selecting Recommended Configuration in EB Tresos</span><a class="headerlink" href="#id27" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 </section>
-<section id="integration-description">
-<h2><span class="section-number">5.1.7. </span>Integration Description<a class="headerlink" href="#integration-description" title="Link to this heading"></a></h2>
+<section id="integration-with-other-mcal-modules">
+<h3><span class="section-number">5.1.7.3. </span>Integration with Other MCAL Modules<a class="headerlink" href="#integration-with-other-mcal-modules" title="Link to this heading"></a></h3>
 <section id="dependent-modules">
-<h3><span class="section-number">5.1.7.1. </span>Dependent Modules<a class="headerlink" href="#dependent-modules" title="Link to this heading"></a></h3>
+<h4><span class="section-number">5.1.7.3.1. </span>Dependent Modules<a class="headerlink" href="#dependent-modules" title="Link to this heading"></a></h4>
 <p>The Resource Allocator is a <strong>foundational module</strong> with no dependencies on other MCAL modules. It should be configured before other peripheral modules to ensure device-specific settings are available.</p>
 </section>
-<section id="modules-that-reference-resource-allocator">
-<h3><span class="section-number">5.1.7.2. </span>Modules that Reference Resource Allocator<a class="headerlink" href="#modules-that-reference-resource-allocator" title="Link to this heading"></a></h3>
+<section id="modules-that-reference-the-resource-allocator">
+<h4><span class="section-number">5.1.7.3.2. </span>Modules that Reference the Resource Allocator<a class="headerlink" href="#modules-that-reference-the-resource-allocator" title="Link to this heading"></a></h4>
 <p>The following MCAL modules reference the Resource Allocator for device configuration:</p>
 <table class="docutils align-default">
 <thead>
@@ -429,9 +1098,83 @@
 </tbody>
 </table>
 </section>
+<section id="configuration-workflow-eb-tresos-only">
+<h4><span class="section-number">5.1.7.3.3. </span>Configuration Workflow (EB Tresos Only)<a class="headerlink" href="#configuration-workflow-eb-tresos-only" title="Link to this heading"></a></h4>
+<p>The following sequence applies when the RA is used <strong>directly in EB Tresos</strong> (not via SysConfig SETUP mode). This is the traditional pre-RA workflow and is retained for backward compatibility.</p>
+<p><strong>Step 1 - Create EB Tresos Project.</strong></p>
+<ol class="arabic simple">
+<li><p>Launch EB Tresos Studio.</p></li>
+<li><p>Create a new configuration project.</p></li>
+<li><p>Select the target device C2000/F29H85x.</p></li>
+<li><p>Load the ResourceAllocator plugin.</p></li>
+</ol>
+<p><strong>Step 2 - Configure Device Settings.</strong></p>
+<ol class="arabic simple">
+<li><p>Open the ResourceAllocator module configuration.</p></li>
+<li><p>Navigate to the <code class="docutils literal notranslate"><span class="pre">ResourceAllocatorGeneral</span></code> container.</p></li>
+<li><p>Select the appropriate:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ResourceAllocatorDevice</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">F29H85x</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ResourceAllocatorVariant</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">F29H859TU_Q1</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ResourceAllocatorPackage</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">F29H859TU8_Q_256ZEX</span></code>)</p></li>
+</ul>
+</li>
+<li><p>Run the <strong>Auto-Calc</strong> wizard in EB Tresos to compute derived values.</p></li>
+</ol>
+<p><strong>Step 3 - Configure Other MCAL Modules.</strong></p>
+<ol class="arabic simple">
+<li><p>Add required MCAL modules (CAN, SPI, ADC, etc.).</p></li>
+<li><p>The modules will reference the device configuration from Resource Allocator.</p></li>
+<li><p>Configure each module according to application requirements.</p></li>
+<li><p>Run the <strong>Auto-Calc</strong> wizard in EB Tresos.</p></li>
+</ol>
+<p><strong>Step 4 - Generate Configuration.</strong></p>
+<ol class="arabic simple">
+<li><p>Validate all module configurations.</p></li>
+<li><p>Generate the configuration files.</p></li>
+<li><p>The generated code will include device-specific settings.</p></li>
+</ol>
+</section>
+<section id="configuration-examples">
+<h4><span class="section-number">5.1.7.3.4. </span>Configuration Examples<a class="headerlink" href="#configuration-examples" title="Link to this heading"></a></h4>
+<p><strong>Example - F29H85x device.</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ResourceAllocatorGeneral
+├── Device: F29H85x
+├── Variant: F29H859TU_Q1
+└── Package: F29H859TU8_Q_256ZEX
+</pre></div>
+</div>
+<p>Result:</p>
+<ul class="simple">
+<li><p>All MCAL modules will be configured for the F29H85x device family.</p></li>
+<li><p>Device-specific peripheral instances will be available.</p></li>
+<li><p>Appropriate constraints will be applied based on the selected variant.</p></li>
+</ul>
+<p><strong>Example - F29P58x device.</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ResourceAllocatorGeneral
+├── Device: F29P58x
+├── Variant: F29P589DU_Q1
+└── Package: F29P589DU5_Q_256ZEX
+</pre></div>
+</div>
+<p>Result:</p>
+<ul class="simple">
+<li><p>All MCAL modules will be configured for the F29P58x device family.</p></li>
+<li><p>Device-specific peripheral instances will be available.</p></li>
+<li><p>Appropriate constraints will be applied based on the selected variant.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The Resource Allocator should be configured before other MCAL modules to ensure device-specific settings are available for all module configurations.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The available variants and packages may be updated as new devices are released. Refer to the device-specific datasheet for the most current information.</p>
+</div>
+</section>
 </section>
 <section id="non-mcal-peripheral-allocation">
-<h2><span class="section-number">5.1.8. </span>Non-MCAL Peripheral Allocation<a class="headerlink" href="#non-mcal-peripheral-allocation" title="Link to this heading"></a></h2>
+<h3><span class="section-number">5.1.7.4. </span>Non-MCAL Peripheral Allocation<a class="headerlink" href="#non-mcal-peripheral-allocation" title="Link to this heading"></a></h3>
 <p>The Resource Allocator defines allocation containers for several peripherals that are <strong>not supported by TI MCAL or CDD drivers</strong>. These peripherals are listed in the table below.</p>
 <p>The Resource Allocator entries for these peripherals serve a single purpose: they allow <a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code></span></a> to configure the hardware-level CPU ownership (CPUSEL) and peripheral frame assignment (FRAMESEL) registers during system initialization. This ensures that the correct CPU core is granted ownership of each peripheral before any application code runs.</p>
 <div class="admonition note">
@@ -448,55 +1191,55 @@
 <tbody>
 <tr class="row-even"><td><p>Eqep</p></td>
 <td><p>EqepAllocatedInstance</p></td>
-<td><p>Enhanced Quadrature Encoder Pulse (EQEP) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Enhanced Quadrature Encoder Pulse (EQEP) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-odd"><td><p>Sdfm</p></td>
 <td><p>SdfmAllocatedInstance</p></td>
-<td><p>Sigma-Delta Filter Module (SDFM) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Sigma-Delta Filter Module (SDFM) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-even"><td><p>Pmbus</p></td>
 <td><p>PmbusAllocatedInstance</p></td>
-<td><p>Power Management Bus (PMBus) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Power Management Bus (PMBus) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-odd"><td><p>Dac</p></td>
 <td><p>DacAllocatedInstance</p></td>
-<td><p>Digital-to-Analog Converter (DAC) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Digital-to-Analog Converter (DAC) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-even"><td><p>Clb</p></td>
 <td><p>ClbAllocatedInstance</p></td>
-<td><p>Configurable Logic Block (CLB) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Configurable Logic Block (CLB) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-odd"><td><p>FsiTx</p></td>
 <td><p>FsiTxAllocatedInstance</p></td>
-<td><p>Fast Serial Interface Transmit (FSI-TX) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Fast Serial Interface Transmit (FSI-TX) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-even"><td><p>FsiRx</p></td>
 <td><p>FsiRxAllocatedInstance</p></td>
-<td><p>Fast Serial Interface Receive (FSI-RX) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Fast Serial Interface Receive (FSI-RX) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-odd"><td><p>Dcc</p></td>
 <td><p>DccAllocatedInstance</p></td>
-<td><p>Dual Clock Comparator (DCC) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Dual Clock Comparator (DCC) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-even"><td><p>Epg</p></td>
 <td><p>EpgAllocatedInstance</p></td>
-<td><p>Embedded Pattern Generator (EPG) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Embedded Pattern Generator (EPG) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-odd"><td><p>Wadi</p></td>
 <td><p>WadiAllocatedInstance</p></td>
-<td><p>Windowed Analog-to-Digital Input (WADI) instances — CPU ownership and frame assignment configured by Mcu</p></td>
+<td><p>Windowed Analog-to-Digital Input (WADI) instances - CPU ownership and frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-even"><td><p>DLTFifoRegs</p></td>
 <td><p>DLTFifoRegsAllocatedInstance</p></td>
-<td><p>Data Logger Tool FIFO registers — frame assignment configured by Mcu</p></td>
+<td><p>Data Logger Tool FIFO registers - frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-odd"><td><p>Error_Aggregator</p></td>
 <td><p>Error_AggregatorAllocatedInstance</p></td>
-<td><p>Error Aggregator — frame assignment configured by Mcu</p></td>
+<td><p>Error Aggregator - frame assignment configured by Mcu</p></td>
 </tr>
 <tr class="row-even"><td><p>ESM</p></td>
 <td><p>ESMAllocatedInstance</p></td>
-<td><p>Error Signaling Module (ESM) — frame assignment configured by Mcu</p></td>
+<td><p>Error Signaling Module (ESM) - frame assignment configured by Mcu</p></td>
 </tr>
 </tbody>
 </table>
@@ -527,44 +1270,42 @@
 </table>
 </section>
 <section id="asysctl-analog-system-control">
-<h2><span class="section-number">5.1.9. </span>ASysCtl (Analog System Control)<a class="headerlink" href="#asysctl-analog-system-control" title="Link to this heading"></a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">ASysCtl</span></code> container centralizes all Analog System Control (ASysCtl) hardware configuration for F29x devices. The settings defined here are applied automatically during <a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code></span></a> — no additional API calls are required for the startup configuration.</p>
+<h3><span class="section-number">5.1.7.5. </span>ASysCtl (Analog System Control)<a class="headerlink" href="#asysctl-analog-system-control" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">ASysCtl</span></code> container centralises all Analog System Control (ASysCtl) hardware configuration for F29x devices. The settings defined here are applied automatically during <a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code></span></a> - no additional API calls are required for the start-up configuration.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">ASysCtl</span></code> container does not allocate a peripheral to a CPU core. It configures analog system control registers that are global to the device.</p>
 </div>
 <section id="temperaturesensor">
-<h3><span class="section-number">5.1.9.1. </span>TemperatureSensor<a class="headerlink" href="#temperaturesensor" title="Link to this heading"></a></h3>
+<h4><span class="section-number">5.1.7.5.1. </span>TemperatureSensor<a class="headerlink" href="#temperaturesensor" title="Link to this heading"></a></h4>
 <p>Controls the on-chip temperature sensor. The sensor must be enabled before performing temperature-based ADC conversions.</p>
 </section>
 <section id="analogreference">
-<h3><span class="section-number">5.1.9.2. </span>AnalogReference<a class="headerlink" href="#analogreference" title="Link to this heading"></a></h3>
+<h4><span class="section-number">5.1.7.5.2. </span>AnalogReference<a class="headerlink" href="#analogreference" title="Link to this heading"></a></h4>
 <p>Configures the voltage reference source and level for the ADC modules. Each ADC group (A/B and C/D/E) can independently use either an internal reference or an external reference signal. When the internal reference is selected, the reference voltage level (3.3 V or 2.5 V) is also configurable per group.</p>
 </section>
 <section id="voltageregulator">
-<h3><span class="section-number">5.1.9.3. </span>VoltageRegulator<a class="headerlink" href="#voltageregulator" title="Link to this heading"></a></h3>
-<p>Controls the behavior of the internal analog voltage regulator, including the VMON mask and the option to power down the regulator when an external supply is used.</p>
+<h4><span class="section-number">5.1.7.5.3. </span>VoltageRegulator<a class="headerlink" href="#voltageregulator" title="Link to this heading"></a></h4>
+<p>Controls the behaviour of the internal analog voltage regulator, including the VMON mask and the option to power down the regulator when an external supply is used.</p>
 </section>
 <section id="brownoutreset">
-<h3><span class="section-number">5.1.9.4. </span>BrownOutReset<a class="headerlink" href="#brownoutreset" title="Link to this heading"></a></h3>
+<h4><span class="section-number">5.1.7.5.4. </span>BrownOutReset<a class="headerlink" href="#brownoutreset" title="Link to this heading"></a></h4>
 <p>Configures the Brown-Out Reset Level (BORL) voltage monitor. By default the BORL monitor is enabled and will trigger a reset if the supply voltage drops below the threshold. It can be disabled when the application provides an alternative undervoltage protection mechanism.</p>
 </section>
 <section id="internaltestnode">
-<h3><span class="section-number">5.1.9.5. </span>InternalTestNode<a class="headerlink" href="#internaltestnode" title="Link to this heading"></a></h3>
-<p>Selects the internal signal connected to the analog test bus at startup. The default selection leaves the test bus disconnected. This setting can also be changed at runtime after <a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code></span></a> has completed — refer to the Mcu API guide for the available runtime API.</p>
+<h4><span class="section-number">5.1.7.5.5. </span>InternalTestNode<a class="headerlink" href="#internaltestnode" title="Link to this heading"></a></h4>
+<p>Selects the internal signal connected to the analog test bus at start-up. The default selection leaves the test bus disconnected. This setting can also be changed at runtime after <a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code></span></a> has completed - refer to the Mcu API guide for the available runtime API.</p>
 </section>
 <section id="cmpsscontrol">
-<h3><span class="section-number">5.1.9.6. </span>CMPSSControl<a class="headerlink" href="#cmpsscontrol" title="Link to this heading"></a></h3>
+<h4><span class="section-number">5.1.7.5.6. </span>CMPSSControl<a class="headerlink" href="#cmpsscontrol" title="Link to this heading"></a></h4>
 <p>Each CMPSS instance allocated in the <code class="docutils literal notranslate"><span class="pre">Cdd_Cmpss</span></code> container has a corresponding <code class="docutils literal notranslate"><span class="pre">CMPSSControl</span></code> sub-container that configures the analog input mux for the comparator subsystem. The mux selects determine which device signals are routed to the high-side positive (HP), low-side positive (LP), high-side negative (HN), and low-side negative (LN) comparator inputs. The available signal choices are device- and package-specific and are populated automatically based on the device selected in <code class="docutils literal notranslate"><span class="pre">ResourceAllocatorGeneral</span></code>.</p>
 </section>
 </section>
-<section id="configuration">
-<h2><span class="section-number">5.1.10. </span>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
-<p>The Resource Allocator configuration defines the target device for the MCAL configuration.</p>
 <section id="configuration-parameters">
-<h3><span class="section-number">5.1.10.1. </span>Configuration Parameters<a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.1.7.6. </span>Configuration Parameters<a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
+<p>The Resource Allocator configuration defines the target device for the MCAL configuration.</p>
 <section id="resourceallocatorgeneral">
-<h4><span class="section-number">5.1.10.1.1. </span>ResourceAllocatorGeneral<a class="headerlink" href="#resourceallocatorgeneral" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.1.7.6.1. </span>ResourceAllocatorGeneral<a class="headerlink" href="#resourceallocatorgeneral" title="Link to this heading"></a></h4>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -599,7 +1340,7 @@
 </tbody>
 </table>
 <section id="context">
-<h5><span class="section-number">5.1.10.1.1.1. </span>Context<a class="headerlink" href="#context" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.1. </span>Context<a class="headerlink" href="#context" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -641,11 +1382,11 @@
 </table>
 </section>
 <section id="can">
-<h5><span class="section-number">5.1.10.1.1.2. </span>Can<a class="headerlink" href="#can" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.2. </span>Can<a class="headerlink" href="#can" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Can module.</p>
 </section>
 <section id="canallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.3. </span>CanAllocatedInstance<a class="headerlink" href="#canallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.3. </span>CanAllocatedInstance<a class="headerlink" href="#canallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -690,11 +1431,11 @@
 </table>
 </section>
 <section id="spi">
-<h5><span class="section-number">5.1.10.1.1.4. </span>Spi<a class="headerlink" href="#spi" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.4. </span>Spi<a class="headerlink" href="#spi" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Spi module.</p>
 </section>
 <section id="spiallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.5. </span>SpiAllocatedInstance<a class="headerlink" href="#spiallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.5. </span>SpiAllocatedInstance<a class="headerlink" href="#spiallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -739,11 +1480,11 @@
 </table>
 </section>
 <section id="lin">
-<h5><span class="section-number">5.1.10.1.1.6. </span>Lin<a class="headerlink" href="#lin" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.6. </span>Lin<a class="headerlink" href="#lin" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Lin module.</p>
 </section>
 <section id="linallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.7. </span>LinAllocatedInstance<a class="headerlink" href="#linallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.7. </span>LinAllocatedInstance<a class="headerlink" href="#linallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -788,11 +1529,11 @@
 </table>
 </section>
 <section id="cdd-adc">
-<h5><span class="section-number">5.1.10.1.1.8. </span>Cdd_Adc<a class="headerlink" href="#cdd-adc" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.8. </span>Cdd_Adc<a class="headerlink" href="#cdd-adc" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_Adc module.</p>
 </section>
 <section id="cdd-adcallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.9. </span>Cdd_AdcAllocatedInstance<a class="headerlink" href="#cdd-adcallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.9. </span>Cdd_AdcAllocatedInstance<a class="headerlink" href="#cdd-adcallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -837,7 +1578,7 @@
 </table>
 </section>
 <section id="cddadcsafetycheckerinstance">
-<h5><span class="section-number">5.1.10.1.1.10. </span>CddAdcSafetyCheckerInstance<a class="headerlink" href="#cddadcsafetycheckerinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.10. </span>CddAdcSafetyCheckerInstance<a class="headerlink" href="#cddadcsafetycheckerinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -882,7 +1623,7 @@
 </table>
 </section>
 <section id="cddadccheckerinterruptevtinstance">
-<h5><span class="section-number">5.1.10.1.1.11. </span>CddAdcCheckerInterruptEvtInstance<a class="headerlink" href="#cddadccheckerinterruptevtinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.11. </span>CddAdcCheckerInterruptEvtInstance<a class="headerlink" href="#cddadccheckerinterruptevtinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -927,7 +1668,7 @@
 </table>
 </section>
 <section id="cddadcglobalsoftwareforce">
-<h5><span class="section-number">5.1.10.1.1.12. </span>CddAdcGlobalSoftwareForce<a class="headerlink" href="#cddadcglobalsoftwareforce" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.12. </span>CddAdcGlobalSoftwareForce<a class="headerlink" href="#cddadcglobalsoftwareforce" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -972,11 +1713,11 @@
 </table>
 </section>
 <section id="cdd-ecap">
-<h5><span class="section-number">5.1.10.1.1.13. </span>Cdd_Ecap<a class="headerlink" href="#cdd-ecap" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.13. </span>Cdd_Ecap<a class="headerlink" href="#cdd-ecap" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_Ecap module.</p>
 </section>
 <section id="cdd-ecapallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.14. </span>Cdd_EcapAllocatedInstance<a class="headerlink" href="#cdd-ecapallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.14. </span>Cdd_EcapAllocatedInstance<a class="headerlink" href="#cdd-ecapallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1021,11 +1762,11 @@
 </table>
 </section>
 <section id="cdd-dma">
-<h5><span class="section-number">5.1.10.1.1.15. </span>Cdd_Dma<a class="headerlink" href="#cdd-dma" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.15. </span>Cdd_Dma<a class="headerlink" href="#cdd-dma" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_Dma module. This container defines which DMA channels are assigned to this specific CPU context.</p>
 </section>
 <section id="cdddmaallocatedchannel">
-<h5><span class="section-number">5.1.10.1.1.16. </span>CddDmaAllocatedChannel<a class="headerlink" href="#cdddmaallocatedchannel" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.16. </span>CddDmaAllocatedChannel<a class="headerlink" href="#cdddmaallocatedchannel" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1064,11 +1805,11 @@
 </table>
 </section>
 <section id="cdd-i2c">
-<h5><span class="section-number">5.1.10.1.1.17. </span>Cdd_I2c<a class="headerlink" href="#cdd-i2c" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.17. </span>Cdd_I2c<a class="headerlink" href="#cdd-i2c" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_I2c module.</p>
 </section>
 <section id="cdd-i2callocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.18. </span>Cdd_I2cAllocatedInstance<a class="headerlink" href="#cdd-i2callocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.18. </span>Cdd_I2cAllocatedInstance<a class="headerlink" href="#cdd-i2callocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1113,11 +1854,11 @@
 </table>
 </section>
 <section id="cdd-pwm">
-<h5><span class="section-number">5.1.10.1.1.19. </span>Cdd_Pwm<a class="headerlink" href="#cdd-pwm" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.19. </span>Cdd_Pwm<a class="headerlink" href="#cdd-pwm" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_Pwm module.</p>
 </section>
 <section id="cdd-pwmallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.20. </span>Cdd_PwmAllocatedInstance<a class="headerlink" href="#cdd-pwmallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.20. </span>Cdd_PwmAllocatedInstance<a class="headerlink" href="#cdd-pwmallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1162,7 +1903,7 @@
 </table>
 </section>
 <section id="cddpwmhrpwmcalinstance">
-<h5><span class="section-number">5.1.10.1.1.21. </span>CddPwmHrpwmCalInstance<a class="headerlink" href="#cddpwmhrpwmcalinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.21. </span>CddPwmHrpwmCalInstance<a class="headerlink" href="#cddpwmhrpwmcalinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1207,11 +1948,11 @@
 </table>
 </section>
 <section id="cdd-sent">
-<h5><span class="section-number">5.1.10.1.1.22. </span>Cdd_Sent<a class="headerlink" href="#cdd-sent" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.22. </span>Cdd_Sent<a class="headerlink" href="#cdd-sent" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_Sent module.</p>
 </section>
 <section id="cdd-sentallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.23. </span>Cdd_SentAllocatedInstance<a class="headerlink" href="#cdd-sentallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.23. </span>Cdd_SentAllocatedInstance<a class="headerlink" href="#cdd-sentallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1256,11 +1997,11 @@
 </table>
 </section>
 <section id="cdd-uart">
-<h5><span class="section-number">5.1.10.1.1.24. </span>Cdd_Uart<a class="headerlink" href="#cdd-uart" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.24. </span>Cdd_Uart<a class="headerlink" href="#cdd-uart" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_Uart module.</p>
 </section>
 <section id="cdd-uartallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.25. </span>Cdd_UartAllocatedInstance<a class="headerlink" href="#cdd-uartallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.25. </span>Cdd_UartAllocatedInstance<a class="headerlink" href="#cdd-uartallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1305,11 +2046,11 @@
 </table>
 </section>
 <section id="cdd-cmpss">
-<h5><span class="section-number">5.1.10.1.1.26. </span>Cdd_Cmpss<a class="headerlink" href="#cdd-cmpss" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.26. </span>Cdd_Cmpss<a class="headerlink" href="#cdd-cmpss" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Cdd_Cmpss module.</p>
 </section>
 <section id="cdd-cmpssallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.27. </span>Cdd_CmpssAllocatedInstance<a class="headerlink" href="#cdd-cmpssallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.27. </span>Cdd_CmpssAllocatedInstance<a class="headerlink" href="#cdd-cmpssallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1354,11 +2095,11 @@
 </table>
 </section>
 <section id="eqep">
-<h5><span class="section-number">5.1.10.1.1.28. </span>Eqep<a class="headerlink" href="#eqep" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.28. </span>Eqep<a class="headerlink" href="#eqep" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Eqep module.</p>
 </section>
 <section id="eqepallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.29. </span>EqepAllocatedInstance<a class="headerlink" href="#eqepallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.29. </span>EqepAllocatedInstance<a class="headerlink" href="#eqepallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1403,11 +2144,11 @@
 </table>
 </section>
 <section id="sdfm">
-<h5><span class="section-number">5.1.10.1.1.30. </span>Sdfm<a class="headerlink" href="#sdfm" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.30. </span>Sdfm<a class="headerlink" href="#sdfm" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Sdfm module.</p>
 </section>
 <section id="sdfmallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.31. </span>SdfmAllocatedInstance<a class="headerlink" href="#sdfmallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.31. </span>SdfmAllocatedInstance<a class="headerlink" href="#sdfmallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1452,11 +2193,11 @@
 </table>
 </section>
 <section id="pmbus">
-<h5><span class="section-number">5.1.10.1.1.32. </span>Pmbus<a class="headerlink" href="#pmbus" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.32. </span>Pmbus<a class="headerlink" href="#pmbus" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Pmbus module.</p>
 </section>
 <section id="pmbusallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.33. </span>PmbusAllocatedInstance<a class="headerlink" href="#pmbusallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.33. </span>PmbusAllocatedInstance<a class="headerlink" href="#pmbusallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1501,11 +2242,11 @@
 </table>
 </section>
 <section id="dac">
-<h5><span class="section-number">5.1.10.1.1.34. </span>Dac<a class="headerlink" href="#dac" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.34. </span>Dac<a class="headerlink" href="#dac" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Dac module.</p>
 </section>
 <section id="dacallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.35. </span>DacAllocatedInstance<a class="headerlink" href="#dacallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.35. </span>DacAllocatedInstance<a class="headerlink" href="#dacallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1550,11 +2291,11 @@
 </table>
 </section>
 <section id="clb">
-<h5><span class="section-number">5.1.10.1.1.36. </span>Clb<a class="headerlink" href="#clb" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.36. </span>Clb<a class="headerlink" href="#clb" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Clb module.</p>
 </section>
 <section id="clballocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.37. </span>ClbAllocatedInstance<a class="headerlink" href="#clballocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.37. </span>ClbAllocatedInstance<a class="headerlink" href="#clballocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1599,11 +2340,11 @@
 </table>
 </section>
 <section id="fsitx">
-<h5><span class="section-number">5.1.10.1.1.38. </span>FsiTx<a class="headerlink" href="#fsitx" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.38. </span>FsiTx<a class="headerlink" href="#fsitx" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the FsiTx module.</p>
 </section>
 <section id="fsitxallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.39. </span>FsiTxAllocatedInstance<a class="headerlink" href="#fsitxallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.39. </span>FsiTxAllocatedInstance<a class="headerlink" href="#fsitxallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1648,11 +2389,11 @@
 </table>
 </section>
 <section id="fsirx">
-<h5><span class="section-number">5.1.10.1.1.40. </span>FsiRx<a class="headerlink" href="#fsirx" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.40. </span>FsiRx<a class="headerlink" href="#fsirx" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the FsiRx module.</p>
 </section>
 <section id="fsirxallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.41. </span>FsiRxAllocatedInstance<a class="headerlink" href="#fsirxallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.41. </span>FsiRxAllocatedInstance<a class="headerlink" href="#fsirxallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1697,11 +2438,11 @@
 </table>
 </section>
 <section id="dcc">
-<h5><span class="section-number">5.1.10.1.1.42. </span>Dcc<a class="headerlink" href="#dcc" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.42. </span>Dcc<a class="headerlink" href="#dcc" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Dcc module.</p>
 </section>
 <section id="dccallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.43. </span>DccAllocatedInstance<a class="headerlink" href="#dccallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.43. </span>DccAllocatedInstance<a class="headerlink" href="#dccallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1746,11 +2487,11 @@
 </table>
 </section>
 <section id="epg">
-<h5><span class="section-number">5.1.10.1.1.44. </span>Epg<a class="headerlink" href="#epg" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.44. </span>Epg<a class="headerlink" href="#epg" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Epg module.</p>
 </section>
 <section id="epgallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.45. </span>EpgAllocatedInstance<a class="headerlink" href="#epgallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.45. </span>EpgAllocatedInstance<a class="headerlink" href="#epgallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1795,11 +2536,11 @@
 </table>
 </section>
 <section id="wadi">
-<h5><span class="section-number">5.1.10.1.1.46. </span>Wadi<a class="headerlink" href="#wadi" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.46. </span>Wadi<a class="headerlink" href="#wadi" title="Link to this heading"></a></h5>
 <p>Configuration container for Context specific settings for the Wadi module.</p>
 </section>
 <section id="wadiallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.47. </span>WadiAllocatedInstance<a class="headerlink" href="#wadiallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.47. </span>WadiAllocatedInstance<a class="headerlink" href="#wadiallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1844,11 +2585,11 @@
 </table>
 </section>
 <section id="asysctl">
-<h5><span class="section-number">5.1.10.1.1.48. </span>ASysCtl<a class="headerlink" href="#asysctl" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.48. </span>ASysCtl<a class="headerlink" href="#asysctl" title="Link to this heading"></a></h5>
 <p>Configuration container for ASysCtl (Analog System Control) module. Controls analog subsystem initialization including temperature sensor, analog reference, voltage regulator, brown-out reset, internal test node, and CMPSS mux configuration.</p>
 </section>
 <section id="id1">
-<h5><span class="section-number">5.1.10.1.1.49. </span>TemperatureSensor<a class="headerlink" href="#id1" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.49. </span>TemperatureSensor<a class="headerlink" href="#id1" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1881,7 +2622,7 @@
 </table>
 </section>
 <section id="id2">
-<h5><span class="section-number">5.1.10.1.1.50. </span>AnalogReference<a class="headerlink" href="#id2" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.50. </span>AnalogReference<a class="headerlink" href="#id2" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1917,7 +2658,7 @@
 </table>
 </section>
 <section id="id3">
-<h5><span class="section-number">5.1.10.1.1.51. </span>VoltageRegulator<a class="headerlink" href="#id3" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.51. </span>VoltageRegulator<a class="headerlink" href="#id3" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1950,7 +2691,7 @@
 </table>
 </section>
 <section id="id4">
-<h5><span class="section-number">5.1.10.1.1.52. </span>BrownOutReset<a class="headerlink" href="#id4" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.52. </span>BrownOutReset<a class="headerlink" href="#id4" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1983,7 +2724,7 @@
 </table>
 </section>
 <section id="id5">
-<h5><span class="section-number">5.1.10.1.1.53. </span>InternalTestNode<a class="headerlink" href="#id5" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.53. </span>InternalTestNode<a class="headerlink" href="#id5" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2019,11 +2760,11 @@
 </table>
 </section>
 <section id="cdd-xbar">
-<h5><span class="section-number">5.1.10.1.1.54. </span>Cdd_Xbar<a class="headerlink" href="#cdd-xbar" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.54. </span>Cdd_Xbar<a class="headerlink" href="#cdd-xbar" title="Link to this heading"></a></h5>
 <p>Configuration container for Cdd_Xbar module.</p>
 </section>
 <section id="cddxbaroutputxbarflag">
-<h5><span class="section-number">5.1.10.1.1.55. </span>CddXbarOutputXbarFlag<a class="headerlink" href="#cddxbaroutputxbarflag" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.55. </span>CddXbarOutputXbarFlag<a class="headerlink" href="#cddxbaroutputxbarflag" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2068,7 +2809,7 @@
 </table>
 </section>
 <section id="cddxbarinputflag">
-<h5><span class="section-number">5.1.10.1.1.56. </span>CddXbarInputFlag<a class="headerlink" href="#cddxbarinputflag" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.56. </span>CddXbarInputFlag<a class="headerlink" href="#cddxbarinputflag" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2113,11 +2854,11 @@
 </table>
 </section>
 <section id="id6">
-<h5><span class="section-number">5.1.10.1.1.57. </span>Cdd_Dma<a class="headerlink" href="#id6" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.57. </span>Cdd_Dma<a class="headerlink" href="#id6" title="Link to this heading"></a></h5>
 <p>Configuration container for the Cdd_Dma module hardware resources. This defines the available RTDMA hardware instances and their channels that can be allocated to different CPU contexts in the system.</p>
 </section>
 <section id="cdddmahwinstance">
-<h5><span class="section-number">5.1.10.1.1.58. </span>CddDmaHwInstance<a class="headerlink" href="#cdddmahwinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.58. </span>CddDmaHwInstance<a class="headerlink" href="#cdddmahwinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2162,7 +2903,7 @@
 </table>
 </section>
 <section id="cdddmampuregion">
-<h5><span class="section-number">5.1.10.1.1.59. </span>CddDmaMpuRegion<a class="headerlink" href="#cdddmampuregion" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.59. </span>CddDmaMpuRegion<a class="headerlink" href="#cdddmampuregion" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2213,7 +2954,7 @@
 </table>
 </section>
 <section id="cdddmachannel">
-<h5><span class="section-number">5.1.10.1.1.60. </span>CddDmaChannel<a class="headerlink" href="#cdddmachannel" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.60. </span>CddDmaChannel<a class="headerlink" href="#cdddmachannel" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2264,11 +3005,11 @@
 </table>
 </section>
 <section id="dltfiforegs">
-<h5><span class="section-number">5.1.10.1.1.61. </span>DLTFifoRegs<a class="headerlink" href="#dltfiforegs" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.61. </span>DLTFifoRegs<a class="headerlink" href="#dltfiforegs" title="Link to this heading"></a></h5>
 <p>Configuration container for DLTFifoRegs module.</p>
 </section>
 <section id="dltfiforegsallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.62. </span>DLTFifoRegsAllocatedInstance<a class="headerlink" href="#dltfiforegsallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.62. </span>DLTFifoRegsAllocatedInstance<a class="headerlink" href="#dltfiforegsallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2313,11 +3054,11 @@
 </table>
 </section>
 <section id="error-aggregator">
-<h5><span class="section-number">5.1.10.1.1.63. </span>Error_Aggregator<a class="headerlink" href="#error-aggregator" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.63. </span>Error_Aggregator<a class="headerlink" href="#error-aggregator" title="Link to this heading"></a></h5>
 <p>Configuration container for Error_Aggregator module.</p>
 </section>
 <section id="error-aggregatorallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.64. </span>Error_AggregatorAllocatedInstance<a class="headerlink" href="#error-aggregatorallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.64. </span>Error_AggregatorAllocatedInstance<a class="headerlink" href="#error-aggregatorallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2362,11 +3103,11 @@
 </table>
 </section>
 <section id="esm">
-<h5><span class="section-number">5.1.10.1.1.65. </span>ESM<a class="headerlink" href="#esm" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.65. </span>ESM<a class="headerlink" href="#esm" title="Link to this heading"></a></h5>
 <p>Configuration container for ESM module.</p>
 </section>
 <section id="esmallocatedinstance">
-<h5><span class="section-number">5.1.10.1.1.66. </span>ESMAllocatedInstance<a class="headerlink" href="#esmallocatedinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.66. </span>ESMAllocatedInstance<a class="headerlink" href="#esmallocatedinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2411,7 +3152,7 @@
 </table>
 </section>
 <section id="id7">
-<h5><span class="section-number">5.1.10.1.1.67. </span>ESM<a class="headerlink" href="#id7" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.1.7.6.1.67. </span>ESM<a class="headerlink" href="#id7" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2448,93 +3189,104 @@
 </section>
 </section>
 </section>
-</section>
-<section id="usage-procedures">
-<h2><span class="section-number">5.1.11. </span>Usage Procedures<a class="headerlink" href="#usage-procedures" title="Link to this heading"></a></h2>
-<section id="configuration-workflow">
-<h3><span class="section-number">5.1.11.1. </span>Configuration Workflow<a class="headerlink" href="#configuration-workflow" title="Link to this heading"></a></h3>
-<section id="step-1-create-eb-tresos-project">
-<h4><span class="section-number">5.1.11.1.1. </span>Step 1: Create EB Tresos Project<a class="headerlink" href="#step-1-create-eb-tresos-project" title="Link to this heading"></a></h4>
-<ol class="arabic simple">
-<li><p>Launch EB Tresos Studio</p></li>
-<li><p>Create a new configuration project</p></li>
-<li><p>Select the target device C2000/F29H85x</p></li>
-<li><p>Load the ResourceAllocator plugin</p></li>
-</ol>
-</section>
-<section id="step-2-configure-device-settings">
-<h4><span class="section-number">5.1.11.1.2. </span>Step 2: Configure Device Settings<a class="headerlink" href="#step-2-configure-device-settings" title="Link to this heading"></a></h4>
-<ol class="arabic simple">
-<li><p>Open the ResourceAllocator module configuration</p></li>
-<li><p>Navigate to the <code class="docutils literal notranslate"><span class="pre">ResourceAllocatorGeneral</span></code> container</p></li>
-<li><p>Select the appropriate:</p>
+<section id="troubleshooting">
+<h3><span class="section-number">5.1.7.7. </span>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h3>
+<section id="eb-tresos-import-fails-cannot-resolve-arxml-path">
+<h4><span class="section-number">5.1.7.7.1. </span>EB Tresos Import Fails: Cannot Resolve ARXML Path<a class="headerlink" href="#eb-tresos-import-fails-cannot-resolve-arxml-path" title="Link to this heading"></a></h4>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">ResourceAllocatorDevice</span></code> (e.g., F29H85x)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ResourceAllocatorVariant</span></code> (e.g., F29H859TU_Q1)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ResourceAllocatorPackage</span></code> (e.g., F29H859TU8_Q_256ZEX)</p></li>
+<li><p><strong>Symptom:</strong> The three importer preferences under <code class="docutils literal notranslate"><span class="pre">.prefs/</span></code> fail to locate their <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files.</p></li>
+<li><p><strong>Cause:</strong> The importer path is relative to the EB Tresos project folder. If the SETUP artefacts are not in the expected sibling <code class="docutils literal notranslate"><span class="pre">..._RA_SysCfg/</span></code> directory (two levels up from <code class="docutils literal notranslate"><span class="pre">.prefs/</span></code>), the import silently fails.</p></li>
+<li><p><strong>Resolution:</strong> Ensure the SETUP artefacts are committed under <code class="docutils literal notranslate"><span class="pre">&lt;example-root&gt;/&lt;example-name&gt;_RA_SysCfg/</span></code> with the exact filenames <code class="docutils literal notranslate"><span class="pre">ResourceAllocatorModuleExport.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">PortModuleExport.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">McuModuleExport.arxml</span></code>. Check the <code class="docutils literal notranslate"><span class="pre">FileName</span></code> value in each <code class="docutils literal notranslate"><span class="pre">pref_imp_exp_SysCfg_*_Importer.xdm</span></code> matches your actual project’s relative depth.</p></li>
+</ul>
+</section>
+<section id="arxml-files-are-not-produced-on-a-non-q1-device">
+<h4><span class="section-number">5.1.7.7.2. </span>ARXML Files Are Not Produced on a Non-Q1 Device<a class="headerlink" href="#arxml-files-are-not-produced-on-a-non-q1-device" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><strong>Symptom:</strong> SysConfig SETUP mode runs on a non-Q1 device, but the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files are not produced (only the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> and <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> appear).</p></li>
+<li><p><strong>Cause:</strong> SysConfig gates the ARXML export to Q1 devices because MCAL / CDD (EB Tresos) supports only Q1 variants. SETUP mode itself runs on any supported device, but the ARXML generation is intentionally suppressed off-Q1.</p></li>
+<li><p><strong>Resolution:</strong> To use the EB Tresos import path, select a Q1 part number (for example <code class="docutils literal notranslate"><span class="pre">F29H859TU8QZEX</span></code>, CCS device string <code class="docutils literal notranslate"><span class="pre">F29H850TU9</span></code>) in the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> and re-run SETUP mode. Non-Q1 device targets can still use the CONFIGURE-mode <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> hand-off for their SDK cores; they simply cannot feed an EB Tresos project.</p></li>
+</ul>
+</section>
+<section id="ccs-builds-the-cpu1-project-but-cannot-find-the-cpu3-bin">
+<h4><span class="section-number">5.1.7.7.3. </span>CCS Builds the CPU1 Project but Cannot Find the CPU3 <code class="docutils literal notranslate"><span class="pre">.bin</span></code><a class="headerlink" href="#ccs-builds-the-cpu1-project-but-cannot-find-the-cpu3-bin" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><strong>Symptom:</strong> In CCS, building the <code class="docutils literal notranslate"><span class="pre">_c29x1</span></code> project fails during <code class="docutils literal notranslate"><span class="pre">preBuildStep</span></code> complaining about a missing <code class="docutils literal notranslate"><span class="pre">..._c29x3.bin</span></code>.</p></li>
+<li><p><strong>Cause:</strong> CCS does not enforce inter-project build order. The CPU3 project must be built manually first in the <strong>matching</strong> configuration (CPU3_RAM before CPU1_RAM, CPU3_FLASH before CPU1_FLASH).</p></li>
+<li><p><strong>Resolution:</strong> Right-click the <code class="docutils literal notranslate"><span class="pre">_c29x3</span></code> project → <strong>Build Configurations</strong> → <strong>Build</strong>, then build the <code class="docutils literal notranslate"><span class="pre">_c29x1</span></code> project. CMake handles this automatically via <code class="docutils literal notranslate"><span class="pre">add_dependencies()</span></code>.</p></li>
+</ul>
+</section>
+<section id="sysconfig-version-mismatch-in-configure-mode">
+<h4><span class="section-number">5.1.7.7.4. </span>SysConfig Version Mismatch in CONFIGURE Mode<a class="headerlink" href="#sysconfig-version-mismatch-in-configure-mode" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><strong>Symptom:</strong> CONFIGURE-mode SysConfig warns about or misparses fields when opening a per-CPU <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> with a SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> authored by a different tool version.</p></li>
+<li><p><strong>Cause:</strong> Both the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> header and the reference <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> record the SysConfig version used to author them. Loading with a different version can yield unpredictable behaviour.</p></li>
+<li><p><strong>Resolution:</strong> Use the same SysConfig version for CONFIGURE mode as was used for SETUP mode. The version is recorded in the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> header (see the <code class="docutils literal notranslate"><span class="pre">&#64;versions</span></code> line) and in the reference JSON.</p></li>
+</ul>
+</section>
+</section>
+<section id="frequently-asked-questions">
+<h3><span class="section-number">5.1.7.8. </span>Frequently Asked Questions<a class="headerlink" href="#frequently-asked-questions" title="Link to this heading"></a></h3>
+<p><strong>Q. Do all cores’ SysConfig files need to be open at the same time?</strong>
+No. That was the pre-RA behaviour. With RA, once SETUP mode has produced its outputs (the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> + the three ARXMLs), each CPU can be configured completely independently - the MCAL side from the ARXMLs, the SDK side from the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code>.</p>
+<p><strong>Q. Is RA mandatory?</strong>
+No. STANDARD mode is still the default on device power-on for SysConfig, and is still supported by MCAL. RA is opt-in.</p>
+<p><strong>Q. Will my generated code change if I move from STANDARD to RA mode?</strong>
+No changes are expected in the generated code for equivalent input allocations. RA is a work-flow change, not a code-generation change.</p>
+<p><strong>Q. Can I make an RA-locked EB Tresos parameter editable again?</strong>
+Yes. EB Tresos provides an override option for customers who do not want to use the SysConfig-based flow. See EB Tresos preferences for the RA importers.</p>
+<p><strong>Q. Can I migrate an existing STANDARD project to RA?</strong>
+Not programmatically in the current release. Create a new project (or modify the existing project) that uses RA from the start.</p>
+<p><strong>Q. Can I migrate from RA back to STANDARD?</strong>
+Not supported. Settings that only exist in the SETUP view would be lost. Reverse migration is not planned.</p>
+<p><strong>Q. Which CPU authors CPUSEL?</strong>
+Only CPU1 can write the CPUSEL registers. Therefore SETUP-mode configuration must be applied by CPU1’s <code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code> at run-time. This is why every non-MCAL peripheral allocation still lives in the RA - so <code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code> can program CPUSEL/FRAMESEL for the whole device before any core’s application code runs.</p>
+<p><strong>Q. What is the AUTOSAR release supported by the plugin?</strong>
+AUTOSAR 4.3.1 (matches the <code class="docutils literal notranslate"><span class="pre">ContentType</span></code> in the importer preferences).</p>
+</section>
+<section id="limitations">
+<h3><span class="section-number">5.1.7.9. </span>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>ARXML generation is Q1-only.</strong> SysConfig SETUP mode itself runs on any supported F29x device, but the three <code class="docutils literal notranslate"><span class="pre">*ModuleExport.arxml</span></code> files consumed by EB Tresos are emitted only when the SETUP context targets a Q1 device. This mirrors the MCAL / CDD scope (Q1-only). Non-Q1 device targets can still use the CONFIGURE-mode hand-off on their SDK cores.</p></li>
+<li><p><strong>Compile-only reference example.</strong> <code class="docutils literal notranslate"><span class="pre">RA_Example_SysCfgToEbIntegration</span></code> (see <a class="reference internal" href="#reference-example-ra-example-syscfgtoebintegration">Reference Example: RA_Example_SysCfgToEbIntegration</a>) is a compile-only smoke test. <code class="docutils literal notranslate"><span class="pre">main()</span></code> does not exercise any driver runtime API; no transmissions, interrupts or notifications occur. It validates the toolchain path, not register-level correctness.</p></li>
+<li><p><strong>CCS build order is manual.</strong> CCS has no built-in inter-project build-order setting. The CPU3 project must be built manually before the CPU1 project (matching RAM/FLASH configurations).</p></li>
+<li><p><strong>STANDARD ↔ RA migration.</strong> Not supported in either direction in the current release.</p></li>
+<li><p><strong>Tabular summary views deferred.</strong> The “Memory Region Summary” and “SSU Summary” tabular views are not yet available in SETUP mode; support is planned for a future release.</p></li>
+<li><p><strong>Memory Region / System Security / LINK / STACK UI in CONFIGURE mode.</strong> These modules are not yet directly available in the CONFIGURE-mode UI. Associated code is still auto-generated on all applicable cores from the SETUP allocation. UI support is planned for a future release. The <code class="docutils literal notranslate"><span class="pre">Sections</span></code> module is available in CONFIGURE mode.</p></li>
+<li><p><strong>Non-MCAL peripherals.</strong> The peripherals listed in <a class="reference internal" href="#non-mcal-peripheral-allocation">Non-MCAL Peripheral Allocation</a> are not driven by MCAL APIs - the RA entries exist only to let <code class="docutils literal notranslate"><span class="pre">Mcu_Init()</span></code> configure CPUSEL/FRAMESEL. Customer applications must use the F29H85x SDK drivers on the appropriate CPU to actually drive those peripherals.</p></li>
+</ul>
+</section>
+<section id="references">
+<h3><span class="section-number">5.1.7.10. </span>References<a class="headerlink" href="#references" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Reference example (shipped with the MCAL delivery):</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">RA_Example_SysCfgToEbIntegration</span></code> - see <a class="reference internal" href="#reference-example-ra-example-syscfgtoebintegration">Reference Example: RA_Example_SysCfgToEbIntegration</a>.</p></li>
 </ul>
 </li>
-<li><p>Run <strong>Auto-Calc</strong> wizard in EB Tresos to calculated required values.</p></li>
-</ol>
-</section>
-<section id="step-3-configure-other-mcal-modules">
-<h4><span class="section-number">5.1.11.1.3. </span>Step 3: Configure Other MCAL Modules<a class="headerlink" href="#step-3-configure-other-mcal-modules" title="Link to this heading"></a></h4>
-<ol class="arabic simple">
-<li><p>Add required MCAL modules (CAN, SPI, ADC, etc.)</p></li>
-<li><p>The modules will reference the device configuration from Resource Allocator</p></li>
-<li><p>Configure each module according to application requirements</p></li>
-<li><p>Run <strong>Auto-Calc</strong> wizard in EB Tresos to calculated required values.</p></li>
-</ol>
-</section>
-<section id="step-4-generate-configuration">
-<h4><span class="section-number">5.1.11.1.4. </span>Step 4: Generate Configuration<a class="headerlink" href="#step-4-generate-configuration" title="Link to this heading"></a></h4>
-<ol class="arabic simple">
-<li><p>Validate all module configurations</p></li>
-<li><p>Generate the configuration files</p></li>
-<li><p>The generated code will include device-specific settings</p></li>
-</ol>
-</section>
-</section>
-</section>
-<section id="examples">
-<h2><span class="section-number">5.1.12. </span>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
-<section id="example-configuring-for-f29h85x-device">
-<h3><span class="section-number">5.1.12.1. </span>Example: Configuring for F29H85x Device<a class="headerlink" href="#example-configuring-for-f29h85x-device" title="Link to this heading"></a></h3>
-<p>This example demonstrates configuring the Resource Allocator for an F29H85x device:</p>
-<p><strong>Configuration:</strong></p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ResourceAllocatorGeneral
-├── Device: F29H85x
-├── Variant: F29H859TU_Q1
-└── Package: F29H859TU8_Q_256ZEX
-</pre></div>
-</div>
-<p><strong>Result:</strong></p>
-<ul class="simple">
-<li><p>All MCAL modules will be configured for F29H85x device family</p></li>
-<li><p>Device-specific peripheral instances will be available</p></li>
-<li><p>Appropriate constraints will be applied based on the selected variant</p></li>
+<li><p>EB Tresos plugin (shipped with the MCAL delivery):</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">plugins/ResourceAllocator_TI_F29H85x/</span></code></p></li>
 </ul>
-</section>
-<section id="example-configuring-for-f29p58x-device">
-<h3><span class="section-number">5.1.12.2. </span>Example: Configuring for F29P58x Device<a class="headerlink" href="#example-configuring-for-f29p58x-device" title="Link to this heading"></a></h3>
-<p>This example demonstrates configuring the Resource Allocator for an F29P58x device:</p>
-<p><strong>Configuration:</strong></p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ResourceAllocatorGeneral
-├── Device: F29P58x
-├── Variant: F29P589DU_Q1
-└── Package: F29P589DU5_Q_256ZEX
-</pre></div>
-</div>
-<p><strong>Result:</strong></p>
-<ul class="simple">
-<li><p>All MCAL modules will be configured for F29P58x device family</p></li>
-<li><p>Device-specific peripheral instances will be available</p></li>
-<li><p>Appropriate constraints will be applied based on the selected variant</p></li>
+</li>
+<li><p>SDK documentation (SysConfig side of the RA workflow):</p>
+<ul>
+<li><p><a class="reference external" href="https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/RA_TOOL_MAIN.html">Resource Allocator tool overview</a></p></li>
+<li><p><a class="reference external" href="https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/SETUP_PAGE.html">SETUP mode - Define Resource Allocations</a></p></li>
+<li><p><a class="reference external" href="https://software-dl.ti.com/C2000/docs/f29h85x-sdk/latest/docs/html/CONFIGURE_PAGE.html">CONFIGURE mode - Configure using Predefined Resource Allocations</a></p></li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The Resource Allocator should be configured before other MCAL modules to ensure device-specific settings are available for all module configurations.</p>
-</div>
+</li>
+<li><p>Related module user guides:</p>
+<ul>
+<li><p><a class="reference internal" href="Module_User_Guide_Mcu.html"><span class="std std-doc">Module_User_Guide_Mcu</span></a></p></li>
+<li><p><a class="reference internal" href="Module_User_Guide_Port.html"><span class="std std-doc">Module_User_Guide_Port</span></a></p></li>
+</ul>
+</li>
+<li><p>Migration guide:</p>
+<ul>
+<li><p><a class="reference internal" href="Migration_Guide_ResourceAllocator.html"><span class="std std-doc">Migration_Guide_ResourceAllocator</span></a></p></li>
+</ul>
+</li>
+</ul>
 </section>
 </section>
 </section>

@@ -77,7 +77,6 @@
 #include "Gpt.h"
 #include "Gpt_Priv.h"
 #include "Det.h"
-#include "Dem.h"
 
 /*********************************************************************************************************************
  * Version Check (if required)

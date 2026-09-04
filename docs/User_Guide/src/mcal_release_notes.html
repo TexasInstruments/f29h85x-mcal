@@ -348,6 +348,11 @@ Example:
 <li><p>Changed <code class="docutils literal notranslate"><span class="pre">McalLib_GetTimerTickFromUs()</span></code> to return a new <code class="docutils literal notranslate"><span class="pre">McalLib_TickResultType</span></code> structure (containing the status and computed tick count) by value, instead of writing the tick count through an output pointer parameter. This removes the need for callers to perform a <code class="docutils literal notranslate"><span class="pre">NULL_PTR</span></code> check. <strong>Note:</strong> This is a breaking API change; existing callers must be updated to use the new by-value return type.</p></li>
 </ul>
 </li>
+<li><p><strong>Resource Allocator:</strong></p>
+<ul>
+<li><p>The Resource Allocator ARXML (AUTOSAR XML) exporter is now available in SysConfig as part of the F29H85x SDK. When a System Architect runs SysConfig in Resource Allocator SETUP mode (<code class="docutils literal notranslate"><span class="pre">--enableResourceAllocationSetup</span></code>) on a Q1-variant device configured as an AUTOSAR core, the tool exports the peripheral allocation as three ARXML files — <code class="docutils literal notranslate"><span class="pre">ResourceAllocatorModuleExport.arxml</span></code>, <code class="docutils literal notranslate"><span class="pre">PortModuleExport.arxml</span></code>, and <code class="docutils literal notranslate"><span class="pre">McuModuleExport.arxml</span></code> — along with a <code class="docutils literal notranslate"><span class="pre">resourceAllocation.json</span></code> file. These artifacts give EB Tresos (on one CPU) and SysConfig CONFIGURE mode (via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code>, on another CPU) a single, common source of truth for the peripheral allocation, removing the need to manually keep multi-CPU peripheral assignments in sync across tools. <strong>Note:</strong> This feature requires F29H85X-SDK v26.01.00 or later to be installed.</p></li>
+</ul>
+</li>
 </ol>
 </li>
 </ul>
@@ -355,6 +360,7 @@ Example:
 <li><p>Examples:</p>
 <ul>
 <li><p>Added <code class="docutils literal notranslate"><span class="pre">DeviceSupport_ClearEsmEaFlags()</span></code> to the DeviceSupport reference code. This API captures the CPU1 Error Status Manager (ESM) status for all groups and the Error Aggregator (EA) status for CPU1/CPU2/CPU3, RTDMA1/RTDMA2, SSU, and EtherCAT sources when an NMI occurs, then clears the corresponding status flags, giving applications visibility into the diagnostic status that triggered the NMI.</p></li>
+<li><p>Added a new example, <code class="docutils literal notranslate"><span class="pre">RA_Example_SysCfgToEbIntegration</span></code> (under <code class="docutils literal notranslate"><span class="pre">examples/RA/</span></code>), demonstrating the end-to-end, two-persona Resource Allocator workflow: a System Architect allocates peripherals to CPU1 and CPU3 using SysConfig Resource Allocator SETUP mode, after which the CPU1 developer consumes that allocation via EB Tresos and the CPU3 developer independently consumes it via SysConfig CONFIGURE mode; the two resulting images are then merged into a single output binary using the <code class="docutils literal notranslate"><span class="pre">PREBUILD()</span></code>/<code class="docutils literal notranslate"><span class="pre">POSTBUILD()</span></code> build-system macros. This is a compile-only example (no hardware/runtime validation) intended purely to illustrate the Resource Allocator hand-off and multi-tool integration path.</p></li>
 </ul>
 </li>
 <li><p>Build System:</p>
@@ -407,7 +413,7 @@ Format: XX.YY.ZZ where:
 <td><p>01.01.00</p></td>
 </tr>
 <tr class="row-odd"><td><p>GPT</p></td>
-<td><p>02.00.03</p></td>
+<td><p>02.00.04</p></td>
 </tr>
 <tr class="row-even"><td><p>CAN</p></td>
 <td><p>04.01.01</p></td>
@@ -455,7 +461,7 @@ Format: XX.YY.ZZ where:
 <td><p>01.00.00</p></td>
 </tr>
 <tr class="row-odd"><td><p>Resource Allocator</p></td>
-<td><p>01.02.00</p></td>
+<td><p>01.02.01</p></td>
 </tr>
 </tbody>
 </table>
@@ -569,6 +575,15 @@ Example:
 <td><p>1. In Mcu add a new McuClockSettingConfig; keep the value same as any other McuClockSettingConfig or give a random value 2. Check the generated code and observe that the generated value for the symbolic name matches the index and not the value in the field</p></td>
 <td><p>Fixed the McuClockSettingId validation in xdm by adding checks to detect duplicate or non-sequential Id’s and report an appropriate error during configuartion. This ensures that each McuClockSettingId is unique.</p></td>
 </tr>
+<tr class="row-even"><td><p>MCAL-41733</p></td>
+<td><p>Resource Allocator</p></td>
+<td><p>S3-Minor</p></td>
+<td><p>Resource Allocator: Device, Variant, and Package selections fail to resolve when only a minimal set of plugins is loaded</p></td>
+<td><p>C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01</p></td>
+<td><p>If an EB Tresos project loaded only a small subset of MCAL plugins (for example, only Mcu and Can) together with Resource Allocator, the Device, Variant, and Package parameters in the Resource Allocator configuration could not calculate their available values or defaults. This happened because Resource Allocator relied on another, unrelated plugin to be loaded in order to supply a required ECU Resource Finder.</p></td>
+<td><p>1. Create an EB Tresos configuration project that includes only the Mcu, Can, and Resource Allocator plugins. 2. Open the Resource Allocator module configuration. 3. Observe that the Device, Variant, and Package fields cannot resolve their available values or default selection.</p></td>
+<td><p>Resource Allocator now registers its own ECU Resource Finder so that its Device, Variant, and Package parameters resolve correctly on their own, regardless of which other plugins are loaded.</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -645,14 +660,14 @@ Example:
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>-</p></td>
-<td><p>-</p></td>
-<td><p>-</p></td>
-<td><p>-</p></td>
-<td><p>-</p></td>
-<td><p>-</p></td>
-<td><p>-</p></td>
-<td><p>-</p></td>
+<tr class="row-even"><td><p><a class="reference external" href="https://sir.ext.ti.com/jira/browse/EXT_EP-13552">EXT_EP-13552</a></p></td>
+<td><p>C/C++ Compiler (cl)</p></td>
+<td><p>S3-Minor</p></td>
+<td><p>C29Clang Compiler: Incorrect results from left-shift paired with right-shift-by-16-or-24 expressions at -Os/-Oz/-O2/-O3</p></td>
+<td><p>C29Clang 1.0.2.LTS, C29Clang 2.1.1.LTS</p></td>
+<td><p>This is a compiler defect, not an MCAL defect. At -Os/-Oz/-O2/-O3, an expression of the form <code class="docutils literal notranslate"><span class="pre">(x</span> <span class="pre">&lt;&lt;</span> <span class="pre">N)</span> <span class="pre">&gt;&gt;</span> <span class="pre">16</span></code> or <code class="docutils literal notranslate"><span class="pre">(x</span> <span class="pre">&lt;&lt;</span> <span class="pre">N)</span> <span class="pre">&gt;&gt;</span> <span class="pre">24</span></code> (32-bit <code class="docutils literal notranslate"><span class="pre">x</span></code>, immediate <code class="docutils literal notranslate"><span class="pre">N</span></code> between 0-31) may be miscompiled and produce an incorrect result.</p></td>
+<td><p>Compile such a shift expression at -Os/-Oz/-O2/-O3 and compare the result against the expected value.</p></td>
+<td><p>MCAL has verified that none of its drivers use this shift pattern, so MCAL is not impacted. MCAL is delivered and tested with C29Clang 2.2.1 LTS; a future release will migrate to a compiler version with the issue resolved. Customers with application code using this pattern should migrate to one of the following compiler versions: C29_2.2.2.LTS, C29_1.0.3.LTS*, or C29_3.0.0.LTS*.</p></td>
 </tr>
 </tbody>
 </table>
@@ -952,11 +967,12 @@ Move issues to "Fixed In This Release" section when resolved.
 <h2><span class="section-number">1.13. </span>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
 <p>This release has dependency on the following tools:</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://www.ti.com/tool/CCSTUDIO">CCS</a> v21.0.0 or above version.</p></li>
+<li><p><a class="reference external" href="https://www.ti.com/tool/CCSTUDIO">CCS</a> v21.0.1 or above version.</p></li>
 <li><p><a class="reference external" href="https://www.ti.com/tool/C2000-CGT">C29Clang Compiler</a> 2.2.1 LTS.</p></li>
 <li><p><a class="reference external" href="https://www.ti.com/drr/opn/PROCESSOR-SDK-MCAL-EB-TRESOS">EB Tresos</a> (ACG 8.8.12)</p></li>
 <li><p><a class="reference external" href="https://slproweb.com/products/Win32OpenSSL.html">OpenSSL</a> v3.x.x</p></li>
 <li><p><a class="reference external" href="https://pypi.org/project/lief/">LIEF</a> v1.0.0</p></li>
+<li><p><a class="reference external" href="https://www.ti.com/tool/download/F29H85X-SDK">F29H85X-SDK</a> v26.01.00 or above version (required for the Resource Allocator ARXML exporter in SysConfig).</p></li>
 </ul>
 </section>
 </section>
