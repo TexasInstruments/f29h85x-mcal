@@ -88,6 +88,10 @@ extern "C" {
 #include "hw_memmap.h"
 #include "hw_uart.h"
 #include "Cdd_Uart_Cbk.h"
+[!VAR "CddUartDmaChannelConfigured" = "num:i(count(as:modconf('Cdd_Uart/Cdd')[as:path(node:dtos(.))='/TI_F29H85x/Cdd_Uart/Cdd']/CddUartConfigSet/CddUartConfig/*[CddUartHwUnitDma = 'true']))"!][!//
+[!IF "$CddUartDmaChannelConfigured > 0"!][!//
+#include "Cdd_Dma.h"
+[!ENDIF!][!//
 
 /*********************************************************************************************************************
  * Version Check (if required)
@@ -140,6 +144,16 @@ extern "C" {
 [!ENDIF!][!//
 [!ENDLOOP!][!//
 [!ENDIF!][!//
+[!IF "$CddUartDmaChannelConfigured > 0"!][!//
+
+/** \brief Sentinel value for Cdd_Uart_DmaWriteChannelId/Cdd_Uart_DmaReadChannelId indicating no DMA
+ *  channel is configured for this CddUart HW unit. */
+#define CDD_UART_DMA_CHANNEL_INVALID     ((uint8)0xFFU)
+[!ENDIF!][!//
+
+/** \brief Switches DMA based CddUart Write/Read bulk transfer support ON or OFF, based on whether
+ *  any CddUartConfig HW unit has CddUartHwUnitDma enabled. */
+#define CDD_UART_DMA_SUPPORTED           [!IF "$CddUartDmaChannelConfigured > 0"!](STD_ON)[!ELSE!](STD_OFF)[!ENDIF!]
 
 #endif /* DOXYGEN_SHOULD_SKIP_THIS */
 /*********************************************************************************************************************

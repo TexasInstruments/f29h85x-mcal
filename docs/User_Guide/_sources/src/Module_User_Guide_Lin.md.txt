@@ -210,16 +210,16 @@ code. Development errors are reported to the DET using the service Det_ReportErr
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|LIN6|Data Parity Error Detection|Data Parity error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN7|Overrun Error Detection|Overrun Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN8|Frame Error Detection|Frame Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN9|LIN Physical Bus Error Detection|Physical Bus Error should be detected while transmission of data and LIN_TX_HEADER_ERROR will be returned by Lin_GetStatus API|
-|LIN10|LIN No-Response Error Detection|No-Response Error should be detected while reception of data and LIN_RX_NO_RESPONSE will be returned by Lin_GetStatus API|
-|LIN11|Bit Error Detection|Bit Error error should be detected while transmission of data and LIN_TX_ERROR will be returned by Lin_GetStatus API|
-|LIN12|LIN Checksum Error Detection|Checksum Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN13|LIN ID Parity Error Detection|LIN ID Parity Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|-------|
+|LIN6|Data Parity Error Detection|Data Parity error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN7|Overrun Error Detection|Overrun Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN8|Frame Error Detection|Frame Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN9|LIN Physical Bus Error Detection|Physical Bus Error should be detected while transmission of data and LIN_TX_HEADER_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN10|LIN No-Response Error Detection|No-Response Error should be detected while reception of data and LIN_RX_NO_RESPONSE will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN11|Bit Error Detection|Bit Error error should be detected while transmission of data and LIN_TX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN12|LIN Checksum Error Detection|Checksum Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN13|LIN ID Parity Error Detection|LIN ID Parity Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -374,11 +374,11 @@ More details related to Configuration precautions can be found in Safety Manual.
 |--------|---------------|
 | **Name** | LinDemEventParameterRefs |
 | **Description** | Container for the references to DemEventParameter elements which shall be invoked using the API Dem_SetEventStatus in case the corresponding error occurs. The EventId is taken from the referenced DemEventParameter's DemEventId symbolic value. The standardized errors are provided in this container and can be extended by vendor-specific error references. |
-| **Post-build-variant-multiplicity** | false |
 | **Multiplicity-Configuration-Class** | -- |
 | Post-Build Time | VARIANT-POST-BUILD |
 | Pre-Compile Time | VARIANT-PRE-COMPILE |
 | **Origin** | AUTOSAR_ECUC |
+| **Post-build-variant-multiplicity** | false |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Post-Build-Time | VARIANT-POST-BUILD |

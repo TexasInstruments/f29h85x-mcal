@@ -118,7 +118,7 @@
  * Local Object Definitions
  *********************************************************************************************************************/
 
-/* Design: MCAL-CMPSS-D007 */
+/* Design: MCAL-42164 */
 /* Driver initialisation flag */
 #define CDD_CMPSS_START_SEC_VAR_INIT_BOOLEAN
 #include "Cdd_Cmpss_MemMap.h"
@@ -126,7 +126,7 @@ static VAR(boolean, CDD_CMPSS_VAR_INIT) Cdd_Cmpss_IsInitialized = FALSE;
 #define CDD_CMPSS_STOP_SEC_VAR_INIT_BOOLEAN
 #include "Cdd_Cmpss_MemMap.h"
 
-/* Design: MCAL-CMPSS-D008 */
+/* Design: MCAL-42165 */
 /* Pointer to active driver configuration */
 #define CDD_CMPSS_START_SEC_VAR_INIT_PTR
 #include "Cdd_Cmpss_MemMap.h"
@@ -137,6 +137,7 @@ static P2CONST(Cdd_Cmpss_ConfigType, CDD_CMPSS_VAR_INIT, CDD_CMPSS_CONST) Cdd_Cm
 /*********************************************************************************************************************
  *  Local Function Prototypes
  *********************************************************************************************************************/
+/* Design: MCAL-42237 */
 
 #if (STD_ON == CDD_CMPSS_DEV_ERROR_DETECT)
 /** \brief Validate driver init state and bounds-check InstanceId, reporting DET errors as needed.
@@ -164,7 +165,7 @@ static FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 #define CDD_CMPSS_START_SEC_CODE
 #include "Cdd_Cmpss_MemMap.h"
 
-/* Design: MCAL-CMPSS-D009 */
+/* Design: MCAL-42009, MCAL-42010 */
 #if (STD_ON == CDD_CMPSS_GET_VERSION_INFO_API)
 FUNC(void, CDD_CMPSS_CODE)
 Cdd_Cmpss_GetVersionInfo(P2VAR(Std_VersionInfoType, AUTOMATIC, CDD_CMPSS_APPL_DATA) VersionInfoPtr)
@@ -188,7 +189,7 @@ Cdd_Cmpss_GetVersionInfo(P2VAR(Std_VersionInfoType, AUTOMATIC, CDD_CMPSS_APPL_DA
 }
 #endif /* CDD_CMPSS_GET_VERSION_INFO_API */
 
-/* Design: MCAL-CMPSS-D010 */
+/* Design: MCAL-42011, MCAL-42012, MCAL-42013 */
 FUNC(void, CDD_CMPSS_CODE)
 Cdd_Cmpss_Init(P2CONST(Cdd_Cmpss_ConfigType, AUTOMATIC, CDD_CMPSS_CONST) ConfigPtr)
 {
@@ -233,7 +234,7 @@ Cdd_Cmpss_Init(P2CONST(Cdd_Cmpss_ConfigType, AUTOMATIC, CDD_CMPSS_CONST) ConfigP
     }
 }
 
-/* Design: MCAL-CMPSS-D011 */
+/* Design: MCAL-42014, MCAL-42015 */
 FUNC(void, CDD_CMPSS_CODE) Cdd_Cmpss_DeInit(void)
 {
     uint8 inst_idx;
@@ -246,9 +247,10 @@ FUNC(void, CDD_CMPSS_CODE) Cdd_Cmpss_DeInit(void)
     else
 #endif
     {
-        /* Disable COMPDACE on each configured instance. During initialization Cdd_Cmpss_CfgPtr is
+        /* Write 0 to COMPCTL on each configured instance (clears COMPDACE, source, invert, async and
+         * CTRIP routing). During initialization Cdd_Cmpss_CfgPtr is
          * always set to the active configuration (pre-compile or post-build), so checking
-         * IsInitialized above is sufficient — no separate CfgPtr NULL check is needed here.
+         * IsInitialized above is sufficient - no separate CfgPtr NULL check is needed here.
          * If COMPLOCK.COMPCTL is set, the hardware ignores this write and the lock persists
          * until the next device reset. */
         for (inst_idx = 0U; inst_idx < Cdd_Cmpss_CfgPtr->InstanceCount; inst_idx++)
@@ -261,7 +263,7 @@ FUNC(void, CDD_CMPSS_CODE) Cdd_Cmpss_DeInit(void)
     }
 }
 
-/* Design: MCAL-CMPSS-D012 */
+/* Design: MCAL-42016, MCAL-42017, MCAL-42018, MCAL-42019 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_GetStatus(VAR(uint8, AUTOMATIC) InstanceId,
                     P2VAR(Cdd_Cmpss_StatusType, AUTOMATIC, CDD_CMPSS_APPL_DATA) StatusPtr)
@@ -290,7 +292,7 @@ Cdd_Cmpss_GetStatus(VAR(uint8, AUTOMATIC) InstanceId,
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D013 */
+/* Design: MCAL-42020, MCAL-42021, MCAL-42022 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetModuleEnable(VAR(uint8, AUTOMATIC) InstanceId, VAR(boolean, AUTOMATIC) Enable)
 {
@@ -314,7 +316,7 @@ Cdd_Cmpss_SetModuleEnable(VAR(uint8, AUTOMATIC) InstanceId, VAR(boolean, AUTOMAT
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D014 */
+/* Design: MCAL-42023, MCAL-42024, MCAL-42025, MCAL-42026, MCAL-42027, MCAL-42028 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigComparator(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                            P2CONST(Cdd_Cmpss_CompCfgType, AUTOMATIC, CDD_CMPSS_APPL_CONST) CompCfg)
@@ -348,9 +350,9 @@ Cdd_Cmpss_ConfigComparator(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompS
         SchM_Enter_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
 
 #if (STD_ON == CDD_CMPSS_DEV_ERROR_DETECT)
-        /* AsyncEn/CtripSel cross-check — read the CURRENT trip routing from hardware and reject
+        /* AsyncEn/CtripSel cross-check - read the CURRENT trip routing from hardware and reject
          * if AsyncEn would be a silent no-op against it. Reading the routing bits and, on success,
-         * writing them below must stay inside the same exclusive area — otherwise a concurrent
+         * writing them below must stay inside the same exclusive area - otherwise a concurrent
          * config call could change the routing between this read and the write, making the check
          * meaningless. DET reporting itself needs no such atomicity and is deferred until after
          * the lock is released, below. */
@@ -364,7 +366,7 @@ Cdd_Cmpss_ConfigComparator(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompS
         else
 #endif
         {
-            /* RMW source/invert/async bits only — routing bits preserved */
+            /* RMW source/invert/async bits only - routing bits preserved */
             Cdd_Cmpss_Priv_RMWCompSide(Cdd_Cmpss_CfgPtr->InstCfg[InstanceId].BaseAddress, Side, CompCfg);
 
             ret = E_OK;
@@ -384,7 +386,7 @@ Cdd_Cmpss_ConfigComparator(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompS
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D015 */
+/* Design: MCAL-42029, MCAL-42030, MCAL-42031, MCAL-42032 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetHysteresis(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_HysLevelType, AUTOMATIC) Level)
 {
@@ -414,7 +416,7 @@ Cdd_Cmpss_SetHysteresis(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_HysLevel
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D016 */
+/* Design: MCAL-42033, MCAL-42034, MCAL-42035, MCAL-42036, MCAL-42037, MCAL-42038, MCAL-42039 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigDac(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                     P2CONST(Cdd_Cmpss_SingleDacCfgType, AUTOMATIC, CDD_CMPSS_APPL_CONST) DacCfg)
@@ -452,11 +454,11 @@ Cdd_Cmpss_ConfigDac(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType
 #endif
         {
             /* Both writes below share COMPDACHCTL/COMPDACLCTL and DACxVALS/DACxVALS2 with
-             * Cdd_Cmpss_ConfigRamp() and Cdd_Cmpss_SetDacValue()/SetDacValueDE() — keep them under
+             * Cdd_Cmpss_ConfigRamp() and Cdd_Cmpss_SetDacValue()/SetDacValueDE() - keep them under
              * one exclusive-area acquisition, not two. */
             SchM_Enter_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
 
-            /* RMW DacSource bit only — DacRef and SwLoadSel are module-level, not touched here */
+            /* RMW DacSource bit only - DacRef and SwLoadSel are module-level, not touched here */
             Cdd_Cmpss_Priv_RMWDacCtl(Cdd_Cmpss_CfgPtr->InstCfg[InstanceId].BaseAddress, Side, DacCfg);
 
             /* Update DAC shadow value registers */
@@ -473,7 +475,7 @@ Cdd_Cmpss_ConfigDac(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D017 */
+/* Design: MCAL-42040, MCAL-42041, MCAL-42042, MCAL-42043, MCAL-42044 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetDacValue(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                       VAR(uint16, AUTOMATIC) Value)
@@ -510,7 +512,7 @@ Cdd_Cmpss_SetDacValue(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideTy
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D018 */
+/* Design: MCAL-42045, MCAL-42046, MCAL-42047, MCAL-42048, MCAL-42049 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_GetDacActiveValue(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                             P2VAR(uint16, AUTOMATIC, CDD_CMPSS_APPL_DATA) ValuePtr)
@@ -545,7 +547,7 @@ Cdd_Cmpss_GetDacActiveValue(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_Comp
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D019 */
+/* Design: MCAL-42050, MCAL-42051, MCAL-42052, MCAL-42053, MCAL-42054 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetDacValueDE(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                         VAR(uint16, AUTOMATIC) Value)
@@ -582,7 +584,7 @@ Cdd_Cmpss_SetDacValueDE(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSide
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D020 */
+/* Design: MCAL-42055, MCAL-42056, MCAL-42057, MCAL-42058, MCAL-42059, MCAL-42060, MCAL-42061 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigRamp(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                      P2CONST(Cdd_Cmpss_RampCfgType, AUTOMATIC, CDD_CMPSS_APPL_CONST) RampCfg)
@@ -614,7 +616,7 @@ Cdd_Cmpss_ConfigRamp(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideTyp
 #endif
     {
         /* The ramp-direction/invert cross-check below reads live COMPCTL state and only commits
-         * to COMPDACxCTL/ramp-shadow registers if it passes — the whole read-decide-write sequence
+         * to COMPDACxCTL/ramp-shadow registers if it passes - the whole read-decide-write sequence
          * must stay inside one exclusive-area acquisition, or a concurrent write could invalidate
          * the check between the read and the commit (and RMWRampCtl/WriteRampShadow also share
          * registers with Cdd_Cmpss_ConfigDac()/SetRampShadow()). DET reporting itself needs no such
@@ -637,7 +639,7 @@ Cdd_Cmpss_ConfigRamp(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideTyp
         else
 #endif
         {
-            /* Update ramp control register — FreeSoft is NOT touched (module-level field) */
+            /* Update ramp control register - FreeSoft is NOT touched (module-level field) */
             Cdd_Cmpss_Priv_RMWRampCtl(Cdd_Cmpss_CfgPtr->InstCfg[InstanceId].BaseAddress, Side, RampCfg);
 
             /* Write all four shadow registers via shared helper */
@@ -664,7 +666,7 @@ Cdd_Cmpss_ConfigRamp(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideTyp
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D027 */
+/* Design: MCAL-42097, MCAL-42098, MCAL-42099, MCAL-42100 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ClearLatch(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side)
 {
@@ -694,7 +696,7 @@ Cdd_Cmpss_ClearLatch(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideTyp
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D021 */
+/* Design: MCAL-42062, MCAL-42063, MCAL-42064, MCAL-42065, MCAL-42066, MCAL-42067, MCAL-42068 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetRampShadow(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                         P2CONST(Cdd_Cmpss_RampShadowParamsType, AUTOMATIC, CDD_CMPSS_APPL_CONST) Params)
@@ -743,7 +745,7 @@ Cdd_Cmpss_SetRampShadow(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSide
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D022 */
+/* Design: MCAL-42069, MCAL-42070, MCAL-42071, MCAL-42072, MCAL-42073 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_GetRampActiveParams(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                               P2VAR(Cdd_Cmpss_RampActiveParamsType, AUTOMATIC, CDD_CMPSS_APPL_DATA) ParamsPtr)
@@ -771,7 +773,7 @@ Cdd_Cmpss_GetRampActiveParams(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_Co
 #endif
     {
         /* RAMPxREFA/STEPVALA/DLYA/CTLA are hardware-computed active-value registers with no
-         * software writer anywhere in the driver — the ramp generator peripheral updates them
+         * software writer anywhere in the driver - the ramp generator peripheral updates them
          * autonomously. SchM_Enter/Exit only blocks other software tasks, not the peripheral
          * itself, so it cannot make this 4-register read atomic; no lock is used here, matching
          * Cdd_Cmpss_GetStatus()/GetDacActiveValue()/GetRampStatus(), which read the same class of
@@ -784,7 +786,7 @@ Cdd_Cmpss_GetRampActiveParams(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_Co
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D023 */
+/* Design: MCAL-42074, MCAL-42075, MCAL-42076, MCAL-42077, MCAL-42078 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_GetRampStatus(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                         P2VAR(uint16, AUTOMATIC, CDD_CMPSS_APPL_DATA) CountPtr)
@@ -819,7 +821,7 @@ Cdd_Cmpss_GetRampStatus(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSide
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D024 */
+/* Design: MCAL-42079, MCAL-42080, MCAL-42081, MCAL-42082 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigRampXTrigger(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_XtrigCfgType, AUTOMATIC) XtrigCfg)
 {
@@ -849,7 +851,7 @@ Cdd_Cmpss_ConfigRampXTrigger(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_Xtr
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D025 */
+/* Design: MCAL-42083, MCAL-42084, MCAL-42085, MCAL-42086, MCAL-42087, MCAL-42088, MCAL-42089, MCAL-42090, MCAL-42091 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigFilter(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                        P2CONST(Cdd_Cmpss_FilterCfgType, AUTOMATIC, CDD_CMPSS_APPL_CONST) FilterCfg)
@@ -886,10 +888,10 @@ Cdd_Cmpss_ConfigFilter(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideT
         else
 #endif
         {
-            /* Write filter parameters (FILTINSEL + SAMPWIN + THRESH + prescale) — NO FILINIT.
+            /* Write filter parameters (FILTINSEL + SAMPWIN + THRESH + prescale) - NO FILINIT.
              * Caller must call Cdd_Cmpss_InitFilter() afterward to pulse FILINIT and load the new
              * settings into the active filter; without that call the filter keeps running with its
-             * previous configuration. All 3 registers below are written as one atomic group — a
+             * previous configuration. All 3 registers below are written as one atomic group - a
              * concurrent InitFilter()/SetFilterInput() call must never observe a partially-updated
              * set of filter registers. */
             SchM_Enter_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
@@ -903,7 +905,7 @@ Cdd_Cmpss_ConfigFilter(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideT
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D026 */
+/* Design: MCAL-42092, MCAL-42093, MCAL-42094, MCAL-42095, MCAL-42096 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetFilterInput(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                          VAR(uint8, AUTOMATIC) FilterInput)
@@ -940,7 +942,7 @@ Cdd_Cmpss_SetFilterInput(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSid
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D028 */
+/* Design: MCAL-42101, MCAL-42102, MCAL-42103, MCAL-42104 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigSyncClear(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                           VAR(boolean, AUTOMATIC) Enable)
@@ -971,7 +973,7 @@ Cdd_Cmpss_ConfigSyncClear(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSi
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D029 */
+/* Design: MCAL-42105, MCAL-42106, MCAL-42107, MCAL-42108, MCAL-42109 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigBlankingSource(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                                VAR(Cdd_Cmpss_EpwmSourceType, AUTOMATIC) Source)
@@ -1004,7 +1006,7 @@ Cdd_Cmpss_ConfigBlankingSource(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_C
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D030 */
+/* Design: MCAL-42110, MCAL-42111, MCAL-42112, MCAL-42113 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetBlankingEnable(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                             VAR(boolean, AUTOMATIC) Enable)
@@ -1035,7 +1037,7 @@ Cdd_Cmpss_SetBlankingEnable(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_Comp
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D031 */
+/* Design: MCAL-42114, MCAL-42115, MCAL-42116, MCAL-42117 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigDEActiveSource(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_EpwmSourceType, AUTOMATIC) Source)
 {
@@ -1050,7 +1052,7 @@ Cdd_Cmpss_ConfigDEActiveSource(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_E
 #endif
     {
         /* DEACTIVESEL is a direct 5-bit field spanning the enum's full device-scoped ordinal range
-         * (no group/USEL bit, unlike RAMPSOURCE/BLANKSOURCE) — the ordinal is the register value. */
+         * (no group/USEL bit, unlike RAMPSOURCE/BLANKSOURCE) - the ordinal is the register value. */
         SchM_Enter_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
         Cdd_Cmpss_Priv_RMWDeActiveSource(Cdd_Cmpss_CfgPtr->InstCfg[InstanceId].BaseAddress, (uint8)Source);
         SchM_Exit_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
@@ -1061,7 +1063,7 @@ Cdd_Cmpss_ConfigDEActiveSource(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_E
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D032 */
+/* Design: MCAL-42118, MCAL-42119, MCAL-42120 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_SetDEModeEnable(VAR(uint8, AUTOMATIC) InstanceId, VAR(boolean, AUTOMATIC) Enable)
 {
@@ -1075,7 +1077,7 @@ Cdd_Cmpss_SetDEModeEnable(VAR(uint8, AUTOMATIC) InstanceId, VAR(boolean, AUTOMAT
     else
 #endif
     {
-        /* RMW: COMPDACHCTL2 also holds DEACTIVESEL, XTRIGCFG, BLANKSOURCEUSEL — preserve them */
+        /* RMW: COMPDACHCTL2 also holds DEACTIVESEL, XTRIGCFG, BLANKSOURCEUSEL - preserve them */
         SchM_Enter_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
         Cdd_Cmpss_Priv_RMWDeModeEnable(Cdd_Cmpss_CfgPtr->InstCfg[InstanceId].BaseAddress, Enable);
         SchM_Exit_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
@@ -1086,7 +1088,7 @@ Cdd_Cmpss_SetDEModeEnable(VAR(uint8, AUTOMATIC) InstanceId, VAR(boolean, AUTOMAT
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D033 */
+/* Design: MCAL-42121, MCAL-42122, MCAL-42123, MCAL-42124, MCAL-42125 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ApplyLock(VAR(uint8, AUTOMATIC) InstanceId, VAR(uint8, AUTOMATIC) LockMask)
 {
@@ -1124,7 +1126,7 @@ Cdd_Cmpss_ApplyLock(VAR(uint8, AUTOMATIC) InstanceId, VAR(uint8, AUTOMATIC) Lock
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D034 */
+/* Design: MCAL-42126, MCAL-42127, MCAL-42128, MCAL-42129, MCAL-42130, MCAL-42028 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_ConfigOutputs(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side,
                         P2CONST(Cdd_Cmpss_CompOutputCfgType, AUTOMATIC, CDD_CMPSS_APPL_CONST) CompOutputCfg)
@@ -1158,7 +1160,7 @@ Cdd_Cmpss_ConfigOutputs(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSide
         SchM_Enter_Cdd_Cmpss_CDD_CMPSS_EXCLUSIVE_AREA_0();
 
 #if (STD_ON == CDD_CMPSS_DEV_ERROR_DETECT)
-        /* AsyncEn/CtripSel cross-check — read the CURRENT async bypass enable from hardware
+        /* AsyncEn/CtripSel cross-check - read the CURRENT async bypass enable from hardware
          * and reject if it would leave AsyncEn as a silent no-op against the new routing. The
          * read and the write below must stay inside the same exclusive area, or a concurrent
          * config call could change AsyncEn between the check and the commit. DET reporting itself
@@ -1192,7 +1194,7 @@ Cdd_Cmpss_ConfigOutputs(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSide
     return ret;
 }
 
-/* Design: MCAL-CMPSS-D035 */
+/* Design: MCAL-42131, MCAL-42132, MCAL-42133, MCAL-42134 */
 FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_InitFilter(VAR(uint8, AUTOMATIC) InstanceId, VAR(Cdd_Cmpss_CompSideType, AUTOMATIC) Side)
 {

@@ -263,13 +263,21 @@ Unlike some other CDD modules on this device, CMPSS instance allocation is a sin
 
 ### Safety Mechanism
 
-| TI Diagnostic Unique Identifier | Summary | Description |
-|----------------------------------|---------|-------------|
-| CMPSS2 | LOCK Mechanism for Control Registers | `Cdd_Cmpss_ApplyLock()` writes the COMPLOCK register for one or more of four independent register groups (comparator control, hysteresis control, DAC/ramp control, filter/trip control). Once a group's lock bit is set it cannot be cleared by software until the next device reset; a subsequent write to a locked group is silently discarded by hardware, with no readback verification or DET error raised by the driver |
+| TI Diagnostic Unique Identifier | Summary | Description | Recommended actions for user |
+|----------------------------------|---------|-------------|----------------|
+| CMPSS6 | LOCK Mechanism for Control Registers | `Cdd_Cmpss_ApplyLock()` writes the COMPLOCK register for one or more of four independent register groups (comparator control, hysteresis control, DAC/ramp control, filter/trip control). Once a group's lock bit is set it cannot be cleared by software until the next device reset; a subsequent write to a locked group is silently discarded by hardware, with no readback verification or DET error raised by the driver | Once all control registers are configured, User can call `Cdd_Cmpss_ApplyLock()` API to lock control registers from any further unwanted write operations |
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
 ```
+
+### Silicon errata workarounds and recommendation
+
+For detailed silicon errata, please check the latest Errata at [https://www.ti.com/product/F29H859TU-Q1](https://www.ti.com/product/F29H859TU-Q1).
+
+| Advisory | Revisions Affected | Workaround in MCAL driver | Recommended actions for user |
+|----------|--------------------|--------------------------|-------------------------------|
+| CMPSS: A CMPSS Glitch can Occur if Comparator Input Pin has AGPIO Functionality and ADC is Sampling the Input Pin | 0, A, B, C | No workaround is implemented in the CMPSS driver. It is caused by a hardware interaction that can occur when a CMPSS input pin also has AGPIO functionality and the corresponding Adc channel is being sampled. | 1. Use a different pin (AIO pin type) for analog channels that need both ADC and CMPSS together. <br>2. Use the CMPSS Digital Filter with a setting of 50ns or greater, which will filter the temporary disturbance. <br>3. Precondition the sample-and-hold capacitor of the ADC so that the disturbance will not cause a false trip. For example, perform a dummy read of a 3.3V connection from a different channel on the ADC immediately before the impacted channel is read, so the disturbance is in the positive direction, away from the false trip. The opposite dummy read of a 0V signal would be used if the false trip is inverted in polarity.|
 
 ### Configuration
 
@@ -368,8 +376,8 @@ Per-instance CMPSS hardware configuration.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161 |
-| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
+| **Default-value** | CMPSS_NEG_INPUT_NA |
+| **Range** | CMPSS_NEG_INPUT_NA<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
 
 ###### CddCmpssLNMuxSelect
 
@@ -381,15 +389,15 @@ Per-instance CMPSS hardware configuration.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161 |
-| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
+| **Default-value** | CMPSS_NEG_INPUT_NA |
+| **Range** | CMPSS_NEG_INPUT_NA<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
 
 ###### CddCmpssHysteresis
 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHysteresis |
-| **Description** | Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.<ul><li><b>NONE</b> ? no hysteresis; the comparator trips and releases at the same threshold.</li><li><b>1X?4X</b> ? each step widens the dead-band by ~12 LSB of DAC code (so 4X ? 48 LSB).</li></ul> |
+| **Description** | Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.<ul><li><b>NONE</b> - no hysteresis; the comparator trips and releases at the same threshold.</li><li><b>1X-4X</b> - each step widens the dead-band by ~12 LSB of DAC code (so 4X - 48 LSB).</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -402,7 +410,7 @@ Per-instance CMPSS hardware configuration.
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssXtrigCfg |
-| **Description** | Cross-trigger coupling between the High-side and Low-side ramp generators.<ul><li><b>INDEPENDENT</b> ? each ramp restarts on its own configured EPWM trigger.</li><li><b>RAMPL_BY_RAMPH</b> ? Low ramp starts automatically each time the High ramp completes a cycle.</li><li><b>RAMPH_BY_RAMPL</b> ? High ramp starts automatically each time the Low ramp completes a cycle.</li></ul>Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring. |
+| **Description** | Cross-trigger coupling between the High-side and Low-side ramp generators.<ul><li><b>INDEPENDENT</b> - each ramp restarts on its own configured EPWM trigger.</li><li><b>RAMPL_BY_RAMPH</b> - Low ramp starts automatically each time the High ramp completes a cycle.</li><li><b>RAMPH_BY_RAMPL</b> - High ramp starts automatically each time the Low ramp completes a cycle.</li></ul>Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -509,7 +517,7 @@ Selects which processed version of the High comparator's output is presented as 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripSel |
-| **Description** | Signal stage that feeds the High comparator's internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> ? raw comparator output; lowest latency.</li><li><b>SYNC</b> ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
+| **Description** | Signal stage that feeds the High comparator's internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> - raw comparator output; lowest latency.</li><li><b>SYNC</b> - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -522,7 +530,7 @@ Selects which processed version of the High comparator's output is presented as 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripoutSel |
-| **Description** | Signal stage that feeds the High comparator's output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
+| **Description** | Signal stage that feeds the High comparator's output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -538,7 +546,7 @@ Selects which processed version of the Low comparator's output is presented as i
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripSel |
-| **Description** | Signal stage that feeds the Low comparator's internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> ? raw comparator output; lowest latency.</li><li><b>SYNC</b> ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
+| **Description** | Signal stage that feeds the Low comparator's internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> - raw comparator output; lowest latency.</li><li><b>SYNC</b> - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -551,7 +559,7 @@ Selects which processed version of the Low comparator's output is presented as i
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripoutSel |
-| **Description** | Signal stage that feeds the Low comparator's output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
+| **Description** | Signal stage that feeds the Low comparator's output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -684,7 +692,7 @@ Ramp behavior when the CPU halts at a debugger breakpoint (emulation halt). Even
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssFreesoft |
-| **Description** | Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.<ul><li><b>STOP</b> ? ramp freezes immediately; useful for inspecting its exact value at the halt point.</li><li><b>RUN_TO_ZERO</b> ? ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.</li><li><b>FREE_RUN</b> ? ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.</li></ul> |
+| **Description** | Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.<ul><li><b>STOP</b> - ramp freezes immediately; useful for inspecting its exact value at the halt point.</li><li><b>RUN_TO_ZERO</b> - ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.</li><li><b>FREE_RUN</b> - ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -920,19 +928,19 @@ High-side digital majority-vote filter configuration. After changing these setti
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighFilterEnable |
-| **Description** | TRUE: digital filter is active and initialised. |
+| **Description** | Enables (TRUE) or greys out (FALSE) the filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | true |
+| **Default-value** | false |
 
 ###### CddCmpssHighFiltInSel
 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighFiltInSel |
-| **Description** | Signal source for the High comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> ? internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_H</b> ? EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
+| **Description** | Signal source for the High comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> - internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_H</b> - EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -959,7 +967,7 @@ High-side digital majority-vote filter configuration. After changing these setti
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighThresh |
-| **Description** | Majority threshold register value (0-63). Actual = Thresh+1. Must be > SampWin/2. |
+| **Description** | Majority threshold register value (0-63). Actual = Thresh+1. Must satisfy SampWin/2 < Thresh <= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -973,7 +981,7 @@ High-side digital majority-vote filter configuration. After changing these setti
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighClkPrescale |
-| **Description** | Divides SYSCLK down to set the rate at which the digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner. |
+| **Description** | Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -990,19 +998,19 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowFilterEnable |
-| **Description** | TRUE: Low digital filter is active and initialised. |
+| **Description** | Enables (TRUE) or greys out (FALSE) the Low filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | true |
+| **Default-value** | false |
 
 ###### CddCmpssLowFiltInSel
 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowFiltInSel |
-| **Description** | Signal source for the Low comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> ? internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_L</b> ? EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
+| **Description** | Signal source for the Low comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> - internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_L</b> - EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -1015,7 +1023,7 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowSampWin |
-| **Description** | Low filter sample window (0-63, actual = +1). |
+| **Description** | Low filter sample window register value (0-63). Actual window = SampWin+1 samples. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -1029,7 +1037,7 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowThresh |
-| **Description** | Low filter majority threshold (0-63, actual = +1). Must be > SampWin/2. |
+| **Description** | Low filter majority threshold (0-63, actual = +1). Must satisfy SampWin/2 < Thresh <= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -1043,7 +1051,7 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowClkPrescale |
-| **Description** | Divides SYSCLK down to set the rate at which the Low-side digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner. |
+| **Description** | Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the Low-side digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |

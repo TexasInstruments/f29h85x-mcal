@@ -2041,7 +2041,7 @@ CONST(Mcu_ConfigType, MCU_CONFIG_DATA) Mcu_Config_Mcu_ModuleConfiguration_0 =
     /* Peripheral Configuration */
     .PeripheralConfig              = &Mcu_PeripheralConfig,
     /* CPU1 Lockstep Enable Configuration */
-    .Mcu_LockstepEnable            = ((boolean) FALSE),
+    .Mcu_LockstepEnable            = ((boolean) TRUE),
     /* ASysCtl Configuration */
     .Mcu_ASysCtlConfig             = &Mcu_ASysCtlConfig,
     /* CMPSS ASysCtl Configuration */
@@ -2295,7 +2295,7 @@ static CONST(Mcu_ASysCtlConfigType, MCU_CONFIG_DATA) Mcu_ASysCtlConfig =
     .BORLDisable             = (boolean)FALSE,
     .InternalTestNodeSelect  = (Mcu_ASysCtlTestNodeType)MCU_ASYSCTL_TEST_NODE_NO_CONN
 };
-                                                                                                                        
+
 /*********************************************************************************************************************
  *  CMPSS ASysCtl Configuration Structure
  *

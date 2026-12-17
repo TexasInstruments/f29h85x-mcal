@@ -84,8 +84,7 @@ The features of data flash include:
 10. **Automatic arbitration of data accesses between multiple initiators (CPUs, HSM, RTDMA and debugger accesses)**
 
 ##### Hardware Features Not Supported
-
-None
+1. Hardware-based timeout is not supported for Flash operations, as the underlying Flash controller hardware does not incorporate an internal timer or counter mechanism to measure elapsed execution duration.
 
 #### Non compliance
 
@@ -98,6 +97,12 @@ Below AUTOSAR requirements are not supported for Mcu Driver :\
 
 **SWS_Fls_00187** : *The function Fls_SetMode shall be pre-compile time configurable On/Off by the configuration parameter FlsSetModeApi.*
 >Rejection Reason : No SPI interface/ No external flash
+
+**SWS_Fls_00359** : *If timeout supervision is enabled (compile switch FlsTimeoutSupervisionEnabled set to TRUE): the function Fls_MainFunction shall  check, whether the configured maximum erase time has been exceeded. If this is the case, the function  Fls_MainFunction shall raise the runtime error FLS_E_TIMEOUT.*
+>Rejection Reason : No hardware mechanism to measure erase time
+
+**SWS_Fls_00360** : *If timeout supervision is enabled (compile switch  FlsTimeoutSupervisionEnabled set to TRUE): the function Fls_MainFunction shall check, whether the expected maximum write time has been exceeded. If this is the case, the function Fls_MainFunction shall raise the runtime error FLS_E_TIMEOUT.*
+>Rejection Reason : No hardware mechanism to measure write time
 
 ### Source files
 
@@ -195,7 +200,6 @@ The run time errors reported to DET module are described in the following table:
 |----|-------|-----|
 |Erase verification (blank check) failed|FLS_E_VERIFY_ERASE_FAILED|0x07|
 |Write verification (compare) failed|FLS_E_VERIFY_WRITE_FAILED|0x08|
-|Timeout supervision (flash erase/write timeout check with published max times)|FLS_E_TIMEOUT|0x09|
 
 AUTOSAR requires that API functions check the validity of their
 parameters. The check in the below table shows the various Development
@@ -314,6 +318,10 @@ The following table represents the service IDs:
 #### Multi-core and Resource allocator
 
 The FLS module is not managed by the Resource Allocator. The Flash controller on F29H85x is a system-level peripheral that is not represented in the Resource Allocator configuration. The FLS MCAL driver can access Data Flash only from CPU1. No Resource Allocator instance allocation is needed for the FLS module.
+
+#### Timeout Monitoring
+
+Due to hardware limitations, the FLS driver does not support internal timeout supervision. Upper-layer modules are expected to determine hardware availability by polling the MemIf status (MEMIF_BUSY). Any required timeout monitoring must be implemented at the upper-layer or application level based on the duration of the busy state.
 
 ### Configuration
 
@@ -817,7 +825,7 @@ Container for general parameters of the flash driver. These parameters are alway
 | Item ||
 |--------|---------------|
 | **Name** | FlsTimeoutSupervisionEnabled |
-| **Description** | Compile switch to enable timeout supervision. |
+| **Description** | Compile switch to enable timeout supervision. This feature is not supported and is always disabled. |
 | **Origin** | AUTOSAR_ECUC |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |

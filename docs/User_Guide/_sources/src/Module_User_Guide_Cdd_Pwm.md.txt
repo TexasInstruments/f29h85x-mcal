@@ -546,15 +546,15 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|PWM6|Lock Mechanism for Control Registers| Critical ePWM control registers are protected using a lock mechanism. Once the LOCK register bits are set, write access is blocked until a reset occurs |
-|PWM16|Fault Avoidance using Minimum Dead Band Logic| Minimum Dead Band logic can be configured to guarantee a minimum inactive gap between the active pulse phases of PWM channels, preventing crossover faults caused by faults in the preceding digital logic |
-|PWM17|Fault Avoidance using Illegal Combo Logic| Illegal Combination Logic can be configured to guarantee safe PWM output values for illegal input signal combinations, making the PWM system immune to faults that could result in undesirable outputs |
-|PWM18|Diode Emulation Mode Monitoring| Diode Emulation mode monitoring can be configured to generate a TRIP event if the ePWM module remains in Diode Emulation mode longer than the configured threshold, protecting against faults in the Diode Emulation logic |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|-------------|
+|PWM6|Lock Mechanism for Control Registers| Critical ePWM control registers are protected using a lock mechanism. Once the LOCK register bits are set, write access is blocked until a reset occurs |User can call `Cdd_Pwm_LockRegisters` to lock critical ePWM control registers from any further unwanted write operations|
+|PWM16|Fault Avoidance using Minimum Dead Band Logic| Minimum Dead Band logic can be configured to guarantee a minimum inactive gap between the active pulse phases of PWM channels, preventing crossover faults caused by faults in the preceding digital logic |User can call related Minimum Dead Band (MinDB) APIs to guarantee a minimum inactive gap between active pulse phases and prevent crossover faults|
+|PWM17|Fault Avoidance using Illegal Combo Logic| Illegal Combination Logic can be configured to guarantee safe PWM output values for illegal input signal combinations, making the PWM system immune to faults that could result in undesirable outputs |User can call related Illegal Combination Logic (ICL) APIs to ensure safe PWM output values for illegal input signal combinations|
+|PWM18|Diode Emulation Mode Monitoring| Diode Emulation mode monitoring can be configured to generate a TRIP event if the ePWM module remains in Diode Emulation mode longer than the configured threshold, protecting against faults in the Diode Emulation logic |User can call related Diode Emulation (DE) APIs to generate a TRIP event if the ePWM module remains in Diode Emulation mode beyond the configured threshold|
 
 ```{note}
-The above safety mechanism (features) are available only when the PWM driver is configured in Advanced mode.
+The above safety mechanism (features) are available only when the PWM driver is configured in Advanced mode. No configuration is provided in the configurator for above safety mechanisms; user has to use the required API's for implementing the safety features.
 ```
 
 ```{note}

@@ -1377,22 +1377,30 @@ static CONST(Mcu_ASysCtlConfigType, MCU_CONFIG_DATA) Mcu_ASysCtlConfig =
 [!VAR "CMPHNMuxSelect"  = "num:i(0)"!][!//
 [!VAR "CMPLNMuxSelect"  = "num:i(0)"!][!//
 [!LOOP "as:modconf('ResourceAllocator')[as:path(node:dtos(.))='/TI_F29H85x/ResourceAllocator']/ResourceAllocatorGeneral/Context/*/Cdd_Cmpss/*/Cdd_CmpssAllocatedInstance/*"!][!//
-    [!VAR "InstNum" = "num:i(substring-after(node:value(InstanceName), 'CMPSS'))"!][!//
-    [!VAR "HPIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSHPMuxSelect), 'MUX'), '_'))"!][!//
-    [!VAR "LPIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSLPMuxSelect), 'MUX'), '_'))"!][!//
-    [!VAR "HNIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSHNMuxSelect), 'MUX'), '_'))"!][!//
-    [!VAR "LNIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSLNMuxSelect), 'MUX'), '_'))"!][!//
-    [!IF "$InstNum <= 10"!][!//
-        [!VAR "Shift"           = "num:i(($InstNum - 1) * 3)"!][!//
-        [!VAR "CMPHPMuxSelect"  = "num:i($CMPHPMuxSelect  + ($HPIdx * bit:shl(1, $Shift)))"!][!//
-        [!VAR "CMPLPMuxSelect"  = "num:i($CMPLPMuxSelect  + ($LPIdx * bit:shl(1, $Shift)))"!][!//
-    [!ELSE!][!//
-        [!VAR "Shift"           = "num:i(($InstNum - 11) * 3)"!][!//
-        [!VAR "CMPHPMuxSelect1" = "num:i($CMPHPMuxSelect1 + ($HPIdx * bit:shl(1, $Shift)))"!][!//
-        [!VAR "CMPLPMuxSelect1" = "num:i($CMPLPMuxSelect1 + ($LPIdx * bit:shl(1, $Shift)))"!][!//
-    [!ENDIF!][!//
-    [!VAR "CMPHNMuxSelect" = "num:i($CMPHNMuxSelect + ($HNIdx * bit:shl(1, num:i($InstNum - 1))))"!][!//
-    [!VAR "CMPLNMuxSelect" = "num:i($CMPLNMuxSelect + ($LNIdx * bit:shl(1, num:i($InstNum - 1))))"!][!//
+[!VAR "InstNum" = "num:i(substring-after(node:value(InstanceName), 'CMPSS'))"!][!//
+[!VAR "HPIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSHPMuxSelect), 'MUX'), '_'))"!][!//
+[!VAR "LPIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSLPMuxSelect), 'MUX'), '_'))"!][!//
+[!IF "not(node:value(CMPSSHNMuxSelect) = 'CMPSS_NEG_INPUT_NA')"!][!//
+[!VAR "HNIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSHNMuxSelect), 'MUX'), '_'))"!][!//
+[!ELSE!][!//
+[!VAR "HNIdx" = "num:i(0)"!][!//
+[!ENDIF!][!//
+[!IF "not(node:value(CMPSSLNMuxSelect) = 'CMPSS_NEG_INPUT_NA')"!][!//
+[!VAR "LNIdx"   = "num:i(substring-before(substring-after(node:value(CMPSSLNMuxSelect), 'MUX'), '_'))"!][!//
+[!ELSE!][!//
+[!VAR "LNIdx" = "num:i(0)"!][!//
+[!ENDIF!][!//
+[!IF "$InstNum <= 10"!][!//
+[!VAR "Shift"           = "num:i(($InstNum - 1) * 3)"!][!//
+[!VAR "CMPHPMuxSelect"  = "num:i($CMPHPMuxSelect  + ($HPIdx * bit:shl(1, $Shift)))"!][!//
+[!VAR "CMPLPMuxSelect"  = "num:i($CMPLPMuxSelect  + ($LPIdx * bit:shl(1, $Shift)))"!][!//
+[!ELSE!][!//
+[!VAR "Shift"           = "num:i(($InstNum - 11) * 3)"!][!//
+[!VAR "CMPHPMuxSelect1" = "num:i($CMPHPMuxSelect1 + ($HPIdx * bit:shl(1, $Shift)))"!][!//
+[!VAR "CMPLPMuxSelect1" = "num:i($CMPLPMuxSelect1 + ($LPIdx * bit:shl(1, $Shift)))"!][!//
+[!ENDIF!][!//
+[!VAR "CMPHNMuxSelect" = "num:i($CMPHNMuxSelect + ($HNIdx * bit:shl(1, num:i($InstNum - 1))))"!][!//
+[!VAR "CMPLNMuxSelect" = "num:i($CMPLNMuxSelect + ($LNIdx * bit:shl(1, num:i($InstNum - 1))))"!][!//
 [!ENDLOOP!][!//
 
 /*********************************************************************************************************************

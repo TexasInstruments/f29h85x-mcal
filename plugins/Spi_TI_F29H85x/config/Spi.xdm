@@ -479,6 +479,31 @@
                       </a:da>
                       <a:da name="DEFAULT" value="0"/>
                     </v:var>
+                    <v:var name="SpiJobDmaEnable" type="BOOLEAN">
+                      <a:a name="DESC"
+                           value="EN: Enables DMA based data transfer for this SPI Job. When set to true, the DMA channels referenced in SpiTxDmaChannelRef and SpiRxDmaChannelRef are used for the data transfer of this Job."/>
+                      <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                           type="IMPLEMENTATIONCONFIGCLASS">
+                        <icc:v vclass="Link">VariantLinkTime</icc:v>
+                        <icc:v vclass="PostBuild">VariantPostBuild</icc:v>
+                        <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                      </a:a>
+                      <a:a name="ORIGIN" value="Texas Instruments"/>
+                      <a:a name="POSTBUILDVARIANTVALUE" value="true"/>
+                      <a:a name="SCOPE" value="LOCAL"/>
+                      <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                      <a:a name="UUID"
+                           value="9a3d4e7c-4532-4e2a-8c5d-3b7f0a9e2d64"/>
+                      <a:da name="DEFAULT" value="false"/>
+                      <a:da name="INVALID" type="XPath">
+                        <a:tst expr="node:value(.) != 'true' or not(node:exists(../SpiChannelList/*[node:refvalid(SpiChannelAssignment) and (node:value(node:ref(SpiChannelAssignment)/SpiDataWidth) != 16)]))"
+                                false="When SpiJobDmaEnable is set to true, all channels (SpiChannelList) assigned to this Job must have SpiDataWidth of 16. The SPI data registers (SPITXBUF/SPIRXBUF) only support full 16-bit peripheral-bus accesses, so DMA based transfer is not supported for channels with a data width other than 16."/>
+                        <a:tst expr="node:value(.) != 'true' or (node:refvalid(../SpiDeviceAssignment) and node:exists(../../../SpiHwUnitConfig/*[node:value(node:ref(SpiHwUnitType)/InstanceName) = node:value(node:ref(node:current()/../SpiDeviceAssignment)/SpiHwUnit) and node:value(SpiFifoModeEnable) = 'true']))"
+                                false="When SpiJobDmaEnable is set to true, FIFO mode (SpiFifoModeEnable) must be enabled on the SPI Hardware Unit (SpiHwUnitConfig) assigned to this Job via SpiDeviceAssignment/SpiHwUnit."/>
+                        <a:tst expr="node:value(.) != 'true' or (node:refvalid(../SpiDeviceAssignment) and node:exists(../../../SpiHwUnitConfig/*[node:value(node:ref(SpiHwUnitType)/InstanceName) = node:value(node:ref(node:current()/../SpiDeviceAssignment)/SpiHwUnit) and node:value(SpiHwUnitDma) = 'true']))"
+                                false="When SpiJobDmaEnable is set to true, SpiHwUnitDma must be enabled on the SPI Hardware Unit (SpiHwUnitConfig) assigned to this Job via SpiDeviceAssignment/SpiHwUnit."/>
+                      </a:da>
+                    </v:var>
                     <v:ref name="SpiDeviceAssignment" type="REFERENCE">
                       <a:a name="DESC" 
                            value="EN: Reference to the external device used by this job"/>
@@ -1008,6 +1033,85 @@
                                 <a:tst expr="text:uniq((../../..//*[@name='SpiHwUnitType']),node:value(.))" false="SpiHwUnitType selection has to be unique across all containers."/>
                           </a:da>
                         </v:ref>
+                        <v:var name="SpiHwUnitDma" type="BOOLEAN">
+                          <a:a name="DESC" value="EN: Enables DMA based data transfer support for this SPI Hardware Unit."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                            type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="Link">VariantLinkTime</icc:v>
+                            <icc:v vclass="PostBuild">VariantPostBuild</icc:v>
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SCOPE" value="LOCAL"/>
+                          <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                          <a:a name="UUID" value="6754e432-5e6f-4a7b-8c9d-0e1f2a3b4c5d"/>
+                          <a:da name="DEFAULT" value="false"/>
+                          <a:a name="OPTIONAL" value="false"/>
+                        </v:var>
+                        <v:ctr name="SpiDmaConfig" type="IDENTIFIABLE">
+                          <a:a name="DESC" value="EN: DMA configuration parameters (Tx/Rx DMA channel references and identifiers) for this SPI Hardware Unit. This container is enabled only when SpiHwUnitDma is set to true."/>
+                          <a:a name="UUID" value="2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                             <icc:v class="Link">VariantLinkTime</icc:v>
+                             <icc:v class="PostBuild">VariantPostBuild</icc:v>
+                             <icc:v class="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:da name="ENABLE" type="XPath" expr="../SpiHwUnitDma = 'true'"/>
+                          <v:ref name="SpiTxDmaChannelRef" type="REFERENCE">
+                            <a:a name="DESC" value="EN: Reference to the Cdd_Dma channel configuration used for SPI transmit (Tx) data transfer. If not configured, DMA is not used for Tx."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                              type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="Link">VariantLinkTime</icc:v>
+                              <icc:v vclass="PostBuild">VariantPostBuild</icc:v>
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="SCOPE" value="LOCAL"/>
+                            <a:a name="UUID" value="7b1f3c2e-9d4a-4b6e-8c1a-2f6e0a9d5b31"/>
+                            <a:da name="ENABLE" type="XPath" expr="../../SpiHwUnitDma = 'true'"/>
+                            <a:da name="REF"
+                              value="ASPathDataOfSchema:/TI_F29H85x/Cdd_Dma/Cdd/CddDmaConfig/CddDmaChannel"/>
+                            <a:da name="WARNING" type="XPath">
+                                  <a:tst expr="text:uniq((../../../..//*[@name='SpiTxDmaChannelRef' or @name='SpiRxDmaChannelRef']),node:value(.))" false="If the same Cdd_Dma channel is reused across more than one SPI Hardware Unit's Tx/Rx DMA channel reference, make sure Spi_AsyncTransmit is never called at the same time for sequences mapped to those SPI Hardware Units. Calling Spi_AsyncTransmit at the same time for sequences mapped to two SPI Hardware Units that share the same Cdd_Dma channel will cause both units to attempt using that DMA channel at the same time, resulting in unpredictable or corrupted data transfers."/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                                  <a:tst expr="node:refvalid(.) or (../../SpiHwUnitDma != 'true')"
+                                      false="SpiTxDmaChannelRef is mandatory when SpiHwUnitDma is set to true on this SPI Hardware Unit."/>
+                                  <a:tst expr="node:refvalid(.) or not(node:refvalid(../../SpiHwUnitType) and node:exists(../../../../SpiJob/*[(node:value(SpiJobDmaEnable) = 'true') and node:refvalid(SpiDeviceAssignment) and (node:value(node:ref(SpiDeviceAssignment)/SpiHwUnit) = node:value(node:ref(node:current()/../../SpiHwUnitType)/InstanceName))]))"
+                                      false="SpiTxDmaChannelRef is mandatory: at least one SpiJob assigned to this SPI Hardware Unit has SpiJobDmaEnable set to true."/>
+                                  <a:tst expr="not(node:refvalid(.) and node:refvalid(../SpiRxDmaChannelRef)) or (node:value(.) != node:value(../SpiRxDmaChannelRef))"
+                                      false="SpiTxDmaChannelRef and SpiRxDmaChannelRef must not reference the same Cdd_Dma channel within the same SPI Hardware Unit."/>
+                            </a:da>
+                          </v:ref>
+                          <v:ref name="SpiRxDmaChannelRef" type="REFERENCE">
+                            <a:a name="DESC" value="EN: Reference to the Cdd_Dma channel configuration used for SPI receive (Rx) data transfer. If not configured, DMA is not used for Rx."/>
+                            <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                              type="IMPLEMENTATIONCONFIGCLASS">
+                              <icc:v vclass="Link">VariantLinkTime</icc:v>
+                              <icc:v vclass="PostBuild">VariantPostBuild</icc:v>
+                              <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                            </a:a>
+                            <a:a name="ORIGIN" value="Texas Instruments"/>
+                            <a:a name="SCOPE" value="LOCAL"/>
+                            <a:a name="UUID" value="4e8a0d7f-2b5c-4a93-9e6d-1c7f8b3a0e42"/>
+                            <a:da name="ENABLE" type="XPath" expr="../../SpiHwUnitDma = 'true'"/>
+                            <a:da name="REF"
+                              value="ASPathDataOfSchema:/TI_F29H85x/Cdd_Dma/Cdd/CddDmaConfig/CddDmaChannel"/>
+                            <a:da name="WARNING" type="XPath">
+                                  <a:tst expr="text:uniq((../../../..//*[@name='SpiTxDmaChannelRef' or @name='SpiRxDmaChannelRef']),node:value(.))" false="If the same Cdd_Dma channel is reused across more than one SPI Hardware Unit's Tx/Rx DMA channel reference, make sure Spi_AsyncTransmit is never called at the same time for sequences mapped to those SPI Hardware Units. Calling Spi_AsyncTransmit at the same time for sequences mapped to two SPI Hardware Units that share the same Cdd_Dma channel will cause both units to attempt using that DMA channel at the same time, resulting in unpredictable or corrupted data transfers."/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                                  <a:tst expr="node:refvalid(.) or (../../SpiHwUnitDma != 'true')"
+                                      false="SpiRxDmaChannelRef is mandatory when SpiHwUnitDma is set to true on this SPI Hardware Unit."/>
+                                  <a:tst expr="node:refvalid(.) or not(node:refvalid(../../SpiHwUnitType) and node:exists(../../../../SpiJob/*[(node:value(SpiJobDmaEnable) = 'true') and node:refvalid(SpiDeviceAssignment) and (node:value(node:ref(SpiDeviceAssignment)/SpiHwUnit) = node:value(node:ref(node:current()/../../SpiHwUnitType)/InstanceName))]))"
+                                      false="SpiRxDmaChannelRef is mandatory: at least one SpiJob assigned to this SPI Hardware Unit has SpiJobDmaEnable set to true."/>
+                                  <a:tst expr="not(node:refvalid(.) and node:refvalid(../SpiTxDmaChannelRef)) or (node:value(.) != node:value(../SpiTxDmaChannelRef))"
+                                      false="SpiTxDmaChannelRef and SpiRxDmaChannelRef must not reference the same Cdd_Dma channel within the same SPI Hardware Unit."/>
+                                  <a:tst expr="not(node:refvalid(.)) or node:fallback(&quot;->node:value(node:ref(.)/CddDmaChIntNotification) = 'Spi_DmaRxChannelCompleteNotify'&quot;,false())"
+                                      false="When DMA is enabled (SpiHwUnitDma = true), the CddDmaChIntNotification of the referenced Rx DMA channel must be enabled and configured as Spi_DmaRxChannelCompleteNotify."/>
+                            </a:da>
+                          </v:ref>
+                        </v:ctr>
                         <!-- Design : MCAL-28106 -->
                         <v:var name="SpiHighSpeedMode" type="BOOLEAN">
                           <a:a name="TOOLTIP" value="Enables High speed mode for SPI instance, make sure supported HS pins are selected for this SPI in port, check TRM and data sheet for suported HS pins details"/>

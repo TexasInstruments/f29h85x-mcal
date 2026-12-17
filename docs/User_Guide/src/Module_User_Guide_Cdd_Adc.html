@@ -49,7 +49,7 @@
             <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -106,8 +106,9 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#integration-description">5.11.10. Integration description</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#adc-dma-integration-guide">5.11.10.1. ADC + DMA Integration Guide</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.11.10.2. Dependent modules</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#resource-allocator">5.11.10.3. Resource Allocator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#adc-calibration-trim-data-m0-ram-integration-guide">5.11.10.2. ADC Calibration Trim Data (M0 RAM) Integration Guide</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.11.10.3. Dependent modules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#resource-allocator">5.11.10.4. Resource Allocator</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#configuration">5.11.11. Configuration</a><ul>
@@ -596,20 +597,24 @@ compare match, or both)</p></li>
 <tr class="row-odd"><th class="head"><p>TI Diagnostic Unique Identifier</p></th>
 <th class="head"><p>Summary</p></th>
 <th class="head"><p>Description</p></th>
+<th class="head"><p>Recommended actions for user</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>ADC8</p></td>
 <td><p>ADC Input Signal Integrity Check</p></td>
 <td><p>ADC input signal integrity is verified using the Post Processing Block (PPB), which performs plausibility checks by comparing converted results against configurable high and low threshold values</p></td>
+<td><p>User can enable <code class="docutils literal notranslate"><span class="pre">CddAdcPpbEnable</span></code> and configure the  <code class="docutils literal notranslate"><span class="pre">CddAdcPpbConfig</span></code> in the configurator with high and low threshold values based on the ideal input value to verify if the output is within the limit</p></td>
 </tr>
 <tr class="row-odd"><td><p>ADC11</p></td>
 <td><p>Disabling Unused Sources of SOC Inputs to ADC</p></td>
 <td><p>Only the required SOC trigger sources are configured to prevent faults from unused peripherals from cascading into ADC conversions</p></td>
+<td><p>No action is required for User</p></td>
 </tr>
 <tr class="row-even"><td><p>ADC13</p></td>
 <td><p>Hardware Redundancy with ADC Safety Checker</p></td>
 <td><p>Hardware redundancy of ADC can be checked using the ADC safety checker units, which automatically compare results from multiple ADC instances and generate an ESM event if the delta exceeds the configured tolerance</p></td>
+<td><p>User can configure <code class="docutils literal notranslate"><span class="pre">CddAdcResultCheckerUnit</span></code> and <code class="docutils literal notranslate"><span class="pre">CddAdcCheckerIntEvtConfig</span></code> in the configurator and call safety checker APIs ( eg: <code class="docutils literal notranslate"><span class="pre">Cdd_Adc_StartResultChecker</span></code> to start the requested safety result checker unit,  <code class="docutils literal notranslate"><span class="pre">Cdd_Adc_ReadCheckerStatus</span></code> to verify the status) to compare results from multiple ADC instances</p></td>
 </tr>
 </tbody>
 </table>
@@ -634,6 +639,11 @@ compare match, or both)</p></li>
 <td><p>0, A, B, C</p></td>
 <td><p>1. Use Continue-to-Interrupt Mode to prevent the ADCINTFLG from blocking additional ADC interrupts (enable <code class="docutils literal notranslate"><span class="pre">CddAdcContinueToInterruptMode</span></code> for the specified interrupt in EB Tresos to use ContinueToInterrupt mode). <br>2. Check for an overflow condition(ADCINTOVF flag status) in the ISR when clearing the ADCINTFLG: check ADCINTOVF immediately after writing to ADCINTFLGCLR; if it is set, clear ADCINTOVF and write ADCINTFLGCLR a second time to ensure the ADCINTFLG is cleared. The ADCINTOVF register will be set, indicating an ADC conversion interrupt was lost.</p></td>
 <td><p>Ensure there is always sufficient time to service the ADC ISR and clear the ADCINTFLG before the next ADC interrupt occurs to avoid this condition.</p></td>
+</tr>
+<tr class="row-odd"><td><p>ADC: Peak Code Jumps in 16-bit Conversion Mode with Internal VREF</p></td>
+<td><p>0, A, B, C</p></td>
+<td><p>No workaround is implemented in the ADC driver.</p></td>
+<td><p>Perform oversampling conversion or apply averaging to minimize the impact of code jumps if application allows when 16-bit ADC internal VREF mode is selected. Another option is to use external VREF.</p></td>
 </tr>
 </tbody>
 </table>
@@ -840,15 +850,28 @@ The driver ISR does not poll the ADCINTxRESULT flag to verify the result latch s
 </div>
 </section>
 </section>
+<section id="adc-calibration-trim-data-m0-ram-integration-guide">
+<h3><span class="section-number">5.11.10.2. </span>ADC Calibration Trim Data (M0 RAM) Integration Guide<a class="headerlink" href="#adc-calibration-trim-data-m0-ram-integration-guide" title="Link to this heading"></a></h3>
+<p>During device boot, the BootROM copies device-specific ADC INL (Integral Non-Linearity) calibration trim data from OTP into a fixed region of M0 RAM. <code class="docutils literal notranslate"><span class="pre">Cdd_Adc_Init()</span></code> reads these trim values from M0 RAM and applies them to the ADC hardware trim registers. If any software component writes to this M0 RAM region before ADC calibration initialization reads the trim values, the calibration data will be corrupted, causing analog conversion results to be systematically offset or non-linear with no error indication to the application.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Although the calibration data is accessed through a read-only (<code class="docutils literal notranslate"><span class="pre">const</span></code>) qualified pointer at the C language level - preventing accidental writes through the declared pointer - the underlying M0 RAM address is physically writable and can be overwritten by any software that accesses the address directly (e.g., via a linker section placed over this region, DMA, or an errant pointer).</p>
+</div>
+<p>System integrators must exclude this M0 RAM region from application code and data placement by configuring the linker command file <code class="docutils literal notranslate"><span class="pre">MEMORY</span></code> map so that no software component writes to this region after BootROM initialization and before ADC initialization.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>No runtime detection of calibration data corruption is implemented by the ADC driver. The ADC driver reads the trim values from M0 RAM and writes them directly to the ADC hardware trim registers without validating that the values fall within expected ranges, and no checksum or CRC protection exists on the calibration data in M0 RAM. Detecting such corruption requires the system integrator to independently verify ADC measurement accuracy at the application level (e.g., by converting a known reference voltage and comparing the result against expected values).</p>
+</div>
+</section>
 <section id="dependent-modules">
-<h3><span class="section-number">5.11.10.2. </span>Dependent modules<a class="headerlink" href="#dependent-modules" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.11.10.3. </span>Dependent modules<a class="headerlink" href="#dependent-modules" title="Link to this heading"></a></h3>
 <section id="det">
-<h4><span class="section-number">5.11.10.2.1. </span>DET<a class="headerlink" href="#det" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.11.10.3.1. </span>DET<a class="headerlink" href="#det" title="Link to this heading"></a></h4>
 <p>This driver depends on the DET in order to report development and runtime errors.
 The detection of development errors is configurable ON/OFF. The switch CDD_ADC_DEV_ERROR_DETECT will activate or deactivate the detection of development errors. Runtime errors are reported even when CDD_ADC_DEV_ERROR_DETECT is OFF.</p>
 </section>
 <section id="schm">
-<h4><span class="section-number">5.11.10.2.2. </span>SchM<a class="headerlink" href="#schm" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.11.10.3.2. </span>SchM<a class="headerlink" href="#schm" title="Link to this heading"></a></h4>
 <p>If multiple AUTOSAR runnables have access to the same Data Store Memory block, the exported AUTOSAR specification enforces data consistency by using an AUTOSAR exclusive area. With this specification, the runnables have mutually exclusive access to the per-instance memory global data, which prevents data corruption. Beside the OS, the BSW Scheduler provides functions that CDD ADC module calls at begin and end of critical sections. This implementation requires 1 level of exclusive access to guard critical sections.</p>
 <p>The data consistency mechanism that has to be applied to an ExclusiveArea might be domain, ECU or even project specific. The decision which mechanism has to be applied by RTE / Basic Software Scheduler is taken during ECU integration by setting the Exclusive Area configuration parameter <strong>RteExclusiveAreaImplMechanism</strong>. This parameter is an input for RTE generator.</p>
 <p>For CDD_ADC Module, data consistency and exclusive access to critical sections are required for the following sections as shown in the table below:</p>
@@ -870,7 +893,7 @@ The detection of development errors is configurable ON/OFF. The switch CDD_ADC_D
 </table>
 </section>
 <section id="mcu">
-<h4><span class="section-number">5.11.10.2.3. </span>MCU<a class="headerlink" href="#mcu" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.11.10.3.3. </span>MCU<a class="headerlink" href="#mcu" title="Link to this heading"></a></h4>
 <p>MCU Module is required for the ADC clock initialization. The Mcu driver also provides the following ASysCtl-related functionality used in conjunction with the Cdd_Adc driver:</p>
 <ul class="simple">
 <li><p><strong>Internal test node selection</strong>: The ADC internal test node can be configured statically via the ResourceAllocator <code class="docutils literal notranslate"><span class="pre">ASysCtl</span></code> container in EB Tresos, or selected at runtime using <code class="docutils literal notranslate"><span class="pre">Mcu_ASysCtl_SelectInternalTestNode()</span></code>. Refer to the Mcu API guide for details.</p></li>
@@ -879,16 +902,16 @@ The detection of development errors is configurable ON/OFF. The switch CDD_ADC_D
 </ul>
 </section>
 <section id="port">
-<h4><span class="section-number">5.11.10.2.4. </span>Port<a class="headerlink" href="#port" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.11.10.3.4. </span>Port<a class="headerlink" href="#port" title="Link to this heading"></a></h4>
 <p>The Port module configures the analog port pins used for the ADC driver. Hence, the Port driver has to be initialized prior to use ADC functions and to observe proper conversion results. Otherwise incorrect conversion results will be observed.</p>
 </section>
 <section id="os">
-<h4><span class="section-number">5.11.10.2.5. </span>OS<a class="headerlink" href="#os" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.11.10.3.5. </span>OS<a class="headerlink" href="#os" title="Link to this heading"></a></h4>
 <p>The Cdd_Adc driver uses interrupts and therefore depends on OS, which configures the interrupts.</p>
 </section>
 </section>
 <section id="resource-allocator">
-<h3><span class="section-number">5.11.10.3. </span>Resource Allocator<a class="headerlink" href="#resource-allocator" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.11.10.4. </span>Resource Allocator<a class="headerlink" href="#resource-allocator" title="Link to this heading"></a></h3>
 <p>The ADC module uses the Resource Allocator to allocate ADC peripheral instances to CPU cores and configure their memory-mapped base addresses. Each allocation is placed inside a <strong>Context</strong> that maps to a CPU core (e.g. <code class="docutils literal notranslate"><span class="pre">CPU1</span></code>). The <strong>CurrentContext</strong> parameter in the Resource Allocator selects which Context is active for MCAL execution. See the <a class="reference internal" href="Module_User_Guide_ResourceAllocator.html"><span class="std std-doc">Resource Allocator Module User Guide</span></a> for details on configuring device-specific settings.</p>
 <p>The ADC Context container supports four types of allocations:</p>
 <ul class="simple">
@@ -899,7 +922,7 @@ The detection of development errors is configurable ON/OFF. The switch CDD_ADC_D
 </ul>
 <p>Each allocation supports <strong>Frame</strong> (<code class="docutils literal notranslate"><span class="pre">FRAME0</span></code>–<code class="docutils literal notranslate"><span class="pre">FRAME3</span></code>), <strong>DebugHaltEnabled</strong>, and <strong>StandbyModeEnabled</strong> parameters. The <strong>BaseAddr</strong> is auto-calculated based on the selected instance and frame.</p>
 <section id="resource-allocator-usage-example">
-<h4><span class="section-number">5.11.10.3.1. </span>Resource Allocator Usage Example<a class="headerlink" href="#resource-allocator-usage-example" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.11.10.4.1. </span>Resource Allocator Usage Example<a class="headerlink" href="#resource-allocator-usage-example" title="Link to this heading"></a></h4>
 <p>To allocate CDD_ADCA to CPU1 using FRAME0:</p>
 <ol class="arabic simple">
 <li><p>In the Resource Allocator configuration, create a new <code class="docutils literal notranslate"><span class="pre">Cdd_AdcAllocatedInstance</span></code> under the CPU1 Context</p></li>
@@ -5435,7 +5458,7 @@ The example also captures the delay stamp, which represents the number of system
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

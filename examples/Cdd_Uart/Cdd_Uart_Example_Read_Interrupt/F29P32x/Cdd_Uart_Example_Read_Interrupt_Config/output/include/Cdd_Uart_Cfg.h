@@ -100,7 +100,7 @@ extern "C" {
 
 /* CDD UART Driver Configuration SW Version Info */
 #define CDD_UART_CFG_MAJOR_VERSION           (3U)
-#define CDD_UART_CFG_MINOR_VERSION           (2U)
+#define CDD_UART_CFG_MINOR_VERSION           (3U)
 #define CDD_UART_CFG_PATCH_VERSION           (0U)
 
 /** \brief Maximum UART HW Instances on Board */
@@ -124,6 +124,10 @@ extern "C" {
 /** \brief CddUart ConfigSet Instance interrupt definition */
 #define CDD_UARTB_ENABLE
 #define CDD_UARTB_ISR_CAT1_INT
+
+/** \brief Switches DMA based CddUart Write/Read bulk transfer support ON or OFF, based on whether
+ *  any CddUartConfig HW unit has CddUartHwUnitDma enabled. */
+#define CDD_UART_DMA_SUPPORTED           (STD_OFF)
 
 #endif /* DOXYGEN_SHOULD_SKIP_THIS */
 /*********************************************************************************************************************

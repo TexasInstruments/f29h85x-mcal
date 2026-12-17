@@ -525,698 +525,11 @@ static FUNC(Std_ReturnType, CDD_PWM_CODE)
  *  Local Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
 
-#if (STD_ON == CDD_PWM_DEV_ERROR_DETECT) && (STD_OFF == CDD_PWM_ADVANCED_MODE_API) && \
-    (STD_ON == CDD_PWM_NOTIFICATION_SUPPORTED)
-
-/* Function to check for the development errors in the notification APIs */
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_EnableNotification_DetCheck(VAR(Cdd_Pwm_ChannelType, AUTOMATIC) ChannelId,
-                                        VAR(Cdd_Pwm_EdgeNotificationType, AUTOMATIC) EdgeNotification)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-
-    if (Cdd_Pwm_IsInitialized == FALSE)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_ENABLE_NOTIFICATION,
-                              CDD_PWM_E_UNINIT);
-    }
-    else if (CDD_PWM_CHANNEL_COUNT <= ChannelId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_ENABLE_NOTIFICATION,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_EDGE_NONE <= EdgeNotification)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_ENABLE_NOTIFICATION,
-                              CDD_PWM_E_INVALID_EDGENOTIFICATION);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetInterruptEventCountDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                           VAR(uint16, AUTOMATIC) EventCount)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-
-    if (FALSE == Cdd_Pwm_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT, CDD_PWM_E_UNINIT);
-    }
-    else if (CDD_PWM_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (15U < EventCount)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-#endif
-
-#if (STD_ON == CDD_PWM_DEV_ERROR_DETECT) && (STD_ON == CDD_PWM_ADVANCED_MODE_API)
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetCounterCompareShadowLoadModeDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                                    VAR(Cdd_Pwm_CounterCompareModuleType, AUTOMATIC) CompModule,
-                                                    VAR(Cdd_Pwm_CounterCompareLoadModeType, AUTOMATIC) LoadMode)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CTRCMP_SHADOWLOADMODE,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_COUNTER_COMPARE_D < CompModule)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CTRCMP_SHADOWLOADMODE,
-                              CDD_PWM_E_INVALID_CTRCOMPARE);
-    }
-    else if (CDD_PWM_COMP_LOAD_ON_SYNC_ONLY < LoadMode)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CTRCMP_SHADOWLOADMODE,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetActionQualifierActionDetCheck(VAR(Cdd_Pwm_OutputChannelType, AUTOMATIC) EpwmOutput,
-                                             VAR(Cdd_Pwm_ActionQualifierOutputType, AUTOMATIC) Output,
-                                             VAR(Cdd_Pwm_ActionQualifierOutputEventType, AUTOMATIC) Event)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_OUTPUT_B < EpwmOutput)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_AQACTION,
-                              CDD_PWM_E_INVALID_OUTPUT_CHANNEL);
-    }
-    else if (CDD_PWM_AQ_OUTPUT_TOGGLE < Output)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_AQACTION,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else if (CDD_PWM_AQ_OUTPUT_ON_TIMEBASE_DOWN_CMPB < Event)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_AQACTION,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetDeadBandDelayPolarityDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                             VAR(Cdd_Pwm_DeadBandDelayModeType, AUTOMATIC) DelayMode,
-                                             VAR(Cdd_Pwm_DeadBandPolarityType, AUTOMATIC) Polarity)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_DBODELAY_POLARITY,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_DB_RED < DelayMode)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_DBODELAY_POLARITY,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else if (CDD_PWM_DB_POLARITY_ACTIVE_LOW < Polarity)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_DBODELAY_POLARITY,
-                              CDD_PWM_E_INVALID_POLARITY);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE) Cdd_Pwm_SetTripZoneDigitalCompareEventConditionDetCheck(
-    VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId, VAR(Cdd_Pwm_TripZoneDigitalCompareOutputType, AUTOMATIC) DcType,
-    VAR(Cdd_Pwm_TripZoneDigitalCompareOutputEventType, AUTOMATIC) DcEvent)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZDC_EVTCONDITION,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if ((uint8)CDD_PWM_TZ_DC_OUTPUT_B2 < (uint8)DcType)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZDC_EVTCONDITION,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else if ((uint8)CDD_PWM_TZ_EVENT_DCXL_HIGH_DCXH_LOW < (uint8)DcEvent)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZDC_EVTCONDITION,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetTripZoneActionDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                      VAR(Cdd_Pwm_TripZoneActionEventType, AUTOMATIC) TzEvent,
-                                      VAR(Cdd_Pwm_TripZoneActionType, AUTOMATIC) TzAction)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZACTION, CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_TZ_ACTION_EVENT_DCBEVT2 < TzEvent)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZACTION,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else if (CDD_PWM_TZ_ACTION_DISABLE < TzAction)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZACTION,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetTripZoneAdvActionDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                         VAR(Cdd_Pwm_TripZoneAdvancedEventType, AUTOMATIC) TzAdvEvent,
-                                         VAR(Cdd_Pwm_TripZoneAdvancedActionType, AUTOMATIC) TzAdvAction)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADVACTION,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_TZ_ADV_ACTION_EVENT_TZB_D < TzAdvEvent)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADVACTION,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else if (CDD_PWM_TZ_ADV_ACTION_DISABLE < TzAdvAction)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADVACTION,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetTripZoneAdvDigitalCompareActionDetCheck(VAR(Cdd_Pwm_TripZoneAdvDigitalCompareEventType, AUTOMATIC)
-                                                           TzAdvDCEvent,
-                                                       VAR(Cdd_Pwm_TripZoneAdvancedActionType, AUTOMATIC) TzAdvDCAction)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_TZ_ADV_ACTION_EVENT_DCXEVT2_D < TzAdvDCEvent)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADV_DCACTION,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else if (CDD_PWM_TZ_ADV_ACTION_DISABLE < TzAdvDCAction)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADV_DCACTION,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetAdcTriggerSourceDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                        VAR(Cdd_Pwm_AdcStartOfConversionType, AUTOMATIC) AdcSocType,
-                                        VAR(Cdd_Pwm_AdcStartOfConversionSourceType, AUTOMATIC) SocSource)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGSRC, CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_SOC_B < AdcSocType)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGSRC,
-                              CDD_PWM_E_INVALID_ADCSOC_TYPE);
-    }
-    else if (CDD_PWM_SOC_TBCTR_D_CMPD < SocSource)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGSRC,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetAdcTriggerEventPrescaleDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                               VAR(Cdd_Pwm_AdcStartOfConversionType, AUTOMATIC) AdcSocType,
-                                               VAR(uint16, AUTOMATIC) PreScaleCount)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTPRESCALE,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_SOC_B < AdcSocType)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTPRESCALE,
-                              CDD_PWM_E_INVALID_ADCSOC_TYPE);
-    }
-    else if (15U < PreScaleCount)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTPRESCALE,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_DigitalCompareTripInputDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                            VAR(Cdd_Pwm_DigitalCompareTripInputType, AUTOMATIC) TripInput,
-                                            VAR(uint8, AUTOMATIC) ApiId)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (FALSE == Cdd_Pwm_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_UNINIT);
-    }
-    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_DC_TRIP_COMBINATION < TripInput)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetDigitalCompareEventSyncModeDetCheck(VAR(uint8, DET_DATA) ApiId,
-                                                   VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                                   VAR(Cdd_Pwm_OutputChannelType, AUTOMATIC) OutputChannel,
-                                                   VAR(Cdd_Pwm_DigitalCompareEventType, AUTOMATIC) DcEvent)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_OUTPUT_B < OutputChannel)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_OUTPUT_CHANNEL);
-    }
-    else if (CDD_PWM_DC_EVENT_2 < DcEvent)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetValleyTriggerEdgeCountsDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                               VAR(uint16, AUTOMATIC) StartCount, VAR(uint16, AUTOMATIC) StopCount)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Design: MCAL-34401 */
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_VALLEYTRIGEDGECNT,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (15U < StartCount)
-    {
-        /* Design: MCAL-34760 */
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_VALLEYTRIGEDGECNT,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else if (15U < StopCount)
-    {
-        /* Design: MCAL-34761 */
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_VALLEYTRIGEDGECNT,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetXCmpActionQualifierActionDetCheck(VAR(Cdd_Pwm_XCmpShadowSetType, AUTOMATIC) ShadowSet,
-                                                 VAR(Cdd_Pwm_ActionQualifierOutputType, AUTOMATIC) Output,
-                                                 VAR(Cdd_Pwm_XCmpAqOutputEventType, AUTOMATIC) Event)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_XCMP_SHADOW3 < ShadowSet)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPAQACTION,
-                              CDD_PWM_E_INVALID_SHDSET);
-    }
-    else if (CDD_PWM_AQ_OUTPUT_ON_TIMEBASE_XCMP8 < Event)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPAQACTION,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else if (CDD_PWM_AQ_OUTPUT_TOGGLE < Output)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPAQACTION,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetXCmpShadowRepeatBufxCountDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                                 VAR(Cdd_Pwm_XCmpShadowSetType, AUTOMATIC) Bufferset,
-                                                 VAR(uint32, AUTOMATIC) Count)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPSHD_REPBUFCOUNT,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if ((CDD_PWM_XCMP_SHADOW3 < Bufferset) || (Bufferset < CDD_PWM_XCMP_SHADOW2))
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPSHD_REPBUFCOUNT,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else if (7U < Count)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPSHD_REPBUFCOUNT,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_ChannelDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                            VAR(Cdd_Pwm_OutputChannelType, AUTOMATIC) OutputChannel, VAR(uint8, AUTOMATIC) ApiId)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-
-    if (FALSE == Cdd_Pwm_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_UNINIT);
-    }
-    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_OUTPUT_B < OutputChannel)
-    {
-        /* Report DET error if the output channel doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_OUTPUT_CHANNEL);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_TripCombinationInputDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                         VAR(Cdd_Pwm_DcTripInputType, AUTOMATIC) TripInput, VAR(uint8, AUTOMATIC) ApiId)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (FALSE == Cdd_Pwm_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_UNINIT);
-    }
-    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
-    }
-    else if ((CDD_PWM_DC_TRIPINPUT_COMBO_MAX < (uint16)TripInput) || (TripInput < CDD_PWM_DC_COMBINATIONAL_TRIPIN1))
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetAdcTriggerEventCountInitValueDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                                     VAR(Cdd_Pwm_AdcStartOfConversionType, AUTOMATIC) AdcSocType,
-                                                     VAR(uint16, AUTOMATIC) EventCount)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTCNTINITVAL,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_SOC_B < AdcSocType)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTCNTINITVAL,
-                              CDD_PWM_E_INVALID_ADCSOC_TYPE);
-    }
-    else if (15U < EventCount)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTCNTINITVAL,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetMixEvtTriggerSourceDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                           VAR(Cdd_Pwm_EtMixSignalSelectType, AUTOMATIC) EtMixSignal,
-                                           VAR(Cdd_Pwm_EvtMixTriggerSourceType, AUTOMATIC) InterruptSource)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_MIXEVTTRIGSRC,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_ETMIX_SOCB < EtMixSignal)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_MIXEVTTRIGSRC,
-                              CDD_PWM_E_INVALID_EVENT);
-    }
-    else if (CDD_PWM_ETMIX_DCAEVT1 < InterruptSource)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_MIXEVTTRIGSRC,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetClockPrescalerDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                      VAR(Cdd_Pwm_ClockDividerType, AUTOMATIC) Prescaler,
-                                      VAR(Cdd_Pwm_HighSpeedClkDivType, AUTOMATIC) HighSpeedPrescaler)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CLOCKPRESCALE,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (CDD_PWM_CLOCK_DIVIDER_128 < Prescaler)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CLOCKPRESCALE,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else if (CDD_PWM_HSCLOCK_DIVIDER_14 < HighSpeedPrescaler)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CLOCKPRESCALE,
-                              CDD_PWM_E_INVALID_PRESCALE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_PWM_CODE)
-    Cdd_Pwm_SetInterruptEventCountDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
-                                           VAR(uint16, AUTOMATIC) EventCount)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-
-    if (FALSE == Cdd_Pwm_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT, CDD_PWM_E_UNINIT);
-    }
-    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
-                              CDD_PWM_E_INVALID_ID);
-    }
-    else if (15U < EventCount)
-    {
-        /* Report DET error if the channel ID doesn't exist */
-        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
-                              CDD_PWM_E_INVALID_VALUE);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-
-    return return_value;
-}
-
-#endif
-
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
 #define CDD_PWM_START_SEC_CODE
 #include "Cdd_Pwm_MemMap.h"
-
 #if (STD_OFF == CDD_PWM_ADVANCED_MODE_API)
 
 /* Design: MCAL-33887 */
@@ -8273,11 +7586,698 @@ FUNC(Cdd_Pwm_SfoStatusType, CDD_PWM_CODE) Cdd_Pwm_Sfo(VAR(Cdd_Pwm_HrpwmCalInstan
 #endif
 #endif
 
-#define CDD_PWM_STOP_SEC_CODE
-#include "Cdd_Pwm_MemMap.h"
 /*********************************************************************************************************************
  *  Local Functions Definition
  *********************************************************************************************************************/
+
+#if (STD_ON == CDD_PWM_DEV_ERROR_DETECT) && (STD_OFF == CDD_PWM_ADVANCED_MODE_API) && \
+    (STD_ON == CDD_PWM_NOTIFICATION_SUPPORTED)
+
+/* Function to check for the development errors in the notification APIs */
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_EnableNotification_DetCheck(VAR(Cdd_Pwm_ChannelType, AUTOMATIC) ChannelId,
+                                        VAR(Cdd_Pwm_EdgeNotificationType, AUTOMATIC) EdgeNotification)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+
+    if (Cdd_Pwm_IsInitialized == FALSE)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_ENABLE_NOTIFICATION,
+                              CDD_PWM_E_UNINIT);
+    }
+    else if (CDD_PWM_CHANNEL_COUNT <= ChannelId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_ENABLE_NOTIFICATION,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_EDGE_NONE <= EdgeNotification)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_ENABLE_NOTIFICATION,
+                              CDD_PWM_E_INVALID_EDGENOTIFICATION);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetInterruptEventCountDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                           VAR(uint16, AUTOMATIC) EventCount)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+
+    if (FALSE == Cdd_Pwm_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT, CDD_PWM_E_UNINIT);
+    }
+    else if (CDD_PWM_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (15U < EventCount)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+#endif
+
+#if (STD_ON == CDD_PWM_DEV_ERROR_DETECT) && (STD_ON == CDD_PWM_ADVANCED_MODE_API)
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetCounterCompareShadowLoadModeDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                                    VAR(Cdd_Pwm_CounterCompareModuleType, AUTOMATIC) CompModule,
+                                                    VAR(Cdd_Pwm_CounterCompareLoadModeType, AUTOMATIC) LoadMode)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CTRCMP_SHADOWLOADMODE,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_COUNTER_COMPARE_D < CompModule)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CTRCMP_SHADOWLOADMODE,
+                              CDD_PWM_E_INVALID_CTRCOMPARE);
+    }
+    else if (CDD_PWM_COMP_LOAD_ON_SYNC_ONLY < LoadMode)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CTRCMP_SHADOWLOADMODE,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetActionQualifierActionDetCheck(VAR(Cdd_Pwm_OutputChannelType, AUTOMATIC) EpwmOutput,
+                                             VAR(Cdd_Pwm_ActionQualifierOutputType, AUTOMATIC) Output,
+                                             VAR(Cdd_Pwm_ActionQualifierOutputEventType, AUTOMATIC) Event)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_OUTPUT_B < EpwmOutput)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_AQACTION,
+                              CDD_PWM_E_INVALID_OUTPUT_CHANNEL);
+    }
+    else if (CDD_PWM_AQ_OUTPUT_TOGGLE < Output)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_AQACTION,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else if (CDD_PWM_AQ_OUTPUT_ON_TIMEBASE_DOWN_CMPB < Event)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_AQACTION,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetDeadBandDelayPolarityDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                             VAR(Cdd_Pwm_DeadBandDelayModeType, AUTOMATIC) DelayMode,
+                                             VAR(Cdd_Pwm_DeadBandPolarityType, AUTOMATIC) Polarity)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_DBODELAY_POLARITY,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_DB_RED < DelayMode)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_DBODELAY_POLARITY,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else if (CDD_PWM_DB_POLARITY_ACTIVE_LOW < Polarity)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_DBODELAY_POLARITY,
+                              CDD_PWM_E_INVALID_POLARITY);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE) Cdd_Pwm_SetTripZoneDigitalCompareEventConditionDetCheck(
+    VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId, VAR(Cdd_Pwm_TripZoneDigitalCompareOutputType, AUTOMATIC) DcType,
+    VAR(Cdd_Pwm_TripZoneDigitalCompareOutputEventType, AUTOMATIC) DcEvent)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZDC_EVTCONDITION,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if ((uint8)CDD_PWM_TZ_DC_OUTPUT_B2 < (uint8)DcType)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZDC_EVTCONDITION,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else if ((uint8)CDD_PWM_TZ_EVENT_DCXL_HIGH_DCXH_LOW < (uint8)DcEvent)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZDC_EVTCONDITION,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetTripZoneActionDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                      VAR(Cdd_Pwm_TripZoneActionEventType, AUTOMATIC) TzEvent,
+                                      VAR(Cdd_Pwm_TripZoneActionType, AUTOMATIC) TzAction)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZACTION, CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_TZ_ACTION_EVENT_DCBEVT2 < TzEvent)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZACTION,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else if (CDD_PWM_TZ_ACTION_DISABLE < TzAction)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZACTION,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetTripZoneAdvActionDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                         VAR(Cdd_Pwm_TripZoneAdvancedEventType, AUTOMATIC) TzAdvEvent,
+                                         VAR(Cdd_Pwm_TripZoneAdvancedActionType, AUTOMATIC) TzAdvAction)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADVACTION,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_TZ_ADV_ACTION_EVENT_TZB_D < TzAdvEvent)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADVACTION,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else if (CDD_PWM_TZ_ADV_ACTION_DISABLE < TzAdvAction)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADVACTION,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetTripZoneAdvDigitalCompareActionDetCheck(VAR(Cdd_Pwm_TripZoneAdvDigitalCompareEventType, AUTOMATIC)
+                                                           TzAdvDCEvent,
+                                                       VAR(Cdd_Pwm_TripZoneAdvancedActionType, AUTOMATIC) TzAdvDCAction)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_TZ_ADV_ACTION_EVENT_DCXEVT2_D < TzAdvDCEvent)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADV_DCACTION,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else if (CDD_PWM_TZ_ADV_ACTION_DISABLE < TzAdvDCAction)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_TZADV_DCACTION,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetAdcTriggerSourceDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                        VAR(Cdd_Pwm_AdcStartOfConversionType, AUTOMATIC) AdcSocType,
+                                        VAR(Cdd_Pwm_AdcStartOfConversionSourceType, AUTOMATIC) SocSource)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGSRC, CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_SOC_B < AdcSocType)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGSRC,
+                              CDD_PWM_E_INVALID_ADCSOC_TYPE);
+    }
+    else if (CDD_PWM_SOC_TBCTR_D_CMPD < SocSource)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGSRC,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetAdcTriggerEventPrescaleDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                               VAR(Cdd_Pwm_AdcStartOfConversionType, AUTOMATIC) AdcSocType,
+                                               VAR(uint16, AUTOMATIC) PreScaleCount)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTPRESCALE,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_SOC_B < AdcSocType)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTPRESCALE,
+                              CDD_PWM_E_INVALID_ADCSOC_TYPE);
+    }
+    else if (15U < PreScaleCount)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTPRESCALE,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_DigitalCompareTripInputDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                            VAR(Cdd_Pwm_DigitalCompareTripInputType, AUTOMATIC) TripInput,
+                                            VAR(uint8, AUTOMATIC) ApiId)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (FALSE == Cdd_Pwm_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_UNINIT);
+    }
+    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_DC_TRIP_COMBINATION < TripInput)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetDigitalCompareEventSyncModeDetCheck(VAR(uint8, DET_DATA) ApiId,
+                                                   VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                                   VAR(Cdd_Pwm_OutputChannelType, AUTOMATIC) OutputChannel,
+                                                   VAR(Cdd_Pwm_DigitalCompareEventType, AUTOMATIC) DcEvent)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_OUTPUT_B < OutputChannel)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_OUTPUT_CHANNEL);
+    }
+    else if (CDD_PWM_DC_EVENT_2 < DcEvent)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetValleyTriggerEdgeCountsDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                               VAR(uint16, AUTOMATIC) StartCount, VAR(uint16, AUTOMATIC) StopCount)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Design: MCAL-34401 */
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_VALLEYTRIGEDGECNT,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (15U < StartCount)
+    {
+        /* Design: MCAL-34760 */
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_VALLEYTRIGEDGECNT,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else if (15U < StopCount)
+    {
+        /* Design: MCAL-34761 */
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_VALLEYTRIGEDGECNT,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetXCmpActionQualifierActionDetCheck(VAR(Cdd_Pwm_XCmpShadowSetType, AUTOMATIC) ShadowSet,
+                                                 VAR(Cdd_Pwm_ActionQualifierOutputType, AUTOMATIC) Output,
+                                                 VAR(Cdd_Pwm_XCmpAqOutputEventType, AUTOMATIC) Event)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_XCMP_SHADOW3 < ShadowSet)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPAQACTION,
+                              CDD_PWM_E_INVALID_SHDSET);
+    }
+    else if (CDD_PWM_AQ_OUTPUT_ON_TIMEBASE_XCMP8 < Event)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPAQACTION,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else if (CDD_PWM_AQ_OUTPUT_TOGGLE < Output)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPAQACTION,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetXCmpShadowRepeatBufxCountDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                                 VAR(Cdd_Pwm_XCmpShadowSetType, AUTOMATIC) Bufferset,
+                                                 VAR(uint32, AUTOMATIC) Count)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPSHD_REPBUFCOUNT,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if ((CDD_PWM_XCMP_SHADOW3 < Bufferset) || (Bufferset < CDD_PWM_XCMP_SHADOW2))
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPSHD_REPBUFCOUNT,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else if (7U < Count)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_XCMPSHD_REPBUFCOUNT,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_ChannelDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                            VAR(Cdd_Pwm_OutputChannelType, AUTOMATIC) OutputChannel, VAR(uint8, AUTOMATIC) ApiId)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+
+    if (FALSE == Cdd_Pwm_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_UNINIT);
+    }
+    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_OUTPUT_B < OutputChannel)
+    {
+        /* Report DET error if the output channel doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_OUTPUT_CHANNEL);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_TripCombinationInputDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                         VAR(Cdd_Pwm_DcTripInputType, AUTOMATIC) TripInput, VAR(uint8, AUTOMATIC) ApiId)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (FALSE == Cdd_Pwm_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_UNINIT);
+    }
+    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_ID);
+    }
+    else if ((CDD_PWM_DC_TRIPINPUT_COMBO_MAX < (uint16)TripInput) || (TripInput < CDD_PWM_DC_COMBINATIONAL_TRIPIN1))
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, ApiId, CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetAdcTriggerEventCountInitValueDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                                     VAR(Cdd_Pwm_AdcStartOfConversionType, AUTOMATIC) AdcSocType,
+                                                     VAR(uint16, AUTOMATIC) EventCount)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTCNTINITVAL,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_SOC_B < AdcSocType)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTCNTINITVAL,
+                              CDD_PWM_E_INVALID_ADCSOC_TYPE);
+    }
+    else if (15U < EventCount)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_ADCTRIGEVTCNTINITVAL,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetMixEvtTriggerSourceDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                           VAR(Cdd_Pwm_EtMixSignalSelectType, AUTOMATIC) EtMixSignal,
+                                           VAR(Cdd_Pwm_EvtMixTriggerSourceType, AUTOMATIC) InterruptSource)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_MIXEVTTRIGSRC,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_ETMIX_SOCB < EtMixSignal)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_MIXEVTTRIGSRC,
+                              CDD_PWM_E_INVALID_EVENT);
+    }
+    else if (CDD_PWM_ETMIX_DCAEVT1 < InterruptSource)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_MIXEVTTRIGSRC,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetClockPrescalerDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                      VAR(Cdd_Pwm_ClockDividerType, AUTOMATIC) Prescaler,
+                                      VAR(Cdd_Pwm_HighSpeedClkDivType, AUTOMATIC) HighSpeedPrescaler)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CLOCKPRESCALE,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (CDD_PWM_CLOCK_DIVIDER_128 < Prescaler)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CLOCKPRESCALE,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else if (CDD_PWM_HSCLOCK_DIVIDER_14 < HighSpeedPrescaler)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_CLOCKPRESCALE,
+                              CDD_PWM_E_INVALID_PRESCALE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_PWM_CODE)
+    Cdd_Pwm_SetInterruptEventCountDetCheck(VAR(Cdd_Pwm_InstanceType, AUTOMATIC) InstanceId,
+                                           VAR(uint16, AUTOMATIC) EventCount)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+
+    if (FALSE == Cdd_Pwm_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT, CDD_PWM_E_UNINIT);
+    }
+    else if (CDD_PWM_HW_AND_XLINK_COUNT <= InstanceId)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
+                              CDD_PWM_E_INVALID_ID);
+    }
+    else if (15U < EventCount)
+    {
+        /* Report DET error if the channel ID doesn't exist */
+        (void)Det_ReportError(CDD_PWM_MODULE_ID, CDD_PWM_INSTANCE_ID, CDD_PWM_SID_SET_INTEVTCOUNT,
+                              CDD_PWM_E_INVALID_VALUE);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+
+    return return_value;
+}
+
+#endif
+
+#define CDD_PWM_STOP_SEC_CODE
+#include "Cdd_Pwm_MemMap.h"
 
 /*********************************************************************************************************************
  *  End of File: Cdd_Pwm.c

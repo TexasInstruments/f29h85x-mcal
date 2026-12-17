@@ -112,7 +112,7 @@ extern "C" {
 /** \brief Fls configuration Minor Version */
 #define FLS_CFG_MINOR_VERSION           (3U)
 /** \brief Fls configuration Patch Version */
-#define FLS_CFG_PATCH_VERSION           (1U)
+#define FLS_CFG_PATCH_VERSION           (2U)
 /* @} */
 
 /**
@@ -218,11 +218,12 @@ extern "C" {
  */
 #define FLS_SETMODE_API                 (STD_OFF)
 
-/** \brief Enable/disable FlsTimeoutSupervisionEnabled */
+/** \brief Enable/disable FlsTimeoutSupervisionEnabled.
+ *         Flash timeout supervision is not supported and is always disabled. */
 /*
  * Design: MCAL-31061
  */
-#define FLS_TIMEOUT_SUPERVISION_ENABLED   (STD_ON)
+#define FLS_TIMEOUT_SUPERVISION_ENABLED   (STD_OFF)
 
 /** \brief Enable/disable FLS get version info API */
 /*

@@ -130,6 +130,9 @@
                       </a:a>
                     </d:var>
                     <d:var name="SpiJobPriority" type="INTEGER" value="1"/>
+                    <d:var name="SpiJobDmaEnable" type="BOOLEAN" value="false">
+                      <a:a name="IMPORTER_INFO" value="@DEF"/>
+                    </d:var>
                     <d:ref name="SpiDeviceAssignment" type="REFERENCE" 
                            value="ASPath:/Spi/Spi/SpiDriver/SpiExternalDevice_0"/>
                     <d:lst name="SpiChannelList" type="MAP">
@@ -162,6 +165,9 @@
                     </d:var>
                     <d:var name="SpiJobId" type="INTEGER" value="1"/>
                     <d:var name="SpiJobPriority" type="INTEGER" value="2"/>
+                    <d:var name="SpiJobDmaEnable" type="BOOLEAN" value="false">
+                      <a:a name="IMPORTER_INFO" value="@DEF"/>
+                    </d:var>
                     <d:ref name="SpiDeviceAssignment" type="REFERENCE" 
                            value="ASPath:/Spi/Spi/SpiDriver/SpiExternalDevice_0"/>
                     <d:lst name="SpiChannelList" type="MAP">
@@ -243,8 +249,7 @@
                     <d:var name="SpiEnableCs" type="BOOLEAN" value="false">
                       <a:a name="IMPORTER_INFO" value="@DEF"/>
                     </d:var>
-                    <d:var name="SpiHwUnit" type="ENUMERATION" 
-                           value="SPIA"/>
+                    <d:var name="SpiHwUnit" type="ENUMERATION" value="SPIA"/>
                     <d:var name="SpiShiftClockIdleLevel" type="ENUMERATION" 
                            value="LOW">
                       <a:a name="IMPORTER_INFO" value="@DEF"/>
@@ -261,6 +266,17 @@
                   <d:ctr name="SpiHwUnitConfig_0" type="IDENTIFIABLE">
                     <d:ref name="SpiHwUnitType" type="REFERENCE" 
                            value="ASPath:/ResourceAllocator/ResourceAllocator/ResourceAllocatorGeneral/Context_0/Spi_0/SpiAllocatedInstance_0"/>
+                    <d:var name="SpiHwUnitDma" type="BOOLEAN" value="false">
+                      <a:a name="IMPORTER_INFO" value="@DEF"/>
+                    </d:var>
+                    <d:ctr name="SpiDmaConfig" type="IDENTIFIABLE">
+                      <d:ref name="SpiTxDmaChannelRef" type="REFERENCE" >
+                        <a:a name="IMPORTER_INFO" value="@DEF"/>
+                      </d:ref>
+                      <d:ref name="SpiRxDmaChannelRef" type="REFERENCE" >
+                        <a:a name="IMPORTER_INFO" value="@DEF"/>
+                      </d:ref>
+                    </d:ctr>
                     <d:var name="SpiHighSpeedMode" type="BOOLEAN" value="false"/>
                     <d:var name="SpiLoopBackMode" type="BOOLEAN" value="true"/>
                     <d:var name="SpiFifoModeEnable" type="BOOLEAN" value="true">

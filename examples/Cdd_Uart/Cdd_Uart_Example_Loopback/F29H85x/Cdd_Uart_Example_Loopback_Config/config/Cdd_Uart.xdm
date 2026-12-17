@@ -48,6 +48,7 @@
                            value="CDD_UART_MODE_INTERRUPT"/>
                     <d:var name="CddUartFIFOModeEnable" type="BOOLEAN" 
                            value="true"/>
+                    <d:var name="CddUartHwUnitDma" type="BOOLEAN" value="false"/>
                     <d:var name="CddUartInteruptType" type="ENUMERATION" 
                            value="CDD_UART_ISR_CAT1_INT">
                       <a:a name="IMPORTER_INFO" value="@DEF"/>
@@ -101,6 +102,22 @@
                              type="ENUMERATION" value="CDD_UART_FIFO_LEVEL_1_2">
                         <a:a name="IMPORTER_INFO" value="@DEF"/>
                       </d:var>
+                    </d:ctr>
+                    <d:ctr name="CddUartDmaConfig" type="IDENTIFIABLE">
+                      <d:var name="CddUartWriteDmaEnable" type="BOOLEAN" 
+                             value="false">
+                        <a:a name="IMPORTER_INFO" value="@DEF"/>
+                      </d:var>
+                      <d:var name="CddUartReadDmaEnable" type="BOOLEAN" 
+                             value="false">
+                        <a:a name="IMPORTER_INFO" value="@DEF"/>
+                      </d:var>
+                      <d:ref name="CddUartWriteDmaChannelRef" type="REFERENCE" >
+                        <a:a name="IMPORTER_INFO" value="@DEF"/>
+                      </d:ref>
+                      <d:ref name="CddUartReadDmaChannelRef" type="REFERENCE" >
+                        <a:a name="IMPORTER_INFO" value="@DEF"/>
+                      </d:ref>
                     </d:ctr>
                   </d:ctr>
                 </d:lst>

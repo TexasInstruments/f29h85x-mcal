@@ -7,7 +7,7 @@
  *
  *   Copyright (c) 2026 Texas Instruments Incorporated
  *
- *   All rights not granted herein.
+ *   All rights reserved not granted herein.
  *
  *   Limited License.
  *
@@ -150,7 +150,7 @@ int main(void)
     AppUtils_Printf("  OR apply an external voltage < VDD/2 to CMPIN1P (AIO173)\r\n\r\n");
 
     /* Enable on-board buffered DAC A to provide the analog stimulus voltage.
-     * DACOUTA is wired to CMPIN1P — set ~1.0 V (below midscale) as starting input. */
+     * DACOUTA is wired to CMPIN1P - set ~1.0 V (below midscale) as starting input. */
     DAC_setReferenceVoltage(DACA_BASE, DAC_REF_VDAC);
     DAC_setLoadMode(DACA_BASE, DAC_LOAD_SYSCLK);
     DAC_setGainMode(DACA_BASE, DAC_GAIN_ONE);
@@ -201,7 +201,7 @@ int main(void)
     }
     else
     {
-        /* Calculate hysteresis window — ternary guards against unsigned subtraction underflow */
+        /* Calculate hysteresis window - ternary guards against unsigned subtraction underflow */
         delta    = (dac_no_hys >= dac_hys_1x) ? (dac_no_hys - dac_hys_1x) : (dac_hys_1x - dac_no_hys);
         delta_mv = ((float32)delta / 4095.0F) * 3.3F * 1000.0F;
         AppUtils_Printf("Hysteresis window = %u DAC codes (~%.1f mV)\r\n", delta, delta_mv);

@@ -95,12 +95,14 @@ extern "C" {
 /** \brief CDD CMPSS configuration minor version */
 #define CDD_CMPSS_CFG_MINOR_VERSION         (0U)
 /** \brief CDD CMPSS configuration patch version */
-#define CDD_CMPSS_CFG_PATCH_VERSION         (0U)
+#define CDD_CMPSS_CFG_PATCH_VERSION         (1U)
 
 
+/* Design: MCAL-42166, MCAL-42184 */
 /** \brief Enable/Disable Development Error Detection */
 #define CDD_CMPSS_DEV_ERROR_DETECT          (STD_ON)
 
+/* Design: MCAL-42185 */
 /** \brief Enable/Disable GetVersionInfo API */
 #define CDD_CMPSS_GET_VERSION_INFO_API      (STD_ON)
 
@@ -148,7 +150,7 @@ struct Cdd_Cmpss_ConfigTag;
  * Exported Object Declarations
  *********************************************************************************************************************/
 
-/** \brief Pre-compile configuration object — defined in Cdd_Cmpss_Cfg.c */
+/** \brief Pre-compile configuration object - defined in Cdd_Cmpss_Cfg.c */
 extern CONST(struct Cdd_Cmpss_ConfigTag, CDD_CMPSS_CONFIG_DATA) Cdd_Cmpss_Config;
 
 /*********************************************************************************************************************

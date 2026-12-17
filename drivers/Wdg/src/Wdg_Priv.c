@@ -262,6 +262,16 @@ LOCAL_INLINE FUNC(boolean, WDG_CODE) Wdg_CheckThresholdParam(VAR(uint16, AUTOMAT
 LOCAL_INLINE FUNC(Std_ReturnType, WDG_CODE)
     Wdg_CheckConfigParameterRange(P2CONST(Wdg_ModeInfoType, AUTOMATIC, WDG_APPL_DATA) ModeCfg);
 
+/** \brief Poll the Registers for Sync Busy
+ *
+ * \param[in] mask the register value that needs to be polled
+ * \pre None
+ * \post None
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+LOCAL_INLINE FUNC(void, WDG_CODE) Wdg_PollSyncBusy(uint32 mask);
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
@@ -283,6 +293,12 @@ Wdg_PlatformInit(P2CONST(Wdg_ConfigType, AUTOMATIC, WDG_APPL_DATA) ConfigPtr)
     {
         mode_cfg = &ConfigPtr->Wdg_SlowModeCfg;
     }
+
+    /* Disable the Watchdog */
+    Wdg_DisableWatchdog();
+
+    /* Reset the Watchdog Counter */
+    Wdg_ServiceWatchdog();
 
     /* Set the configuration values into registers*/
     ret_val = Wdg_SetModeConfig(mode_cfg);
@@ -335,9 +351,14 @@ Wdg_SetModeConfig(P2CONST(Wdg_ModeInfoType, AUTOMATIC, WDG_APPL_DATA) ModeCfg)
  */
 FUNC(void, WDG_CODE) Wdg_EnableWatchdog(void)
 {
+    /* This api is called only after the Wdg has been safely disabled; therefore, rechecking the interrupt
+       status bit is not required */
+
     /* Clear the disable bit */
     HWREGH((WD_BASE + SYSCTL_O_WDCR)) =
         (uint16)((HWREGH((WD_BASE + SYSCTL_O_WDCR)) & (uint16)~SYSCTL_WDCR_WDDIS) | WDG_CHKBITS);
+
+    Wdg_PollSyncBusy(SYSCTL_SYNCBUSYWD_WDCR);
 }
 
 /*
@@ -345,8 +366,14 @@ FUNC(void, WDG_CODE) Wdg_EnableWatchdog(void)
  */
 FUNC(void, WDG_CODE) Wdg_DisableWatchdog(void)
 {
-    /* Set the disable bit */
-    HWREGH((WD_BASE + SYSCTL_O_WDCR)) |= (uint16)(WDG_CHKBITS | SYSCTL_WDCR_WDDIS);
+    /* Ensure Wdg interrupt is inactive (WDINTS bit must go high) before safely disabling the Wdg*/
+    if ((boolean)Wdg_IsWatchdogInterruptActive() == (boolean)FALSE)
+    {
+        /* Set the disable bit */
+        HWREGH((WD_BASE + SYSCTL_O_WDCR)) |= (uint16)(WDG_CHKBITS | SYSCTL_WDCR_WDDIS);
+
+        Wdg_PollSyncBusy(SYSCTL_SYNCBUSYWD_WDCR);
+    }
 }
 
 /*
@@ -369,6 +396,8 @@ FUNC(void, WDG_CODE) Wdg_GenerateImmediateEvent(void)
      * 1 0 1*/
     /* Update with different value 0x38 : 0011 1000 : Where 3 bit pattern is 1 1 1 */
     HWREGH((WD_BASE + SYSCTL_O_WDCR)) |= (uint16)WDG_CHKBITS_RESET;
+
+    Wdg_PollSyncBusy(SYSCTL_SYNCBUSYWD_WDCR);
 }
 
 /*
@@ -452,6 +481,8 @@ LOCAL_INLINE FUNC(void, WDG_CODE) Wdg_SetWatchdogPredivider(VAR(Wdg_PreDivider, 
     /* Write the predivider to the appropriate register. */
     HWREGH((WD_BASE + SYSCTL_O_WDCR)) =
         (uint16)((uint16)(HWREGH((WD_BASE + SYSCTL_O_WDCR)) & (uint16)~SYSCTL_WDCR_WDPRECLKDIV_M) | reg_val);
+
+    Wdg_PollSyncBusy(SYSCTL_SYNCBUSYWD_WDCR);
 }
 
 /*
@@ -466,6 +497,8 @@ LOCAL_INLINE FUNC(void, WDG_CODE) Wdg_SetWatchdogPrescaler(VAR(Wdg_PreScaler, AU
     /* Write the prescaler to the appropriate register */
     HWREGH((WD_BASE + SYSCTL_O_WDCR)) =
         (uint16)((uint16)(HWREGH((WD_BASE + SYSCTL_O_WDCR)) & (uint16)~SYSCTL_WDCR_WDPS_M) | reg_val);
+
+    Wdg_PollSyncBusy(SYSCTL_SYNCBUSYWD_WDCR);
 }
 
 /*
@@ -507,7 +540,6 @@ LOCAL_INLINE FUNC(boolean, WDG_CODE) Wdg_IsWatchdogInterruptActive(void)
 {
     VAR(boolean, AUTOMATIC) status = FALSE;
 
-    /* If the status bit is cleared, the WDINTn signal is active.*/
     if ((HWREGH((WD_BASE + SYSCTL_O_SCSR)) & SYSCTL_SCSR_WDINTS) == 0U)
     {
         status = TRUE;
@@ -600,6 +632,32 @@ LOCAL_INLINE FUNC(Std_ReturnType, WDG_CODE)
     }
 
     return ret_val;
+}
+
+LOCAL_INLINE FUNC(void, WDG_CODE) Wdg_PollSyncBusy(uint32 mask)
+{
+    VAR(uint32, AUTOMATIC) timeoutCnt = (uint32)0U;
+
+    /* Wait for BUSY bit to clear */
+    while ((HWREGH(WD_BASE + SYSCTL_O_SYNCBUSYWD) & mask) == mask)
+    {
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch
+         * Rationale: The timeout branch handles hardware register hang (SYNCBUSYWD BUSY bit never clears).
+         * This is a hardware failure mode that cannot be triggered by software. WD register writes
+         * complete in 3-5 hardware cycles. The 10,000-cycle timeout is a safety guard against
+         * hardware malfunction. To cover this branch, the test would need to cause a register
+         * write to hang indefinitely, which is infeasible in software testing.
+         * Effect on this Unit: The normal path (BUSY clears immediately) is fully tested.
+         * The timeout path has no functional side effect beyond exiting the poll loop. */
+        if (timeoutCnt >= SYSCTL_SYNCBUSY_TIMEOUT_CYCLES)
+        /* TI_COVERAGE_GAP_STOP */
+        {
+            break;
+        }
+
+        timeoutCnt++;
+    }
 }
 
 #define WDG_STOP_SEC_CODE

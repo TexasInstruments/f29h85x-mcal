@@ -105,8 +105,8 @@ endfunction()
 # Determine the CCS version by reading the CCS_DOC property from the
 # ".installedComponents.properties" file shipped inside every CCS
 # installation, e.g.:
-#   C:/ti/ccs2101/ccs/.installedComponents.properties
-#     CCS_DOC=21.0.1.00010
+#   C:/ti/ccs2110/ccs/.installedComponents.properties
+#     CCS_DOC=21.1.0.00012
 # The value's build-number component (the trailing ".00014" segment) is
 # intentionally dropped -- only the first three MAJOR.MINOR.PATCH components
 # are used for version comparison purposes.
@@ -128,7 +128,7 @@ function(_ccs_get_version path out_version)
         return()
     endif()
 
-    # _ccs_doc_line looks like "CCS_DOC=21.0.1.00010"; extract just the
+    # _ccs_doc_line looks like "CCS_DOC=21.1.0.00012"; extract just the
     # first three MAJOR.MINOR.PATCH components (build number is ignored).
     string(REGEX MATCH "CCS_DOC=([0-9]+\\.[0-9]+\\.[0-9]+)" _ccs_doc_match
                  "${_ccs_doc_line}")
@@ -218,7 +218,7 @@ endfunction()
 # directories. If every candidate reports a known version (via
 # <getter_function>), the numerically highest version wins. Otherwise, falls
 # back to a natural-sort of the candidate paths (descending) so that, e.g.,
-# ".../ccs2100" is preferred over ".../ccs2005" even before real per-tool
+# ".../ccs2110" is preferred over ".../ccs2005" even before real per-tool
 # version extraction is implemented.
 function(_tool_select_latest candidates getter_function out_path out_version)
     set(_best_path "")
@@ -312,7 +312,7 @@ endif()
 #   Resolution order: explicit SYSCFG_PATH -> bundled within CCS_PATH
 #   (preferred, since SysConfig is typically shipped inside a CCS
 #   installation at "<ccs_root>/ccs/utils/sysconfig_<version>", e.g.
-#   "C:/ti/ccs2100/ccs/utils/sysconfig_1.21.1") -> standalone default-path
+#   "C:/ti/ccs2110/ccs/utils/sysconfig_1.21.1") -> standalone default-path
 #   scan -> unavailable. When multiple versioned "sysconfig_*" candidates
 #   exist under a single CCS installation, the highest version is selected.
 # ============================================================================
@@ -700,4 +700,27 @@ else()
         STATUS
             "F29H85x SDK: recommended=${F29H85X_SDK_RECOMMENDED_VERSION}, detected=not found. Specify -DF29H85X_SDK_PATH=<path> to enable SDK-dependent targets."
     )
+endif()
+
+# Report whether the SysConfig GUI launcher is available for opening .syscfg
+# files. The CCS-bundled SysConfig ships only sysconfig_cli (no GUI), while a
+# standalone SysConfig install includes sysconfig_gui.bat/.sh.
+set(SYSCFG_GUI_FOUND FALSE)
+if(SYSCFG_FOUND)
+    if(CMAKE_HOST_WIN32)
+        set(_syscfg_gui_check "${SYSCFG_PATH}/sysconfig_gui.bat")
+    else()
+        set(_syscfg_gui_check "${SYSCFG_PATH}/sysconfig_gui.sh")
+    endif()
+    if(EXISTS "${_syscfg_gui_check}")
+        set(SYSCFG_GUI_FOUND TRUE)
+        message(
+            STATUS
+                "SysConfig GUI: available at ${SYSCFG_PATH}")
+    else()
+        message(
+            STATUS
+                "SysConfig GUI: not available (CCS-bundled SysConfig has no GUI launcher). "
+                "Use a standalone SysConfig via -DSYSCFG_PATH=<path> to open .syscfg files.")
+    endif()
 endif()

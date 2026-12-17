@@ -522,6 +522,11 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_StopTimestamp(Cdd_Ecap_ChannelType Channel)
 #endif /* (STD_ON == CDD_ECAP_DEV_ERROR_DETECT) */
     if (((Std_ReturnType)E_OK) == retVal)
     {
+        /* TI_COVERAGE_GAP_START
+         * Gap Type: Branch/MC-DC
+         * Rationale: If the channel is not running then channel cannot be in a active state
+         * Effect on this Unit: No impact on the driver. This is a safety
+         * check to make sure the driver doesn't crash and it is under a DET check.  */
         if ((FALSE == Cdd_Ecap_ChObj.chObj[Channel].IsActive) && (FALSE == Cdd_Ecap_ChObj.chObj[Channel].IsRunning))
         {
             /* Design: MCAL-36132*/
@@ -547,6 +552,7 @@ FUNC(void, CDD_ECAP_CODE) Cdd_Ecap_StopTimestamp(Cdd_Ecap_ChannelType Channel)
 
             SchM_Exit_Cdd_Ecap_CDD_ECAP_EXCLUSIVE_AREA_0();
         }
+        /* TI_COVERAGE_GAP_STOP */
     }
 
     return;

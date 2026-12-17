@@ -49,7 +49,7 @@
             <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -95,6 +95,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#integration-description">5.4.8. Integration description</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.4.8.1. Dependent modules</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#multi-core-and-resource-allocator">5.4.8.2. Multi-core and Resource allocator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#timeout-monitoring">5.4.8.3. Timeout Monitoring</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#configuration">5.4.9. Configuration</a><ul>
@@ -290,7 +291,9 @@
 </ol>
 <section id="hardware-features-not-supported">
 <h4><span class="section-number">5.4.4.1.1. </span>Hardware Features Not Supported<a class="headerlink" href="#hardware-features-not-supported" title="Link to this heading"></a></h4>
-<p>None</p>
+<ol class="arabic simple">
+<li><p>Hardware-based timeout is not supported for Flash operations, as the underlying Flash controller hardware does not incorporate an internal timer or counter mechanism to measure elapsed execution duration.</p></li>
+</ol>
 </section>
 </section>
 <section id="non-compliance">
@@ -307,6 +310,14 @@
 <p><strong>SWS_Fls_00187</strong> : <em>The function Fls_SetMode shall be pre-compile time configurable On/Off by the configuration parameter FlsSetModeApi.</em></p>
 <blockquote>
 <div><p>Rejection Reason : No SPI interface/ No external flash</p>
+</div></blockquote>
+<p><strong>SWS_Fls_00359</strong> : <em>If timeout supervision is enabled (compile switch FlsTimeoutSupervisionEnabled set to TRUE): the function Fls_MainFunction shall  check, whether the configured maximum erase time has been exceeded. If this is the case, the function  Fls_MainFunction shall raise the runtime error FLS_E_TIMEOUT.</em></p>
+<blockquote>
+<div><p>Rejection Reason : No hardware mechanism to measure erase time</p>
+</div></blockquote>
+<p><strong>SWS_Fls_00360</strong> : <em>If timeout supervision is enabled (compile switch  FlsTimeoutSupervisionEnabled set to TRUE): the function Fls_MainFunction shall check, whether the expected maximum write time has been exceeded. If this is the case, the function Fls_MainFunction shall raise the runtime error FLS_E_TIMEOUT.</em></p>
+<blockquote>
+<div><p>Rejection Reason : No hardware mechanism to measure write time</p>
 </div></blockquote>
 </section>
 </section>
@@ -461,10 +472,6 @@
 <tr class="row-odd"><td><p>Write verification (compare) failed</p></td>
 <td><p>FLS_E_VERIFY_WRITE_FAILED</p></td>
 <td><p>0x08</p></td>
-</tr>
-<tr class="row-even"><td><p>Timeout supervision (flash erase/write timeout check with published max times)</p></td>
-<td><p>FLS_E_TIMEOUT</p></td>
-<td><p>0x09</p></td>
 </tr>
 </tbody>
 </table>
@@ -743,6 +750,10 @@ module DET.</p>
 <section id="multi-core-and-resource-allocator">
 <h3><span class="section-number">5.4.8.2. </span>Multi-core and Resource allocator<a class="headerlink" href="#multi-core-and-resource-allocator" title="Link to this heading"></a></h3>
 <p>The FLS module is not managed by the Resource Allocator. The Flash controller on F29H85x is a system-level peripheral that is not represented in the Resource Allocator configuration. The FLS MCAL driver can access Data Flash only from CPU1. No Resource Allocator instance allocation is needed for the FLS module.</p>
+</section>
+<section id="timeout-monitoring">
+<h3><span class="section-number">5.4.8.3. </span>Timeout Monitoring<a class="headerlink" href="#timeout-monitoring" title="Link to this heading"></a></h3>
+<p>Due to hardware limitations, the FLS driver does not support internal timeout supervision. Upper-layer modules are expected to determine hardware availability by polling the MemIf status (MEMIF_BUSY). Any required timeout monitoring must be implemented at the upper-layer or application level based on the duration of the busy state.</p>
 </section>
 </section>
 <section id="configuration">
@@ -2100,7 +2111,7 @@ module DET.</p>
 <td><p>FlsTimeoutSupervisionEnabled</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Description</strong></p></td>
-<td><p>Compile switch to enable timeout supervision.</p></td>
+<td><p>Compile switch to enable timeout supervision. This feature is not supported and is always disabled.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Origin</strong></p></td>
 <td><p>AUTOSAR_ECUC</p></td>
@@ -4407,7 +4418,7 @@ of the flash driver’s job processing function in normal mode.</p></td>
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

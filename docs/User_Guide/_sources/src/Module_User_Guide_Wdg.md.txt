@@ -170,9 +170,9 @@ Extended production errors are reported to the DEM using the service Dem_SetEven
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|CLK6| Internal Watchdog | Error detection are notified to user and Reported to DET & DEM  |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|----------------|
+|CLK6| Internal Watchdog | Internal watchdog can be used as a safety mechanism to detect system faults | User can ensure periodic watchdog servicing with correct WDKEY sequence by calling `Wdg_SetTriggerCondition`. User can configure `WdgReaction` to issue a system reset or a CPU maskable interrupt when timeout counter expires. |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.

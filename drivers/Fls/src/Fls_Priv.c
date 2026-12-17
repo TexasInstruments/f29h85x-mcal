@@ -117,10 +117,6 @@ static FUNC(void, FLS_CODE) Fls_F29Read(uint32 actualChunkSize);
 static FUNC(Std_ReturnType, FLS_CODE) Fls_F29Compare(uint32 actualChunkSize);
 static FUNC(Std_ReturnType, FLS_CODE) Fls_F29BlankCheck(uint32 actualChunkSize);
 
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-static FUNC(Std_ReturnType, FLS_CODE) Fls_TimeoutVerification(McalLib_TickType startCount);
-#endif
-
 /* This checking function might be used in the future release */
 /* static FUNC(Std_ReturnType, FLS_CODE) Fls_FindSectorConfig(Fls_AddressType addr);*/
 
@@ -139,62 +135,6 @@ static FUNC(void, FLS_CODE) Fls_Process_JobBlankCheck(uint32 chunkSize);
  *********************************************************************************************************************/
 #define FLS_START_SEC_CODE
 #include "Fls_MemMap.h"
-
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-/*
- *   Function Name: Fls_TimeoutVerification
- *   Checks whether elapsed time for the current job exceeds the configured maximum.
- *   Design: MCAL-30905, MCAL-31032, MCAL-31033, MCAL-31034, MCAL-31035,
- */
-static FUNC(Std_ReturnType, FLS_CODE) Fls_TimeoutVerification(McalLib_TickType startCount)
-{
-    VAR(McalLib_TickType, AUTOMATIC) tempCount    = (McalLib_TickType)0U;
-    VAR(McalLib_TickType, AUTOMATIC) elapsedCount = (McalLib_TickType)0U;
-    VAR(Std_ReturnType, AUTOMATIC) timeoutCheck   = E_OK;
-
-    VAR(McalLib_TickType, AUTOMATIC) time1 = (McalLib_TickType)0U;
-
-    tempCount = startCount;
-    (void)McalLib_GetElapsedValue(&tempCount, &elapsedCount);
-
-    if (Fls_DrvObj.jobType == FLS_JOB_ERASE)
-    {
-        if (Fls_DrvObj.typeoferase == FLS_SECTOR_ERASE)
-        {
-            /* We have max sector erase time, so we are multiplying it with CPU clock and also
-                with number of sectors in one bank to get max number of cycles in order to
-                compare with run time cycles FLS_MAX_ERASE_TIME: sector erase time in us time1:
-                clock cycles of sector erase
-            */
-            time1 = FLS_MAX_ERASE_TIME * (FLS_CPU_CLOCK_FREQ / FLS_CONV_TO_MHZ);
-        }
-        else
-        {
-            /* Based on F28H5x device datasheet, the bank erase takes 40% more than sector
-                erase: 1003ms vs 1410ms
-            */
-            time1 = (FLS_MAX_ERASE_TIME * 2U) * (FLS_CPU_CLOCK_FREQ / FLS_CONV_TO_MHZ);
-        }
-    }
-    else
-    {
-        time1 = FLS_MAX_WRITE_TIME * (FLS_CPU_CLOCK_FREQ / FLS_CONV_TO_MHZ);
-    }
-
-    /* TI_COVERAGE_GAP_START
-     * Gap Type: Statement/Region/Branch
-     * Rationale: Hardware fault: elapsedCount exceeds time1 (timeout occurred). In test hardware the flash FSM
-     * always completes within the configured deadline, so the timeout branch is never taken.
-     * Effect on this Unit: Condition occurs on a true Flash hardware fault. Results in timeout failure. */
-    if (elapsedCount > time1)
-    {
-        timeoutCheck = E_NOT_OK;
-    }
-    /* TI_COVERAGE_GAP_STOP */
-
-    return timeoutCheck;
-}
-#endif /* FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON */
 
 /* API for post processing which checks whether the job has competed or initiate global variables
     for next chunk of operation
@@ -262,12 +202,11 @@ static FUNC(void, FLS_CODE) Fls_PostProcessAndReportError(uint8 ApiId, uint8 pro
     /* TI_COVERAGE_GAP_START
      * Gap Type: MC-DC
      * Rationale: Hardware fault: FLS_E_VERIFY_WRITE_FAILED is the first operand of the || expression (with
-     * FLS_E_COMPARE_FAILED and FLS_E_TIMEOUT as subsequent operands). For it to independently determine the
-     * outcome, a write-verify mismatch without a compare failure or timeout must be injected. Not coverable.
+     * FLS_E_COMPARE_FAILED as subsequent operands). For it to independently determine the
+     * outcome, a write-verify mismatch without a compare failure must be injected. Not coverable.
      * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
-    if ((processFailureType == FLS_E_VERIFY_WRITE_FAILED) || (processFailureType == FLS_E_COMPARE_FAILED) ||
-        (processFailureType == FLS_E_TIMEOUT))
     /* TI_COVERAGE_GAP_STOP */
+    if ((processFailureType == FLS_E_VERIFY_WRITE_FAILED) || (processFailureType == FLS_E_COMPARE_FAILED))
     {
         (void)Det_ReportRuntimeError(FLS_MODULE_ID, FLS_INSTANCE_ID, ApiId, processFailureType);
     }
@@ -395,20 +334,6 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
     /* To claim the flash semaphore */
     retVal = Fls_SSU_claimFlashSemaphore();
 
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-    /* Capture the start time once per erase FSM operation. While polling POSTCHECK across multiple
-     * Fls_MainFunction calls, both stage variables remain at FLS_S_ERASE_POSTCHECK so the start
-     * time is preserved, giving a cumulative elapsed time for that single sector/bank erase cycle.
-     * Only capture when semaphore was claimed (retVal==E_OK); the semaphore-fail else branch below
-     * handles the one-shot capture for the retry-timeout path.
-     */
-    if ((retVal == E_OK) && (Fls_DrvObj.sectorEraseStage != FLS_S_ERASE_POSTCHECK) &&
-        (Fls_DrvObj.bankEraseStage != FLS_S_ERASE_POSTCHECK))
-    {
-        (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
-    }
-#endif
-
     if (retVal == E_OK)
     {
         SchM_Enter_Fls_FLS_EXCLUSIVE_AREA_0();
@@ -427,36 +352,12 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
             Fls_SSU_releaseFlashSemaphore();
             failureType = FLS_E_ERASE_FAILED; /* FLS_E_ERASE_FAILED=0x1*/
         }
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-        else
-        {
-            /* TI_COVERAGE_GAP_START
-             * Gap Type: Statement/Region/Branch
-             * Rationale: Hardware fault: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK.
-             * Callf29Erase returned E_OK so the early E_NOT_OK release block above was skipped. The verification
-             * block below is also skipped when retVal is E_NOT_OK, so the semaphore must be released here before
-             * propagating the timeout failure. Requires a hardware programming failure (e.g., over-programmed cell,
-             * ECC fault); not triggered in normal operation.
-             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
-            if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
-            /* TI_COVERAGE_GAP_STOP */
-            {
-                /* Callf29Erase returned E_OK so the early E_NOT_OK release block above was skipped.
-                 * The verification block below is also skipped when retVal is E_NOT_OK, so the
-                 * semaphore must be released here before propagating the timeout failure.
-                 */
-                Fls_SSU_releaseFlashSemaphore();
-                retVal      = E_NOT_OK;
-                failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
-            }
-        }
-#endif
 
         /* TI_COVERAGE_GAP_START
          * Gap Type: Branch
          * Rationale: Hardware fault: retVal != E_OK after Fls_Callf29Erase(). This occurs when the erase
-         * operation fails (FLS_E_ERASE_FAILED) or times out (FLS_E_TIMEOUT). Both error conditions require
-         * hardware faults and are not triggered in normal operation.
+         * operation fails (FLS_E_ERASE_FAILED). Requires a hardware fault and is not triggered in normal
+         * operation.
          * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
         if (retVal == E_OK)
         /* TI_COVERAGE_GAP_STOP */
@@ -523,29 +424,7 @@ static FUNC(void, FLS_CODE) Fls_Process_JobErase(uint32 chunkSize)
     }
     else
     {
-/* Flash semaphore not claimed, retry */
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-        /* Capture start time on the FIRST semaphore-fail call only. The active stage variable
-         * is FLS_S_EDEFAULT at job start (set by Fls_Erase()). Advancing it to FLS_S_ERASE_PRECHECK
-         * ensures subsequent semaphore-fail calls skip the capture (letting elapsed time accumulate)
-         * and that Fls_Callf29Erase() enters the PRECHECK block when the semaphore is acquired.
-         */
-        if ((Fls_DrvObj.typeoferase == FLS_SECTOR_ERASE) && (Fls_DrvObj.sectorEraseStage == FLS_S_EDEFAULT))
-        {
-            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
-            Fls_DrvObj.sectorEraseStage = FLS_S_ERASE_PRECHECK;
-        }
-        if ((Fls_DrvObj.typeoferase == FLS_BANK_ERASE) && (Fls_DrvObj.bankEraseStage == FLS_S_EDEFAULT))
-        {
-            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
-            Fls_DrvObj.bankEraseStage = FLS_S_ERASE_PRECHECK;
-        }
-        if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
-        {
-            failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
-            Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
-        }
-#endif
+        /* Flash semaphore not claimed, retry */
     }
 }
 
@@ -559,19 +438,6 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
 
     /* To claim the flash semaphore */
     retVal = Fls_SSU_claimFlashSemaphore();
-
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-    /* Capture the start time once per programming FSM operation. PostFapiFsmReady is 0 when
-     * starting a new chunk and 1 while polling POSTCHECK, so the start time is preserved across
-     * the polling calls, giving cumulative elapsed time for that single programming cycle.
-     * Only capture when semaphore was claimed; the semaphore-fail else branch handles the
-     * one-shot capture for the retry-timeout path.
-     */
-    if ((retVal == E_OK) && (Fls_DrvObj.writePostFapiFsmBusy != 0x1U))
-    {
-        (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
-    }
-#endif
 
     if (retVal == E_OK)
     {
@@ -612,21 +478,6 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
         /* TI_COVERAGE_GAP_STOP */
         {
             failureType = FLS_E_WRITE_FAILED; /* FLS_E_WRITE_FAILED=0x2*/
-        }
-        else
-        {
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-            /* TI_COVERAGE_GAP_START
-             * Gap Type: Statement/Region/Branch
-             * Rationale: Hardware fault: Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) returns E_NOT_OK.
-             * Effect on this Unit: Condition occurs on a true Flash hardware fault. Job fails. */
-            if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
-            /* TI_COVERAGE_GAP_STOP */
-            {
-                retVal      = E_NOT_OK;
-                failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
-            }
-#endif
         }
         /* The flash driver shall verify written data by reading back from flash and
          *  comparing with the source data after each write access.
@@ -679,25 +530,6 @@ static FUNC(void, FLS_CODE) Fls_Process_JobWrite(uint32 chunkSize)
     else
     {
         /* Flash semaphore not claimed, retry */
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-        /* Capture start time on the FIRST semaphore-fail call only (flashWriteStage is
-         * FLS_S_WDEFAULT at that point, same as the erase-path pattern). Advance the stage to
-         * FLS_S_WRITE_PRECHECK so subsequent calls skip the capture and let the elapsed time
-         * accumulate until Fls_TimeoutVerification fires. When the semaphore is eventually
-         * acquired, Fls_F29AsyncWrite() only does the WDEFAULT->PRECHECK transition (no other
-         * init), so entering with FLS_S_WRITE_PRECHECK is functionally identical.
-         */
-        if (Fls_DrvObj.flashWriteStage == FLS_S_WDEFAULT)
-        {
-            (void)McalLib_GetCounterValue(&Fls_DrvObj.jobStartCount);
-            Fls_DrvObj.flashWriteStage = FLS_S_WRITE_PRECHECK;
-        }
-        if (Fls_TimeoutVerification(Fls_DrvObj.jobStartCount) == E_NOT_OK)
-        {
-            failureType = FLS_E_TIMEOUT; /* FLS_E_TIMEOUT = 0x9*/
-            Fls_PostProcessAndReportError((uint8)FLS_SID_MAIN_FUNCTION, failureType);
-        }
-#endif
     }
 }
 /*

@@ -884,10 +884,9 @@ FUNC(Lin_StatusType, LIN_CODE) Lin_FetchRxStatus(uint32 base)
 /*
  * Design : MCAL-25680
  */
-FUNC(Std_ReturnType, LIN_CODE) Lin_SendGoToSleepSignal(uint32 base)
+FUNC(void, LIN_CODE) Lin_SendGoToSleepSignal(uint32 base)
 {
-    VAR(Std_ReturnType, AUTOMATIC) return_value = E_NOT_OK;
-    VAR(uint32, AUTOMATIC) reg_val              = 0U;
+    VAR(uint32, AUTOMATIC) reg_val = 0U;
 #ifdef LIN_TIMEOUT_DURATION
     VAR(uint32, AUTOMATIC) timeout_duration = LIN_TIMEOUT_DURATION;
 #endif
@@ -930,7 +929,6 @@ FUNC(Std_ReturnType, LIN_CODE) Lin_SendGoToSleepSignal(uint32 base)
         reg_val = McalLib_RegReadRaw32(base + LIN_O_SCIFLR);
         if ((reg_val & LIN_SCIFLR_TXEMPTY) == LIN_SCIFLR_TXEMPTY)
         {
-            return_value = E_OK;
             break;
         }
         else
@@ -940,11 +938,7 @@ FUNC(Std_ReturnType, LIN_CODE) Lin_SendGoToSleepSignal(uint32 base)
             /* Wait for TX Ready flag */
         }
     }
-#else
-    return_value = E_OK;
 #endif
-
-    return return_value;
 }
 
 /*

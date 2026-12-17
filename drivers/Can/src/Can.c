@@ -739,7 +739,7 @@ Can_Write(Can_HwHandleType Hth, P2CONST(Can_PduType, AUTOMATIC, CAN_APPL_CONST) 
 #endif
     {
         /* TI_COVERAGE_GAP_START
-         * Gap Type: Branch/MC-DC
+         * Gap Type: Statement/Branch/MC-DC
          * Rationale: In DET-enabled builds, input validation for Hth and mailbox type is already performed by
          * Can_DetCheckWrite2(). If these conditions fail, a DET error is reported and execution does not enter
          * the subsequent if block. Therefore, the false branches of the mailbox validity check are structurally

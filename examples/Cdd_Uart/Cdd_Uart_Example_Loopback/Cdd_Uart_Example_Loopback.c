@@ -195,7 +195,7 @@ int main(void)
 
     for (cycle = 0U; cycle < CDD_UART_EXAMPLE_LOOPBACK_NUM_TEST_CYCLE; cycle++)
     {
-        for (testNum = 0U; testNum < CDD_UART_EXAMPLE_LOOPBACK_NUM_TEST_CYCLE; testNum++)
+        for (testNum = 0U; testNum < CDD_UART_EXAMPLE_LOOPBACK_NUM_TESTS; testNum++)
         {
             /* Read data */
             Cdd_Uart_ReadDone = FALSE;

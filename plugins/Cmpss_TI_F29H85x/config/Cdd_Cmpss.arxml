@@ -866,8 +866,12 @@
                               <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
                             </ECUC-VALUE-CONFIGURATION-CLASS>
                           </VALUE-CONFIG-CLASSES>
-                          <DEFAULT-VALUE>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161</DEFAULT-VALUE>
+                          <DEFAULT-VALUE>CMPSS_NEG_INPUT_NA</DEFAULT-VALUE>
                           <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CMPSS_NEG_INPUT_NA</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
                             <ECUC-ENUMERATION-LITERAL-DEF>
                               <SHORT-NAME>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161</SHORT-NAME>
                               <ORIGIN>Texas Instruments</ORIGIN>
@@ -980,8 +984,12 @@
                               <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
                             </ECUC-VALUE-CONFIGURATION-CLASS>
                           </VALUE-CONFIG-CLASSES>
-                          <DEFAULT-VALUE>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161</DEFAULT-VALUE>
+                          <DEFAULT-VALUE>CMPSS_NEG_INPUT_NA</DEFAULT-VALUE>
                           <LITERALS>
+                            <ECUC-ENUMERATION-LITERAL-DEF>
+                              <SHORT-NAME>CMPSS_NEG_INPUT_NA</SHORT-NAME>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                            </ECUC-ENUMERATION-LITERAL-DEF>
                             <ECUC-ENUMERATION-LITERAL-DEF>
                               <SHORT-NAME>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161</SHORT-NAME>
                               <ORIGIN>Texas Instruments</ORIGIN>
@@ -1083,7 +1091,7 @@
                         <ECUC-ENUMERATION-PARAM-DEF UUID="cfae6c9d-cc84-4b31-9bb3-8ca446e7fb3d">
                           <SHORT-NAME>CddCmpssHysteresis</SHORT-NAME>
                           <DESC>
-                            <L-2 L="EN">Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;NONE&lt;/b&gt; ? no hysteresis; the comparator trips and releases at the same threshold.&lt;/li&gt;&lt;li&gt;&lt;b&gt;1X?4X&lt;/b&gt; ? each step widens the dead-band by ~12 LSB of DAC code (so 4X ? 48 LSB).&lt;/li&gt;&lt;/ul&gt;</L-2>
+                            <L-2 L="EN">Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;NONE&lt;/b&gt; - no hysteresis; the comparator trips and releases at the same threshold.&lt;/li&gt;&lt;li&gt;&lt;b&gt;1X-4X&lt;/b&gt; - each step widens the dead-band by ~12 LSB of DAC code (so 4X - 48 LSB).&lt;/li&gt;&lt;/ul&gt;</L-2>
                           </DESC>
                           <ORIGIN>Texas Instruments</ORIGIN>
                           <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -1121,7 +1129,7 @@
                         <ECUC-ENUMERATION-PARAM-DEF UUID="c346bdef-7fdf-4fe8-a0d3-c068c6ec3c29">
                           <SHORT-NAME>CddCmpssXtrigCfg</SHORT-NAME>
                           <DESC>
-                            <L-2 L="EN">Cross-trigger coupling between the High-side and Low-side ramp generators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;INDEPENDENT&lt;/b&gt; ? each ramp restarts on its own configured EPWM trigger.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPL_BY_RAMPH&lt;/b&gt; ? Low ramp starts automatically each time the High ramp completes a cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPH_BY_RAMPL&lt;/b&gt; ? High ramp starts automatically each time the Low ramp completes a cycle.&lt;/li&gt;&lt;/ul&gt;Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring.</L-2>
+                            <L-2 L="EN">Cross-trigger coupling between the High-side and Low-side ramp generators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;INDEPENDENT&lt;/b&gt; - each ramp restarts on its own configured EPWM trigger.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPL_BY_RAMPH&lt;/b&gt; - Low ramp starts automatically each time the High ramp completes a cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPH_BY_RAMPL&lt;/b&gt; - High ramp starts automatically each time the Low ramp completes a cycle.&lt;/li&gt;&lt;/ul&gt;Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring.</L-2>
                           </DESC>
                           <ORIGIN>Texas Instruments</ORIGIN>
                           <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -1302,7 +1310,7 @@
                             <ECUC-ENUMERATION-PARAM-DEF UUID="411e6491-278c-42cb-8898-ac5b195bb4b7">
                               <SHORT-NAME>CddCmpssCtripSel</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Signal stage that feeds the High comparator&apos;s internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; ? raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter&apos;s sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;</L-2>
+                                <L-2 L="EN">Signal stage that feeds the High comparator&apos;s internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; - raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter&apos;s sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -1335,7 +1343,7 @@
                             <ECUC-ENUMERATION-PARAM-DEF UUID="378e6f92-2f65-43cd-bc10-2609c4c3b995">
                               <SHORT-NAME>CddCmpssCtripoutSel</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Signal stage that feeds the High comparator&apos;s output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</L-2>
+                                <L-2 L="EN">Signal stage that feeds the High comparator&apos;s output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -1376,7 +1384,7 @@
                             <ECUC-ENUMERATION-PARAM-DEF UUID="94187fe0-7476-4b8c-91f0-abe8c726db74">
                               <SHORT-NAME>CddCmpssCtripSel</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Signal stage that feeds the Low comparator&apos;s internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; ? raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter&apos;s sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;</L-2>
+                                <L-2 L="EN">Signal stage that feeds the Low comparator&apos;s internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; - raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter&apos;s sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -1409,7 +1417,7 @@
                             <ECUC-ENUMERATION-PARAM-DEF UUID="927dfcce-c1e4-40b2-908e-292994f2c600">
                               <SHORT-NAME>CddCmpssCtripoutSel</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Signal stage that feeds the Low comparator&apos;s output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</L-2>
+                                <L-2 L="EN">Signal stage that feeds the Low comparator&apos;s output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -1642,7 +1650,7 @@
                             <ECUC-ENUMERATION-PARAM-DEF UUID="ce8d3223-5962-4cc6-905e-54aa9046b4db">
                               <SHORT-NAME>CddCmpssFreesoft</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.&lt;ul&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt; ? ramp freezes immediately; useful for inspecting its exact value at the halt point.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RUN_TO_ZERO&lt;/b&gt; ? ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FREE_RUN&lt;/b&gt; ? ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.&lt;/li&gt;&lt;/ul&gt;</L-2>
+                                <L-2 L="EN">Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.&lt;ul&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt; - ramp freezes immediately; useful for inspecting its exact value at the halt point.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RUN_TO_ZERO&lt;/b&gt; - ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FREE_RUN&lt;/b&gt; - ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.&lt;/li&gt;&lt;/ul&gt;</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2139,7 +2147,7 @@
                             <ECUC-BOOLEAN-PARAM-DEF UUID="c113afec-5d73-47ce-bde1-c34206fd26c4">
                               <SHORT-NAME>CddCmpssHighFilterEnable</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">TRUE: digital filter is active and initialised.</L-2>
+                                <L-2 L="EN">Enables (TRUE) or greys out (FALSE) the filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2149,12 +2157,12 @@
                                   <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
                                 </ECUC-VALUE-CONFIGURATION-CLASS>
                               </VALUE-CONFIG-CLASSES>
-                              <DEFAULT-VALUE>true</DEFAULT-VALUE>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
                             </ECUC-BOOLEAN-PARAM-DEF>
                             <ECUC-ENUMERATION-PARAM-DEF UUID="54fddb0d-dca5-4dab-9b31-802c55f24aac">
                               <SHORT-NAME>CddCmpssHighFiltInSel</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Signal source for the High comparator&apos;s digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; ? internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_H&lt;/b&gt; ? EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</L-2>
+                                <L-2 L="EN">Signal source for the High comparator&apos;s digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; - internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_H&lt;/b&gt; - EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2196,7 +2204,7 @@
                             <ECUC-INTEGER-PARAM-DEF UUID="0ab6b191-2873-4fcf-ae75-8d7f9089f68f">
                               <SHORT-NAME>CddCmpssHighThresh</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Majority threshold register value (0-63). Actual = Thresh+1. Must be &gt; SampWin/2.</L-2>
+                                <L-2 L="EN">Majority threshold register value (0-63). Actual = Thresh+1. Must satisfy SampWin/2 &lt; Thresh &lt;= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2213,7 +2221,7 @@
                             <ECUC-INTEGER-PARAM-DEF UUID="c31321a7-fe10-4d0d-87c6-054e0e019c0e">
                               <SHORT-NAME>CddCmpssHighClkPrescale</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Divides SYSCLK down to set the rate at which the digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner.</L-2>
+                                <L-2 L="EN">Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2238,7 +2246,7 @@
                             <ECUC-BOOLEAN-PARAM-DEF UUID="c47993e7-634e-4a5b-bde9-6e422f0662a2">
                               <SHORT-NAME>CddCmpssLowFilterEnable</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">TRUE: Low digital filter is active and initialised.</L-2>
+                                <L-2 L="EN">Enables (TRUE) or greys out (FALSE) the Low filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2248,12 +2256,12 @@
                                   <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
                                 </ECUC-VALUE-CONFIGURATION-CLASS>
                               </VALUE-CONFIG-CLASSES>
-                              <DEFAULT-VALUE>true</DEFAULT-VALUE>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
                             </ECUC-BOOLEAN-PARAM-DEF>
                             <ECUC-ENUMERATION-PARAM-DEF UUID="65e1dadc-6604-4266-a473-18b6a7e66157">
                               <SHORT-NAME>CddCmpssLowFiltInSel</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Signal source for the Low comparator&apos;s digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; ? internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_L&lt;/b&gt; ? EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</L-2>
+                                <L-2 L="EN">Signal source for the Low comparator&apos;s digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; - internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_L&lt;/b&gt; - EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2278,7 +2286,7 @@
                             <ECUC-INTEGER-PARAM-DEF UUID="e42bf08d-8912-4e44-ba90-b7019123d332">
                               <SHORT-NAME>CddCmpssLowSampWin</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Low filter sample window (0-63, actual = +1).</L-2>
+                                <L-2 L="EN">Low filter sample window register value (0-63). Actual window = SampWin+1 samples.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2295,7 +2303,7 @@
                             <ECUC-INTEGER-PARAM-DEF UUID="590ff1bb-a308-4f80-9fae-12840fe89ced">
                               <SHORT-NAME>CddCmpssLowThresh</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Low filter majority threshold (0-63, actual = +1). Must be &gt; SampWin/2.</L-2>
+                                <L-2 L="EN">Low filter majority threshold (0-63, actual = +1). Must satisfy SampWin/2 &lt; Thresh &lt;= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
@@ -2312,7 +2320,7 @@
                             <ECUC-INTEGER-PARAM-DEF UUID="e9d6725b-f074-429d-9e2b-b707a16becd2">
                               <SHORT-NAME>CddCmpssLowClkPrescale</SHORT-NAME>
                               <DESC>
-                                <L-2 L="EN">Divides SYSCLK down to set the rate at which the Low-side digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner.</L-2>
+                                <L-2 L="EN">Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the Low-side digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled.</L-2>
                               </DESC>
                               <ORIGIN>Texas Instruments</ORIGIN>
                               <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>

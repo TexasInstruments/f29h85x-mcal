@@ -53,12 +53,11 @@
               <v:ctr name="LinDemEventParameterRefs" type="IDENTIFIABLE">
                 <a:a name="DESC" 
                      value="EN: Container for the references to DemEventParameter elements which shall be invoked using the API Dem_SetEventStatus in case the corresponding error occurs. The EventId is taken from the referenced DemEventParameter&apos;s DemEventId symbolic value. The standardized errors are provided in this container and can be extended by vendor-specific error references."/>
-                <a:a name="OPTIONAL" value="true"/> 
                 <a:a name="UUID" value="ae332919-6b1d-45d0-b535-f7f03d666a97"/>
                 <a:da name="ENABLE" value="false"/>
                 <v:ref name="LIN_E_TIMEOUT" type="SYMBOLIC-NAME-REFERENCE">
                   <a:a name="DESC" 
-                       value="EN: Reference to the DemEventParameter which shall be issued when the error &quot;Timeout caused by hardware error&quot; has occurred. If the reference is not configured the error shall be reported as DET error."/>
+                       value="EN: Reference to the DemEventParameter which shall be issued when the error &quot;Timeout caused by hardware error&quot; has occurred. If the reference is not configured the error shall be reported as DET error. Note: This is not used as Timeout is not needed by the hardware."/>
                   <a:a name="IMPLEMENTATIONCONFIGCLASS" 
                        type="IMPLEMENTATIONCONFIGCLASS">
                     <icc:v mclass="PreCompile">VariantPostBuild</icc:v>
@@ -73,7 +72,6 @@
                   <a:da name="ENABLE" value="false"/>
                   <a:da name="REF" 
                         value="ASPathDataOfSchema:/AUTOSAR/EcucDefs/Dem/DemConfigSet/DemEventParameter"/>
-				  <a:da name="INVALID" type="XPath" expr="node:refexists(node:value(.))" false="Dem event should be assigned and it should not be empty and invalid"/>
                 </v:ref>
               </v:ctr>
               <v:ctr name="LinGeneral" type="IDENTIFIABLE">

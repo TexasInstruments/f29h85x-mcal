@@ -214,7 +214,7 @@
                              User must explicitly call Cdd_Cmpss_SetModuleEnable(HwUnit, TRUE) after Init. -->
 
                         <v:var name="CddCmpssHysteresis" type="ENUMERATION">
-                          <a:a name="DESC" value="EN: Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;NONE&lt;/b&gt; — no hysteresis; the comparator trips and releases at the same threshold.&lt;/li&gt;&lt;li&gt;&lt;b&gt;1X–4X&lt;/b&gt; — each step widens the dead-band by ~12 LSB of DAC code (so 4X ≈ 48 LSB).&lt;/li&gt;&lt;/ul&gt;"/>
+                          <a:a name="DESC" value="EN: Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;NONE&lt;/b&gt; - no hysteresis; the comparator trips and releases at the same threshold.&lt;/li&gt;&lt;li&gt;&lt;b&gt;1X-4X&lt;/b&gt; - each step widens the dead-band by ~12 LSB of DAC code (so 4X - 48 LSB).&lt;/li&gt;&lt;/ul&gt;"/>
                           <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                             <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                           </a:a>
@@ -232,7 +232,7 @@
                         </v:var>
 
                         <v:var name="CddCmpssXtrigCfg" type="ENUMERATION">
-                          <a:a name="DESC" value="EN: Cross-trigger coupling between the High-side and Low-side ramp generators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;INDEPENDENT&lt;/b&gt; — each ramp restarts on its own configured EPWM trigger.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPL_BY_RAMPH&lt;/b&gt; — Low ramp starts automatically each time the High ramp completes a cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPH_BY_RAMPL&lt;/b&gt; — High ramp starts automatically each time the Low ramp completes a cycle.&lt;/li&gt;&lt;/ul&gt;Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring."/>
+                          <a:a name="DESC" value="EN: Cross-trigger coupling between the High-side and Low-side ramp generators.&lt;ul&gt;&lt;li&gt;&lt;b&gt;INDEPENDENT&lt;/b&gt; - each ramp restarts on its own configured EPWM trigger.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPL_BY_RAMPH&lt;/b&gt; - Low ramp starts automatically each time the High ramp completes a cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RAMPH_BY_RAMPL&lt;/b&gt; - High ramp starts automatically each time the Low ramp completes a cycle.&lt;/li&gt;&lt;/ul&gt;Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring."/>
                           <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                             <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                           </a:a>
@@ -261,10 +261,13 @@
                             </a:a>
                             <a:a name="ORIGIN" value="Texas Instruments"/>
                             <a:a name="UUID" value="866d9a0c-0e80-4159-913f-3e3d7b80a1fe"/>
-                            <a:da name="DEFAULT" value="CDD_CMPSS_COMP_SOURCE_DAC"/>
+                            <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->if (node:value(../../CddCmpssHNMuxSelect) = 'CMPSS_NEG_INPUT_NA') then 'CDD_CMPSS_COMP_SOURCE_DAC' else node:value(.)&quot;,'CDD_CMPSS_COMP_SOURCE_DAC')"/>
                             <a:da name="RANGE">
                               <a:v>CDD_CMPSS_COMP_SOURCE_DAC</a:v>
                               <a:v>CDD_CMPSS_COMP_SOURCE_PIN</a:v>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not(node:value(../../CddCmpssHNMuxSelect) = 'CMPSS_NEG_INPUT_NA') or (node:value(.) = 'CDD_CMPSS_COMP_SOURCE_DAC')" false="HN mux is NA (no external pin) - CddCmpssSource must be CDD_CMPSS_COMP_SOURCE_DAC."/>
                             </a:da>
                           </v:var>
 
@@ -303,10 +306,13 @@
                             </a:a>
                             <a:a name="ORIGIN" value="Texas Instruments"/>
                             <a:a name="UUID" value="15085d31-321b-4542-9c54-b4891018a200"/>
-                            <a:da name="DEFAULT" value="CDD_CMPSS_COMP_SOURCE_DAC"/>
+                            <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->if (node:value(../../CddCmpssLNMuxSelect) = 'CMPSS_NEG_INPUT_NA') then 'CDD_CMPSS_COMP_SOURCE_DAC' else node:value(.)&quot;,'CDD_CMPSS_COMP_SOURCE_DAC')"/>
                             <a:da name="RANGE">
                               <a:v>CDD_CMPSS_COMP_SOURCE_DAC</a:v>
                               <a:v>CDD_CMPSS_COMP_SOURCE_PIN</a:v>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not(node:value(../../CddCmpssLNMuxSelect) = 'CMPSS_NEG_INPUT_NA') or (node:value(.) = 'CDD_CMPSS_COMP_SOURCE_DAC')" false="LN mux is NA (no external pin) - CddCmpssSource must be CDD_CMPSS_COMP_SOURCE_DAC."/>
                             </a:da>
                           </v:var>
 
@@ -340,7 +346,7 @@
                           <a:a name="UUID" value="c92f88ef-de0c-4466-a5c1-dd7eb6d8f519"/>
 
                           <v:var name="CddCmpssCtripSel" type="ENUMERATION">
-                            <a:a name="DESC" value="EN: Signal stage that feeds the High comparator's internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; — raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; — comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; — digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; — filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;"/>
+                            <a:a name="DESC" value="EN: Signal stage that feeds the High comparator's internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; - raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;"/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -356,7 +362,7 @@
                           </v:var>
 
                           <v:var name="CddCmpssCtripoutSel" type="ENUMERATION">
-                            <a:a name="DESC" value="EN: Signal stage that feeds the High comparator's output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel — ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally."/>
+                            <a:a name="DESC" value="EN: Signal stage that feeds the High comparator's output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -381,7 +387,7 @@
                           <a:a name="UUID" value="cc5e5ec5-1102-4dd2-9be0-1f9b633ce743"/>
 
                           <v:var name="CddCmpssCtripSel" type="ENUMERATION">
-                            <a:a name="DESC" value="EN: Signal stage that feeds the Low comparator's internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; — raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; — comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; — digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; — filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;"/>
+                            <a:a name="DESC" value="EN: Signal stage that feeds the Low comparator's internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.&lt;ul&gt;&lt;li&gt;&lt;b&gt;ASYNC&lt;/b&gt; - raw comparator output; lowest latency.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SYNC&lt;/b&gt; - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FILTER&lt;/b&gt; - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LATCHED&lt;/b&gt; - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.&lt;/li&gt;&lt;/ul&gt;"/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -397,7 +403,7 @@
                           </v:var>
 
                           <v:var name="CddCmpssCtripoutSel" type="ENUMERATION">
-                            <a:a name="DESC" value="EN: Signal stage that feeds the Low comparator's output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel — ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally."/>
+                            <a:a name="DESC" value="EN: Signal stage that feeds the Low comparator's output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -545,7 +551,7 @@
                         <!-- CddCmpssHighRampCfg                                  -->
                         <!-- ================================================== -->
                         <v:ctr name="CddCmpssCommonRampCfg" type="IDENTIFIABLE"><a:a name="TAB" value="Ramp"/><a:a name="DESC" value="EN: Ramp behavior when the CPU halts at a debugger breakpoint (emulation halt). Even though this setting is physically implemented in the High DAC's control register, it applies to BOTH the High and Low ramp generators - there is no independent per-side equivalent."/><a:a name="UUID" value="dbd11fed-29ec-47a4-b81b-625a1a4bd2ea"/><v:var name="CddCmpssFreesoft" type="ENUMERATION">
-                            <a:a name="DESC" value="EN: Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.&lt;ul&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt; — ramp freezes immediately; useful for inspecting its exact value at the halt point.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RUN_TO_ZERO&lt;/b&gt; — ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FREE_RUN&lt;/b&gt; — ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.&lt;/li&gt;&lt;/ul&gt;"/>
+                            <a:a name="DESC" value="EN: Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.&lt;ul&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt; - ramp freezes immediately; useful for inspecting its exact value at the halt point.&lt;/li&gt;&lt;li&gt;&lt;b&gt;RUN_TO_ZERO&lt;/b&gt; - ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;FREE_RUN&lt;/b&gt; - ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.&lt;/li&gt;&lt;/ul&gt;"/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -616,6 +622,10 @@
                               <a:tst expr="&lt;=65535"/>
                               <a:tst expr="&gt;=0"/>
                             </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssHighRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssHighRampRefVal must be 0 when CddCmpssHighRampEnable is FALSE."/>
+                            </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssHighRampStepVal" type="INTEGER">
@@ -630,6 +640,10 @@
                             <a:da name="INVALID" type="Range">
                               <a:tst expr="&lt;=65535"/>
                               <a:tst expr="&gt;=0"/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssHighRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssHighRampStepVal must be 0 when CddCmpssHighRampEnable is FALSE."/>
                             </a:da>
                           </v:var>
 
@@ -646,6 +660,10 @@
                               <a:tst expr="&lt;=15"/>
                               <a:tst expr="&gt;=0"/>
                             </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssHighRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssHighRampClkDiv must be 0 when CddCmpssHighRampEnable is FALSE."/>
+                            </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssHighRampDelay" type="INTEGER">
@@ -660,6 +678,10 @@
                             <a:da name="INVALID" type="Range">
                               <a:tst expr="&lt;=8191"/>
                               <a:tst expr="&gt;=0"/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssHighRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssHighRampDelay must be 0 when CddCmpssHighRampEnable is FALSE."/>
                             </a:da>
                           </v:var>
 
@@ -741,6 +763,10 @@
                               <a:tst expr="&lt;=65535"/>
                               <a:tst expr="&gt;=0"/>
                             </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssLowRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssLowRampRefVal must be 0 when CddCmpssLowRampEnable is FALSE."/>
+                            </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssLowRampStepVal" type="INTEGER">
@@ -755,6 +781,10 @@
                             <a:da name="INVALID" type="Range">
                               <a:tst expr="&lt;=65535"/>
                               <a:tst expr="&gt;=0"/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssLowRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssLowRampStepVal must be 0 when CddCmpssLowRampEnable is FALSE."/>
                             </a:da>
                           </v:var>
 
@@ -771,6 +801,10 @@
                               <a:tst expr="&lt;=15"/>
                               <a:tst expr="&gt;=0"/>
                             </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssLowRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssLowRampClkDiv must be 0 when CddCmpssLowRampEnable is FALSE."/>
+                            </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssLowRampDelay" type="INTEGER">
@@ -785,6 +819,10 @@
                             <a:da name="INVALID" type="Range">
                               <a:tst expr="&lt;=8191"/>
                               <a:tst expr="&gt;=0"/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssLowRampEnable = 'false') and (. != 0))"
+                                    false="CddCmpssLowRampDelay must be 0 when CddCmpssLowRampEnable is FALSE."/>
                             </a:da>
                           </v:var>
 
@@ -812,17 +850,17 @@
                           <a:a name="UUID" value="fbf8926d-fc00-41a8-85a8-67430bb0a331"/>
 
                           <v:var name="CddCmpssHighFilterEnable" type="BOOLEAN">
-                            <a:a name="DESC" value="EN: TRUE: digital filter is active and initialised."/>
+                            <a:a name="DESC" value="EN: Enables (TRUE) or greys out (FALSE) the filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
                             <a:a name="ORIGIN" value="Texas Instruments"/>
                             <a:a name="UUID" value="c113afec-5d73-47ce-bde1-c34206fd26c4"/>
-                            <a:da name="DEFAULT" value="true"/>
+                            <a:da name="DEFAULT" value="false"/>
                           </v:var>
 
                           <v:var name="CddCmpssHighFiltInSel" type="ENUMERATION">
-                            <a:a name="DESC" value="EN: Signal source for the High comparator's digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; — internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_H&lt;/b&gt; — EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x."/>
+                            <a:a name="DESC" value="EN: Signal source for the High comparator's digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; - internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_H&lt;/b&gt; - EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -833,7 +871,7 @@
                               <a:v>CDD_CMPSS_FILTIN_EXT_FILTIN_H</a:v>
                             </a:da>
                             <a:da name="DEFAULT" value="CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT"/>
-                            <a:da name="EDITABLE" type="XPath" expr="number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &lt;= 4"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighFilterEnable = 'true') and (number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &lt;= 4)"/>
                             <a:da name="INVALID" type="XPath">
                               <a:tst expr="not((. = 'CDD_CMPSS_FILTIN_EXT_FILTIN_H') and (number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &gt; 4))"
                                     false="External filter input is only available on CMPSS1-4 - no Input Xbar route exists on CMPSS5-12 for this device family."/>
@@ -841,6 +879,7 @@
                           </v:var>
 
                           <v:var name="CddCmpssHighSampWin" type="INTEGER">
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighFilterEnable = 'true')"/>
                             <a:a name="DESC" value="EN: Sample window register value (0-63). Actual window = SampWin+1 samples."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
@@ -852,10 +891,15 @@
                               <a:tst expr="&lt;=63"/>
                               <a:tst expr="&gt;=0"/>
                             </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssHighFilterEnable = 'false') and (. != 0))"
+                                    false="CddCmpssHighSampWin must be 0 when CddCmpssHighFilterEnable is FALSE (filter bypass)."/>
+                            </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssHighThresh" type="INTEGER">
-                            <a:a name="DESC" value="EN: Majority threshold register value (0-63). Actual = Thresh+1. Must be &gt; SampWin/2."/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighFilterEnable = 'true')"/>
+                            <a:a name="DESC" value="EN: Majority threshold register value (0-63). Actual = Thresh+1. Must satisfy SampWin/2 &lt; Thresh &lt;= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -863,13 +907,20 @@
                             <a:a name="UUID" value="0ab6b191-2873-4fcf-ae75-8d7f9089f68f"/>
                             <a:da name="DEFAULT" value="0"/>
                             <a:da name="INVALID" type="Range">
-                              <a:tst expr="&lt;=63"/>
-                              <a:tst expr="&gt;=0"/>
+                              <a:tst expr="&lt;=node:fallback(&quot;-&gt;num:i(node:value(../CddCmpssHighSampWin))&quot;,num:i(63))"
+                                    false="CddCmpssHighThresh must be less than or equal to CddCmpssHighSampWin (register values)."/>
+                              <a:tst expr="&gt;=node:fallback(&quot;-&gt;num:i(node:when(node:value(../CddCmpssHighSampWin) = 0, 0, floor(node:value(../CddCmpssHighSampWin) div 2) + 1))&quot;,num:i(0))"
+                                    false="CddCmpssHighThresh must be greater than CddCmpssHighSampWin / 2 (register values). The all-zero setting (Thresh = 0 and SampWin = 0) is the filter bypass and is also valid."/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssHighFilterEnable = 'false') and (. != 0))"
+                                    false="CddCmpssHighThresh must be 0 when CddCmpssHighFilterEnable is FALSE (filter bypass)."/>
                             </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssHighClkPrescale" type="INTEGER">
-                            <a:a name="DESC" value="EN: Divides SYSCLK down to set the rate at which the digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner."/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssHighFilterEnable = 'true')"/>
+                            <a:a name="DESC" value="EN: Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -879,6 +930,10 @@
                             <a:da name="INVALID" type="Range">
                               <a:tst expr="&lt;=16777215"/>
                               <a:tst expr="&gt;=0"/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssHighFilterEnable = 'false') and (. != 0))"
+                                    false="CddCmpssHighClkPrescale must be 0 when CddCmpssHighFilterEnable is FALSE (filter bypass)."/>
                             </a:da>
                           </v:var>
                         </v:ctr>
@@ -891,17 +946,17 @@
                           <a:a name="UUID" value="40756d15-1453-4c89-a30b-17524d96573c"/>
 
                           <v:var name="CddCmpssLowFilterEnable" type="BOOLEAN">
-                            <a:a name="DESC" value="EN: TRUE: Low digital filter is active and initialised."/>
+                            <a:a name="DESC" value="EN: Enables (TRUE) or greys out (FALSE) the Low filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
                             <a:a name="ORIGIN" value="Texas Instruments"/>
                             <a:a name="UUID" value="c47993e7-634e-4a5b-bde9-6e422f0662a2"/>
-                            <a:da name="DEFAULT" value="true"/>
+                            <a:da name="DEFAULT" value="false"/>
                           </v:var>
 
                           <v:var name="CddCmpssLowFiltInSel" type="ENUMERATION">
-                            <a:a name="DESC" value="EN: Signal source for the Low comparator's digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; — internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_L&lt;/b&gt; — EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x."/>
+                            <a:a name="DESC" value="EN: Signal source for the Low comparator's digital filter.&lt;ul&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT&lt;/b&gt; - internal comparator output; available on all CMPSS instances.&lt;/li&gt;&lt;li&gt;&lt;b&gt;CDD_CMPSS_FILTIN_EXT_FILTIN_L&lt;/b&gt; - EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).&lt;/li&gt;&lt;/ul&gt;FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -912,7 +967,7 @@
                               <a:v>CDD_CMPSS_FILTIN_EXT_FILTIN_L</a:v>
                             </a:da>
                             <a:da name="DEFAULT" value="CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT"/>
-                            <a:da name="EDITABLE" type="XPath" expr="number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &lt;= 4"/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowFilterEnable = 'true') and (number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &lt;= 4)"/>
                             <a:da name="INVALID" type="XPath">
                               <a:tst expr="not((. = 'CDD_CMPSS_FILTIN_EXT_FILTIN_L') and (number(substring-after(../../CddCmpssHwUnit,'CDD_CMPSS_HW_UNIT_')) &gt; 4))"
                                     false="External filter input is only available on CMPSS1-4 - no Input Xbar route exists on CMPSS5-12 for this device family."/>
@@ -920,7 +975,8 @@
                           </v:var>
 
                           <v:var name="CddCmpssLowSampWin" type="INTEGER">
-                            <a:a name="DESC" value="EN: Low filter sample window (0-63, actual = +1)."/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowFilterEnable = 'true')"/>
+                            <a:a name="DESC" value="EN: Low filter sample window register value (0-63). Actual window = SampWin+1 samples."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -931,10 +987,15 @@
                               <a:tst expr="&lt;=63"/>
                               <a:tst expr="&gt;=0"/>
                             </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssLowFilterEnable = 'false') and (. != 0))"
+                                    false="CddCmpssLowSampWin must be 0 when CddCmpssLowFilterEnable is FALSE (filter bypass)."/>
+                            </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssLowThresh" type="INTEGER">
-                            <a:a name="DESC" value="EN: Low filter majority threshold (0-63, actual = +1). Must be &gt; SampWin/2."/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowFilterEnable = 'true')"/>
+                            <a:a name="DESC" value="EN: Low filter majority threshold (0-63, actual = +1). Must satisfy SampWin/2 &lt; Thresh &lt;= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -942,13 +1003,20 @@
                             <a:a name="UUID" value="590ff1bb-a308-4f80-9fae-12840fe89ced"/>
                             <a:da name="DEFAULT" value="0"/>
                             <a:da name="INVALID" type="Range">
-                              <a:tst expr="&lt;=63"/>
-                              <a:tst expr="&gt;=0"/>
+                              <a:tst expr="&lt;=node:fallback(&quot;-&gt;num:i(node:value(../CddCmpssLowSampWin))&quot;,num:i(63))"
+                                    false="CddCmpssLowThresh must be less than or equal to CddCmpssLowSampWin (register values)."/>
+                              <a:tst expr="&gt;=node:fallback(&quot;-&gt;num:i(node:when(node:value(../CddCmpssLowSampWin) = 0, 0, floor(node:value(../CddCmpssLowSampWin) div 2) + 1))&quot;,num:i(0))"
+                                    false="CddCmpssLowThresh must be greater than CddCmpssLowSampWin / 2 (register values). The all-zero setting (Thresh = 0 and SampWin = 0) is the filter bypass and is also valid."/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssLowFilterEnable = 'false') and (. != 0))"
+                                    false="CddCmpssLowThresh must be 0 when CddCmpssLowFilterEnable is FALSE (filter bypass)."/>
                             </a:da>
                           </v:var>
 
                           <v:var name="CddCmpssLowClkPrescale" type="INTEGER">
-                            <a:a name="DESC" value="EN: Divides SYSCLK down to set the rate at which the Low-side digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner."/>
+                            <a:da name="EDITABLE" type="XPath" expr="(../CddCmpssLowFilterEnable = 'true')"/>
+                            <a:a name="DESC" value="EN: Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the Low-side digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled."/>
                             <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
                               <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
                             </a:a>
@@ -958,6 +1026,10 @@
                             <a:da name="INVALID" type="Range">
                               <a:tst expr="&lt;=16777215"/>
                               <a:tst expr="&gt;=0"/>
+                            </a:da>
+                            <a:da name="INVALID" type="XPath">
+                              <a:tst expr="not((../CddCmpssLowFilterEnable = 'false') and (. != 0))"
+                                    false="CddCmpssLowClkPrescale must be 0 when CddCmpssLowFilterEnable is FALSE (filter bypass)."/>
                             </a:da>
                           </v:var>
                         </v:ctr>

@@ -90,11 +90,11 @@
 
 /* vendor specific version information check */
 
-#if ((CDD_UART_SW_MAJOR_VERSION != (3U)) || (CDD_UART_SW_MINOR_VERSION != (2U)))
+#if ((CDD_UART_SW_MAJOR_VERSION != (3U)) || (CDD_UART_SW_MINOR_VERSION != (3U)))
 #error "Version numbers of Cdd_Uart.c and Cdd_Uart.h are not matching!"
 #endif
 
-#if ((CDD_UART_CFG_MAJOR_VERSION != (3U)) || (CDD_UART_CFG_MINOR_VERSION != (2U)))
+#if ((CDD_UART_CFG_MAJOR_VERSION != (3U)) || (CDD_UART_CFG_MINOR_VERSION != (3U)))
 #error "Version numbers of Cdd_Uart.c and Cdd_Uart_Cfg.h are not matching!"
 #endif
 
@@ -245,6 +245,11 @@ Cdd_Uart_Init(P2CONST(Cdd_Uart_ConfigType, AUTOMATIC, CDD_UART_CONFIG_DATA) Conf
         {
             /* Set the UART obj ptr */
             Cdd_Uart_SetObj(&Cdd_Uart_Obj[0U]);
+
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+            /* All Cdd_Dma channels are free */
+            Cdd_Uart_DmaChannelInit();
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 
             for (hwUnitId = 0U; hwUnitId < CDD_UART_MAX_NUM_HWUNIT; hwUnitId++)
             {
@@ -430,6 +435,12 @@ FUNC(Std_ReturnType, CDD_UART_CODE) Cdd_Uart_CancelWrite(uint8 HwUnitId)
 
         SchM_Enter_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_0();
 
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+        /* If a TX DMA bulk phase is currently in flight for this transaction, the RTDMA
+         * channel must be explicitly stopped and reset.*/
+        Cdd_Uart_DmaAbortChannelTransfer(UartHwUnitObj, FALSE);
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
+
         /* Abort the current write transaction */
         Cdd_Uart_ConfigWriteTrans(&UartHwUnitObj->Cdd_Uart_WriteTransaction, NULL_PTR, 0U);
 
@@ -468,6 +479,12 @@ FUNC(Std_ReturnType, CDD_UART_CODE) Cdd_Uart_CancelRead(uint8 HwUnitId)
         UartHwUnitObj = &Cdd_Uart_Obj[HwUnitId];
 
         SchM_Enter_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_1();
+
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+        /* If an RX DMA bulk phase is currently in flight for this transaction, the RTDMA
+         * channel must be explicitly stopped and reset */
+        Cdd_Uart_DmaAbortChannelTransfer(UartHwUnitObj, TRUE);
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 
         /* Abort the current read transaction */
         Cdd_Uart_ConfigReadTrans(&UartHwUnitObj->Cdd_Uart_ReadTransaction, NULL_PTR, 0U);
@@ -708,29 +725,91 @@ static FUNC(Std_ReturnType, CDD_UART_CODE)
                        P2CONST(Cdd_Uart_DataBufferType, AUTOMATIC, CDD_UART_APPL_DATA) SrcBufferPtr, uint32 Count)
 {
     Std_ReturnType ret_value = E_NOT_OK;
+    /* FALSE if the DMA transfer size of this write exceeds the maximum a single RTDMA transfer can carry */
+    boolean        dmaSizeValid = TRUE;
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+    /* Bytes of this write moved by the single DMA transfer (multiple of the DMA threshold) */
+    uint32 dmaElements = 0U;
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 
     if (TRUE == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_WriteEnable)
     {
-        SchM_Enter_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_0();
-
-        if (NULL_PTR == UartHwUnitObj->Cdd_Uart_WriteTransaction.Cdd_Uart_WriteBuf)
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+        if (TRUE == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_WriteDmaEnable)
         {
-            /* Save the write request */
-            Cdd_Uart_ConfigWriteTrans(&UartHwUnitObj->Cdd_Uart_WriteTransaction, SrcBufferPtr, Count);
+            /* Reject the request if the resulting DMA transfer size exceeds CDD_DMA_MAX_TRANSFER_SIZE. */
+            dmaElements = Cdd_Uart_DmaCalcEligibleBytes(
+                UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_DmaWriteThresholdBytes, Count);
 
-            /* Push to Write fifo */
-            Cdd_Uart_PushWriteFifo(UartHwUnitObj);
-
-            if (CDD_UART_MODE_INTERRUPT == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_IoMode)
+            if (E_OK != Cdd_Uart_DmaCheckTransferSize(
+                            UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_DmaWriteThresholdBytes, dmaElements))
             {
-                /* Enable Write interrupt */
-                Cdd_Uart_EnableWriteIntr(UartHwUnitObj, TRUE);
+                dmaSizeValid = FALSE;
+#if (STD_ON == CDD_UART_CFG_DEV_ERROR_DETECT)
+                (void)Det_ReportError(CDD_UART_MODULE_ID, CDD_UART_INSTANCE_ID, CDD_UART_SID_WRITE,
+                                      CDD_UART_E_PARAM_VALUE);
+#endif
+            }
+        }
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
+
+        if (TRUE == dmaSizeValid)
+        {
+            SchM_Enter_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_0();
+
+            if (NULL_PTR == UartHwUnitObj->Cdd_Uart_WriteTransaction.Cdd_Uart_WriteBuf)
+            {
+                /* Save the write request */
+                Cdd_Uart_ConfigWriteTrans(&UartHwUnitObj->Cdd_Uart_WriteTransaction, SrcBufferPtr, Count);
+
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+                if (dmaElements > 0U)
+                {
+                    /* Mark the Cdd_Dma channel busy before it is configured or started. It stays busy until the DMA
+                     * phase of this write has finished. If another write is using the channel (shared by the
+                     * Tx direction of another HW unit), reject this write. */
+                    if (E_OK == Cdd_Uart_DmaChannelAcquire(UartHwUnitObj, FALSE))
+                    {
+                        /* DMA fills the TX FIFO based on the FIFO level trigger until dmaElements
+                         * bytes are transferred; no software FIFO push needed here. */
+                        if (E_OK == Cdd_Uart_DmaStartChannelTransfer(UartHwUnitObj, FALSE, dmaElements))
+                        {
+                            ret_value = E_OK;
+                        }
+                        else
+                        {
+                            /* DMA failed to start: free the channel and clear the transaction */
+                            Cdd_Uart_DmaChannelRelease(UartHwUnitObj, FALSE);
+                            Cdd_Uart_ConfigWriteTrans(&UartHwUnitObj->Cdd_Uart_WriteTransaction, NULL_PTR, 0U);
+                        }
+                    }
+                    else
+                    {
+                        /* Channel busy: clear the transaction so the caller can retry */
+                        Cdd_Uart_ConfigWriteTrans(&UartHwUnitObj->Cdd_Uart_WriteTransaction, NULL_PTR, 0U);
+                    }
+                }
+                else
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
+                {
+                    /* Push to Write fifo */
+                    Cdd_Uart_PushWriteFifo(UartHwUnitObj);
+
+                    if (CDD_UART_MODE_INTERRUPT == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_IoMode)
+                    {
+                        /* Only enable the Write interrupt if there is still data to write. */
+                        if (NULL_PTR != UartHwUnitObj->Cdd_Uart_WriteTransaction.Cdd_Uart_WriteBuf)
+                        {
+                            Cdd_Uart_EnableWriteIntr(UartHwUnitObj, TRUE);
+                        }
+                    }
+
+                    ret_value = E_OK;
+                }
             }
 
-            ret_value = E_OK;
+            SchM_Exit_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_0();
         }
-
-        SchM_Exit_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_0();
     }
     else
     {
@@ -750,26 +829,87 @@ static FUNC(Std_ReturnType, CDD_UART_CODE)
                       P2VAR(Cdd_Uart_DataBufferType, AUTOMATIC, CDD_UART_APPL_DATA) DestBufferPtr, uint32 Count)
 {
     Std_ReturnType ret_value = E_NOT_OK;
+    /* FALSE if the DMA transfer size of this read exceeds the maximum a single RTDMA transfer can carry */
+    boolean        dmaSizeValid = TRUE;
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+    /* Bytes of this read moved by the single DMA transfer (multiple of the DMA threshold) */
+    uint32 dmaElements = 0U;
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 
     if (TRUE == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_ReadEnable)
     {
-        SchM_Enter_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_1();
-
-        if (NULL_PTR == UartHwUnitObj->Cdd_Uart_ReadTransaction.Cdd_Uart_ReadBuf)
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+        if (TRUE == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_ReadDmaEnable)
         {
-            /* Schedule the read operation in the main function */
-            Cdd_Uart_ConfigReadTrans(&UartHwUnitObj->Cdd_Uart_ReadTransaction, DestBufferPtr, Count);
+            /* Reject the request if the resulting DMA transfer size exceeds CDD_DMA_MAX_TRANSFER_SIZE. */
+            dmaElements =
+                Cdd_Uart_DmaCalcEligibleBytes(UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_DmaReadThresholdBytes, Count);
 
-            if (CDD_UART_MODE_INTERRUPT == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_IoMode)
+            if (E_OK != Cdd_Uart_DmaCheckTransferSize(UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_DmaReadThresholdBytes,
+                                                      dmaElements))
             {
-                /* Enable Read interrupt */
-                Cdd_Uart_EnableReadIntr(UartHwUnitObj, TRUE);
+                dmaSizeValid = FALSE;
+#if (STD_ON == CDD_UART_CFG_DEV_ERROR_DETECT)
+                (void)Det_ReportError(CDD_UART_MODULE_ID, CDD_UART_INSTANCE_ID, CDD_UART_SID_READ,
+                                      CDD_UART_E_PARAM_VALUE);
+#endif
+            }
+        }
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
+
+        if (TRUE == dmaSizeValid)
+        {
+            SchM_Enter_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_1();
+
+            if (NULL_PTR == UartHwUnitObj->Cdd_Uart_ReadTransaction.Cdd_Uart_ReadBuf)
+            {
+                /* Schedule the read operation in the main function */
+                Cdd_Uart_ConfigReadTrans(&UartHwUnitObj->Cdd_Uart_ReadTransaction, DestBufferPtr, Count);
+
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+                if (dmaElements > 0U)
+                {
+                    /* Mark the Cdd_Dma channel busy before it is configured or started. It stays busy until the DMA
+                     * phase of this read has finished. If another read is using the channel (shared by the
+                     * Rx direction of another HW unit), reject this read. */
+                    if (E_OK == Cdd_Uart_DmaChannelAcquire(UartHwUnitObj, TRUE))
+                    {
+                        /* Arm the RX DMA bulk transfer; the remainder (if any) is drained by the
+                         * interrupt-driven path once Cdd_Uart_DmaReadCompleteHandler detects
+                         * the DMA bulk phase has finished. */
+                        if (E_OK == Cdd_Uart_DmaStartChannelTransfer(UartHwUnitObj, TRUE, dmaElements))
+                        {
+                            ret_value = E_OK;
+                        }
+                        else
+                        {
+                            /* DMA failed to start: free the channel and clear the transaction so the caller can
+                             * retry */
+                            Cdd_Uart_DmaChannelRelease(UartHwUnitObj, TRUE);
+                            Cdd_Uart_ConfigReadTrans(&UartHwUnitObj->Cdd_Uart_ReadTransaction, NULL_PTR, 0U);
+                        }
+                    }
+                    else
+                    {
+                        /* Channel busy: clear the transaction so the caller can retry */
+                        Cdd_Uart_ConfigReadTrans(&UartHwUnitObj->Cdd_Uart_ReadTransaction, NULL_PTR, 0U);
+                    }
+                }
+                else
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
+                {
+                    if (CDD_UART_MODE_INTERRUPT == UartHwUnitObj->Cdd_Uart_HwUnitCfg->Cdd_Uart_IoMode)
+                    {
+                        /* Enable Read interrupt */
+                        Cdd_Uart_EnableReadIntr(UartHwUnitObj, TRUE);
+                    }
+
+                    ret_value = E_OK;
+                }
             }
 
-            ret_value = E_OK;
+            SchM_Exit_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_1();
         }
-
-        SchM_Exit_Cdd_Uart_CDD_UART_EXCLUSIVE_AREA_1();
     }
     else
     {

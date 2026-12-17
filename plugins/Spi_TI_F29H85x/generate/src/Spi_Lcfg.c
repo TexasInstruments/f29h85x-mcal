@@ -186,6 +186,7 @@ CONST(struct Spi_ConfigType_s, SPI_CONFIG_DATA) Spi_Config =
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].jobId = SpiConf_SpiJob_[!"@name"!],
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].jobPriority = [!"concat('SPI_JOB_PRIORITY_',SpiJobPriority)"!],
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].Spi_JobEndNotification = [!IF "not(node:empty(SpiJobEndNotification))"!][!"SpiJobEndNotification"!][!ELSE!]NULL_PTR[!ENDIF!],
+[!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].jobDmaEnable = (boolean) [!IF "SpiJobDmaEnable = 'true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].externalDeviceCfgId = (uint8)[!"node:value(node:ref(node:current()/SpiDeviceAssignment)/SpiExternalDeviceId)"!],
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].csSelect = [!IF "node:exists(node:ref(node:current()/SpiDeviceAssignment)/SpiCsSelection)"!][!"node:value(node:ref(node:current()/SpiDeviceAssignment)/SpiCsSelection)"!][!ELSE!]CS_VIA_PERIPHERAL_ENGINE[!ENDIF!],
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].csGpioId = SpiConf_SpiExternalDevice_[!"node:name(node:ref(node:current()/SpiDeviceAssignment))"!]_CS,
@@ -229,6 +230,12 @@ CONST(struct Spi_ConfigType_s, SPI_CONFIG_DATA) Spi_Config =
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].fifoModeEnable = (boolean) [!IF "SpiFifoModeEnable = 'true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].loopBackEnable = (boolean) [!IF "SpiLoopBackMode = 'true'"!]TRUE[!ELSE!]FALSE[!ENDIF!],
 [!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].RxPIPEVectorID = INT_[!"node:value(node:ref(SpiHwUnitType)/InstanceName)"!]_RX,
+#if (SPI_DMA_SUPPORTED == STD_ON)
+[!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].dmaTxChannelId = [!IF "SpiHwUnitDma = 'true' and node:refexists(SpiDmaConfig/SpiTxDmaChannelRef)"!](uint8)Cdd_DmaConf_CddDmaChannel_[!"node:name(node:ref(SpiDmaConfig/SpiTxDmaChannelRef))"!][!ELSE!]SPI_DMA_CHANNEL_INVALID[!ENDIF!],
+[!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].dmaRxChannelId = [!IF "SpiHwUnitDma = 'true' and node:refexists(SpiDmaConfig/SpiRxDmaChannelRef)"!](uint8)Cdd_DmaConf_CddDmaChannel_[!"node:name(node:ref(SpiDmaConfig/SpiRxDmaChannelRef))"!][!ELSE!]SPI_DMA_CHANNEL_INVALID[!ENDIF!],
+[!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].dmaTxPeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType) [!IF "SpiHwUnitDma = 'true' and node:refexists(SpiDmaConfig/SpiTxDmaChannelRef)"!]CDD_DMA_TRIGGER_[!"node:value(node:ref(SpiHwUnitType)/InstanceName)"!]TX[!ELSE!]CDD_DMA_TRIGGER_SOFTWARE[!ENDIF!],
+[!WS "4"!][!WS "4"!][!WS "4"!][!WS "4"!].dmaRxPeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType) [!IF "SpiHwUnitDma = 'true' and node:refexists(SpiDmaConfig/SpiRxDmaChannelRef)"!]CDD_DMA_TRIGGER_[!"node:value(node:ref(SpiHwUnitType)/InstanceName)"!]RX[!ELSE!]CDD_DMA_TRIGGER_SOFTWARE[!ENDIF!],
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 [!WS "4"!][!WS "4"!][!WS "4"!]},
 [!WS "4"!][!ENDLOOP!]
 [!WS "4"!]},
@@ -259,6 +266,49 @@ CONST(struct Spi_ConfigType_s, SPI_CONFIG_DATA) Spi_Config =
 [!WS "4"!][!ENDLOOP!]
 [!WS "4"!]},
 };
+[!/*
+    SpiSequence DMA channel conflict check: within a sequence, two DMA-enabled
+    jobs on different SpiHwUnits must not share the same Tx/Rx DMA channel.
+*/!][!//
+[!LOOP "SpiSequence/*"!]
+[!VAR "SeqName" = "@name"!]
+[!VAR "SeqPath" = "node:path(node:current())"!]
+[!VAR "Idx1" = "0"!]
+[!LOOP "SpiJobAssignment/*"!]
+[!IF "node:refvalid(.)"!]
+[!VAR "Job1Path" = "node:path(node:ref(.))"!]
+[!IF "node:value(node:ref($Job1Path)/SpiJobDmaEnable) = 'true' and node:refvalid(node:ref($Job1Path)/SpiDeviceAssignment)"!]
+[!VAR "Job1HwUnit" = "node:value(node:ref(node:ref($Job1Path)/SpiDeviceAssignment)/SpiHwUnit)"!]
+[!VAR "Unit1CfgPath" = "node:path(as:modconf('Spi')[as:path(node:dtos(.))='/TI_F29H85x/Spi']/SpiDriver/SpiHwUnitConfig/*[node:value(node:ref(SpiHwUnitType)/InstanceName) = $Job1HwUnit])"!]
+[!IF "node:refvalid(node:ref($Unit1CfgPath)/SpiDmaConfig/SpiTxDmaChannelRef) and node:refvalid(node:ref($Unit1CfgPath)/SpiDmaConfig/SpiRxDmaChannelRef)"!]
+[!VAR "Unit1Tx" = "node:path(node:ref(node:ref($Unit1CfgPath)/SpiDmaConfig/SpiTxDmaChannelRef))"!]
+[!VAR "Unit1Rx" = "node:path(node:ref(node:ref($Unit1CfgPath)/SpiDmaConfig/SpiRxDmaChannelRef))"!]
+[!VAR "Idx2" = "0"!]
+[!LOOP "node:ref($SeqPath)/SpiJobAssignment/*"!]
+[!IF "$Idx2 > $Idx1 and node:refvalid(.)"!]
+[!VAR "Job2Path" = "node:path(node:ref(.))"!]
+[!IF "node:value(node:ref($Job2Path)/SpiJobDmaEnable) = 'true' and node:refvalid(node:ref($Job2Path)/SpiDeviceAssignment)"!]
+[!VAR "Job2HwUnit" = "node:value(node:ref(node:ref($Job2Path)/SpiDeviceAssignment)/SpiHwUnit)"!]
+[!IF "$Job2HwUnit != $Job1HwUnit"!]
+[!VAR "Unit2CfgPath" = "node:path(as:modconf('Spi')[as:path(node:dtos(.))='/TI_F29H85x/Spi']/SpiDriver/SpiHwUnitConfig/*[node:value(node:ref(SpiHwUnitType)/InstanceName) = $Job2HwUnit])"!]
+[!IF "node:refvalid(node:ref($Unit2CfgPath)/SpiDmaConfig/SpiTxDmaChannelRef) and node:refvalid(node:ref($Unit2CfgPath)/SpiDmaConfig/SpiRxDmaChannelRef)"!]
+[!VAR "Unit2Tx" = "node:path(node:ref(node:ref($Unit2CfgPath)/SpiDmaConfig/SpiTxDmaChannelRef))"!]
+[!VAR "Unit2Rx" = "node:path(node:ref(node:ref($Unit2CfgPath)/SpiDmaConfig/SpiRxDmaChannelRef))"!]
+[!IF "$Unit1Tx = $Unit2Tx or $Unit1Rx = $Unit2Rx or $Unit1Tx = $Unit2Rx or $Unit1Rx = $Unit2Tx"!]
+[!ERROR!]Invalid Spi configuration in SpiSequence "[!"$SeqName"!]": DMA channel conflict between SpiJob "[!"node:name(node:ref($Job1Path))"!]" (SpiHwUnit [!"$Job1HwUnit"!]: Tx=[!"node:name(node:ref(node:ref($Unit1CfgPath)/SpiDmaConfig/SpiTxDmaChannelRef))"!], Rx=[!"node:name(node:ref(node:ref($Unit1CfgPath)/SpiDmaConfig/SpiRxDmaChannelRef))"!]) and SpiJob "[!"node:name(node:ref($Job2Path))"!]" (SpiHwUnit [!"$Job2HwUnit"!]: Tx=[!"node:name(node:ref(node:ref($Unit2CfgPath)/SpiDmaConfig/SpiTxDmaChannelRef))"!], Rx=[!"node:name(node:ref(node:ref($Unit2CfgPath)/SpiDmaConfig/SpiRxDmaChannelRef))"!]). Both jobs have SpiJobDmaEnable=true, and SpiHwUnit [!"$Job1HwUnit"!] / SpiHwUnit [!"$Job2HwUnit"!] share at least one DMA channel. Each SpiHwUnit used by a DMA-enabled job within the same sequence must use its own, non-shared DMA Tx and Rx channels. Please assign distinct DMA channels to SpiHwUnit [!"$Job1HwUnit"!] and SpiHwUnit [!"$Job2HwUnit"!] in SpiHwUnitConfig/SpiDmaConfig.[!ENDERROR!]
+[!ENDIF!]
+[!ENDIF!]
+[!ENDIF!]
+[!ENDIF!]
+[!ENDIF!]
+[!VAR "Idx2" = "$Idx2 + 1"!]
+[!ENDLOOP!]
+[!ENDIF!]
+[!ENDIF!]
+[!ENDIF!]
+[!VAR "Idx1" = "$Idx1 + 1"!]
+[!ENDLOOP!]
+[!ENDLOOP!]
 [!ENDLOOP!][!//
 [!ENDSELECT!]
 #ifdef __cplusplus

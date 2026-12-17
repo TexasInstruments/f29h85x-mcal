@@ -323,6 +323,28 @@
                                                             value="e73c99b0-3cdf-45a4-a2c7-99970e71eb2d"/>
                                                        <a:da name="DEFAULT" value="false"/>
                                                   </v:var>
+                                             <v:var name="CddUartHwUnitDma" type="BOOLEAN">
+                                                  <a:a name="DESC"
+                                                       value="EN: Enables DMA based data transfer support for this CddUart HW unit. Requires CddUartFIFOModeEnable=true and CddUartProcessingMode=CDD_UART_MODE_INTERRUPT. The bulk portion of a Write/Read transaction (the largest multiple of the configured FIFO trigger threshold) is transferred via RTDMA; any sub-threshold remainder continues to be serviced via the existing interrupt-driven path."/>
+                                                  <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                                                       type="IMPLEMENTATIONCONFIGCLASS">
+                                                  <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                                                  </a:a>
+                                                  <a:a name="ORIGIN" value="Texas Instruments"/>
+                                                  <a:a name="SCOPE" value="LOCAL"/>
+                                                  <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                                                  <a:a name="UUID"
+                                                       value="6b1d0a9e-3c7f-4a52-9d6b-8e1f0c2a4b7d"/>
+                                                  <a:da name="DEFAULT" value="false"/>
+                                                  <a:da name="INVALID" type="XPath">
+                                                       <a:tst expr="node:value(.) != 'true' or (../CddUartFIFOModeEnable = 'true')"
+                                                            false="CddUartHwUnitDma requires CddUartFIFOModeEnable to be set to true: RTDMA operation with UART does not work in non-FIFO mode."/>
+                                                       <a:tst expr="node:value(.) != 'true' or (../CddUartProcessingMode = 'CDD_UART_MODE_INTERRUPT')"
+                                                            false="CddUartHwUnitDma requires CddUartProcessingMode to be set to CDD_UART_MODE_INTERRUPT: DMA integration is scoped to interrupt-mode operation only."/>
+                                                       <a:tst expr="node:value(.) != 'true' or (../CddUartDmaConfig/CddUartWriteDmaEnable = 'true') or (../CddUartDmaConfig/CddUartReadDmaEnable = 'true')"
+                                                            false="CddUartHwUnitDma is set to true but both CddUartWriteDmaEnable and CddUartReadDmaEnable are false: at least one direction must use RTDMA, otherwise disable CddUartHwUnitDma instead."/>
+                                                  </a:da>
+                                             </v:var>
                                                   <v:ctr name="CddUartWriteConfig" type="IDENTIFIABLE">
                                                   <a:a name="DESC" value="EN: This container contains the configuration parameters of the CddUart Write"/>
                                                   <a:a name="UUID" 
@@ -427,6 +449,84 @@
                                                        <a:da name="ENABLE" type="XPath" expr="(../../CddUartFIFOModeEnable='true')"/>
                                                      </v:var>
                                                   </v:ctr>
+                                             <v:ctr name="CddUartDmaConfig" type="IDENTIFIABLE">
+                                                  <a:a name="DESC" value="EN: DMA configuration parameters (Write/Read DMA enable selections and channel references) for this CddUart HW unit. This container is enabled only when CddUartHwUnitDma is set to true."/>
+                                                  <a:a name="UUID" value="1f4b7c6a-9d3e-4f8a-b2c5-7a0e9d1f3c6b"/>
+                                                  <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                                                       <icc:v mclass="PreCompile">VariantPreCompile</icc:v>
+                                                  </a:a>
+                                                  <a:da name="ENABLE" type="XPath" expr="../CddUartHwUnitDma = 'true'"/>
+                                                  <v:var name="CddUartWriteDmaEnable" type="BOOLEAN">
+                                                       <a:a name="DESC" value="EN: Selects whether the Write direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Write is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Read only)."/>
+                                                       <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                                                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                                                       </a:a>
+                                                       <a:a name="ORIGIN" value="Texas Instruments"/>
+                                                       <a:a name="SCOPE" value="LOCAL"/>
+                                                       <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                                                       <a:a name="UUID" value="4a7e1b2c-9f3d-4e6a-8b0c-1d2f3a4b5c6d"/>
+                                                       <a:da name="ENABLE" type="XPath" expr="(../../CddUartHwUnitDma = 'true') and (../../CddUartEnableWrite = 'true')"/>
+                                                       <a:da name="DEFAULT" value="false"/>
+                                                  </v:var>
+                                                  <v:var name="CddUartReadDmaEnable" type="BOOLEAN">
+                                                       <a:a name="DESC" value="EN: Selects whether the Read direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Read is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Write only)."/>
+                                                       <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                                                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                                                       </a:a>
+                                                       <a:a name="ORIGIN" value="Texas Instruments"/>
+                                                       <a:a name="SCOPE" value="LOCAL"/>
+                                                       <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                                                       <a:a name="UUID" value="5b8f2c3d-0a4e-4f7b-9c1d-2e3f4b5c6d7e"/>
+                                                       <a:da name="ENABLE" type="XPath" expr="(../../CddUartHwUnitDma = 'true') and (../../CddUartEnableRead = 'true')"/>
+                                                       <a:da name="DEFAULT" value="false"/>
+                                                  </v:var>
+                                                  <v:ref name="CddUartWriteDmaChannelRef" type="REFERENCE">
+                                                       <a:a name="DESC" value="EN: Reference to the Cdd_Dma channel configuration used for CddUart Write bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartWriteDmaEnable and CddUartEnableWrite are all true."/>
+                                                       <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                                                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                                                       </a:a>
+                                                       <a:a name="ORIGIN" value="Texas Instruments"/>
+                                                       <a:a name="SCOPE" value="LOCAL"/>
+                                                       <a:a name="UUID" value="2e5c8d7b-0a4f-4e9c-a3d6-8b1f0e2a5c7d"/>
+                                                       <a:da name="ENABLE" type="XPath" expr="(../../CddUartHwUnitDma = 'true') and (../CddUartWriteDmaEnable = 'true') and (../../CddUartEnableWrite = 'true')"/>
+                                                       <a:da name="REF"
+                                                            value="ASPathDataOfSchema:/TI_F29H85x/Cdd_Dma/Cdd/CddDmaConfig/CddDmaChannel"/>
+                                                       <a:da name="INVALID" type="XPath">
+                                                            <a:tst expr="node:refvalid(.) or (../../CddUartHwUnitDma != 'true') or (../CddUartWriteDmaEnable != 'true') or (../../CddUartEnableWrite != 'true')"
+                                                                 false="CddUartWriteDmaChannelRef is mandatory when CddUartHwUnitDma, CddUartWriteDmaEnable and CddUartEnableWrite are all true on this CddUart HW unit."/>
+                                                            <a:tst expr="not(node:refvalid(.) = 'true') or ((node:exists(node:ref(.)/CddDmaChIntNotification) = 'true') and (node:value(node:ref(.)/CddDmaChIntNotification) = 'Cdd_Uart_DmaWriteChannelCompleteNotify'))"
+                                                                 false="When DMA is enabled for the Write direction, the CddDmaChIntNotification of the referenced Write DMA channel must be enabled and configured as Cdd_Uart_DmaWriteChannelCompleteNotify."/>
+                                                       </a:da>
+                                                       <a:da name="WARNING" type="XPath">
+                                                            <a:tst expr="text:uniq((../../../..//*[@name='CddUartWriteDmaChannelRef' or @name='CddUartReadDmaChannelRef']),node:value(.))"
+                                                                 false="The same Cdd_Dma channel is referenced by more than one CddUart Write/Read DMA channel reference. Sharing a Cdd_Dma channel is not recommended. If it is shared, make sure that Cdd_Uart_Write/Cdd_Uart_Read are never in progress at the same time for the CddUart HW units that use this Cdd_Dma channel. Otherwise both units attempt to use the DMA channel at the same time, resulting in unpredictable or corrupted data transfers."/>
+                                                       </a:da>
+                                                  </v:ref>
+                                                  <v:ref name="CddUartReadDmaChannelRef" type="REFERENCE">
+                                                       <a:a name="DESC" value="EN: Reference to the Cdd_Dma channel configuration used for CddUart Read bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartReadDmaEnable and CddUartEnableRead are all true."/>
+                                                       <a:a name="IMPLEMENTATIONCONFIGCLASS" type="IMPLEMENTATIONCONFIGCLASS">
+                                                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                                                       </a:a>
+                                                       <a:a name="ORIGIN" value="Texas Instruments"/>
+                                                       <a:a name="SCOPE" value="LOCAL"/>
+                                                       <a:a name="UUID" value="3f6d9e8c-1b5a-4f0d-b4e7-9c2a1f3b6d8e"/>
+                                                       <a:da name="ENABLE" type="XPath" expr="(../../CddUartHwUnitDma = 'true') and (../CddUartReadDmaEnable = 'true') and (../../CddUartEnableRead = 'true')"/>
+                                                       <a:da name="REF"
+                                                            value="ASPathDataOfSchema:/TI_F29H85x/Cdd_Dma/Cdd/CddDmaConfig/CddDmaChannel"/>
+                                                       <a:da name="INVALID" type="XPath">
+                                                            <a:tst expr="node:refvalid(.) or (../../CddUartHwUnitDma != 'true') or (../CddUartReadDmaEnable != 'true') or (../../CddUartEnableRead != 'true')"
+                                                                 false="CddUartReadDmaChannelRef is mandatory when CddUartHwUnitDma, CddUartReadDmaEnable and CddUartEnableRead are all true on this CddUart HW unit."/>
+                                                            <a:tst expr="not(node:refvalid(.) = 'true') or ((node:exists(node:ref(.)/CddDmaChIntNotification) = 'true') and (node:value(node:ref(.)/CddDmaChIntNotification) = 'Cdd_Uart_DmaReadChannelCompleteNotify'))"
+                                                                 false="When DMA is enabled for the Read direction, the CddDmaChIntNotification of the referenced Read DMA channel must be enabled and configured as Cdd_Uart_DmaReadChannelCompleteNotify."/>
+                                                       </a:da>
+                                                       <a:da name="WARNING" type="XPath">
+                                                            <a:tst expr="text:uniq((../../../..//*[@name='CddUartWriteDmaChannelRef' or @name='CddUartReadDmaChannelRef']),node:value(.))"
+                                                                 false="The same Cdd_Dma channel is referenced by more than one CddUart Write/Read DMA channel reference. Sharing a Cdd_Dma channel is not recommended. If it is shared, make sure that Cdd_Uart_Write/Cdd_Uart_Read are never in progress at the same time for the CddUart HW units that use this Cdd_Dma channel. Otherwise both units attempt to use the DMA channel at the same time, resulting in unpredictable or corrupted data transfers."/>
+                                                            <a:tst expr="not(node:refvalid(.)) or not(node:refvalid(../CddUartWriteDmaChannelRef)) or (node:value(.) != node:value(../CddUartWriteDmaChannelRef))"
+                                                                 false="CddUartWriteDmaChannelRef and CddUartReadDmaChannelRef reference the same Cdd_Dma channel on this CddUart HW unit. This is only safe if the application operates this HW unit in a strictly half-duplex manner: Cdd_Uart_Write and Cdd_Uart_Read must never be in progress at the same time on this HW unit. Otherwise both directions attempt to use the DMA channel at the same time, resulting in unpredictable or corrupted data transfers."/>
+                                                       </a:da>
+                                                  </v:ref>
+                                             </v:ctr>
                                              </v:ctr>
                                              </v:lst>
                                         </v:ctr>

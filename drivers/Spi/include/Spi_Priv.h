@@ -247,6 +247,20 @@ struct Spi_HwUnitObjType_t
     Spi_JobType                 curConfiguredJobId;
     /* current DEM status for this HW unit */
     Std_ReturnType              hwUnitDemState;
+#if (SPI_DMA_SUPPORTED == STD_ON)
+    /** \brief Scratch word used as the DMA TX source when a channel's TX buffer is NULL_PTR.
+     * Loaded with the channel's configured defaultTxData before the DMA TX channel is started,
+     * and the DMA source step/wrap is configured to repeatedly read this single word so the
+     * peripheral transmits the default data pattern instead of reading from address 0x0 */
+    uint16  scratchTxWord;
+    /** \brief Scratch word used as the DMA RX destination when a channel's RX buffer is
+     * NULL_PTR. The DMA destination step is configured to repeatedly overwrite this single
+     * word so received data is discarded instead of being written to address 0x0 */
+    uint16  scratchRxWord;
+    /** \brief TRUE from DMA start until the Rx DMA end-of-transfer notification. The notification is ignored while
+     * FALSE. */
+    boolean dmaActive;
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 };
 
 /*
@@ -408,6 +422,8 @@ Spi_EnableInterrupt(VAR(uint32, AUTOMATIC) baseAddr, VAR(boolean, AUTOMATIC) isF
  *
  * \param[in] drvObj: pointer to driver object
  * \param[in] seqObj: pointer to sequence object
+ * \param[out] dmaChannelBusyOut: set to TRUE if the sequence was rejected due to a busy DMA
+ *   channel; FALSE otherwise.
  * \pre None
  * \post None
  * \return returns the status of the async transfer start
@@ -417,7 +433,8 @@ Spi_EnableInterrupt(VAR(uint32, AUTOMATIC) baseAddr, VAR(boolean, AUTOMATIC) isF
  ********************************************************************************************************************/
 FUNC(Std_ReturnType, SPI_CODE)
 Spi_StartSeqAsync(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
-                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj);
+                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj,
+                  P2VAR(boolean, AUTOMATIC, SPI_CODE) dmaChannelBusyOut);
 
 /** \brief private function to start synchronous transmission
  *
@@ -659,6 +676,116 @@ Spi_PrivHWUnitCopyConfig(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
 FUNC(void, SPI_CODE)
 Spi_PrivExtDevCopyConfig(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
                          P2CONST(Spi_ConfigType, AUTOMATIC, SPI_CODE) cfgPtr);
+
+#if (SPI_DMA_SUPPORTED == STD_ON)
+/** \brief Function to configure the DMA TX channel for a SPI channel transfer
+ *
+ *  Configures channel properties and transfer properties for the Tx DMA channel. If the
+ *  channel's curTxBufPtr is NULL_PTR, hwUnitObj->scratchTxWord is loaded with the channel's
+ *  configured defaultTxData and the DMA source address/step/wrap properties are configured to
+ *  repeatedly read this single scratch word, so the peripheral transmits the default data
+ *
+ * \param[in] hwUnitObj: pointer to HW unit object
+ * \param[in] chObj: pointer to channel object
+ * \pre None
+ * \post None
+ * \return Std_ReturnType
+ * \retval E_OK: All underlying Cdd_Dma_* configuration calls succeeded
+ * \retval E_NOT_OK: At least one underlying Cdd_Dma_* configuration call failed
+ *
+ ********************************************************************************************************************/
+FUNC(Std_ReturnType, SPI_CODE)
+Spi_DmaConfigTxChannel(P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
+                       P2CONST(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj);
+
+/** \brief Function to configure the DMA RX channel for a SPI channel transfer
+ *
+ *  Configures channel properties and transfer properties for the Rx DMA channel. If the
+ *  channel's curRxBufPtr is NULL_PTR, the DMA destination address/step properties are
+ *  configured to repeatedly overwrite hwUnitObj->scratchRxWord, so received data is discarded
+ *
+ * \param[in] hwUnitObj: pointer to HW unit object
+ * \param[in] chObj: pointer to channel object
+ * \pre None
+ * \post None
+ * \return Std_ReturnType
+ * \retval E_OK: All underlying Cdd_Dma_* configuration calls succeeded
+ * \retval E_NOT_OK: At least one underlying Cdd_Dma_* configuration call failed
+ *
+ ********************************************************************************************************************/
+FUNC(Std_ReturnType, SPI_CODE)
+Spi_DmaConfigRxChannel(P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
+                       P2CONST(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj);
+
+/** \brief Function to configure and start both DMA channels for a SPI channel transfer
+ *
+ *  Calls Spi_DmaConfigRxChannel() then Spi_DmaConfigTxChannel(), then enables the peripheral
+ *  event trigger and starts the RX channel first (so the receiver is armed before any data can
+ *  arrive), followed by the TX channel. If channel configuration or either
+ *  Cdd_Dma_StartChannelTransfer() call fails, any channel that was successfully started is
+ *  stopped again via Cdd_Dma_StopChannelTransfer() so that no DMA channel is left armed
+ *  asymmetrically.
+ *
+ * \param[in] hwUnitObj: pointer to HW unit object
+ * \param[in] chObj: pointer to channel object
+ * \pre None
+ * \post None
+ * \return None
+ ********************************************************************************************************************/
+FUNC(void, SPI_CODE)
+Spi_DmaStartChannelTransfer(P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
+                            P2VAR(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj);
+
+/** \brief Resets the per-DMA-channel reservation tables so that every DMA channel is free.
+ *
+ * \pre None
+ * \post All DMA channels are free
+ * \return None
+ * \retval None
+ *
+ ********************************************************************************************************************/
+FUNC(void, SPI_CODE) Spi_DmaChannelInit(void);
+
+/** \brief Reserves the Tx/Rx DMA channels of all DMA-enabled jobs of a sequence.
+ *
+ *  A DMA channel can be used by only one HW unit at a time:
+ *  - If the channel is free, or is already in use by the same HW unit, the request is accepted. Sequences on the same
+ *    HW unit queue behind each other.
+ *  - If the channel is in use by a different HW unit, the request is rejected and nothing is reserved.
+ *
+ * \param[in] drvObj: pointer to driver object
+ * \param[in] seqObj: pointer to sequence object
+ * \pre None
+ * \post On E_OK the channels used by the sequence's DMA-enabled jobs are reserved
+ * \return Std_ReturnType
+ * \retval E_OK: All DMA channels are reserved (or the sequence has no DMA-enabled job)
+ * \retval E_NOT_OK: A DMA channel is held by another HW unit
+ *
+ ********************************************************************************************************************/
+FUNC(Std_ReturnType, SPI_CODE)
+Spi_DmaSeqAcquire(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
+                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj);
+
+/** \brief Releases the DMA channel reservations taken by Spi_DmaSeqAcquire() for a sequence.
+ *
+ *  Must be called exactly once for every successful Spi_DmaSeqAcquire(). A channel becomes free for other HW units
+ *  when its reference count drops to zero.
+ *
+ *  The caller must be inside the SPI exclusive area.
+ *
+ * \param[in] drvObj: pointer to driver object
+ * \param[in] seqObj: pointer to sequence object
+ * \pre Spi_DmaSeqAcquire() returned E_OK for this sequence
+ * \post The reference count of every channel used by the sequence's DMA-enabled jobs is decremented
+ * \return None
+ * \retval None
+ *
+ ********************************************************************************************************************/
+FUNC(void, SPI_CODE)
+Spi_DmaSeqRelease(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
+                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj);
+
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 
 /*********************************************************************************************************************
  *  Exported Inline Function Definitions and Function-Like Macros

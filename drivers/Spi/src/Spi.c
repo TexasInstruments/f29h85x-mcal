@@ -99,11 +99,11 @@
 #error "SPI: AUTOSAR Version Numbers of SPI are different"
 #endif
 
-#if ((SPI_SW_MAJOR_VERSION != (3U)) || (SPI_SW_MINOR_VERSION != (1U)))
+#if ((SPI_SW_MAJOR_VERSION != (3U)) || (SPI_SW_MINOR_VERSION != (2U)))
 #error "Version numbers of Spi.c and Spi.h are inconsistent!"
 #endif
 
-#if ((SPI_CFG_MAJOR_VERSION != (3U)) || (SPI_CFG_MINOR_VERSION != (1U)))
+#if ((SPI_CFG_MAJOR_VERSION != (3U)) || (SPI_CFG_MINOR_VERSION != (2U)))
 #error "Version numbers of Spi.c and Spi_Cfg.h are inconsistent!"
 #endif
 /*********************************************************************************************************************
@@ -174,6 +174,24 @@ static FUNC(Std_ReturnType, SPI_CODE) Spi_CheckConfig(const Spi_ConfigType *cfgP
  ********************************************************************************************************************/
 #if ((SPI_SCALABILITY == SPI_LEVEL_1) || (SPI_SCALABILITY == SPI_LEVEL_2))
 static FUNC(Std_ReturnType, SPI_CODE) Spi_DetCheckAsyncTransmit(Spi_SequenceType Sequence);
+#if (SPI_DMA_SUPPORTED == STD_ON)
+/** \brief private function for checking whether any job in a sequence has DMA enabled
+ *
+ *  Used by Spi_DetCheckAsyncTransmit() to detect, whether the
+ *  sequence contains at least one DMA-enabled job while the driver's async mode is
+ *  not SPI_INTERRUPT_MODE.
+ *
+ * \param[in] seqObj: Pointer to sequence object
+ * \pre None
+ * \post None
+ * \return returns whether at least one job in the sequence has jobDmaEnable == TRUE
+ * \retval E_OK: at least one job in the sequence has jobDmaEnable == TRUE
+ * \retval E_NOT_OK: no job in the sequence has jobDmaEnable == TRUE
+ *
+ ********************************************************************************************************************/
+static FUNC(Std_ReturnType, SPI_CODE)
+    Spi_DetCheckSeqJobDmaAsyncMode(P2CONST(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj);
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 #endif /*#if ((SPI_SCALABILITY == SPI_LEVEL_1) || (SPI_SCALABILITY == SPI_LEVEL_2))*/
 #if ((SPI_SCALABILITY == SPI_LEVEL_0) || (SPI_SCALABILITY == SPI_LEVEL_2))
 /** \brief private function for checking Det errors in SyncTransmit function
@@ -586,7 +604,8 @@ Spi_SetupEB(VAR(Spi_ChannelType, AUTOMATIC) Channel,
 #if ((SPI_SCALABILITY == SPI_LEVEL_1) || (SPI_SCALABILITY == SPI_LEVEL_2))
 FUNC(Std_ReturnType, SPI_CODE) Spi_AsyncTransmit(VAR(Spi_SequenceType, AUTOMATIC) Sequence)
 {
-    VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_NOT_OK;
+    VAR(Std_ReturnType, AUTOMATIC) retVal  = (Std_ReturnType)E_NOT_OK;
+    VAR(boolean, AUTOMATIC) dmaChannelBusy = (boolean)FALSE;
 #if (STD_ON == SPI_DEV_ERROR_DETECT)
     if ((Std_ReturnType)E_OK == Spi_DetCheckAsyncTransmit(Sequence))
 #endif /* #if (STD_ON == SPI_DEV_ERROR_DETECT) */
@@ -598,10 +617,22 @@ FUNC(Std_ReturnType, SPI_CODE) Spi_AsyncTransmit(VAR(Spi_SequenceType, AUTOMATIC
         else
         {
             /* Call the start sequence API */
-            retVal = Spi_StartSeqAsync(&Spi_DrvObj, &(Spi_DrvObj.seqObj[Sequence]));
+            retVal = Spi_StartSeqAsync(&Spi_DrvObj, &(Spi_DrvObj.seqObj[Sequence]), &dmaChannelBusy);
             if (((Std_ReturnType)E_NOT_OK) == retVal)
             {
-                (void)Det_ReportRuntimeError(SPI_MODULE_ID, SPI_INSTANCE_ID, SPI_SID_ASYNC_TRANSMIT, SPI_E_SEQ_PENDING);
+                if ((boolean)TRUE == dmaChannelBusy)
+                {
+                    /* Report SPI_E_PARAM_CONFIG when the sequence was rejected because a
+                     * DMA-enabled job maps to a SPI hardware unit whose DMA Tx/Rx channel is
+                     * already in use by another in-progress sequence. */
+                    (void)Det_ReportRuntimeError(SPI_MODULE_ID, SPI_INSTANCE_ID, SPI_SID_ASYNC_TRANSMIT,
+                                                 SPI_E_PARAM_CONFIG);
+                }
+                else
+                {
+                    (void)Det_ReportRuntimeError(SPI_MODULE_ID, SPI_INSTANCE_ID, SPI_SID_ASYNC_TRANSMIT,
+                                                 SPI_E_SEQ_PENDING);
+                }
             }
         }
     }
@@ -716,7 +747,13 @@ FUNC(void, SPI_CODE) Spi_MainFunction_Handling(void)
         for (hwUnitIdx = ((uint32)0U); hwUnitIdx < Spi_DrvObj.maxHwUnit; hwUnitIdx++)
         {
             hwUnitObj = &Spi_DrvObj.hwUnitObj[hwUnitIdx];
-            if ((SPI_POLLING_MODE == Spi_DrvObj.asyncMode) && (NULL_PTR != hwUnitObj->curJobObj))
+            if ((SPI_POLLING_MODE == Spi_DrvObj.asyncMode) &&
+                (NULL_PTR != hwUnitObj->curJobObj)
+#if (SPI_DMA_SUPPORTED == STD_ON)
+                /* Skip HW units whose currently dispatched job is DMA-driven */
+                && ((boolean)TRUE != hwUnitObj->curJobObj->jobCfg->jobDmaEnable)
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
+            )
             {
                 hwUnitId = hwUnitObj->hwUnitCfg->hwUnitId;
                 Spi_ProcessRxEvent(hwUnitId);
@@ -777,7 +814,26 @@ static FUNC(Std_ReturnType, SPI_CODE) Spi_CheckConfig(const Spi_ConfigType *cfgP
     return (retVal);
 }
 #if ((SPI_SCALABILITY == SPI_LEVEL_1) || (SPI_SCALABILITY == SPI_LEVEL_2))
-/* Design: MCAL-28352 */
+#if (SPI_DMA_SUPPORTED == STD_ON)
+static FUNC(Std_ReturnType, SPI_CODE)
+    Spi_DetCheckSeqJobDmaAsyncMode(P2CONST(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj)
+{
+    VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_NOT_OK;
+    VAR(uint32, AUTOMATIC) index;
+    VAR(Spi_JobType, AUTOMATIC) jobId;
+
+    for (index = ((uint32)0U); index < seqObj->seqCfg->jobPerSeq; index++)
+    {
+        jobId = seqObj->seqCfg->jobList[index];
+        if ((boolean)TRUE == Spi_DrvObj.jobObj[jobId].jobCfg->jobDmaEnable)
+        {
+            retVal = (Std_ReturnType)E_OK;
+            break;
+        }
+    }
+    return retVal;
+}
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 static FUNC(Std_ReturnType, SPI_CODE) Spi_DetCheckAsyncTransmit(Spi_SequenceType Sequence)
 {
     VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_NOT_OK;
@@ -789,6 +845,14 @@ static FUNC(Std_ReturnType, SPI_CODE) Spi_DetCheckAsyncTransmit(Spi_SequenceType
     {
         (void)Det_ReportError(SPI_MODULE_ID, SPI_INSTANCE_ID, SPI_SID_ASYNC_TRANSMIT, SPI_E_PARAM_SEQ);
     }
+#if (SPI_DMA_SUPPORTED == STD_ON)
+    /* DMA-driven jobs require the driver to be operating in SPI_INTERRUPT_MODE. */
+    else if ((SPI_INTERRUPT_MODE != Spi_DrvObj.asyncMode) &&
+             (((Std_ReturnType)E_OK) == Spi_DetCheckSeqJobDmaAsyncMode(&(Spi_DrvObj.seqObj[Sequence]))))
+    {
+        (void)Det_ReportError(SPI_MODULE_ID, SPI_INSTANCE_ID, SPI_SID_ASYNC_TRANSMIT, SPI_E_PARAM_CONFIG);
+    }
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
     else
     {
         retVal = E_OK;
@@ -878,7 +942,7 @@ static FUNC(Std_ReturnType, SPI_CODE) Spi_DetRTErrorCheckSyncTransmit(Spi_SeqObj
 #endif
     if (Spi_GetSequenceResult(SequenceId) == SPI_SEQ_PENDING)
     {
-        (void)Det_ReportRuntimeError(SPI_MODULE_ID, SPI_INSTANCE_ID, SPI_SID_SYNC_TRANSMIT, SPI_E_SEQ_PENDING);
+        (void)Det_ReportRuntimeError(SPI_MODULE_ID, SPI_INSTANCE_ID, SPI_SID_SYNC_TRANSMIT, SPI_E_SEQ_IN_PROCESS);
         retVal = (Std_ReturnType)E_NOT_OK;
     }
     else

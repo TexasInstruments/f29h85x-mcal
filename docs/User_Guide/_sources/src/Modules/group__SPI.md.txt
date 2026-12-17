@@ -350,6 +350,7 @@ Spi_DataDelayType defines the number of SPI serial clock cycles delay between ea
 | SPI_E_SEQ_IN_PROCESS   | Synchronous transmission service called at wrong time.  |
 | SPI_E_ALREADY_INITIALIZED   | API Spi_Init service called while the SPI driver has already been initialized.  |
 | SPI_E_SEQ_TIMEOUT   | sequence transmission failed with a timeout  |
+| SPI_E_PARAM_CONFIG   | Spi_AsyncTransmit() has been called with an invalid DMA configuration: either a DMA-enabled job is queued while async mode is not SPI_INTERRUPT_MODE, or a DMA-enabled job's HW unit shares a DMA Tx/Rx channel with a different HW unit that currently has an in-progress sequence (two independent HW units could otherwise trigger DMA transfers on the same channel at the same time).  |
 | SPI_SID_INIT   | Spi_Init() API Service ID.  |
 | SPI_SID_DEINIT   | Spi_DeInit() API Service ID.  |
 | SPI_SID_WRITE_IB   | Spi_WriteIB() API Service ID.  |

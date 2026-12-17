@@ -4,7 +4,7 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_RampShadowParamsType
-summary: Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow(). 
+summary: Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow(). 
 
 ---
 
@@ -12,7 +12,7 @@ summary: Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShad
 
 
 
-Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().  [More...](#detailed-description)
+Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow().  [More...](#detailed-description)
 
 
 `#include <Cdd_Cmpss.h>`
@@ -21,10 +21,10 @@ Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().  [M
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  uint16 | RefVal |  |
-|  uint16 | StepVal |  |
-|  uint16 | Delay |  |
-|  uint8 | ClkDiv |  |
+|  uint16 | RefVal |  Ramp reference (start) value shadow (RAMPHREFS / RAMPLREFS, 0-65535)  |
+|  uint16 | StepVal |  Ramp step value shadow (RAMPHSTEPVALS / RAMPLSTEPVALS, 0-65535)  |
+|  uint16 | Delay |  Ramp start delay shadow in RAMPCLK cycles (RAMPHDLYS / RAMPLDLYS, 0-CDD_CMPSS_RAMP_DELAY_MAX)  |
+|  uint8 | ClkDiv |  Ramp clock divider shadow (RAMPHCTLS / RAMPLCTLS bits [3:0], 0-CDD_CMPSS_RAMP_CLKDIV_MAX). RAMPCLK = SYSCLK / (ClkDiv + 1)  |
 
 ## Detailed Description
 
@@ -34,7 +34,7 @@ struct Cdd_Cmpss_RampShadowParamsType;
 
 
 **Brief**: 
-Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow(). 
+Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow(). 
 
 All four fields map to shadow registers loaded atomically into their ACTIVE counterparts on the next EPWMnSYNCPER event. The four shadow registers are written as separate, unprotected register writes; if a SYNCPER event can occur between them, the ACTIVE registers could load a partial mix of old and new values. Callers for whom that partial-update behaviour is unacceptable are responsible for ensuring all four writes complete before the next SYNCPER. 
 

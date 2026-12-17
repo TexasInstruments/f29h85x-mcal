@@ -1,4 +1,4 @@
-## CDD UART Module
+﻿## CDD UART Module
 
 ### Acronyms and Definitions
 
@@ -177,12 +177,12 @@ None
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|UART6|Parity in Message|Parity error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
-|UART7|Overrun Error Detection|Overrun error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
-|UART8|Break Error Detection|Break error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
-|UART9|Frame Error Detection|Frame error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|-------|
+|UART6|Parity in Message|Parity error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status and initiate error recovery (e.g., request data retransmission).|
+|UART7|Overrun Error Detection|Overrun error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status and clear the receive FIFO if needed.|
+|UART8|Break Error Detection|Break error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status.|
+|UART9|Frame Error Detection|Frame error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status.|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -485,6 +485,18 @@ This container contains the configuration parameters of the CddUart HW units.
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | false |
 
+###### CddUartHwUnitDma
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartHwUnitDma |
+| **Description** | Enables DMA based data transfer support for this CddUart HW unit. Requires CddUartFIFOModeEnable=true and CddUartProcessingMode=CDD_UART_MODE_INTERRUPT. The bulk portion of a Write/Read transaction (the largest multiple of the configured FIFO trigger threshold) is transferred via RTDMA; any sub-threshold remainder continues to be serviced via the existing interrupt-driven path. |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
 ###### CddUartInstance
 
 | Item ||
@@ -589,6 +601,59 @@ This container contains the configuration parameters of the CddUart Read
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | CDD_UART_FIFO_LEVEL_1_2 |
 | **Range** | CDD_UART_FIFO_LEVEL_1_8<br>CDD_UART_FIFO_LEVEL_1_4<br>CDD_UART_FIFO_LEVEL_1_2<br>CDD_UART_FIFO_LEVEL_3_4<br>CDD_UART_FIFO_LEVEL_7_8 |
+
+###### CddUartDmaConfig
+DMA configuration parameters (Write/Read DMA enable selections and channel references) for this CddUart HW unit. This container is enabled only when CddUartHwUnitDma is set to true.
+
+###### CddUartWriteDmaEnable
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartWriteDmaEnable |
+| **Description** | Selects whether the Write direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Write is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Read only). |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
+###### CddUartReadDmaEnable
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartReadDmaEnable |
+| **Description** | Selects whether the Read direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Read is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Write only). |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
+###### CddUartWriteDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartWriteDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for CddUart Write bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartWriteDmaEnable and CddUartEnableWrite are all true. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+
+###### CddUartReadDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartReadDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for CddUart Read bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartReadDmaEnable and CddUartEnableRead are all true. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
 
 ##### CddUartGeneral
 General CddUart` module configuration parameters.

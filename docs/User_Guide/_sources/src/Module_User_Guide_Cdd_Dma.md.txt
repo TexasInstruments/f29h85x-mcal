@@ -451,13 +451,13 @@ ResourceAllocatorGeneral
 
 ### Safety Mechanism
 
-| TI Diagnostic Unique Identifier | Summary | Description |
-|----------------------------------|---------|-------------|
-| RTDMA1 | Periodic Software Read Back of Static Configuration Registers | API is provided to read back the static configuration registers |
-| RTDMA2 | Software readback of written configuration | API is provided to read back the configured values after configuration |
-| RTDMA3 | LOCK Mechanism for Control Registers | RTDMA control register locking is configurable. When enabled, the driver automatically unlocks the registers before each write operation and re-locks them afterwards, ensuring registers are protected all the time except during intentional updates |
-| RTDMA5 | Access Protection Mechanism for Memories | The MPU is configurable and can be enabled via `CddDmaMpuEnable`. When enabled, it monitors all DMA read/write bus accesses and reports violations to the Error Signaling Module (ESM) |
-| RTDMA6 | DMA Overflow Interrupt | The overflow interrupt is configurable during run time and can be enabled per channel. When enabled, an overflow notification callback is also configurable via `CddDmaOverflowIntNotification` |
+| TI Diagnostic Unique Identifier | Summary | Description | Recommended actions for user |
+|----------------------------------|---------|-------------|-------------|
+| RTDMA1 | Periodic Software Read Back of Static Configuration Registers | API is provided to read back the static configuration registers | User can call `Cdd_Dma_PeriodicReadback` API to read back static configuration registers and diagnose any unintended changes to their values.|
+| RTDMA2 | Software readback of written configuration | API is provided to read back the configured values after configuration | User can call `Cdd_Dma_PeriodicReadback` API to read back static configuration registers and diagnose any unintended changes to their values.|
+| RTDMA3 | LOCK Mechanism for Control Registers | RTDMA control register locking is configurable. When enabled, the driver automatically unlocks the registers before each write operation and re-locks them afterwards, ensuring registers are protected all the time except during intentional updates | User can enable `CddDmaLockConfigurations` in the configurator. |
+| RTDMA5 | Access Protection Mechanism for Memories | The MPU is configurable . When enabled, it monitors all DMA read/write bus accesses and reports violations to the Error Signaling Module (ESM) | User can enable the `CddDmaMpuEnable` in the configurator. User can also configure the MPU regions in `CddDmaMpuRegion` in the ResourceAllocator plugin.|
+| RTDMA6 | DMA Overflow Interrupt | The overflow interrupt is configurable during run time and can be enabled per channel. | User can enable `CddDmaOverflowIntNotification`, and can configure an overflow notification callback. If required, user can clear the overflow flag using `Cdd_Dma_ClearErrorFlag` when the DMA Overflow Interrupt occurs|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.

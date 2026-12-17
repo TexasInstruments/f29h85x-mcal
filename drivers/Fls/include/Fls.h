@@ -104,7 +104,7 @@ extern "C" {
 /** \brief Driver Implementation Minor Version */
 #define FLS_SW_MINOR_VERSION (3U)
 /** \brief Driver Implementation Patch Version */
-#define FLS_SW_PATCH_VERSION (1U)
+#define FLS_SW_PATCH_VERSION (2U)
 
 /**
  * \brief Defines for FLS Driver AUTOSAR version used for compatibility checks.

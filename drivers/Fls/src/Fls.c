@@ -264,15 +264,7 @@ FUNC(void, FLS_CODE) Fls_Init(P2CONST(Fls_ConfigType, AUTOMATIC, FLS_CONFIG_DATA
          * changed.
          **/
         oReturnCheck = Fls_SSU_claimFlashSemaphore();
-        /* TI_COVERAGE_GAP_START
-         * Gap Type: Branch
-         * Rationale: Semaphore claim by other CPU/LINK: Fls_SSU_claimFlashSemaphore() returns E_NOT_OK only if
-         * another CPU or LINK holds the flash semaphore. This condition cannot occur in a single-CPU validation
-         * environment.
-         * Effect on this Unit: Condition occurs if another CPU or LINK has claimed the Flash semaphore already.
-         * Results in job failure. */
         if (oReturnCheck == E_OK)
-        /* TI_COVERAGE_GAP_STOP */
         {
             CPU_SYS_CLOCK_MHZ = FLS_CPU_CLOCK_FREQ / FLS_CONV_TO_MHZ;
             oReturnCheck      = Fls_Fapi_initializeAPI(CPU_SYS_CLOCK_MHZ);
@@ -658,7 +650,7 @@ Fls_Write(Fls_AddressType TargetAddress, P2VAR(const uint8, AUTOMATIC, FLS_APPL_
             /* Reset write FSM state so that a previous job's residual state (e.g. from a
              * Fls_Cancel() while the FSM was busy in POSTCHECK) does not carry over into
              * this new job. Fls_DrvObj.writePostFapiFsmBusy=1 would skip the pre-write blank
-             * check and jobStartCount capture on the first chunk. All sub-state counters are
+             * check on the first chunk. All sub-state counters are
              * Fls_DrvObj fields and are reset directly here.
              */
             Fls_DrvObj.writePostFapiFsmBusy = 0U;

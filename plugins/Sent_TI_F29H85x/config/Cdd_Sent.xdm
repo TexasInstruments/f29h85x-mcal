@@ -128,9 +128,28 @@
                              <a:tst expr="text:uniq((../../..//*[@name='CddSentHWUnitId']),node:value(.))" false="CddSentHWUnitId selection has to be unique across all containers"/>
                           </a:da>
                         </v:var>
+                        <v:var name="CddSentTickTimeUs" type="FLOAT">
+                          <a:a name="DESC"
+                               value="EN: SENT tick time for the sensor (microseconds)."/>
+                          <a:a name="IMPLEMENTATIONCONFIGCLASS"
+                               type="IMPLEMENTATIONCONFIGCLASS">
+                            <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
+                          </a:a>
+                          <a:a name="ORIGIN" value="Texas Instruments"/>
+                          <a:a name="SCOPE" value="LOCAL"/>
+                          <a:a name="SYMBOLICNAMEVALUE" value="false"/>
+                          <a:a name="UUID"
+                               value="04f90886-da4c-4f3b-ac71-136093e11441"/>
+                          <a:da name="DEFAULT" value="3.0"/>
+                          <a:da name="INVALID" type="Range">
+                            <a:tst expr="&lt;=Infinity"/>
+                            <a:tst expr="&gt;=0.0"/>
+                          </a:da>
+                          <a:da name="WARNING" type="XPath" expr="(. &gt;= 3) and (. &lt;= 90)" false="SAE J2716 SENT standard tick time range is 3 us to 90 us)"/>
+                        </v:var>
                         <v:var name="CddSentClockTick" type="INTEGER">
-                          <a:a name="DESC" 
-                               value="EN: This parameter is for setting the clock tick for the CddSent in Use"/>
+                          <a:a name="DESC"
+                               value="EN: Number of clock cycles per SENT tick (Clock in MHz x CddSentTickTimeUs)."/>
                           <a:a name="IMPLEMENTATIONCONFIGCLASS" 
                                type="IMPLEMENTATIONCONFIGCLASS">
                             <icc:v vclass="PreCompile">VariantPreCompile</icc:v>
@@ -140,10 +159,10 @@
                           <a:a name="SYMBOLICNAMEVALUE" value="false"/>
                           <a:a name="UUID" 
                                value="3a7a7dfa-eb7b-4f45-a8f2-7ec39ea97200"/>
-                         <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->num:i(node:value(concat(node:path(node:ref(../CddSentCpuClockRef)), '/McuClockReferencePointFrequency')) div (1000000) * 3 )&quot;,num:i(0))"/>
+                         <a:da name="DEFAULT" type="XPath" expr="node:fallback(&quot;->num:i(node:value(concat(node:path(node:ref(../CddSentCpuClockRef)), '/McuClockReferencePointFrequency')) div (1000000) * node:value(../CddSentTickTimeUs))&quot;,num:i(600))"/>
                          <a:da name="INVALID" type="Range">
-                            <a:tst expr="&lt;=600"/>
-                            <a:tst expr="&gt;=0"/>
+                            <a:tst expr="&lt;=65535"/>
+                            <a:tst expr="&gt;=1"/>
                           </a:da>
                          <a:da name="EDITABLE" value="false"/>
                         </v:var>

@@ -230,149 +230,6 @@ static FUNC(Std_ReturnType, CDD_ADC_CODE)
  *  Local Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
 
-#if (STD_ON == CDD_ADC_DEV_ERROR_DETECT)
-static FUNC(Std_ReturnType, CDD_ADC_CODE)
-    Cdd_Adc_GetStreamPtrDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group,
-                                 P2VAR(Cdd_Adc_ValueGroupType, AUTOMATIC, CDD_ADC_DATA) * PtrToSamplePtr)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (FALSE == Cdd_Adc_IsInitialized)
-    {
-        *PtrToSamplePtr = (Cdd_Adc_ValueGroupType *)NULL_PTR;
-        /* Report DET error if the driver is uninitialized */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_GET_STREAM_LAST_POINTER,
-                              CDD_ADC_E_UNINIT);
-    }
-    else if (Group >= CDD_ADC_GROUP_CNT)
-    {
-        *PtrToSamplePtr = (Cdd_Adc_ValueGroupType *)NULL_PTR;
-        /* Report DET error if the group ID doesn't exist */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_GET_STREAM_LAST_POINTER,
-                              CDD_ADC_E_PARAM_GROUP);
-    }
-    else if (PtrToSamplePtr == NULL_PTR)
-    {
-        /* Report DET error if the PtrToSamplePtr is NULL_PTR */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_GET_STREAM_LAST_POINTER,
-                              CDD_ADC_E_PARAM_POINTER);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_ADC_CODE)
-    Cdd_Adc_BufferPtrDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group,
-                              P2CONST(Cdd_Adc_ValueGroupType, AUTOMATIC, CDD_ADC_DATA) DataBufferPtr,
-                              VAR(uint8, AUTOMATIC) ApiId)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (FALSE == Cdd_Adc_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_UNINIT);
-    }
-    else if (Group >= CDD_ADC_GROUP_CNT)
-    {
-        /* Report DET error if the group ID doesn't exist */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_GROUP);
-    }
-    else if (NULL_PTR == DataBufferPtr)
-    {
-        /* Report DET error if data buffer pointer is NULL */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_POINTER);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-#if (STD_ON == CDD_ADC_ENABLE_START_STOP_GROUP_API)
-static FUNC(Std_ReturnType, CDD_ADC_CODE)
-    Cdd_Adc_SwGrpConvDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group, VAR(uint8, AUTOMATIC) ApiId)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (FALSE == Cdd_Adc_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised before calling Cdd_Adc_StartGroupConversion */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_UNINIT);
-    }
-    else if (Group >= CDD_ADC_GROUP_CNT)
-    {
-        /* Report DET error if the group ID doesn't exist */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_GROUP);
-    }
-    else if (CDD_ADC_TRIGG_SRC_HW == Cdd_Adc_CfgPtr->groupcfg[Group].trigsrc_type)
-    {
-        /* Report DET when Cdd_Adc_StartGroupConversion is called on a group with hardware trigger source */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_WRONG_TRIGG_SRC);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-#endif
-
-#if (CDD_ADC_HW_TRIGGER_API == STD_ON)
-
-static FUNC(Std_ReturnType, CDD_ADC_CODE)
-    Cdd_Adc_HwGrpConvDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group, VAR(uint8, AUTOMATIC) ApiId)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (FALSE == Cdd_Adc_IsInitialized)
-    {
-        /* Report DET error if the driver not initialised */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_UNINIT);
-    }
-    else if (Group >= CDD_ADC_GROUP_CNT)
-    {
-        /* Report DET error if the group ID doesn't exist */
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_GROUP);
-    }
-    else if (CDD_ADC_TRIGG_SRC_SW == Cdd_Adc_CfgPtr->groupcfg[Group].trigsrc_type)
-    {
-        /* Report DET error if trigger source is wrong*/
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_WRONG_TRIGG_SRC);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-static FUNC(Std_ReturnType, CDD_ADC_CODE) Cdd_Adc_HwGrpDetErrCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group)
-{
-    Std_ReturnType return_value = E_NOT_OK;
-    if (CDD_ADC_CONV_MODE_CONTINUOUS == Cdd_Adc_CfgPtr->groupcfg[Group].conversion_mode)
-    {
-        /* Report DET error if trigger source is wrong*/
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_ENABLE_HARDWARE_TRIGGER,
-                              CDD_ADC_E_WRONG_CONV_MODE);
-    }
-    else if ((Cdd_Adc_DrvObj.group_obj[Group].resbuffer == NULL_PTR) &&
-             (FALSE == Cdd_Adc_CfgPtr->groupcfg[Group].dma_mode))
-    {
-        /* Report DET error if result buffer is NULL when Cdd_Adc_EnableHardwareTrigger is called*/
-        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_ENABLE_HARDWARE_TRIGGER,
-                              CDD_ADC_E_BUFFER_UNINIT);
-    }
-    else
-    {
-        return_value = E_OK;
-    }
-    return return_value;
-}
-
-#endif
-#endif
-
 /*********************************************************************************************************************
  *  External Functions Definition
  *********************************************************************************************************************/
@@ -1469,11 +1326,155 @@ Cdd_Adc_UpdateStatusThroughDma(VAR(Cdd_Adc_HwUnitType, AUTOMATIC) HwUnitId, VAR(
     Cdd_Adc_PrivUpdateStatusThroughDma(IntNum, HwUnitId);
 }
 
-#define CDD_ADC_STOP_SEC_CODE
-#include "Cdd_Adc_MemMap.h"
 /*********************************************************************************************************************
  *  Local Functions Definition
  *********************************************************************************************************************/
+
+#if (STD_ON == CDD_ADC_DEV_ERROR_DETECT)
+static FUNC(Std_ReturnType, CDD_ADC_CODE)
+    Cdd_Adc_GetStreamPtrDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group,
+                                 P2VAR(Cdd_Adc_ValueGroupType, AUTOMATIC, CDD_ADC_DATA) * PtrToSamplePtr)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (FALSE == Cdd_Adc_IsInitialized)
+    {
+        *PtrToSamplePtr = (Cdd_Adc_ValueGroupType *)NULL_PTR;
+        /* Report DET error if the driver is uninitialized */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_GET_STREAM_LAST_POINTER,
+                              CDD_ADC_E_UNINIT);
+    }
+    else if (Group >= CDD_ADC_GROUP_CNT)
+    {
+        *PtrToSamplePtr = (Cdd_Adc_ValueGroupType *)NULL_PTR;
+        /* Report DET error if the group ID doesn't exist */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_GET_STREAM_LAST_POINTER,
+                              CDD_ADC_E_PARAM_GROUP);
+    }
+    else if (PtrToSamplePtr == NULL_PTR)
+    {
+        /* Report DET error if the PtrToSamplePtr is NULL_PTR */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_GET_STREAM_LAST_POINTER,
+                              CDD_ADC_E_PARAM_POINTER);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_ADC_CODE)
+    Cdd_Adc_BufferPtrDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group,
+                              P2CONST(Cdd_Adc_ValueGroupType, AUTOMATIC, CDD_ADC_DATA) DataBufferPtr,
+                              VAR(uint8, AUTOMATIC) ApiId)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (FALSE == Cdd_Adc_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_UNINIT);
+    }
+    else if (Group >= CDD_ADC_GROUP_CNT)
+    {
+        /* Report DET error if the group ID doesn't exist */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_GROUP);
+    }
+    else if (NULL_PTR == DataBufferPtr)
+    {
+        /* Report DET error if data buffer pointer is NULL */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_POINTER);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+#if (STD_ON == CDD_ADC_ENABLE_START_STOP_GROUP_API)
+static FUNC(Std_ReturnType, CDD_ADC_CODE)
+    Cdd_Adc_SwGrpConvDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group, VAR(uint8, AUTOMATIC) ApiId)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (FALSE == Cdd_Adc_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised before calling Cdd_Adc_StartGroupConversion */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_UNINIT);
+    }
+    else if (Group >= CDD_ADC_GROUP_CNT)
+    {
+        /* Report DET error if the group ID doesn't exist */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_GROUP);
+    }
+    else if (CDD_ADC_TRIGG_SRC_HW == Cdd_Adc_CfgPtr->groupcfg[Group].trigsrc_type)
+    {
+        /* Report DET when Cdd_Adc_StartGroupConversion is called on a group with hardware trigger source */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_WRONG_TRIGG_SRC);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+#endif
+
+#if (CDD_ADC_HW_TRIGGER_API == STD_ON)
+
+static FUNC(Std_ReturnType, CDD_ADC_CODE)
+    Cdd_Adc_HwGrpConvDetCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group, VAR(uint8, AUTOMATIC) ApiId)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (FALSE == Cdd_Adc_IsInitialized)
+    {
+        /* Report DET error if the driver not initialised */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_UNINIT);
+    }
+    else if (Group >= CDD_ADC_GROUP_CNT)
+    {
+        /* Report DET error if the group ID doesn't exist */
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_PARAM_GROUP);
+    }
+    else if (CDD_ADC_TRIGG_SRC_SW == Cdd_Adc_CfgPtr->groupcfg[Group].trigsrc_type)
+    {
+        /* Report DET error if trigger source is wrong*/
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, ApiId, CDD_ADC_E_WRONG_TRIGG_SRC);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+static FUNC(Std_ReturnType, CDD_ADC_CODE) Cdd_Adc_HwGrpDetErrCheck(VAR(Cdd_Adc_GroupType, AUTOMATIC) Group)
+{
+    Std_ReturnType return_value = E_NOT_OK;
+    if (CDD_ADC_CONV_MODE_CONTINUOUS == Cdd_Adc_CfgPtr->groupcfg[Group].conversion_mode)
+    {
+        /* Report DET error if trigger source is wrong*/
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_ENABLE_HARDWARE_TRIGGER,
+                              CDD_ADC_E_WRONG_CONV_MODE);
+    }
+    else if ((Cdd_Adc_DrvObj.group_obj[Group].resbuffer == NULL_PTR) &&
+             (FALSE == Cdd_Adc_CfgPtr->groupcfg[Group].dma_mode))
+    {
+        /* Report DET error if result buffer is NULL when Cdd_Adc_EnableHardwareTrigger is called*/
+        (void)Det_ReportError(CDD_ADC_MODULE_ID, CDD_ADC_INSTANCE_ID, CDD_ADC_SID_ENABLE_HARDWARE_TRIGGER,
+                              CDD_ADC_E_BUFFER_UNINIT);
+    }
+    else
+    {
+        return_value = E_OK;
+    }
+    return return_value;
+}
+
+#endif
+#endif
+
+#define CDD_ADC_STOP_SEC_CODE
+#include "Cdd_Adc_MemMap.h"
 
 /*********************************************************************************************************************
  *  End of File: Cdd_Adc.c

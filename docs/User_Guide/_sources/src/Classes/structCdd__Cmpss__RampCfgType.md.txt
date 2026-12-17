@@ -4,7 +4,7 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_RampCfgType
-summary: Ramp generator configuration — used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
+summary: Ramp generator configuration - used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
 
 ---
 
@@ -12,7 +12,7 @@ summary: Ramp generator configuration — used for both High and Low ramps. Free
 
 
 
-Ramp generator configuration — used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
+Ramp generator configuration - used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
 
 
 `#include <Cdd_Cmpss.h>`
@@ -21,13 +21,12 @@ Ramp generator configuration — used for both High and Low ramps. FreeSoft is n
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | Enable |  |
-|  [Cdd_Cmpss_RampDirType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_rampdirtype) | Dir |  |
-|  Cdd_Cmpss_EpwmSourceType | Source |  |
-|  uint16 | RefVal |  |
-|  uint16 | StepVal |  |
-|  uint8 | ClkDiv |  |
-|  uint16 | Delay |  |
-|  [Cdd_Cmpss_RampLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_ramploadseltype) | LoadSel |  |
+|  [Cdd_Cmpss_RampDirType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_rampdirtype) | Dir |  Ramp direction: decrement or increment.  |
+|  Cdd_Cmpss_EpwmSourceType | Source |  EPWM whose SYNCPER triggers this ramp, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h.  |
+|  uint16 | RefVal |  Ramp reference/start value (shadow register)  |
+|  uint16 | StepVal |  Ramp step value per RAMPCLK tick (shadow register)  |
+|  uint8 | ClkDiv |  Ramp clock divider (0-CDD_CMPSS_RAMP_CLKDIV_MAX; RAMPCLK = SYSCLK / (ClkDiv + 1))  |
+|  uint16 | Delay |  Ramp start delay in RAMPCLK cycles (0-CDD_CMPSS_RAMP_DELAY_MAX, 13-bit)  |
+|  [Cdd_Cmpss_RampLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_ramploadseltype) | LoadSel |  Ramp reload trigger: from active or shadow reference on trip.  |
 
 

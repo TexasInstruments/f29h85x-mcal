@@ -83,7 +83,6 @@ extern "C" {
 /* Design: MCAL-22065, MCAL-21953 */
 #include "Std_Types.h"
 #include "Gpt_Cfg.h"
-#include "SchM_Gpt.h"
 
 /*********************************************************************************************************************
  * Version Check (if required)
@@ -98,7 +97,7 @@ extern "C" {
 /** \brief Driver Implementation Minor Version. */
 #define GPT_SW_MINOR_VERSION (0U)
 /** \brief Driver Implementation Patch Version. */
-#define GPT_SW_PATCH_VERSION (4U)
+#define GPT_SW_PATCH_VERSION (5U)
 
 /** \brief AUTOSAR major version specification implemented by GPT Driver. */
 #define GPT_AR_RELEASE_MAJOR_VERSION (4U)

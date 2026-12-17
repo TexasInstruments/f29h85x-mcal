@@ -7,7 +7,7 @@
  *
  *   Copyright (c) 2026 Texas Instruments Incorporated
  *
- *   All rights not granted herein.
+ *   All rights reserved not granted herein.
  *
  *   Limited License.
  *
@@ -281,7 +281,6 @@ int main(void)
      * visibly moves. */
     DAC_setShadowValue(DACA_BASE, 0U);
 
-    ramp_cfg.Enable  = TRUE;
     ramp_cfg.Dir     = CDD_CMPSS_RAMP_DIR_DECREMENT;
     ramp_cfg.Source  = CDD_CMPSS_SOURCE_EPWM1;
     ramp_cfg.RefVal  = CDD_CMPSS_RAMPGEN_REFVAL;
@@ -473,7 +472,6 @@ int main(void)
      * the High ramp keeps crossing the stimulus and re-triggering the lockout every ~4.8 ms period,
      * so a COMPHSTS edge (the EOR event the Low ramp's cross-trigger below depends on) is already
      * occurring regularly with no reconfiguration needed here. */
-    ramp_cfg.Enable  = TRUE;
     ramp_cfg.Dir     = CDD_CMPSS_RAMP_DIR_DECREMENT;
     ramp_cfg.Source  = CDD_CMPSS_SOURCE_EPWM1;
     ramp_cfg.RefVal  = CDD_CMPSS_RAMPGEN_REFVAL;

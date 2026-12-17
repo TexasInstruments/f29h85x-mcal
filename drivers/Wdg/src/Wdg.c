@@ -246,6 +246,10 @@ FUNC(void, WDG_CODE) Wdg_Init(P2CONST(Wdg_ConfigType, WDG_CONFIG_DATA, WDG_CONFI
         if (WDGIF_OFF_MODE == config_ptr->Wdg_DefaultMode)
         {
             ret_val = (Std_ReturnType)E_OK;
+            /* Save the configured Mode type & Mode configuration settings to global object */
+            Wdg_DrvObj.Wdg_PreviousMode = config_ptr->Wdg_DefaultMode;
+            Wdg_DrvObj.Wdg_SlowModeCfg  = config_ptr->Wdg_SlowModeCfg;
+            Wdg_DrvObj.Wdg_FastModeCfg  = config_ptr->Wdg_FastModeCfg;
             /* Disable the Watchdog */
             Wdg_DisableWatchdog();
         }

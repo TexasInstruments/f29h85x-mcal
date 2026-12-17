@@ -2726,7 +2726,7 @@ FUNC(void, CAN_CODE) Can_WriteRxFIFOAckPriv(uint32 baseAddr, uint8 idx, uint8 hw
     if (hwHandle == (uint8)0U)
     {
         size = (uint8)MCAL_LIB_REG_MF_READ32((baseAddr + MCAN_RXF0C), MCAN_RXF0C_F0S);
-        if (size >= idx)
+        if (size > idx)
         {
             MCAL_LIB_REG_MF_WRITE32((baseAddr + MCAN_RXF0A), MCAN_RXF0A_F0AI, idx);
         }
@@ -2734,7 +2734,7 @@ FUNC(void, CAN_CODE) Can_WriteRxFIFOAckPriv(uint32 baseAddr, uint8 idx, uint8 hw
     else if (hwHandle == (uint8)1U)
     {
         size = (uint8)MCAL_LIB_REG_MF_READ32((baseAddr + MCAN_RXF1C), MCAN_RXF1C_F1S);
-        if (size >= idx)
+        if (size > idx)
         {
             MCAL_LIB_REG_MF_WRITE32((baseAddr + MCAN_RXF1A), MCAN_RXF1A_F1AI, idx);
         }
@@ -4110,15 +4110,23 @@ static FUNC(void, CAN_CODE)
             {
                 /* Read the message RAM area */
                 Can_ReadMsgRamPriv(baseAddr, (Can_MemType)CAN_MEM_TYPE_FIFO0, fifoStatus->getIdx, &elem);
+                /* Acknowledge the message reception, the Fifo status will be updated after ack in hardware */
+                Can_WriteRxFIFOAckPriv(baseAddr, fifoStatus->getIdx, canMailbox->mailBoxConfig.HwHandle);
+                /* Re-read getIdx from hardware register */
+                fifoStatus->getIdx =
+                    (uint8)MCAL_LIB_REG_FIELD_GET(MCAL_LIB_REG_READ32(baseAddr + MCAN_RXF0S), MCAN_RXF0S_F0GI);
             }
             else
             {
                 /* Read the message RAM area */
                 Can_ReadMsgRamPriv(baseAddr, (Can_MemType)CAN_MEM_TYPE_FIFO1, fifoStatus->getIdx, &elem);
+                /* Acknowledge the message reception, the Fifo status will be updated after ack in hardware */
+                Can_WriteRxFIFOAckPriv(baseAddr, fifoStatus->getIdx, canMailbox->mailBoxConfig.HwHandle);
+                /* Re-read getIdx from hardware register */
+                fifoStatus->getIdx =
+                    (uint8)MCAL_LIB_REG_FIELD_GET(MCAL_LIB_REG_READ32(baseAddr + MCAN_RXF1S), MCAN_RXF1S_F1GI);
             }
-            /* Acknowledge the message reception, the Fifo status will be updated after ack in hardware */
-            Can_WriteRxFIFOAckPriv(baseAddr, fifoStatus->getIdx, canMailbox->mailBoxConfig.HwHandle);
-            fifoStatus->getIdx++;
+
             canDataLength = Can_DataSize[elem.dataLength];
             canIdentifier = Can_GetCanIdentifier(&elem);
             /* Copy CanId, HOH and CanControllerId */
@@ -4302,16 +4310,26 @@ static FUNC(void, CAN_CODE)
 static FUNC(void, CAN_CODE) Can_CheckBusOffPriv(uint32 intrStatus, uint32 baseAddr,
                                                 P2VAR(Can_ControllerObjType, AUTOMATIC, CAN_APPL_DATA) canControllerObj)
 {
+    VAR(uint32, AUTOMATIC) regVal;
     /* Process bus off interrupts*/
     if (MCAN_IR_BO_MASK == (intrStatus & MCAN_IR_BO_MASK))
     {
         if (canControllerObj->canControllerConfig.CanBusoffProcessing == CAN_INTERRUPT)
         {
-            Can_CancelPendingMsgPriv(baseAddr);
-            /* BusOff Recovery sequence has not started */
-            canControllerObj->canState = CAN_CS_STOPPED;
-            /*Call the bus off indicationtoCanIf function*/
-            CanIf_ControllerBusOff(canControllerObj->canControllerConfig.CanControllerId);
+            regVal = MCAL_LIB_REG_READ32(baseAddr + MCAN_PSR);
+            /* Check actual BusOff status in PSR to avoid reporting on exit edge */
+            if ((uint32)1U == MCAL_LIB_REG_FIELD_GET(regVal, MCAN_PSR_BO))
+            {
+                /* Check if recovery has already started */
+                if (TRUE != canControllerObj->canBusOffRecoveryStatus)
+                {
+                    Can_CancelPendingMsgPriv(baseAddr);
+                    /* BusOff Recovery sequence has not started */
+                    canControllerObj->canState = CAN_CS_STOPPED;
+                    /*Call the bus off indicationtoCanIf function*/
+                    CanIf_ControllerBusOff(canControllerObj->canControllerConfig.CanControllerId);
+                }
+            }
         }
     }
     else

@@ -100,9 +100,11 @@ extern "C" {
 
 [!SELECT "as:modconf('Cdd_Cmpss/Cdd')[as:path(node:dtos(.))='/TI_F29H85x/Cdd_Cmpss/Cdd']"!]
 
+/* Design: MCAL-42166, MCAL-42184 */
 /** \brief Enable/Disable Development Error Detection */
 #define CDD_CMPSS_DEV_ERROR_DETECT          ([!IF "CddCmpssGeneral/CddCmpssDevErrorDetect"!]STD_ON[!ELSE!]STD_OFF[!ENDIF!])
 
+/* Design: MCAL-42185 */
 /** \brief Enable/Disable GetVersionInfo API */
 #define CDD_CMPSS_GET_VERSION_INFO_API      ([!IF "CddCmpssGeneral/CddCmpssGetVersionInfoApi"!]STD_ON[!ELSE!]STD_OFF[!ENDIF!])
 
@@ -149,7 +151,7 @@ struct Cdd_Cmpss_ConfigTag;
  * Exported Object Declarations
  *********************************************************************************************************************/
 
-/** \brief Pre-compile configuration object — defined in Cdd_Cmpss_Cfg.c */
+/** \brief Pre-compile configuration object - defined in Cdd_Cmpss_Cfg.c */
 extern CONST(struct Cdd_Cmpss_ConfigTag, CDD_CMPSS_CONFIG_DATA) Cdd_Cmpss_Config;
 
 /*********************************************************************************************************************

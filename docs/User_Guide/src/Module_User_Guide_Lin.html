@@ -49,7 +49,7 @@
             <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -498,40 +498,49 @@ code. Development errors are reported to the DET using the service Det_ReportErr
 <tr class="row-odd"><th class="head"><p>TI Diagnostic Unique Identifier</p></th>
 <th class="head"><p>Summary</p></th>
 <th class="head"><p>Description</p></th>
+<th class="head"><p>Recommended actions for user</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>LIN6</p></td>
 <td><p>Data Parity Error Detection</p></td>
 <td><p>Data Parity error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 <tr class="row-odd"><td><p>LIN7</p></td>
 <td><p>Overrun Error Detection</p></td>
 <td><p>Overrun Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 <tr class="row-even"><td><p>LIN8</p></td>
 <td><p>Frame Error Detection</p></td>
 <td><p>Frame Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 <tr class="row-odd"><td><p>LIN9</p></td>
 <td><p>LIN Physical Bus Error Detection</p></td>
 <td><p>Physical Bus Error should be detected while transmission of data and LIN_TX_HEADER_ERROR will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 <tr class="row-even"><td><p>LIN10</p></td>
 <td><p>LIN No-Response Error Detection</p></td>
 <td><p>No-Response Error should be detected while reception of data and LIN_RX_NO_RESPONSE will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 <tr class="row-odd"><td><p>LIN11</p></td>
 <td><p>Bit Error Detection</p></td>
 <td><p>Bit Error error should be detected while transmission of data and LIN_TX_ERROR will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 <tr class="row-even"><td><p>LIN12</p></td>
 <td><p>LIN Checksum Error Detection</p></td>
 <td><p>Checksum Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 <tr class="row-odd"><td><p>LIN13</p></td>
 <td><p>LIN ID Parity Error Detection</p></td>
 <td><p>LIN ID Parity Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Lin_GetStatus</span></code> to check the status</p></td>
 </tr>
 </tbody>
 </table>
@@ -749,20 +758,20 @@ The associated Lin driver configuration generated source file is <strong>Lin_PBc
 <tr class="row-odd"><td><p><strong>Description</strong></p></td>
 <td><p>Container for the references to DemEventParameter elements which shall be invoked using the API Dem_SetEventStatus in case the corresponding error occurs. The EventId is taken from the referenced DemEventParameter’s DemEventId symbolic value. The standardized errors are provided in this container and can be extended by vendor-specific error references.</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Post-build-variant-multiplicity</strong></p></td>
-<td><p>false</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>Multiplicity-Configuration-Class</strong></p></td>
+<tr class="row-even"><td><p><strong>Multiplicity-Configuration-Class</strong></p></td>
 <td><p>–</p></td>
 </tr>
-<tr class="row-even"><td><p>Post-Build Time</p></td>
+<tr class="row-odd"><td><p>Post-Build Time</p></td>
 <td><p>VARIANT-POST-BUILD</p></td>
 </tr>
-<tr class="row-odd"><td><p>Pre-Compile Time</p></td>
+<tr class="row-even"><td><p>Pre-Compile Time</p></td>
 <td><p>VARIANT-PRE-COMPILE</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<tr class="row-odd"><td><p><strong>Origin</strong></p></td>
 <td><p>AUTOSAR_ECUC</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Post-build-variant-multiplicity</strong></p></td>
+<td><p>false</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
 <td><p>false</p></td>
@@ -1888,7 +1897,7 @@ The associated Lin driver configuration generated source file is <strong>Lin_PBc
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

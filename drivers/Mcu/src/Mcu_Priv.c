@@ -95,6 +95,15 @@
 /* Delay for 1 ms while the XTAL powers up */
 #define MCU_XTAL_WAIT_CNT_1MS (2500U)
 
+/* Shift constants for RAM section fill pattern */
+#define MCU_RAM_FILL_SHIFT_8U  (8U)
+#define MCU_RAM_FILL_SHIFT_16U (16U)
+#define MCU_RAM_FILL_SHIFT_24U (24U)
+#define MCU_RAM_FILL_SHIFT_32U (32U)
+#define MCU_RAM_FILL_SHIFT_40U (40U)
+#define MCU_RAM_FILL_SHIFT_48U (48U)
+#define MCU_RAM_FILL_SHIFT_56U (56U)
+
 /*********************************************************************************************************************
  * Local Type Declarations
  *********************************************************************************************************************/
@@ -1086,11 +1095,10 @@ FUNC(void, MCU_CODE) Mcu_FillRamSection(Mcu_RamConfigPtrType RamSectionConfigPtr
     P2VAR(uint8, AUTOMATIC, MCU_APPL_DATA) ram_destination = NULL_PTR;
 
     /* Local word counter */
-    VAR(uint32, MCU_VAR) section_size        = 0U;
-    VAR(uint8, MCU_VAR) section_writeSize    = 0U;
-    VAR(uint8, MCU_VAR) section_defaultValue = 0U;
-    VAR(uint32, MCU_VAR) num_iterations      = 0U;
-    VAR(uint32, MCU_VAR) i                   = 0U;
+    VAR(uint32, MCU_VAR) section_size     = 0U;
+    VAR(uint8, MCU_VAR) section_writeSize = 0U;
+    VAR(uint32, MCU_VAR) num_iterations   = 0U;
+    VAR(uint32, MCU_VAR) i                = 0U;
 
     /* Write buffer pointers for different sizes */
     P2VAR(uint8, AUTOMATIC, MCU_APPL_DATA) write_buffer_8   = NULL_PTR;
@@ -1098,13 +1106,31 @@ FUNC(void, MCU_CODE) Mcu_FillRamSection(Mcu_RamConfigPtrType RamSectionConfigPtr
     P2VAR(uint32, AUTOMATIC, MCU_APPL_DATA) write_buffer_32 = NULL_PTR;
     P2VAR(uint64, AUTOMATIC, MCU_APPL_DATA) write_buffer_64 = NULL_PTR;
 
+    /* Replicated default values for wider writes - calculated during declaration using config directly */
+    VAR(uint16, MCU_VAR)
+    default_value_16 = (uint16)((uint16)RamSectionConfigPtr->Mcu_RamDefaultValue |
+                                ((uint16)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_8U));
+    VAR(uint32, MCU_VAR)
+    default_value_32 = (uint32)((uint32)RamSectionConfigPtr->Mcu_RamDefaultValue |
+                                ((uint32)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_8U) |
+                                ((uint32)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_16U) |
+                                ((uint32)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_24U));
+    VAR(uint64, MCU_VAR)
+    default_value_64 = (uint64)((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue |
+                                ((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_8U) |
+                                ((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_16U) |
+                                ((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_24U) |
+                                ((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_32U) |
+                                ((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_40U) |
+                                ((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_48U) |
+                                ((uint64)RamSectionConfigPtr->Mcu_RamDefaultValue << MCU_RAM_FILL_SHIFT_56U));
+
     /* Load the RAM Section Base address from the configuration */
     ram_destination = RamSectionConfigPtr->Mcu_RamSectionBaseAddress;
 
-    /* Load the Section Size & Section Write size & Default value from configuration*/
-    section_size         = RamSectionConfigPtr->Mcu_RamSectionBytes;
-    section_writeSize    = RamSectionConfigPtr->Mcu_RamSectionWriteSize;
-    section_defaultValue = RamSectionConfigPtr->Mcu_RamDefaultValue;
+    /* Load the Section Size & Section Write size from configuration*/
+    section_size      = RamSectionConfigPtr->Mcu_RamSectionBytes;
+    section_writeSize = RamSectionConfigPtr->Mcu_RamSectionWriteSize;
 
     /*  Calculate the number of iterations required to fill the entire RAM section */
     num_iterations = (section_size / section_writeSize);
@@ -1116,7 +1142,7 @@ FUNC(void, MCU_CODE) Mcu_FillRamSection(Mcu_RamConfigPtrType RamSectionConfigPtr
             write_buffer_8 = ram_destination;
             for (i = 0U; i < num_iterations; i++)
             {
-                write_buffer_8[i] = section_defaultValue;
+                write_buffer_8[i] = RamSectionConfigPtr->Mcu_RamDefaultValue;
             }
             break;
 
@@ -1125,7 +1151,7 @@ FUNC(void, MCU_CODE) Mcu_FillRamSection(Mcu_RamConfigPtrType RamSectionConfigPtr
             write_buffer_16 = (uint16*)ram_destination;
             for (i = 0U; i < num_iterations; i++)
             {
-                write_buffer_16[i] = section_defaultValue;
+                write_buffer_16[i] = default_value_16;
             }
             break;
 
@@ -1134,7 +1160,7 @@ FUNC(void, MCU_CODE) Mcu_FillRamSection(Mcu_RamConfigPtrType RamSectionConfigPtr
             write_buffer_32 = (uint32*)ram_destination;
             for (i = 0U; i < num_iterations; i++)
             {
-                write_buffer_32[i] = section_defaultValue;
+                write_buffer_32[i] = default_value_32;
             }
             break;
 
@@ -1143,7 +1169,7 @@ FUNC(void, MCU_CODE) Mcu_FillRamSection(Mcu_RamConfigPtrType RamSectionConfigPtr
             write_buffer_64 = (uint64*)ram_destination;
             for (i = 0U; i < num_iterations; i++)
             {
-                write_buffer_64[i] = section_defaultValue;
+                write_buffer_64[i] = default_value_64;
             }
             break;
 
@@ -1425,11 +1451,15 @@ static FUNC(void, MCU_CODE) Mcu_SetCpuTimerClock(const Mcu_CpuTimerClkConfigType
         (((uint16)(CpuTimerClkCfg->Mcu_CpuTimer2ClkSource) << (uint16)SYSCTL_TMR2CLKCTL_TMR2CLKSRCSEL_S) &
          (uint16)SYSCTL_TMR2CLKCTL_TMR2CLKSRCSEL_M);
 
+    Mcu_PollSyncBusy(SYSCTL_SYNCBUSY_CPU2TMR2CTL);
+
     /* Set Cpu Timer 2 Clock Divider */
     HWREGH(CPUSYS_BASE + SYSCTL_O_TMR2CLKCTL) =
         (HWREGH(CPUSYS_BASE + SYSCTL_O_TMR2CLKCTL) & (uint16) ~(SYSCTL_TMR2CLKCTL_TMR2CLKPRESCALE_M)) |
         ((((uint16)CpuTimerClkCfg->Mcu_CpuTimer2ClkDiv - (uint16)1U) << (uint16)SYSCTL_TMR2CLKCTL_TMR2CLKPRESCALE_S) &
          (uint16)SYSCTL_TMR2CLKCTL_TMR2CLKPRESCALE_M);
+
+    Mcu_PollSyncBusy(SYSCTL_SYNCBUSY_CPU2TMR2CTL);
 }
 
 /*

@@ -190,17 +190,6 @@ static FUNC(Std_ReturnType, CDD_DMA_CODE)
  *********************************************************************************************************************/
 static FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_ValidateForcePeripheralEventTrigger(VAR(uint8, AUTOMATIC) ChannelId);
 
-/** \brief Validates peripheral event trigger state for clearing peripheral event trigger
- *
- * \param ChannelId Channel identifier
- * \pre Driver must be initialized and channel ID must be valid
- * \post Reports DET error if validation fails
- * \return Status of validation check
- * \retval E_OK if peripheral event trigger is enabled and trigger is pending
- * \retval E_NOT_OK if peripheral event trigger is disabled or no trigger to clear
- *********************************************************************************************************************/
-static FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_ValidateClearPeripheralEventTrigger(VAR(uint8, AUTOMATIC) ChannelId);
-
 /** \brief Validates transfer properties parameters
  *
  * \param TransferProperties Transfer properties structure
@@ -1159,11 +1148,6 @@ Cdd_Dma_ClearPeripheralEventTrigger(VAR(uint8, AUTOMATIC) ChannelId)
     {
         /* Validation failed, error already reported */
     }
-    /* Validate peripheral event trigger state */
-    else if (Cdd_Dma_ValidateClearPeripheralEventTrigger(ChannelId) != E_OK)
-    {
-        /* Validation failed, error already reported */
-    }
     else
 #endif
     {
@@ -1448,32 +1432,6 @@ static FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_ValidateForcePeripheralEventTr
     {
         (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_FORCE_PERIPHERAL_EVENT_TRIGGER,
                               CDD_DMA_E_BUSY);
-    }
-    else
-    {
-        /* All validations passed */
-        ret_val = E_OK;
-    }
-
-    return ret_val;
-}
-
-static FUNC(Std_ReturnType, CDD_DMA_CODE) Cdd_Dma_ValidateClearPeripheralEventTrigger(VAR(uint8, AUTOMATIC) ChannelId)
-{
-    VAR(Std_ReturnType, AUTOMATIC) ret_val = E_NOT_OK;
-
-    /* Check if peripheral event trigger is enabled */
-    if (Cdd_Dma_IsPeripheralEventTriggerEnabled(Cdd_Dma_CfgPtr->chcfg[ChannelId].baseaddress) == FALSE)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_CLEAR_PERIPHERAL_EVENT_TRIGGER,
-                              CDD_DMA_E_PERIPHERAL_EVENT_TRIGGER_DISABLED);
-    }
-    /* Check if no trigger exists*/
-    else if (Cdd_Dma_GetPeripheralEventTriggerFlag(Cdd_Dma_CfgPtr->chcfg[ChannelId].baseaddress) ==
-             CDD_DMA_WAITING_FOR_EVT_TRIG)
-    {
-        (void)Det_ReportError(CDD_DMA_MODULE_ID, CDD_DMA_INSTANCE_ID, CDD_DMA_SID_CLEAR_PERIPHERAL_EVENT_TRIGGER,
-                              CDD_DMA_E_NO_TRIGGER);
     }
     else
     {

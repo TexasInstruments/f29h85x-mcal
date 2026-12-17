@@ -4,7 +4,7 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_FilterCfgType
-summary: Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
+summary: Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
 
 ---
 
@@ -12,7 +12,7 @@ summary: Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL an
 
 
 
-Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
+Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
 
 
 `#include <Cdd_Cmpss.h>`
@@ -21,10 +21,9 @@ Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock r
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | Enable |  |
-|  uint8 | FiltInSel |  |
-|  uint8 | SampWin |  |
-|  uint8 | Thresh |  |
-|  uint32 | ClkPrescale |  |
+|  uint8 | FiltInSel |  Filter input select (0=comparator output, 1=EXT_FILTIN_H/L signal via Input Xbar - the only value with a confirmed physical route on this device family; see CDD_CMPSS_FILTER_INPUT_SUPPORTED_MAX)  |
+|  uint8 | SampWin |  Sample window - REGISTER VALUE 0-CDD_CMPSS_FILTER_SAMPWIN_MAX (0-indexed); actual samples = SampWin+1.  |
+|  uint8 | Thresh |  Majority threshold - REGISTER VALUE 0-CDD_CMPSS_FILTER_THRESH_MAX (0-indexed); actual threshold = Thresh+1. The TRM requires SampWin/2 < Thresh <= SampWin (register values); Thresh == 0 with SampWin == 0 is the filter bypass and is accepted. Cdd_Cmpss_Init() does not validate this (the configuration tool does); Cdd_Cmpss_ConfigFilter() rejects a violating value when DET is enabled.  |
+|  uint32 | ClkPrescale |  Divides SYSCLK down to set the filter's internal sample-clock rate - REGISTER VALUE 0-CDD_CMPSS_FILTER_CLK_PRESCALE_MAX (0-indexed); actual prescale = ClkPrescale+1 (i.e. SYSCLK / (ClkPrescale+1)). (24-bit combined value; stored internally as two register halves)  |
 
 

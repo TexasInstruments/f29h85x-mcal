@@ -177,9 +177,9 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|SPI6|SPI Data Overrun Detection|Error detection are notified to user and Reported to DEM|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|--------|
+|SPI6|SPI Data Overrun Detection|Error detection are notified to user and Reported to DEM|Configure the DEM error `SPI_E_HARDWARE_ERROR` in both SPI and diagnostic stack to capture errors from SPI module.|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -594,6 +594,20 @@ All data needed to configure one SPI-Job, amongst others the connection between 
 | **Max-value** | 3 |
 | **Min-value** | 0 |
 
+###### SpiJobDmaEnable
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiJobDmaEnable |
+| **Description** | Enables DMA based data transfer for this SPI Job. When set to true, the DMA channels referenced in SpiTxDmaChannelRef and SpiRxDmaChannelRef are used for the data transfer of this Job. |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | true |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
 ###### SpiDeviceAssignment
 
 | Item ||
@@ -923,6 +937,20 @@ SPI Baudrate field in the configurator is implemented as float due to AUTOSAR re
 ###### SpiHwUnitConfig
 HW Unit configurations
 
+###### SpiHwUnitDma
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiHwUnitDma |
+| **Description** | Enables DMA based data transfer support for this SPI Hardware Unit. |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
 ###### SpiHighSpeedMode
 
 | Item ||
@@ -987,6 +1015,37 @@ HW Unit configurations
 | **Name** | SpiHwUnitType |
 | **Description** | Reference to the SPI Instance. |
 | **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+
+###### SpiDmaConfig
+DMA configuration parameters (Tx/Rx DMA channel references and identifiers) for this SPI Hardware Unit. This container is enabled only when SpiHwUnitDma is set to true.
+
+###### SpiTxDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiTxDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for SPI transmit (Tx) data transfer. If not configured, DMA is not used for Tx. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+
+###### SpiRxDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiRxDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for SPI receive (Rx) data transfer. If not configured, DMA is not used for Rx. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Link-Time | VARIANT-LINK-TIME |

@@ -96,7 +96,7 @@ extern "C" {
 /** \brief Driver Implementation Major Version */
 #define CDD_UART_SW_MAJOR_VERSION (3U)
 /** \brief Driver Implementation Minor Version */
-#define CDD_UART_SW_MINOR_VERSION (2U)
+#define CDD_UART_SW_MINOR_VERSION (3U)
 /** \brief Driver Implementation Patch Version */
 #define CDD_UART_SW_PATCH_VERSION (0U)
 
@@ -317,6 +317,24 @@ typedef struct Cdd_Uart_CfgTag
     Cdd_Uart_CallbackType Cdd_Uart_ErrorCb;
     /**< Uart Highspeed Mode enable */
     boolean               Cdd_Uart_HighSpeedEnable;
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+    /**< Write direction uses Cdd Dma for transfers to the Write FIFO when TRUE, else interrupt-driven */
+    boolean                       Cdd_Uart_WriteDmaEnable;
+    /**< Read direction uses Cdd Dma for transfers from the Read FIFO when TRUE, else interrupt-driven */
+    boolean                       Cdd_Uart_ReadDmaEnable;
+    /**< Cdd_Dma Write channel symbolic ID; CDD_UART_DMA_CHANNEL_INVALID when unused */
+    uint8                         Cdd_Uart_DmaWriteChannelId;
+    /**< Cdd_Dma Read channel symbolic ID; CDD_UART_DMA_CHANNEL_INVALID when unused */
+    uint8                         Cdd_Uart_DmaReadChannelId;
+    /**< Cdd_Dma peripheral event trigger source for the Write DMA channel */
+    Cdd_Dma_PeriEvtTriggerSrcType Cdd_Uart_DmaWritePeriEvtTriggerSrc;
+    /**< Cdd_Dma peripheral event trigger source for the Read DMA channel */
+    Cdd_Dma_PeriEvtTriggerSrcType Cdd_Uart_DmaReadPeriEvtTriggerSrc;
+    /**< DMA Write burst-size threshold in bytes */
+    uint8                         Cdd_Uart_DmaWriteThresholdBytes;
+    /**< DMA Read burst-size threshold in bytes */
+    uint8                         Cdd_Uart_DmaReadThresholdBytes;
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 } Cdd_Uart_CfgType;
 
 /**
@@ -394,7 +412,15 @@ FUNC(void, CDD_UART_CODE) Cdd_Uart_Deinit(void);
  *
  * \param[in] HwUnitId number to be used for writing data
  * \param[in] SrcBufferPtr - Pointer to source data buffer
- * \param[in] Count - number of data elements to be transmitted from SrcBufferPtr
+ * \param[in] Count - number of data elements (bytes) to be transmitted from SrcBufferPtr.
+ *            If DMA is enabled for the write direction of the HW unit, the maximum Count depends on the
+ *            "Write FIFO Trigger Level" configured for the HW unit:
+ *            - CDD_UART_FIFO_LEVEL_1_8: 917517
+ *            - CDD_UART_FIFO_LEVEL_1_4: 786443
+ *            - CDD_UART_FIFO_LEVEL_1_2: 524295
+ *            - CDD_UART_FIFO_LEVEL_3_4: 262147
+ *            - CDD_UART_FIFO_LEVEL_7_8: 131073
+ *            Without DMA there is no such limit.
  * \pre None
  * \post None
  * \return Cdd_Uart_Write request is accepted or not
@@ -408,7 +434,15 @@ Cdd_Uart_Write(uint8 HwUnitId, const Cdd_Uart_DataBufferType* SrcBufferPtr, uint
  *
  * \param[in] HwUnitId number to be used for writing data
  * \param[in] DestBufferPtr - Pointer to dest data buffer
- * \param[in] Count - number of data elements to be read into DestBufferPtr
+ * \param[in] Count - number of data elements (bytes) to be read into DestBufferPtr.
+ *            If DMA is enabled for the read direction of the HW unit, the maximum Count depends on the
+ *            "Read FIFO Trigger Level" configured for the HW unit:
+ *            - CDD_UART_FIFO_LEVEL_1_8: 131073
+ *            - CDD_UART_FIFO_LEVEL_1_4: 262147
+ *            - CDD_UART_FIFO_LEVEL_1_2: 524295
+ *            - CDD_UART_FIFO_LEVEL_3_4: 786443
+ *            - CDD_UART_FIFO_LEVEL_7_8: 917517
+ *            Without DMA there is no such limit.
  * \pre None
  * \post None
  * \return Cdd_Uart_Read request is accepted or not

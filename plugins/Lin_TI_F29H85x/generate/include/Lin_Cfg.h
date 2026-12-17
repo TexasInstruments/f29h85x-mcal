@@ -125,25 +125,9 @@ extern "C" {
  *
  *****************************************************************************/
 #define LIN_INIT_CONFIG_PC                   Lin_Config
-[!ENDIF!]
+[!ENDIF!][!//
 
-/*********************************************************************************************************************
- * \brief Enable/Disable DEM.
- *********************************************************************************************************************/
-/*
- * Design: MCAL-25661, MCAL-25662
- */
-#define LIN_DEM_ENABLE    [!IF "node:refexists(LinDemEventParameterRefs/LIN_E_TIMEOUT)"!](STD_ON)[!ELSE!](STD_OFF)[!ENDIF!]
-[!IF "node:refexists(LinDemEventParameterRefs/LIN_E_TIMEOUT)"!]
-/*
- * Design: MCAL-25586, MCAL-25588, MCAL-25589
- */
-/** \brief LIN DEM Event Configuration: LIN Timeout */
-#define LIN_E_TIMEOUT  					(DemConf_DemEventParameter_[!"node:name(node:ref(LinDemEventParameterRefs/LIN_E_TIMEOUT))"!])
-
-[!ENDIF!]
-
-/** \brief LIN DEM Event Configuration: LIN Timeout Duration*/
+/** \brief LIN Timeout Duration*/
 #define LIN_TIMEOUT_DURATION            [!"LinGeneral/LinTimeoutDuration"!]U
 
 /** \brief LIN ID used to transmit a header instead of a wakeup signal. 

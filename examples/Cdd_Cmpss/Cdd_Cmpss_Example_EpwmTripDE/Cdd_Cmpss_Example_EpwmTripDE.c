@@ -7,7 +7,7 @@
  *
  *   Copyright (c) 2026 Texas Instruments Incorporated
  *
- *   All rights not granted herein.
+ *   All rights reserved not granted herein.
  *
  *   Limited License.
  *
@@ -114,20 +114,20 @@
  * threshold (3072, 75% of VDDA): a stimulus above both thresholds would trip regardless of
  * whether the DE-mode swap actually took effect, so only a value in this window can show that
  * the comparator is genuinely using the higher DE threshold instead of the main one. */
-#define CDD_CMPSS_EPWM_DAC_LOW  ((uint16)500U)  /* ~0.40 V — below VDD/2 */
-#define CDD_CMPSS_EPWM_DAC_HIGH ((uint16)3500U) /* ~2.82 V — above VDD/2 */
-#define CDD_CMPSS_EPWM_DAC_DE_MID                                   \
-    ((uint16)2560U) /* ~2.06 V — above the main threshold (2048), \
+#define CDD_CMPSS_EPWM_DAC_LOW  ((uint16)500U)  /* ~0.40 V - below VDD/2 */
+#define CDD_CMPSS_EPWM_DAC_HIGH ((uint16)3500U) /* ~2.82 V - above VDD/2 */
+#define CDD_CMPSS_EPWM_DAC_DE_MID                                 \
+    ((uint16)2560U) /* ~2.06 V - above the main threshold (2048), \
                      * below the DE threshold (3072) */
 
 /* 1x hysteresis adds a 12 LSB dead band below the main threshold (2048): once tripped, the
  * comparator does not release until the input drops below 2048 - 12 = 2036. DAC_HYS_HIGH and
  * DAC_HYS_LOW straddle that dead band closely enough that a broken/ignored SetHysteresis() call
- * — which would release the comparator as soon as the input crosses back below 2048 — produces
+ * - which would release the comparator as soon as the input crosses back below 2048 - produces
  * observably different behaviour from a genuinely active 12 LSB band. */
-#define CDD_CMPSS_EPWM_DAC_HYS_HIGH ((uint16)2054U) /* ~1.66 V — above the main threshold (2048) */
-#define CDD_CMPSS_EPWM_DAC_HYS_LOW                                  \
-    ((uint16)2042U) /* ~1.65 V — below 2048, still above the 2036 \
+#define CDD_CMPSS_EPWM_DAC_HYS_HIGH ((uint16)2054U) /* ~1.66 V - above the main threshold (2048) */
+#define CDD_CMPSS_EPWM_DAC_HYS_LOW                                \
+    ((uint16)2042U) /* ~1.65 V - below 2048, still above the 2036 \
                      * hysteresis release point */
 
 /*********************************************************************************************************************
@@ -252,7 +252,7 @@ int main(void)
      * simulated gate turn-on transient above). EPWMnBLANK-based blanking masks
      * the comparator's filter output for a hardware-defined EPWM window so
      * that transient cannot generate a false trip. CDD_CMPSS_SOURCE_EPWM1
-     * selects EPWM1BLANK (EPWM1 is the same instance driving this example —
+     * selects EPWM1BLANK (EPWM1 is the same instance driving this example -
      * matches the DEACTIVE source used in Phase 4 below). */
     if (E_NOT_OK == Cdd_Cmpss_ConfigBlankingSource(Cdd_CmpssConf_CddCmpssHwInstance_CddCmpssHwInstance_0,
                                                    CDD_CMPSS_SIDE_HIGH, CDD_CMPSS_SOURCE_EPWM1))
@@ -456,7 +456,7 @@ int main(void)
     }
 
     /* CMPSS DE mode only loads DACHVALS2 into the active DAC register when the selected
-     * EPWMn.DEACTIVE signal is actually asserted — it is not a static one-time swap.
+     * EPWMn.DEACTIVE signal is actually asserted - it is not a static one-time swap.
      * DEACTIVE is produced by EPWM's own Diode-Emulation-Logic (DEL) block (DECTL register).
      * Enable the DEL block, select OST mode, and force DEACTIVE asserted so the CMPSS
      * comparator uses the DE-mode threshold for the duration of this phase. */
@@ -590,7 +590,7 @@ int main(void)
 
     while (TRUE == loop_running)
     {
-        /* Spin forever — results observable via debugger */
+        /* Spin forever - results observable via debugger */
     }
 
     return 0;
@@ -623,7 +623,7 @@ static void ConfigureEpwm(void)
     Cdd_Pwm_SetActionQualifierAction(CddPwmConf_CddPwmHwUnitConfig_CddPwmHwUnitConfig_0, CDD_PWM_OUTPUT_A,
                                      CDD_PWM_AQ_OUTPUT_LOW, CDD_PWM_AQ_OUTPUT_ON_TIMEBASE_DOWN_CMPA);
 
-    /* Action Qualifier: PWM1B — will be tripped HIGH when CMPSS trip fires */
+    /* Action Qualifier: PWM1B - will be tripped HIGH when CMPSS trip fires */
     Cdd_Pwm_SetActionQualifierAction(CddPwmConf_CddPwmHwUnitConfig_CddPwmHwUnitConfig_0, CDD_PWM_OUTPUT_B,
                                      CDD_PWM_AQ_OUTPUT_HIGH, CDD_PWM_AQ_OUTPUT_ON_TIMEBASE_UP_CMPB);
     Cdd_Pwm_SetActionQualifierAction(CddPwmConf_CddPwmHwUnitConfig_CddPwmHwUnitConfig_0, CDD_PWM_OUTPUT_B,

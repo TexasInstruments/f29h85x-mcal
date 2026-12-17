@@ -3,6 +3,7 @@
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00044.xsd">
 [!AUTOSPACING!][!//
 [!VAR "Cat1Instances" = "''"!][!//
+[!VAR "SpiDmaHwUnits" = "num:i(count(SpiDriver/SpiHwUnitConfig/*[SpiHwUnitDma = 'true']))"!][!//
 [!LOOP "SpiDriver/SpiHwUnitConfig/*"!][!//
 [!VAR "InstanceName" = "node:value(node:ref(SpiHwUnitType)/InstanceName)"!][!//
 [!VAR "InstanceLetter" = "substring-after($InstanceName, 'SPI')"!][!//
@@ -122,6 +123,17 @@
                 </BSW-MODULE-DESCRIPTION-REF-CONDITIONAL>
               </TARGET-MODULE-REFS>
             </BSW-MODULE-DEPENDENCY>
+            [!IF "$SpiDmaHwUnits > 0"!][!//
+            <BSW-MODULE-DEPENDENCY UUID="3f7c9a52-1d4e-4b86-a2c5-9e0d8b7a6f31">
+              <SHORT-NAME>Cdd_Dma</SHORT-NAME>
+              <TARGET-MODULE-ID>255</TARGET-MODULE-ID>
+              <TARGET-MODULE-REFS>
+                <BSW-MODULE-DESCRIPTION-REF-CONDITIONAL>
+                  <BSW-MODULE-DESCRIPTION-REF DEST="BSW-MODULE-DESCRIPTION">/Cdd_Dma_TI_F29H85x/Cdd_Dma</BSW-MODULE-DESCRIPTION-REF>
+                </BSW-MODULE-DESCRIPTION-REF-CONDITIONAL>
+              </TARGET-MODULE-REFS>
+            </BSW-MODULE-DEPENDENCY>
+            [!ENDIF!][!//
             [!LOOP "SpiDriver/SpiExternalDevice/*"!][!//
             [!IF "not(node:empty(SpiCsSelection))"!][!//
             [!IF "node:value(SpiCsSelection) = 'CS_VIA_GPIO'"!][!//
@@ -156,12 +168,36 @@
                 <BSW-INTERRUPT-ENTITY UUID="88ab04b1-50b2-4c9d-86e5-1ba18f936c2[!"$InstanceLetterLower"!]">
                   <SHORT-NAME>Spi_[!"$InstanceLetter"!]_RxISR</SHORT-NAME>
                   <REENTRANCY-LEVEL>NON-REENTRANT</REENTRANCY-LEVEL>
-                  [!IF "node:refexists(as:modconf('Spi')[as:path(node:dtos(.))='/TI_F29H85x/Spi']/SpiDemEventParameterRefs/SPI_E_HARDWARE_ERROR)"!][!//
+                  [!IF "SpiHwUnitDma = 'true' or node:refexists(as:modconf('Spi')[as:path(node:dtos(.))='/TI_F29H85x/Spi']/SpiDemEventParameterRefs/SPI_E_HARDWARE_ERROR)"!][!//
                   <CALL-POINTS>
+                    [!IF "node:refexists(as:modconf('Spi')[as:path(node:dtos(.))='/TI_F29H85x/Spi']/SpiDemEventParameterRefs/SPI_E_HARDWARE_ERROR)"!][!//
                     <BSW-DIRECT-CALL-POINT>
                       <SHORT-NAME>Dem_SetEventStatus</SHORT-NAME>
                       <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/AUTOSAR_Dem/BSWModuleEntry/Dem_SetEventStatus</CALLED-ENTRY-REF>
                     </BSW-DIRECT-CALL-POINT>
+                    [!ENDIF!][!//
+                    [!IF "SpiHwUnitDma = 'true'"!][!//
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_ClearPeripheralEventTrigger</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_ClearPeripheralEventTrigger</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_SetChannelProperties</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_SetChannelProperties</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_SetTransferProperties</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_SetTransferProperties</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_StartChannelTransfer</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_StartChannelTransfer</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_StopChannelTransfer</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_StopChannelTransfer</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    [!ENDIF!][!//
                   </CALL-POINTS>
                   [!ENDIF!][!//
                   <IMPLEMENTED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Spi_TI_F29H85x/BSWModuleEntry/Spi_[!"$InstanceLetter"!]_RxISR</IMPLEMENTED-ENTRY-REF>
@@ -192,6 +228,28 @@
                       <SHORT-NAME>Det_ReportRuntimeError</SHORT-NAME>
                       <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/AUTOSAR_Det/BSWModuleEntry/Det_ReportRuntimeError</CALLED-ENTRY-REF>
                     </BSW-DIRECT-CALL-POINT>
+                    [!IF "$SpiDmaHwUnits > 0"!][!//
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_ClearPeripheralEventTrigger</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_ClearPeripheralEventTrigger</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_SetChannelProperties</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_SetChannelProperties</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_SetTransferProperties</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_SetTransferProperties</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_StartChannelTransfer</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_StartChannelTransfer</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    <BSW-DIRECT-CALL-POINT>
+                      <SHORT-NAME>Cdd_Dma_StopChannelTransfer</SHORT-NAME>
+                      <CALLED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Cdd_Dma_TI_F29H85x/BSWModuleEntry/Cdd_Dma_StopChannelTransfer</CALLED-ENTRY-REF>
+                    </BSW-DIRECT-CALL-POINT>
+                    [!ENDIF!][!//
                   </CALL-POINTS>
                   <IMPLEMENTED-ENTRY-REF DEST="BSW-MODULE-ENTRY">/Spi_TI_F29H85x/BSWModuleEntry/Spi_AsyncTransmit</IMPLEMENTED-ENTRY-REF>
                 </BSW-CALLED-ENTITY>

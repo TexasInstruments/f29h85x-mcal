@@ -4,7 +4,7 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_SingleDacCfgType
-summary: Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
+summary: Single-side DAC configuration - maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
 
 ---
 
@@ -12,7 +12,7 @@ summary: Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACH
 
 
 
-Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
+Single-side DAC configuration - maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
 
 
 `#include <Cdd_Cmpss.h>`
@@ -21,8 +21,8 @@ Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACL
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  uint16 | InitValue |  |
-|  [Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype) | DacSource |  |
-|  uint16 | InitValueDE |  |
+|  uint16 | InitValue |  DAC threshold shadow value (0-CDD_CMPSS_DAC_VALUE_MAX, 12-bit)  |
+|  [Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype) | DacSource |  DAC source: static shadow or ramp output.  |
+|  uint16 | InitValueDE |  DE-mode secondary shadow value (0-CDD_CMPSS_DAC_VALUE_MAX). Swapped in on both the High and Low DAC simultaneously when DeModeCfg.Enable is set and the selected DEACTIVE signal asserts - DE mode is module-level, not per-side.  |
 
 

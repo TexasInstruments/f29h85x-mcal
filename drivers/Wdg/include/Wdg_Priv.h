@@ -105,6 +105,8 @@ extern "C" {
 #define WDG_CHKBITS_RESET (0x0038U)
 /** \brief Maximum 8 bit counter value. */
 #define WDG_MAX_8BIT_CNTR_VALUE (255U)
+/** \brief Timeout cycles */
+#define SYSCTL_SYNCBUSY_TIMEOUT_CYCLES ((uint32)10000U)
 
 /*********************************************************************************************************************
  * Exported Preprocessor #define Macros

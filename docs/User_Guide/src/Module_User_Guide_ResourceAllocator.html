@@ -49,7 +49,7 @@
             <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -347,7 +347,7 @@
 <p><span class="caption-number">Fig. 5.1 </span><span class="caption-text">Resource Allocator - Architectural Overview</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>The two consumers never need to be open at the same time. Each consumer works from files committed by the System Integrator: EB Tresos on CPU1 imports the three ARXMLs; SysConfig CONFIGURE mode on CPU2 / CPU3 re-opens the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> in a locked-down view.</p>
+<p>The two consumers never need to be open at the same time. Each consumer works from files committed by the System Integrator: EB Tresos on CPU1 imports the three ARXMLs; SysConfig CONFIGURE mode on CPU2 / CPU3 opens a per-CPU <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> that consumes the SETUP <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> (supplied via <code class="docutils literal notranslate"><span class="pre">--resourceAllocation</span></code>), presenting the SoC-wide settings in a locked-down view.</p>
 </section>
 <section id="hardware-features-configured-by-the-resource-allocator">
 <h3><span class="section-number">5.1.2.4. </span>Hardware Features Configured by the Resource Allocator<a class="headerlink" href="#hardware-features-configured-by-the-resource-allocator" title="Link to this heading"></a></h3>
@@ -589,12 +589,12 @@
 </figcaption>
 </figure>
 <ol class="arabic simple" start="5">
-<li><p>Save the <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> file, then open the same file with <strong>Mode</strong> set to <strong>Configure using Predefined Resource Allocations</strong> to configure the allocated modules.</p></li>
+<li><p>Save the <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> file, then start a new SysConfig instance with <strong>Mode</strong> set to <strong>Configure using Predefined Resource Allocations</strong> and the <strong>Allocation File</strong> field pointing to the <code class="docutils literal notranslate"><span class="pre">.syscfg</span></code> file just saved, to configure the allocated modules.</p></li>
 </ol>
 <figure class="align-center" id="id14">
 <img alt="SysConfig - Configure using Predefined Resource Allocations" src="../_images/RA_SysConfig_ConfigureUsingPredefinedResourceAllocations.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 5.7 </span><span class="caption-text">Opening the SETUP .syscfg with Mode set to Configure using Predefined Resource Allocations</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 5.7 </span><span class="caption-text">Starting a new SysConfig design with Mode set to Configure using Predefined Resource Allocations and the SETUP .syscfg as the Allocation File</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <ol class="arabic simple" start="6">
@@ -2086,10 +2086,10 @@
 <td><p>VARIANT-PRE-COMPILE</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Default-value</strong></p></td>
-<td><p>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161</p></td>
+<td><p>CMPSS_NEG_INPUT_NA</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Range</strong></p></td>
-<td><p>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248</p></td>
+<td><p>CMPSS_NEG_INPUT_NA<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248</p></td>
 </tr>
 </tbody>
 </table>
@@ -3319,7 +3319,7 @@ AUTOSAR 4.3.1 (matches the <code class="docutils literal notranslate"><span clas
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

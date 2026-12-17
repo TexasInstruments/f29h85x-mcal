@@ -47,7 +47,7 @@
             <a href="../../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,7 +59,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -95,11 +95,11 @@
              
   <hr class="docutils" />
 <p>title: Cdd_Cmpss_FilterCfgType
-summary: Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.</p>
+summary: Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.</p>
 <hr class="docutils" />
 <section id="cdd-cmpss-filtercfgtype">
 <h1>Cdd_Cmpss_FilterCfgType<a class="headerlink" href="#cdd-cmpss-filtercfgtype" title="Link to this heading"></a></h1>
-<p>Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.</p>
+<p>Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.</p>
 <p><code class="docutils literal notranslate"><span class="pre">#include</span> <span class="pre">&lt;Cdd_Cmpss.h&gt;</span></code></p>
 <section id="structure-members">
 <h2>Structure Members<a class="headerlink" href="#structure-members" title="Link to this heading"></a></h2>
@@ -111,25 +111,21 @@ summary: Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL an
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>boolean</p></td>
-<td><p>Enable</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p>uint8</p></td>
+<td><p>FiltInSel</p></td>
+<td><p>Filter input select (0=comparator output, 1=EXT_FILTIN_H/L signal via Input Xbar - the only value with a confirmed physical route on this device family; see CDD_CMPSS_FILTER_INPUT_SUPPORTED_MAX)</p></td>
 </tr>
 <tr class="row-odd"><td><p>uint8</p></td>
-<td><p>FiltInSel</p></td>
-<td><p></p></td>
+<td><p>SampWin</p></td>
+<td><p>Sample window - REGISTER VALUE 0-CDD_CMPSS_FILTER_SAMPWIN_MAX (0-indexed); actual samples = SampWin+1.</p></td>
 </tr>
 <tr class="row-even"><td><p>uint8</p></td>
-<td><p>SampWin</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p>uint8</p></td>
 <td><p>Thresh</p></td>
-<td><p></p></td>
+<td><p>Majority threshold - REGISTER VALUE 0-CDD_CMPSS_FILTER_THRESH_MAX (0-indexed); actual threshold = Thresh+1. The TRM requires SampWin/2 &lt; Thresh &lt;= SampWin (register values); Thresh == 0 with SampWin == 0 is the filter bypass and is accepted. Cdd_Cmpss_Init() does not validate this (the configuration tool does); Cdd_Cmpss_ConfigFilter() rejects a violating value when DET is enabled.</p></td>
 </tr>
-<tr class="row-even"><td><p>uint32</p></td>
+<tr class="row-odd"><td><p>uint32</p></td>
 <td><p>ClkPrescale</p></td>
-<td><p></p></td>
+<td><p>Divides SYSCLK down to set the filter’s internal sample-clock rate - REGISTER VALUE 0-CDD_CMPSS_FILTER_CLK_PRESCALE_MAX (0-indexed); actual prescale = ClkPrescale+1 (i.e. SYSCLK / (ClkPrescale+1)). (24-bit combined value; stored internally as two register halves)</p></td>
 </tr>
 </tbody>
 </table>
@@ -161,7 +157,7 @@ summary: Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL an
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

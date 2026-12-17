@@ -49,7 +49,7 @@
             <a href="../../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -740,49 +740,52 @@ Spi_DataDelayType defines the number of SPI serial clock cycles delay between ea
 <tr class="row-even"><td><p>SPI_E_SEQ_TIMEOUT</p></td>
 <td><p>sequence transmission failed with a timeout</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_INIT</p></td>
+<tr class="row-odd"><td><p>SPI_E_PARAM_CONFIG</p></td>
+<td><p>Spi_AsyncTransmit() has been called with an invalid DMA configuration: either a DMA-enabled job is queued while async mode is not SPI_INTERRUPT_MODE, or a DMA-enabled job’s HW unit shares a DMA Tx/Rx channel with a different HW unit that currently has an in-progress sequence (two independent HW units could otherwise trigger DMA transfers on the same channel at the same time).</p></td>
+</tr>
+<tr class="row-even"><td><p>SPI_SID_INIT</p></td>
 <td><p>Spi_Init() API Service ID.</p></td>
 </tr>
-<tr class="row-even"><td><p>SPI_SID_DEINIT</p></td>
+<tr class="row-odd"><td><p>SPI_SID_DEINIT</p></td>
 <td><p>Spi_DeInit() API Service ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_WRITE_IB</p></td>
+<tr class="row-even"><td><p>SPI_SID_WRITE_IB</p></td>
 <td><p>Spi_WriteIB() API Service ID.</p></td>
 </tr>
-<tr class="row-even"><td><p>SPI_SID_ASYNC_TRANSMIT</p></td>
+<tr class="row-odd"><td><p>SPI_SID_ASYNC_TRANSMIT</p></td>
 <td><p>Spi_AsyncTransmit() API Service ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_READ_IB</p></td>
+<tr class="row-even"><td><p>SPI_SID_READ_IB</p></td>
 <td><p>Spi_ReadIB() API Service ID.</p></td>
 </tr>
-<tr class="row-even"><td><p>SPI_SID_SETUP_EB</p></td>
+<tr class="row-odd"><td><p>SPI_SID_SETUP_EB</p></td>
 <td><p>Spi_SetupEB() API Service ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_GET_STATUS</p></td>
+<tr class="row-even"><td><p>SPI_SID_GET_STATUS</p></td>
 <td><p>Spi_GetStatus() API Service ID.</p></td>
 </tr>
-<tr class="row-even"><td><p>SPI_SID_GET_JOB_RESULT</p></td>
+<tr class="row-odd"><td><p>SPI_SID_GET_JOB_RESULT</p></td>
 <td><p>Spi_GetJobResult() API Service ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_GET_SEQ_RESULT</p></td>
+<tr class="row-even"><td><p>SPI_SID_GET_SEQ_RESULT</p></td>
 <td><p>Spi_GetSequenceResult() API Service ID.</p></td>
 </tr>
-<tr class="row-even"><td><p>SPI_SID_GET_VERSION_INFO</p></td>
+<tr class="row-odd"><td><p>SPI_SID_GET_VERSION_INFO</p></td>
 <td><p>Spi_GetVersionInfo() API Service ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_SYNC_TRANSMIT</p></td>
+<tr class="row-even"><td><p>SPI_SID_SYNC_TRANSMIT</p></td>
 <td><p>Spi_SyncTransmit() API Service ID.</p></td>
 </tr>
-<tr class="row-even"><td><p>SPI_SID_GET_HW_UNIT_STATUS</p></td>
+<tr class="row-odd"><td><p>SPI_SID_GET_HW_UNIT_STATUS</p></td>
 <td><p>Spi_GetHWUnitStatus() API Service ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_CANCEL</p></td>
+<tr class="row-even"><td><p>SPI_SID_CANCEL</p></td>
 <td><p>Spi_Cancel() API Service ID.</p></td>
 </tr>
-<tr class="row-even"><td><p>SPI_SID_SET_ASYNC_MODE</p></td>
+<tr class="row-odd"><td><p>SPI_SID_SET_ASYNC_MODE</p></td>
 <td><p>Spi_SetAsyncMode() API Service ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p>SPI_SID_MAINFUNCTION_HANDLING</p></td>
+<tr class="row-even"><td><p>SPI_SID_MAINFUNCTION_HANDLING</p></td>
 <td><p>Spi_MainFunction_Handling() API Service ID.</p></td>
 </tr>
 </tbody>
@@ -1270,7 +1273,7 @@ Spi_MainFunction_Handling: This function shall polls the SPI interrupts linked t
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

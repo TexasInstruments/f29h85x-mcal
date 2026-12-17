@@ -69,12 +69,12 @@
  *********************************************************************************************************************/
 
 /*
- * Design: DR-181, DR-182, DR-183, DR-184, DR-185, DR-186, DR-187, DR-188, DR-189, DR-190
- * Design: DR-191, DR-192, DR-193, DR-194, DR-195, DR-196, DR-197, DR-198, DR-199, DR-200
- * Design: DR-201, DR-202, DR-203, DR-204, DR-205, DR-206, DR-207, DR-208, DR-209, DR-210
- * Design: DR-211, DR-212, DR-213, DR-214, DR-215, DR-216, DR-217, DR-218, DR-219, DR-220
- * Design: DR-221, DR-222, DR-223, DR-224, DR-225, DR-226, DR-227, DR-228, DR-229, DR-230
- * Design: DR-231
+ * Design: MCAL-42147, MCAL-42187, MCAL-42188, MCAL-42189, MCAL-42190, MCAL-42191, MCAL-42192, MCAL-42193, MCAL-42194, MCAL-42195
+ * Design: MCAL-42196, MCAL-42197, MCAL-42198, MCAL-42199, MCAL-42200, MCAL-42201, MCAL-42202, MCAL-42203, MCAL-42204
+ * Design: MCAL-42205, MCAL-42206, MCAL-42207, MCAL-42208, MCAL-42209, MCAL-42210, MCAL-42211, MCAL-42212, MCAL-42213
+ * Design: MCAL-42214, MCAL-42215, MCAL-42216, MCAL-42217, MCAL-42218, MCAL-42219, MCAL-42220, MCAL-42221, MCAL-42222, MCAL-42223
+ * Design: MCAL-42224, MCAL-42225, MCAL-42226, MCAL-42227, MCAL-42228, MCAL-42229, MCAL-42230, MCAL-42231, MCAL-42232
+ * Design: MCAL-42233, MCAL-42186
  */
 
 
@@ -117,7 +117,7 @@
 #include "Cdd_Cmpss_MemMap.h"
 
 
-/* Forward declaration — the initialized array is defined below under Local Object Definitions */
+/* Forward declaration - the initialized array is defined below under Local Object Definitions */
 static CONST(Cdd_Cmpss_HwInstanceCfgType, CDD_CMPSS_CONFIG_DATA) Cdd_Cmpss_InstCfg[1U];
 
 /* Top-level pre-compile configuration object */
@@ -190,7 +190,6 @@ static CONST(Cdd_Cmpss_HwInstanceCfgType, CDD_CMPSS_CONFIG_DATA)
 
         .HighRampCfg =
         {
-            .Enable     =FALSE,
             .Dir        = CDD_CMPSS_RAMP_DIR_DECREMENT,
             .Source     = CDD_CMPSS_SOURCE_EPWM1,
             .RefVal     = 0U,
@@ -202,7 +201,6 @@ static CONST(Cdd_Cmpss_HwInstanceCfgType, CDD_CMPSS_CONFIG_DATA)
 
         .LowRampCfg =
         {
-            .Enable     =FALSE,
             .Dir        = CDD_CMPSS_RAMP_DIR_DECREMENT,
             .Source     = CDD_CMPSS_SOURCE_EPWM1,
             .RefVal     = 0U,
@@ -214,7 +212,6 @@ static CONST(Cdd_Cmpss_HwInstanceCfgType, CDD_CMPSS_CONFIG_DATA)
 
         .HighFilterCfg =
         {
-            .Enable      =TRUE,
             .FiltInSel   =0U,
             .SampWin     = 15U,
             .Thresh      = 8U,
@@ -223,7 +220,6 @@ static CONST(Cdd_Cmpss_HwInstanceCfgType, CDD_CMPSS_CONFIG_DATA)
 
         .LowFilterCfg =
         {
-            .Enable      =TRUE,
             .FiltInSel   =0U,
             .SampWin     = 0U,
             .Thresh      = 0U,

@@ -173,18 +173,18 @@ Development errors are reported to the DET using the service Det_ReportError(),w
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|MCAN3|Periodic Software Read Back of Static Configuration Registers|  API is provided for the reading the static configuration registers |
-|MCAN8|SRAM ECC |  Provided the enable/disable the ECC mechanism through configuration  |
-|MCAN10|MCAN Stuff Error Detection|  Errors will be reported to DEM module  |
-|MCAN11|MCAN Form Error Detection|  Errors will be reported to DEM module  |
-|MCAN12|MCAN Acknowledge Error Detection|  Errors will be reported to DEM module  |
-|MCAN13|Bit Error Detection|  Errors will be reported to DEM module  |
-|MCAN14|CRC in Message|  Errors will be reported to DEM module  |
-|MCAN16|Timeout on FIFO activity|  Errors will be reported to DEM module  |
-|MCAN19|Interrupt on Message RAM Access Failure|  Errors will be reported to DEM module  |
-|MCAN21|Test of FEVT using ESM| Provided selection of filter event pin via configuration |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|----------------|
+|MCAN3|Periodic Software Read Back of Static Configuration Registers|  API is provided for the reading the static configuration registers | User can call `Can_PeriodicReadback` API to  read back configuration registers and diagnose any unintended changes to their values. |
+|MCAN8|SRAM ECC |  Provided the enable/disable the ECC mechanism through configuration  | User can enable `CanECCSupport` in the configurator to enable SRAM ECC configuration |
+|MCAN10|MCAN Stuff Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN11|MCAN Form Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN12|MCAN Acknowledge Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN13|Bit Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN14|CRC in Message|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN16|Timeout on FIFO activity|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN19|Interrupt on Message RAM Access Failure|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_SAFTEY_BEU_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN21|Test of FEVT using ESM| Provided selection of filter event pin via configuration | User can configure `CanEventPin` in the configurator to select the filter event pin |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -386,7 +386,7 @@ This container contains the configuration parameters of the CAN controller(s).
 | Post-Build-Time | VARIANT-POST-BUILD |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | 0 |
-| **Max-value** | 255 |
+| **Max-value** | 5 |
 | **Min-value** | 0 |
 
 ###### CanRxProcessing

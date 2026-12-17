@@ -76,9 +76,6 @@
 #include "Lin.h"
 #include "Lin_Priv.h"
 #include "SchM_Lin.h"
-#if (STD_ON == LIN_DEM_ENABLE)
-#include "Dem.h"
-#endif
 
 #if (STD_ON == LIN_DEV_ERROR_DETECT)
 #include "Det.h"
@@ -316,7 +313,7 @@ Lin_CheckWakeup(VAR(uint8, AUTOMATIC) Channel)
     {
         (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_SID_CHECK_WAKEUP, LIN_E_UNINIT);
     }
-    else if ((uint8)LIN_MAX_CHANNEL < (uint8)Channel)
+    else if ((uint8)LIN_MAX_CHANNEL <= (uint8)Channel)
     {
         (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_SID_CHECK_WAKEUP, LIN_E_INVALID_CHANNEL);
     }
@@ -398,22 +395,12 @@ Lin_GoToSleep(VAR(uint8, AUTOMATIC) Channel)
         }
 
         /* Send goto-sleep command on bus */
-        return_value = Lin_SendGoToSleepSignal(Lin_Config_Ptr->linChannelCfg[Channel].linControllerConfig.CntrAddr);
-        if (return_value == E_NOT_OK)
-        {
-#if (STD_ON == LIN_DEM_ENABLE)
-#ifdef LIN_E_TIMEOUT
-            Dem_SetEventStatus(LIN_E_TIMEOUT, DEM_EVENT_STATUS_PREFAILED);
-#endif
-#endif
-        }
-        else
-        {
-            Lin_EnterLowPowerMode(Lin_Config_Ptr->linChannelCfg[Channel].linControllerConfig.CntrAddr, TRUE);
-            Lin_AbortTransmission(Lin_Config_Ptr->linChannelCfg[Channel].linControllerConfig.CntrAddr);
-            Lin_Channel_Status[Channel].linChannelNetworkStatus = LIN_CHANNEL_SLEEP_PENDING;
-            return_value                                        = E_OK;
-        }
+        Lin_SendGoToSleepSignal(Lin_Config_Ptr->linChannelCfg[Channel].linControllerConfig.CntrAddr);
+        Lin_AbortTransmission(Lin_Config_Ptr->linChannelCfg[Channel].linControllerConfig.CntrAddr);
+        Lin_EnterLowPowerMode(Lin_Config_Ptr->linChannelCfg[Channel].linControllerConfig.CntrAddr, TRUE);
+        Lin_Channel_Status[Channel].linChannelNetworkStatus = LIN_CHANNEL_SLEEP_PENDING;
+
+        return_value = E_OK;
 
         SchM_Exit_Lin_LIN_EXCLUSIVE_AREA_0();
     }
@@ -611,7 +598,7 @@ static FUNC(Std_ReturnType, LIN_CODE)
         (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_SID_GET_STATUS, LIN_E_UNINIT);
         return_value = E_NOT_OK;
     }
-    else if ((LIN_MAX_CHANNEL < Channel))
+    else if ((LIN_MAX_CHANNEL <= Channel))
     {
         (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_SID_GET_STATUS, LIN_E_INVALID_CHANNEL);
         return_value = E_NOT_OK;

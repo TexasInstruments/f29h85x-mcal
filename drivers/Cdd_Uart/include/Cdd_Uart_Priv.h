@@ -121,6 +121,12 @@ typedef struct Cdd_Uart_WriteTransactionTag
     uint32                         Cdd_Uart_WriteCount;
     /**< Words written till now */
     uint32                         Cdd_Uart_CurrWriteCount;
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+    /**< Bytes in the DMA transfer currently in flight */
+    uint32  Cdd_Uart_DmaElements;
+    /**< TRUE from DMA start until the Cdd_Dma channel end-of-transfer notification */
+    boolean Cdd_Uart_DmaActive;
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 } Cdd_Uart_WriteTransactionType;
 
 /*
@@ -135,6 +141,12 @@ typedef struct Cdd_Uart_ReadTransactionTag
     uint32                   Cdd_Uart_ReadCount;
     /**< Words read till now */
     uint32                   Cdd_Uart_CurrReadCount;
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+    /**< Bytes in the DMA arm currently in flight */
+    uint32  Cdd_Uart_DmaElements;
+    /**< TRUE from DMA start until the Cdd_Dma channel end-of-transfer notification */
+    boolean Cdd_Uart_DmaActive;
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 } Cdd_Uart_ReadTransactionType;
 
 /*
@@ -402,6 +414,173 @@ Cdd_Uart_ErrorInterruptHandler(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_AP
  *
  *********************************************************************************************************************/
 FUNC(void, CDD_UART_CODE) Cdd_Uart_ProcessISR(Cdd_Uart_Instance UartInstId);
+
+#if (STD_ON == CDD_UART_DMA_SUPPORTED)
+/** \brief Calculates the DMA-eligible bulk portion of Count; the remainder is handled by the interrupt-driven path.
+ *
+ * \param[in] ThresholdBytes DMA burst-size threshold in bytes.
+ * \param[in] Count Total number of data elements (bytes) requested for the transfer
+ * \pre None
+ * \post None
+ * \return uint32
+ * \retval Largest multiple of ThresholdBytes that is <= Count
+ *         (0 if Count < ThresholdBytes). The remainder is simply Count - DmaElements.
+ *
+ *********************************************************************************************************************/
+FUNC(uint32, CDD_UART_CODE) Cdd_Uart_DmaCalcEligibleBytes(uint8 ThresholdBytes, uint32 Count);
+
+/** \brief Checks that the DMA transfer size is within the supported maximum. The DMA transfer size is
+ * DmaEligibleBytes / ThresholdBytes (number of bursts) and must not exceed CDD_DMA_MAX_TRANSFER_SIZE.
+ *
+ * \param[in] ThresholdBytes DMA burst-size threshold in bytes.
+ * \param[in] DmaEligibleBytes DMA-eligible byte count (multiple of ThresholdBytes, as returned by
+ *            Cdd_Uart_DmaCalcEligibleBytes()).
+ * \pre None
+ * \post None
+ * \return Std_ReturnType
+ * \retval E_OK: the DMA transfer size is within CDD_DMA_MAX_TRANSFER_SIZE
+ * \retval E_NOT_OK: the DMA transfer size exceeds CDD_DMA_MAX_TRANSFER_SIZE
+ *
+ *********************************************************************************************************************/
+FUNC(Std_ReturnType, CDD_UART_CODE) Cdd_Uart_DmaCheckTransferSize(uint8 ThresholdBytes, uint32 DmaEligibleBytes);
+
+/** \brief Configures the RTDMA Tx channel properties and transfer properties for a UART DMA bulk write transfer.
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \param[in] DmaElements Number of bytes to be transferred by RTDMA.
+ * \pre None
+ * \post None
+ * \return Std_ReturnType
+ * \retval E_OK: All underlying Cdd_Dma_* configuration calls succeeded
+ * \retval E_NOT_OK: At least one underlying Cdd_Dma_* configuration call failed
+ *
+ *********************************************************************************************************************/
+FUNC(Std_ReturnType, CDD_UART_CODE)
+Cdd_Uart_DmaConfigWriteChannel(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj,
+                               uint32 DmaElements);
+
+/** \brief Configures the RTDMA Rx channel properties and transfer properties for a UART DMA bulk read transfer.
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \param[in] DmaElements Number of bytes to be transferred by RTDMA.
+ * \pre None
+ * \post None
+ * \return Std_ReturnType
+ * \retval E_OK: All underlying Cdd_Dma_* configuration calls succeeded
+ * \retval E_NOT_OK: At least one underlying Cdd_Dma_* configuration call failed
+ *
+ *********************************************************************************************************************/
+FUNC(Std_ReturnType, CDD_UART_CODE)
+Cdd_Uart_DmaConfigReadChannel(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj,
+                              uint32 DmaElements);
+
+/** \brief Clears the busy flags of all Cdd_Dma channels.
+ *
+ * \pre None
+ * \post All Cdd_Dma channels are marked free
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+FUNC(void, CDD_UART_CODE) Cdd_Uart_DmaChannelInit(void);
+
+/** \brief Marks the Cdd_Dma channel of the given direction as busy, if it is free. Must be called before the channel
+ * is configured or started; the channel stays busy until Cdd_Uart_DmaChannelRelease().
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \param[in] IsRead TRUE for RX direction, FALSE for TX direction.
+ * \pre Caller is inside the driver exclusive area
+ * \post The channel is busy when E_OK is returned.
+ * \return Std_ReturnType
+ * \retval E_OK: the channel was free and is now busy
+ * \retval E_NOT_OK: the channel is already busy
+ *
+ *********************************************************************************************************************/
+FUNC(Std_ReturnType, CDD_UART_CODE)
+Cdd_Uart_DmaChannelAcquire(P2CONST(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj, boolean IsRead);
+
+/** \brief Marks the Cdd_Dma channel used by the given direction of a HW unit as free.
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \param[in] IsRead TRUE for RX direction, FALSE for TX direction.
+ * \pre The caller acquired the channel with Cdd_Uart_DmaChannelAcquire()
+ * \post The channel is free
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+FUNC(void, CDD_UART_CODE)
+Cdd_Uart_DmaChannelRelease(P2CONST(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj, boolean IsRead);
+
+/** \brief Configures the RTDMA channel for the given direction, enables the UART-side DMA request/interrupt
+ * enables (UARTDMACTL/UARTIM), then starts the RTDMA channel transfer. On failure the already-configured/started
+ * state is torn down; the channel is NOT freed here, the caller does it.
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \param[in] IsRead TRUE for RX direction, FALSE for TX direction.
+ * \param[in] DmaElements Number of bytes to be transferred by RTDMA.
+ * \pre None
+ * \post Cdd_Uart_DmaActive and Cdd_Uart_DmaElements set in the corresponding transaction object.
+ * \return Std_ReturnType
+ * \retval E_OK: DMA transfer successfully started
+ * \retval E_NOT_OK: DMA transfer could not be started
+ *
+ *********************************************************************************************************************/
+FUNC(Std_ReturnType, CDD_UART_CODE)
+Cdd_Uart_DmaStartChannelTransfer(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj,
+                                 boolean IsRead, uint32 DmaElements);
+
+/** \brief Stops and soft resets the Cdd_Dma channel for the given direction and clears
+ *Cdd_Uart_DmaActive/Cdd_Uart_DmaElements, if a DMA bulk phase is currently active. No-op otherwise. Prevents the RTDMA
+ *channel from running against a transaction that has already been reused. It also marks the channel free, so a cancel
+ *or a UART error never leaves the channel busy.
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \param[in] IsRead TRUE to abort the RX DMA channel, FALSE to abort the TX DMA channel.
+ * \pre None
+ * \post If Cdd_Uart_DmaActive was TRUE for the given direction: the Cdd_Dma channel is
+ *       stopped and soft reset, the UART-side DMA enables are cleared,
+ *       Cdd_Uart_DmaActive/Cdd_Uart_DmaElements are cleared in the transaction object and the channel is free.
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+FUNC(void, CDD_UART_CODE)
+Cdd_Uart_DmaAbortChannelTransfer(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj,
+                                 boolean IsRead);
+
+/** \brief Cdd_Uart_DmaReadCompleteHandler : Invoked from Cdd_Uart_DmaReadChannelCompleteNotify() once the RTDMA
+ * channel has moved all bursts of the transfer. Disables RXDMAE, clears the RTDMA channel overflow flag (non-fatal),
+ * advances CurrReadCount by the DMA element count, clears Cdd_Uart_DmaActive, then falls through to the existing
+ * read-interrupt-driven path for any remainder. UART receive errors (BE/FE/OE/PE) are not checked here: they are
+ * serviced by Cdd_Uart_ProcessISR() through Cdd_Uart_ErrorInterruptHandler().
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \pre None
+ * \post None
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+FUNC(void, CDD_UART_CODE)
+Cdd_Uart_DmaReadCompleteHandler(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj);
+
+/** \brief Cdd_Uart_DmaWriteCompleteHandler : Invoked from Cdd_Uart_DmaWriteChannelCompleteNotify() once the RTDMA
+ * channel has moved all bursts of the transfer. Disables TXDMAE, advances CurrWriteCount by the DMA element count,
+ * clears Cdd_Uart_DmaActive, then pushes any remainder via the existing Cdd_Uart_PushWriteFifo
+ * path under TXIM, or completes the transaction and invokes Cdd_Uart_WriteCompleteCb.
+ *
+ * \param[in] UartHwUnitObj Pointer to UART HW unit object.
+ * \pre None
+ * \post None
+ * \return None
+ * \retval None
+ *
+ *********************************************************************************************************************/
+FUNC(void, CDD_UART_CODE)
+Cdd_Uart_DmaWriteCompleteHandler(P2VAR(Cdd_Uart_ObjectType, AUTOMATIC, CDD_UART_APPL_DATA) UartHwUnitObj);
+
+#endif /* (STD_ON == CDD_UART_DMA_SUPPORTED) */
 
 /*********************************************************************************************************************
  *  Exported Inline Function Definitions and Function-Like Macros

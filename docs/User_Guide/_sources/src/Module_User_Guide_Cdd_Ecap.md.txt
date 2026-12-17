@@ -274,10 +274,10 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|CAP4|Periodic software readback of software configuration registers| An API is provided to periodically to check the static configuration registers.|
-|CAP10|HRCAL calibration logic test feature|The test feature is already provided in the driver and example where scalefactor is calculated. The driver calculates the scalefactor based on the HRCLK and the PVT(Process, Voltage and Temperature) conditions, no action is required from the user.|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|-------------|-------------|
+|CAP4|Periodic software readback of software configuration registers| An API is provided to periodically to check the static configuration registers.|User can call `Cdd_Ecap_PeriodicReadback` API to read back software configuration registers and diagnose any unintended changes to their values.|
+|CAP10|HRCAL calibration logic test feature|The test feature is already provided in the driver and example where scalefactor is calculated. The driver calculates the scalefactor based on the HRCLK and the PVT(Process, Voltage and Temperature) conditions| No action is required from the user.|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.

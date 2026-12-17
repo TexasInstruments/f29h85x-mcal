@@ -49,7 +49,7 @@
             <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -445,24 +445,29 @@ loading</p></li>
 <tr class="row-odd"><th class="head"><p>TI Diagnostic Unique Identifier</p></th>
 <th class="head"><p>Summary</p></th>
 <th class="head"><p>Description</p></th>
+<th class="head"><p>Recommended actions for user</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>UART6</p></td>
 <td><p>Parity in Message</p></td>
-<td><p>Parity error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().</p></td>
+<td><p>Parity error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).</p></td>
+<td><p>User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status and initiate error recovery (e.g., request data retransmission).</p></td>
 </tr>
 <tr class="row-odd"><td><p>UART7</p></td>
 <td><p>Overrun Error Detection</p></td>
-<td><p>Overrun error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().</p></td>
+<td><p>Overrun error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).</p></td>
+<td><p>User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status and clear the receive FIFO if needed.</p></td>
 </tr>
 <tr class="row-even"><td><p>UART8</p></td>
 <td><p>Break Error Detection</p></td>
-<td><p>Break error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().</p></td>
+<td><p>Break error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).</p></td>
+<td><p>User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status.</p></td>
 </tr>
 <tr class="row-odd"><td><p>UART9</p></td>
 <td><p>Frame Error Detection</p></td>
-<td><p>Frame error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().</p></td>
+<td><p>Frame error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).</p></td>
+<td><p>User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1132,8 +1137,41 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </tbody>
 </table>
 </section>
+<section id="cdduarthwunitdma">
+<h5><span class="section-number">5.20.11.1.1.15. </span>CddUartHwUnitDma<a class="headerlink" href="#cdduarthwunitdma" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddUartHwUnitDma</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Enables DMA based data transfer support for this CddUart HW unit. Requires CddUartFIFOModeEnable=true and CddUartProcessingMode=CDD_UART_MODE_INTERRUPT. The bulk portion of a Write/Read transaction (the largest multiple of the configured FIFO trigger threshold) is transferred via RTDMA; any sub-threshold remainder continues to be serviced via the existing interrupt-driven path.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="cdduartinstance">
-<h5><span class="section-number">5.20.11.1.1.15. </span>CddUartInstance<a class="headerlink" href="#cdduartinstance" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.16. </span>CddUartInstance<a class="headerlink" href="#cdduartinstance" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1163,7 +1201,7 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </table>
 </section>
 <section id="cdduartclockfreq">
-<h5><span class="section-number">5.20.11.1.1.16. </span>CddUartClockFreq<a class="headerlink" href="#cdduartclockfreq" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.17. </span>CddUartClockFreq<a class="headerlink" href="#cdduartclockfreq" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1193,11 +1231,11 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </table>
 </section>
 <section id="cdduartwriteconfig">
-<h5><span class="section-number">5.20.11.1.1.17. </span>CddUartWriteConfig<a class="headerlink" href="#cdduartwriteconfig" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.18. </span>CddUartWriteConfig<a class="headerlink" href="#cdduartwriteconfig" title="Link to this heading"></a></h5>
 <p>This container contains the configuration parameters of the CddUart Write</p>
 </section>
 <section id="cdduartwritenotificationhandler">
-<h5><span class="section-number">5.20.11.1.1.18. </span>CddUartWriteNotificationHandler<a class="headerlink" href="#cdduartwritenotificationhandler" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.19. </span>CddUartWriteNotificationHandler<a class="headerlink" href="#cdduartwritenotificationhandler" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1239,7 +1277,7 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </table>
 </section>
 <section id="cdduarttriggerlevelwritefifo">
-<h5><span class="section-number">5.20.11.1.1.19. </span>CddUartTriggerLevelWriteFIFO<a class="headerlink" href="#cdduarttriggerlevelwritefifo" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.20. </span>CddUartTriggerLevelWriteFIFO<a class="headerlink" href="#cdduarttriggerlevelwritefifo" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1284,11 +1322,11 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </table>
 </section>
 <section id="cdduartreadconfig">
-<h5><span class="section-number">5.20.11.1.1.20. </span>CddUartReadConfig<a class="headerlink" href="#cdduartreadconfig" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.21. </span>CddUartReadConfig<a class="headerlink" href="#cdduartreadconfig" title="Link to this heading"></a></h5>
 <p>This container contains the configuration parameters of the CddUart Read</p>
 </section>
 <section id="cdduartreadnotificationhandler">
-<h5><span class="section-number">5.20.11.1.1.21. </span>CddUartReadNotificationHandler<a class="headerlink" href="#cdduartreadnotificationhandler" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.22. </span>CddUartReadNotificationHandler<a class="headerlink" href="#cdduartreadnotificationhandler" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1330,7 +1368,7 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </table>
 </section>
 <section id="cdduarterrornotificationhandler">
-<h5><span class="section-number">5.20.11.1.1.22. </span>CddUartErrorNotificationHandler<a class="headerlink" href="#cdduarterrornotificationhandler" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.23. </span>CddUartErrorNotificationHandler<a class="headerlink" href="#cdduarterrornotificationhandler" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1372,7 +1410,7 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </table>
 </section>
 <section id="cdduarttriggerlevelreadfifo">
-<h5><span class="section-number">5.20.11.1.1.23. </span>CddUartTriggerLevelReadFIFO<a class="headerlink" href="#cdduarttriggerlevelreadfifo" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.20.11.1.1.24. </span>CddUartTriggerLevelReadFIFO<a class="headerlink" href="#cdduarttriggerlevelreadfifo" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1412,6 +1450,148 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 </tr>
 <tr class="row-even"><td><p><strong>Range</strong></p></td>
 <td><p>CDD_UART_FIFO_LEVEL_1_8<br>CDD_UART_FIFO_LEVEL_1_4<br>CDD_UART_FIFO_LEVEL_1_2<br>CDD_UART_FIFO_LEVEL_3_4<br>CDD_UART_FIFO_LEVEL_7_8</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cdduartdmaconfig">
+<h5><span class="section-number">5.20.11.1.1.25. </span>CddUartDmaConfig<a class="headerlink" href="#cdduartdmaconfig" title="Link to this heading"></a></h5>
+<p>DMA configuration parameters (Write/Read DMA enable selections and channel references) for this CddUart HW unit. This container is enabled only when CddUartHwUnitDma is set to true.</p>
+</section>
+<section id="cdduartwritedmaenable">
+<h5><span class="section-number">5.20.11.1.1.26. </span>CddUartWriteDmaEnable<a class="headerlink" href="#cdduartwritedmaenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddUartWriteDmaEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects whether the Write direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Write is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Read only).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-build-variant-multiplicity</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-even"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cdduartreaddmaenable">
+<h5><span class="section-number">5.20.11.1.1.27. </span>CddUartReadDmaEnable<a class="headerlink" href="#cdduartreaddmaenable" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddUartReadDmaEnable</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Selects whether the Read direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Read is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Write only).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-build-variant-multiplicity</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-even"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Default-value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cdduartwritedmachannelref">
+<h5><span class="section-number">5.20.11.1.1.28. </span>CddUartWriteDmaChannelRef<a class="headerlink" href="#cdduartwritedmachannelref" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddUartWriteDmaChannelRef</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Reference to the Cdd_Dma channel configuration used for CddUart Write bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartWriteDmaEnable and CddUartEnableWrite are all true.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-build-variant-multiplicity</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-even"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cdduartreaddmachannelref">
+<h5><span class="section-number">5.20.11.1.1.29. </span>CddUartReadDmaChannelRef<a class="headerlink" href="#cdduartreaddmachannelref" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddUartReadDmaChannelRef</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Reference to the Cdd_Dma channel configuration used for CddUart Read bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartReadDmaEnable and CddUartEnableRead are all true.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-build-variant-multiplicity</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-even"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
 </tr>
 </tbody>
 </table>
@@ -1850,7 +2030,7 @@ demonstrating the reliability and functionality of the Cdd_Uart driver in pollin
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

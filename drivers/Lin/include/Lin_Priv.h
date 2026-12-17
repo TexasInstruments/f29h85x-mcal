@@ -380,12 +380,11 @@ FUNC(Lin_StatusType, LIN_CODE) Lin_FetchRxStatus(uint32 base);
  * \param[in] base      Base address of Lin Instance.
  * \pre None
  * \post None
- * \return returnValue
- * \retval E_OK : Sleep command has been sent
- * \retval E_NOT_OK : Sleep command has not been sent/Timeout error occurred
+ * \return None
+ * \retval None
  *
  *********************************************************************************************************************/
-FUNC(Std_ReturnType, LIN_CODE) Lin_SendGoToSleepSignal(uint32 base);
+FUNC(void, LIN_CODE) Lin_SendGoToSleepSignal(uint32 base);
 
 /** \brief Lin_EnterLowPowerMode - This API will enter local low power mode for Lin instance.
  *

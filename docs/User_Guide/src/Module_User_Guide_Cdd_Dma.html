@@ -49,7 +49,7 @@
             <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -831,28 +831,34 @@ Interrupt category should be selected in the Cdd_Dma plugin.</p>
 <tr class="row-odd"><th class="head"><p>TI Diagnostic Unique Identifier</p></th>
 <th class="head"><p>Summary</p></th>
 <th class="head"><p>Description</p></th>
+<th class="head"><p>Recommended actions for user</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>RTDMA1</p></td>
 <td><p>Periodic Software Read Back of Static Configuration Registers</p></td>
 <td><p>API is provided to read back the static configuration registers</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_PeriodicReadback</span></code> API to read back static configuration registers and diagnose any unintended changes to their values.</p></td>
 </tr>
 <tr class="row-odd"><td><p>RTDMA2</p></td>
 <td><p>Software readback of written configuration</p></td>
 <td><p>API is provided to read back the configured values after configuration</p></td>
+<td><p>User can call <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_PeriodicReadback</span></code> API to read back static configuration registers and diagnose any unintended changes to their values.</p></td>
 </tr>
 <tr class="row-even"><td><p>RTDMA3</p></td>
 <td><p>LOCK Mechanism for Control Registers</p></td>
 <td><p>RTDMA control register locking is configurable. When enabled, the driver automatically unlocks the registers before each write operation and re-locks them afterwards, ensuring registers are protected all the time except during intentional updates</p></td>
+<td><p>User can enable <code class="docutils literal notranslate"><span class="pre">CddDmaLockConfigurations</span></code> in the configurator.</p></td>
 </tr>
 <tr class="row-odd"><td><p>RTDMA5</p></td>
 <td><p>Access Protection Mechanism for Memories</p></td>
-<td><p>The MPU is configurable and can be enabled via <code class="docutils literal notranslate"><span class="pre">CddDmaMpuEnable</span></code>. When enabled, it monitors all DMA read/write bus accesses and reports violations to the Error Signaling Module (ESM)</p></td>
+<td><p>The MPU is configurable . When enabled, it monitors all DMA read/write bus accesses and reports violations to the Error Signaling Module (ESM)</p></td>
+<td><p>User can enable the <code class="docutils literal notranslate"><span class="pre">CddDmaMpuEnable</span></code> in the configurator. User can also configure the MPU regions in <code class="docutils literal notranslate"><span class="pre">CddDmaMpuRegion</span></code> in the ResourceAllocator plugin.</p></td>
 </tr>
 <tr class="row-even"><td><p>RTDMA6</p></td>
 <td><p>DMA Overflow Interrupt</p></td>
-<td><p>The overflow interrupt is configurable during run time and can be enabled per channel. When enabled, an overflow notification callback is also configurable via <code class="docutils literal notranslate"><span class="pre">CddDmaOverflowIntNotification</span></code></p></td>
+<td><p>The overflow interrupt is configurable during run time and can be enabled per channel.</p></td>
+<td><p>User can enable <code class="docutils literal notranslate"><span class="pre">CddDmaOverflowIntNotification</span></code>, and can configure an overflow notification callback. If required, user can clear the overflow flag using <code class="docutils literal notranslate"><span class="pre">Cdd_Dma_ClearErrorFlag</span></code> when the DMA Overflow Interrupt occurs</p></td>
 </tr>
 </tbody>
 </table>
@@ -1890,7 +1896,7 @@ The associated Cdd DMA driver configuration generated source file is <strong>Cdd
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

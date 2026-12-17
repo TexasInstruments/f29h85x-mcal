@@ -83,7 +83,9 @@ set(module_list
     "Fls"
     "Fls_Fapi"
     "Rtdma"
-    "DeviceSupport")
+    "DeviceSupport"
+    "Empty_Projects"
+    "Demos")
 set(example_list "")
 
 foreach(example ${module_list})

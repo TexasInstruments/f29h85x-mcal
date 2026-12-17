@@ -276,7 +276,7 @@ Generated files in `output/`:
 Configure:
 
 ```shell
-cmake -S . --preset mingw-c2000-f29h85x -DCMAKE_BUILD_TYPE=Debug -DBUILD_CONFIGURATION=FLASH -DTCP="C:\ti\ti_cgt_c29_2.2.1.LTS"
+cmake -S . --preset mingw-c2000-f29h85x -DCMAKE_BUILD_TYPE=Debug -DBUILD_CONFIGURATION=FLASH -DTCP="C:\ti\ti_cgt_c29_2.2.2.LTS"
 ```
 
 Build:

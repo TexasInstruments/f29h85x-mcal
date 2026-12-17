@@ -92,6 +92,12 @@
 #define SPI_8BIT_BUFFER_LIMIT ((uint8)9U)
 /** \brief SPI Maximum word length supports */
 #define SPI_MAX_WORD_LENGTH (16U)
+#if (SPI_DMA_SUPPORTED == STD_ON)
+/** \brief Disable DMA wrapping for SPI transfers */
+#define SPI_DMA_WRAP_SIZE_MAX ((uint32)65535U)
+/** \brief Owner value of a free DMA channel in Spi_DmaChOwner[] */
+#define SPI_DMA_OWNER_NONE ((uint8)0xFFU)
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 /*********************************************************************************************************************
  * Local Type Declarations
  *********************************************************************************************************************/
@@ -106,6 +112,14 @@ typedef Spi_ChannelObjType *Spi_ChannelObjPtrType;
 #define SPI_START_SEC_VAR_NO_INIT_UNSPECIFIED
 #include "Spi_MemMap.h"
 P2VAR(Spi_DriverObjType, SPI_VAR_NO_INIT, SPI_DATA) Spi_DriverObjPtr;
+#if (SPI_DMA_SUPPORTED == STD_ON)
+/** \brief Number of DMA sequences currently holding each Cdd_Dma channel, indexed by Cdd_Dma channel ID. A DMA channel
+ * can be shared by several HW units, so the reservation is kept per DMA channel and not per HW unit. */
+static VAR(uint8, SPI_VAR_NO_INIT) Spi_DmaChRefCnt[CDD_DMA_CHANNEL_COUNT];
+/** \brief hwUnitId of the HW unit holding each Cdd_Dma channel, indexed by Cdd_Dma channel ID. SPI_DMA_OWNER_NONE
+ * when the channel is free. Also used by the DMA completion notification to locate the HW unit. */
+static VAR(uint8, SPI_VAR_NO_INIT) Spi_DmaChOwner[CDD_DMA_CHANNEL_COUNT];
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 #define SPI_STOP_SEC_VAR_NO_INIT_UNSPECIFIED
 #include "Spi_MemMap.h"
 /*********************************************************************************************************************
@@ -233,6 +247,8 @@ static FUNC(void, SPI_CODE) Spi_ConfigChannel(P2CONST(Spi_HwUnitObjType, AUTOMAT
  * \param[in] jobObj  : pointer to Job object
  * \param[in] chObj : pointer to Channel object
  * \param[in] isIntrMode : True or False
+ * \param[in] isSyncTransmit : TRUE if this dispatch originates from Spi_SyncTransmit(),
+ *                              FALSE if it originates from the Asynchronous dispatch path
  * \pre None
  * \post None
  * \return None
@@ -242,7 +258,7 @@ static FUNC(void, SPI_CODE) Spi_ConfigChannel(P2CONST(Spi_HwUnitObjType, AUTOMAT
 static FUNC(void, SPI_CODE)
     Spi_Start(P2CONST(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
               P2CONST(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj, P2VAR(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj,
-              VAR(uint32, AUTOMATIC) isIntrMode);
+              VAR(uint32, AUTOMATIC) isIntrMode, VAR(uint32, AUTOMATIC) isSyncTransmit);
 
 /** \brief function to Start transmission of next channel
  *
@@ -617,6 +633,57 @@ static FUNC(Spi_JobResultType, SPI_CODE) Spi_PrivProcessRx(P2VAR(Spi_HwUnitObjTy
  ********************************************************************************************************************/
 static FUNC(void, SPI_CODE) Spi_ProcessRxJobObj(P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
                                                 P2VAR(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj);
+
+#if (SPI_DMA_SUPPORTED == STD_ON)
+/** \brief function to reserve one DMA channel for a HW unit
+ *
+ *  Takes one reference of the DMA channel if it is free or already held by the same HW unit.
+ *  The caller must be inside the SPI exclusive area.
+ *
+ * \param[in] chId : Cdd_Dma channel ID
+ * \param[in] ownerId : ID of the HW unit requesting the channel
+ * \pre None
+ * \post On E_OK the reference count of the channel is incremented and the channel is owned by ownerId
+ * \return returns whether the channel could be reserved
+ * \retval E_OK : channel is reserved
+ * \retval E_NOT_OK : channel is held by another HW unit
+ *
+ ********************************************************************************************************************/
+static FUNC(Std_ReturnType, SPI_CODE)
+    Spi_DmaChannelTake(VAR(uint8, AUTOMATIC) chId, VAR(Spi_HWUnitType, AUTOMATIC) ownerId);
+
+/** \brief function to drop one reference of a DMA channel
+ *
+ *  The channel becomes free when its reference count drops to zero. The caller must be inside the SPI exclusive area.
+ *
+ * \param[in] chId : Cdd_Dma channel ID
+ * \pre None
+ * \post The reference count of the channel is decremented, unless it was already zero
+ * \return None
+ * \retval None
+ *
+ ********************************************************************************************************************/
+static FUNC(void, SPI_CODE) Spi_DmaChannelGive(VAR(uint8, AUTOMATIC) chId);
+
+/** \brief function to release the DMA channels of the first jobs of a sequence
+ *
+ *  Gives back the Tx and Rx DMA channels of the DMA-enabled jobs at index 0 to numJobs - 1 of the sequence. Used to
+ *  release the whole sequence, and to roll back a partially reserved sequence. The caller must be inside the SPI
+ *  exclusive area.
+ *
+ * \param[in] drvObj : pointer to Driver object
+ * \param[in] seqObj : pointer to sequence object
+ * \param[in] numJobs : number of jobs, counted from the first job of the sequence, to release
+ * \pre None
+ * \post The reference counts of the DMA channels used by those jobs are decremented
+ * \return None
+ * \retval None
+ *
+ ********************************************************************************************************************/
+static FUNC(void, SPI_CODE)
+    Spi_DmaSeqReleaseJobs(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
+                          P2CONST(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj, VAR(uint32, AUTOMATIC) numJobs);
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 /*********************************************************************************************************************
  *  Local Inline Function Definitions and Function-Like Macros
  *********************************************************************************************************************/
@@ -798,7 +865,16 @@ FUNC(void, SPI_CODE) Spi_ResetDrvObj(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_COD
         /* Init current job to invalid job id */
         drvObj->hwUnitObj[index].curConfiguredJobId = SPI_MAX_JOBS;
         drvObj->hwUnitObj[index].hwUnitDemState     = E_OK;
+#if (SPI_DMA_SUPPORTED == STD_ON)
+        drvObj->hwUnitObj[index].scratchTxWord = ((uint16)0U);
+        drvObj->hwUnitObj[index].scratchRxWord = ((uint16)0U);
+        drvObj->hwUnitObj[index].dmaActive     = (boolean)FALSE;
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
     }
+#if (SPI_DMA_SUPPORTED == STD_ON)
+    /* All DMA channels are free */
+    Spi_DmaChannelInit();
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
     drvObj->isAsyncInProgress = (uint32)FALSE;
     drvObj->maxChannels       = ((uint8)0U);
     drvObj->maxJobs           = ((uint8)0U);
@@ -1057,36 +1133,64 @@ FUNC(Spi_ChannelObjPtrType, SPI_CODE) Spi_GetCurrChannelObj(VAR(Spi_ChannelType,
  */
 FUNC(Std_ReturnType, SPI_CODE)
 Spi_StartSeqAsync(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
-                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj)
+                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj,
+                  P2VAR(boolean, AUTOMATIC, SPI_CODE) dmaChannelBusyOut)
 {
     VAR(uint32, AUTOMATIC) index;
     VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_NOT_OK;
     P2VAR(Spi_UtilsNode, AUTOMATIC, SPI_CODE) headNodeObj;
     P2VAR(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj;
     P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj;
+
     SchM_Enter_Spi_SPI_EXCLUSIVE_AREA_0();
-    /* Queue the jobs in this sequence */
-    retVal = Spi_QueueJobs(drvObj, seqObj);
-    if (((Std_ReturnType)E_OK) == retVal)
+#if (SPI_DMA_SUPPORTED == STD_ON)
+    /* Check and reserve the DMA channels of the sequence in one step before queuing. Nothing is reserved if any
+     * dma channel is held by another HW unit. */
+    if ((Std_ReturnType)E_NOT_OK == Spi_DmaSeqAcquire(drvObj, seqObj))
     {
-        /* Check all the hardware queue and consume any pending job if
-         * the hardware is free */
-        for (index = ((uint32)0U); index < drvObj->maxHwUnit; index++)
+        retVal             = (Std_ReturnType)E_NOT_OK;
+        *dmaChannelBusyOut = (boolean)TRUE;
+    }
+
+    if ((boolean)FALSE == *dmaChannelBusyOut)
+    {
+#else  /* (SPI_DMA_SUPPORTED == STD_OFF) */
+    /* dmaChannelBusyOut is only written when SPI_DMA_SUPPORTED == STD_ON. Suppress the
+     * resulting unused-parameter warning here; the parameter is genuinely used when
+     * SPI_DMA_SUPPORTED == STD_ON. */
+    (void)dmaChannelBusyOut;
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
+        /* Queue the jobs in this sequence */
+        retVal = Spi_QueueJobs(drvObj, seqObj);
+        if (((Std_ReturnType)E_NOT_OK) == retVal)
         {
-            hwUnitObj = &(drvObj->hwUnitObj[index]);
-            if ((SPI_HW_UNIT_OK == hwUnitObj->hwUnitResult) && (hwUnitObj->jobList.headNode != NULL_PTR))
+#if (SPI_DMA_SUPPORTED == STD_ON)
+            Spi_DmaSeqRelease(drvObj, seqObj);
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
+        }
+        if (((Std_ReturnType)E_OK) == retVal)
+        {
+            /* Check all the hardware queue and consume any pending job if
+             * the hardware is free */
+            for (index = ((uint32)0U); index < drvObj->maxHwUnit; index++)
             {
-                /* Check if we have any job pending in the queue */
-                headNodeObj = Spi_UtilsGetHeadNode(&hwUnitObj->jobList);
-                /* Some job pending - schedule it */
-                jobObj = (Spi_JobObjType *)headNodeObj->params.data;
-                Spi_UtilsUnLinkNodePri((&(hwUnitObj->jobList)), headNodeObj);
-                hwUnitObj->curJobObj    = jobObj;
-                hwUnitObj->hwUnitResult = SPI_HW_UNIT_PENDING;
-                Spi_ScheduleJob(jobObj);
+                hwUnitObj = &(drvObj->hwUnitObj[index]);
+                if ((SPI_HW_UNIT_OK == hwUnitObj->hwUnitResult) && (hwUnitObj->jobList.headNode != NULL_PTR))
+                {
+                    /* Check if we have any job pending in the queue */
+                    headNodeObj = Spi_UtilsGetHeadNode(&hwUnitObj->jobList);
+                    /* Some job pending - schedule it */
+                    jobObj = (Spi_JobObjType *)headNodeObj->params.data;
+                    Spi_UtilsUnLinkNodePri((&(hwUnitObj->jobList)), headNodeObj);
+                    hwUnitObj->curJobObj    = jobObj;
+                    hwUnitObj->hwUnitResult = SPI_HW_UNIT_PENDING;
+                    Spi_ScheduleJob(jobObj);
+                }
             }
         }
+#if (SPI_DMA_SUPPORTED == STD_ON)
     }
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
     SchM_Exit_Spi_SPI_EXCLUSIVE_AREA_0();
     return retVal;
 }
@@ -1203,7 +1307,7 @@ static FUNC(void, SPI_CODE) Spi_ScheduleJob(P2VAR(Spi_JobObjType, AUTOMATIC, SPI
     Spi_ConfigChannel(hwUnitObj, chObj);
 
     /*Start Spi transfer*/
-    Spi_Start(hwUnitObj, jobObj, chObj, isIntrMode);
+    Spi_Start(hwUnitObj, jobObj, chObj, isIntrMode, (uint32)FALSE);
 
     return;
 }
@@ -1313,14 +1417,423 @@ static FUNC(void, SPI_CODE) Spi_ConfigChannel(P2CONST(Spi_HwUnitObjType, AUTOMAT
     return;
 }
 
+#if (SPI_DMA_SUPPORTED == STD_ON)
+FUNC(Std_ReturnType, SPI_CODE)
+Spi_DmaConfigTxChannel(P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
+                       P2CONST(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj)
+{
+    VAR(Cdd_Dma_ChannelParamsType, AUTOMATIC) chParams;
+    VAR(Cdd_Dma_TransferParamsType, AUTOMATIC) xferParams;
+    VAR(uint32, AUTOMATIC) txBufRegAddr;
+    VAR(uint32, AUTOMATIC) txSrcAddr;
+    VAR(sint16, AUTOMATIC) srcStep;
+    VAR(uint16, AUTOMATIC) burstSizeBytes;
+    VAR(uint32, AUTOMATIC) transferSizeWords;
+    VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_OK;
+
+    retVal |= Cdd_Dma_ClearPeripheralEventTrigger(hwUnitObj->hwUnitCfg->dmaTxChannelId);
+
+    /* DataSize / WrDataSize = 16 bits:RTDMA access to SPI data registers are limited to 16-bit reads and writes. */
+    chParams.DataSize   = CDD_DMA_CHANNEL_DATASIZE_MODE_16;
+    chParams.WrDataSize = CDD_DMA_CHANNEL_WR_DATASIZE_MODE_16;
+    txBufRegAddr        = hwUnitObj->baseAddr + SPI_O_TXBUF;
+    /* BurstSize = 2 bytes: DMA is used only in 16-bit mode, so the SPI data register access is 16 bits = 2 bytes.
+     * The number of bytes to transfer is configured via TransferSize. */
+    burstSizeBytes    = ((uint16)2U);
+    transferSizeWords = (uint32)chObj->numWordsTxRx;
+
+    if (NULL_PTR != chObj->curTxBufPtr)
+    {
+        /* DMA reads consecutive words from the user-provided TX buffer */
+        txSrcAddr = (uint32)(chObj->curTxBufPtr);
+        srcStep   = ((sint16)2);
+    }
+    else
+    {
+        /* NULL TX pointer provided. Load the scratch word with the configured default TX
+         * data and have the DMA repeatedly read this single word */
+        hwUnitObj->scratchTxWord = (uint16)chObj->chCfg->defaultTxData;
+        txSrcAddr                = (uint32)(&hwUnitObj->scratchTxWord);
+        srcStep                  = ((sint16)0);
+    }
+
+    /* OneShotMode disabled: transfer 2 bytes per trigger, not all at once.
+     * The SPI trigger stays active while FIFO level conditions are met. */
+    chParams.OneShotMode = CDD_DMA_ONESHOT_MODE_DISABLED;
+    /* ContinuousMode disabled: DMA should stop once TransferSize words have been transferred. */
+    chParams.ContinuousMode            = CDD_DMA_CONTINUOUS_MODE_DISABLED;
+    chParams.ChannelIntEnable          = CDD_DMA_CHANNEL_INTERRUPT_DISABLED;
+    chParams.ChIntMode                 = CDD_DMA_INT_END_OF_TRANSFER;
+    chParams.OverflowIntEnable         = CDD_DMA_OVERFLOW_INTERRUPT_DISABLED;
+    chParams.PeripheralEvntTrigEnable  = CDD_DMA_PERI_EVT_TRIG_ENABLED;
+    chParams.PeripheralEventTrigSrc    = hwUnitObj->hwUnitCfg->dmaTxPeriEvtTriggerSrc;
+    retVal                            |= Cdd_Dma_SetChannelProperties(hwUnitObj->hwUnitCfg->dmaTxChannelId, chParams);
+
+    xferParams.TransferSizeProperties.BurstSize    = burstSizeBytes;
+    xferParams.TransferSizeProperties.TransferSize = transferSizeWords;
+    xferParams.SrcStepSize.SrcBurstStep            = srcStep;
+    xferParams.SrcStepSize.SrcTransferStep         = srcStep;
+    xferParams.DestStepSize.DestBurstStep          = ((sint16)0);
+    xferParams.DestStepSize.DestTransferStep       = ((sint16)0);
+    xferParams.SrcAddress                          = txSrcAddr;
+    xferParams.DestAddress                         = txBufRegAddr;
+    xferParams.SrcWrapProperties.SrcWrapSize       = SPI_DMA_WRAP_SIZE_MAX;
+    xferParams.SrcWrapProperties.SrcWrapStep       = ((sint16)0);
+    xferParams.SrcWrapProperties.SrcBegAddress     = txSrcAddr;
+    xferParams.DestWrapProperties.DestWrapSize     = SPI_DMA_WRAP_SIZE_MAX;
+    xferParams.DestWrapProperties.DestWrapStep     = ((sint16)0);
+    xferParams.DestWrapProperties.DestBegAddress   = txBufRegAddr;
+    retVal |= Cdd_Dma_SetTransferProperties(hwUnitObj->hwUnitCfg->dmaTxChannelId, xferParams);
+
+    return retVal;
+}
+
+FUNC(Std_ReturnType, SPI_CODE)
+Spi_DmaConfigRxChannel(P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
+                       P2CONST(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj)
+{
+    VAR(Cdd_Dma_ChannelParamsType, AUTOMATIC) chParams;
+    VAR(Cdd_Dma_TransferParamsType, AUTOMATIC) xferParams;
+    VAR(uint32, AUTOMATIC) rxBufRegAddr;
+    VAR(uint32, AUTOMATIC) rxDestAddr;
+    VAR(sint16, AUTOMATIC) destStep;
+    VAR(uint16, AUTOMATIC) burstSizeBytes;
+    VAR(uint32, AUTOMATIC) transferSizeWords;
+    VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_OK;
+
+    retVal |= Cdd_Dma_ClearPeripheralEventTrigger(hwUnitObj->hwUnitCfg->dmaRxChannelId);
+
+    /* DataSize / WrDataSize = 16 bits: RTDMA access to SPI data registers are limited to 16-bit reads and writes. */
+    chParams.DataSize   = CDD_DMA_CHANNEL_DATASIZE_MODE_16;
+    chParams.WrDataSize = CDD_DMA_CHANNEL_WR_DATASIZE_MODE_16;
+    rxBufRegAddr        = hwUnitObj->baseAddr + SPI_O_RXBUF;
+    /* BurstSize = 2 bytes: DMA is used only in 16-bit mode, so the SPI data
+     * register access is 16 bits = 2 bytes. The number of bytes to transfer is
+     * configured via TransferSize. */
+    burstSizeBytes    = ((uint16)2U);
+    transferSizeWords = (uint32)chObj->numWordsTxRx;
+
+    if (NULL_PTR != chObj->curRxBufPtr)
+    {
+        /* DMA writes consecutive words into the user-provided RX buffer */
+        rxDestAddr = (uint32)(chObj->curRxBufPtr);
+        destStep   = ((sint16)2);
+    }
+    else
+    {
+        /* NULL RX pointer provided. Have the DMA repeatedly overwrite the scratch word */
+        rxDestAddr = (uint32)(&hwUnitObj->scratchRxWord);
+        destStep   = ((sint16)0);
+    }
+
+    /* OneShotMode disabled: transfer 2 bytes per trigger, not all at once.
+     * The SPI trigger stays active while FIFO level conditions are met. */
+    chParams.OneShotMode = CDD_DMA_ONESHOT_MODE_DISABLED;
+    /* ContinuousMode disabled: DMA should stop once TransferSize words have
+     * been transferred. */
+    chParams.ContinuousMode            = CDD_DMA_CONTINUOUS_MODE_DISABLED;
+    chParams.ChannelIntEnable          = CDD_DMA_CHANNEL_INTERRUPT_ENABLED;
+    chParams.ChIntMode                 = CDD_DMA_INT_END_OF_TRANSFER;
+    chParams.OverflowIntEnable         = CDD_DMA_OVERFLOW_INTERRUPT_DISABLED;
+    chParams.PeripheralEvntTrigEnable  = CDD_DMA_PERI_EVT_TRIG_ENABLED;
+    chParams.PeripheralEventTrigSrc    = hwUnitObj->hwUnitCfg->dmaRxPeriEvtTriggerSrc;
+    retVal                            |= Cdd_Dma_SetChannelProperties(hwUnitObj->hwUnitCfg->dmaRxChannelId, chParams);
+
+    xferParams.TransferSizeProperties.BurstSize    = burstSizeBytes;
+    xferParams.TransferSizeProperties.TransferSize = transferSizeWords;
+    xferParams.SrcStepSize.SrcBurstStep            = ((sint16)0);
+    xferParams.SrcStepSize.SrcTransferStep         = ((sint16)0);
+    xferParams.DestStepSize.DestBurstStep          = destStep;
+    xferParams.DestStepSize.DestTransferStep       = destStep;
+    xferParams.SrcAddress                          = rxBufRegAddr;
+    xferParams.DestAddress                         = rxDestAddr;
+    xferParams.SrcWrapProperties.SrcWrapSize       = SPI_DMA_WRAP_SIZE_MAX;
+    xferParams.SrcWrapProperties.SrcWrapStep       = ((sint16)0);
+    xferParams.SrcWrapProperties.SrcBegAddress     = rxBufRegAddr;
+    xferParams.DestWrapProperties.DestWrapSize     = SPI_DMA_WRAP_SIZE_MAX;
+    xferParams.DestWrapProperties.DestWrapStep     = ((sint16)0);
+    xferParams.DestWrapProperties.DestBegAddress   = rxDestAddr;
+    retVal |= Cdd_Dma_SetTransferProperties(hwUnitObj->hwUnitCfg->dmaRxChannelId, xferParams);
+
+    return retVal;
+}
+
+FUNC(void, SPI_CODE)
+Spi_DmaStartChannelTransfer(P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
+                            P2VAR(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj)
+{
+    VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_OK;
+
+    /* Configure both channels first. If either configuration fails, do not
+     * attempt to start any channel. */
+    retVal |= Spi_DmaConfigRxChannel(hwUnitObj, chObj);
+    retVal |= Spi_DmaConfigTxChannel(hwUnitObj, chObj);
+
+    if ((Std_ReturnType)E_OK == retVal)
+    {
+        /* Set dmaActive before starting the channels: a short transfer can complete before the start call returns,
+         * and the completion notification is ignored while dmaActive is FALSE. */
+        hwUnitObj->dmaActive = (boolean)TRUE;
+
+        /* Start RX first so the receiver is armed before any data can arrive */
+        retVal = Cdd_Dma_StartChannelTransfer(hwUnitObj->hwUnitCfg->dmaRxChannelId);
+
+        if ((Std_ReturnType)E_OK == retVal)
+        {
+            retVal = Cdd_Dma_StartChannelTransfer(hwUnitObj->hwUnitCfg->dmaTxChannelId);
+
+            if ((Std_ReturnType)E_OK != retVal)
+            {
+                /* RX channel was successfully armed but TX failed to start.
+                 * Stop RX so it is not left waiting for data that will never
+                 * arrive, avoiding an asymmetric armed state. */
+                (void)Cdd_Dma_StopChannelTransfer(hwUnitObj->hwUnitCfg->dmaRxChannelId);
+            }
+        }
+
+        if ((Std_ReturnType)E_OK != retVal)
+        {
+            /* DMA failed to start */
+            hwUnitObj->dmaActive = (boolean)FALSE;
+        }
+    }
+
+    return;
+}
+
+FUNC(void, SPI_CODE) Spi_DmaRxChannelCompleteNotify(VAR(uint8, AUTOMATIC) Channel_Index)
+{
+    P2VAR(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj = NULL_PTR;
+    P2VAR(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj;
+    P2VAR(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj;
+    VAR(Spi_ChannelType, AUTOMATIC) chId;
+    VAR(Spi_HWUnitType, AUTOMATIC) ownerId;
+    VAR(uint16, AUTOMATIC) rxFifoStatus;
+    VAR(Cdd_Dma_ChannelStatus, AUTOMATIC) rxDmaStatus;
+    VAR(Cdd_Dma_ChannelStatus, AUTOMATIC) txDmaStatus;
+    VAR(Spi_JobResultType, AUTOMATIC) jobResult = SPI_JOB_OK;
+
+    /* Find the HW unit owning this RX DMA channel. Ignore the notification unless that unit uses the channel as its RX
+     * channel and has a DMA phase active (dmaActive). */
+    ownerId = Spi_DmaChOwner[Channel_Index];
+    /* A free channel has no owner. Skip the lookup, since Spi_GetHwUnitObj() reports a DET error for an unknown
+     * HW unit ID. For an owned channel the lookup always succeeds, as the owner ID is a configured HW unit ID. */
+    if (SPI_DMA_OWNER_NONE != ownerId)
+    {
+        hwUnitObj = Spi_GetHwUnitObj(ownerId, Spi_DriverObjPtr);
+        if ((NULL_PTR != hwUnitObj) &&
+            ((hwUnitObj->hwUnitCfg->dmaRxChannelId != Channel_Index) || ((boolean)TRUE != hwUnitObj->dmaActive)))
+        {
+            hwUnitObj = NULL_PTR;
+        }
+    }
+
+    if ((NULL_PTR != hwUnitObj) && (NULL_PTR != hwUnitObj->curJobObj))
+    {
+        /* The DMA phase of this channel transfer is over */
+        hwUnitObj->dmaActive = (boolean)FALSE;
+
+        /* Disable peripheral event triggers for both DMA channels */
+        (void)Cdd_Dma_DisablePeripheralEventTrigger(hwUnitObj->hwUnitCfg->dmaRxChannelId);
+        (void)Cdd_Dma_DisablePeripheralEventTrigger(hwUnitObj->hwUnitCfg->dmaTxChannelId);
+
+        jobObj = hwUnitObj->curJobObj;
+        chId   = jobObj->jobCfg->channelList[jobObj->curChIdx];
+        chObj  = (Spi_ChannelObjType *)Spi_GetCurrChannelObj(chId);
+
+        /* Check for an SPI RX FIFO overflow (SPI HW could not keep up with the
+         * RTDMA RX channel servicing the FIFO). This condition is a genuine
+         * data-loss error, since the FIFO had to discard data that could not
+         * be read out in time. */
+        rxFifoStatus = McalLib_RegReadRaw16(hwUnitObj->baseAddr + SPI_O_FFRX);
+        Cdd_Dma_GetChannelStatus(hwUnitObj->hwUnitCfg->dmaRxChannelId, &rxDmaStatus);
+        Cdd_Dma_GetChannelStatus(hwUnitObj->hwUnitCfg->dmaTxChannelId, &txDmaStatus);
+
+        /* A DMA-channel-level overflow does not by itself imply data loss for SPI. The SPI peripheral trigger stays
+         * activated as long as the FIFO threshold condition is not met, so it keeps generating triggers; missing one of
+         * those redundant trigger pulses is harmless. Such overflows are therefore only cleared here and do not fail
+         * the job. */
+
+        if (CDD_DMA_OVERFLOW_DETECTED == rxDmaStatus.OverflowStatus)
+        {
+            (void)Cdd_Dma_ClearErrorFlag(hwUnitObj->hwUnitCfg->dmaRxChannelId);
+        }
+        if (CDD_DMA_OVERFLOW_DETECTED == txDmaStatus.OverflowStatus)
+        {
+            (void)Cdd_Dma_ClearErrorFlag(hwUnitObj->hwUnitCfg->dmaTxChannelId);
+        }
+
+        if (SPI_FFRX_RXFFOVF == (rxFifoStatus & SPI_FFRX_RXFFOVF))
+        {
+            /* Since there is an overrun/overflow of the SPI RX FIFO, data has
+             * actually been lost, so mark the job as failed */
+            jobResult = SPI_JOB_FAILED;
+#if (SPI_E_HARDWARE_ERROR != SPI_DEM_NO_EVENT)
+            /* Report HW error to DEM */
+            hwUnitObj->hwUnitDemState = (Std_ReturnType)E_NOT_OK;
+            Dem_SetEventStatus(SPI_E_HARDWARE_ERROR, DEM_EVENT_STATUS_FAILED);
+#endif
+            /* Clear the SPI RX FIFO overflow flag */
+            McalLib_RegBitSet16(hwUnitObj->baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFOVFCLR);
+        }
+#if (SPI_E_HARDWARE_ERROR != SPI_DEM_NO_EVENT)
+        else
+        {
+            /* Report HW error passed to DEM */
+            if (hwUnitObj->hwUnitDemState == (Std_ReturnType)E_NOT_OK)
+            {
+                hwUnitObj->hwUnitDemState = (Std_ReturnType)E_OK;
+                Dem_SetEventStatus(SPI_E_HARDWARE_ERROR, DEM_EVENT_STATUS_PASSED);
+            }
+        }
+#endif
+
+        if (SPI_JOB_OK == jobResult)
+        {
+            chObj->curTxWords = chObj->numWordsTxRx;
+            chObj->curRxWords = chObj->numWordsTxRx;
+        }
+        else
+        {
+            chObj->curTxWords = ((Spi_NumberOfDataType)0U);
+            chObj->curRxWords = ((Spi_NumberOfDataType)0U);
+        }
+
+        Spi_ProcessChCompletion(hwUnitObj, jobResult, Spi_DriverObjPtr);
+    }
+    return;
+}
+
+FUNC(void, SPI_CODE) Spi_DmaChannelInit(void)
+{
+    VAR(uint32, AUTOMATIC) idx;
+
+    for (idx = ((uint32)0U); idx < (uint32)CDD_DMA_CHANNEL_COUNT; idx++)
+    {
+        Spi_DmaChRefCnt[idx] = ((uint8)0U);
+        Spi_DmaChOwner[idx]  = SPI_DMA_OWNER_NONE;
+    }
+
+    return;
+}
+
+static FUNC(Std_ReturnType, SPI_CODE)
+    Spi_DmaChannelTake(VAR(uint8, AUTOMATIC) chId, VAR(Spi_HWUnitType, AUTOMATIC) ownerId)
+{
+    VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_NOT_OK;
+
+    if ((((uint8)0U) == Spi_DmaChRefCnt[chId]) || (ownerId == Spi_DmaChOwner[chId]))
+    {
+        /* Channel is free, or already held by the same HW unit: same-HW-unit sequences are serialized by that
+         * unit's own job queue, so they may share the channel by reference count. */
+        Spi_DmaChOwner[chId] = ownerId;
+        Spi_DmaChRefCnt[chId]++;
+        retVal = (Std_ReturnType)E_OK;
+    }
+
+    return retVal;
+}
+
+static FUNC(void, SPI_CODE) Spi_DmaChannelGive(VAR(uint8, AUTOMATIC) chId)
+{
+    if (((uint8)0U) < Spi_DmaChRefCnt[chId])
+    {
+        Spi_DmaChRefCnt[chId]--;
+        if (((uint8)0U) == Spi_DmaChRefCnt[chId])
+        {
+            Spi_DmaChOwner[chId] = SPI_DMA_OWNER_NONE;
+        }
+    }
+
+    return;
+}
+
+static FUNC(void, SPI_CODE)
+    Spi_DmaSeqReleaseJobs(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
+                          P2CONST(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj, VAR(uint32, AUTOMATIC) numJobs)
+{
+    VAR(uint32, AUTOMATIC) jobIdx;
+    P2CONST(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj;
+
+    for (jobIdx = ((uint32)0U); jobIdx < numJobs; jobIdx++)
+    {
+        jobObj = &(drvObj->jobObj[seqObj->seqCfg->jobList[jobIdx]]);
+
+        if ((boolean)TRUE == jobObj->jobCfg->jobDmaEnable)
+        {
+            Spi_DmaChannelGive(jobObj->hwUnitObj->hwUnitCfg->dmaTxChannelId);
+            Spi_DmaChannelGive(jobObj->hwUnitObj->hwUnitCfg->dmaRxChannelId);
+        }
+    }
+
+    return;
+}
+
+FUNC(Std_ReturnType, SPI_CODE)
+Spi_DmaSeqAcquire(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
+                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj)
+{
+    VAR(Std_ReturnType, AUTOMATIC) retVal = (Std_ReturnType)E_OK;
+    VAR(uint32, AUTOMATIC) jobIdx;
+    VAR(Spi_HWUnitType, AUTOMATIC) ownerId;
+    P2VAR(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj;
+
+    for (jobIdx = ((uint32)0U); jobIdx < seqObj->seqCfg->jobPerSeq; jobIdx++)
+    {
+        jobObj = &(drvObj->jobObj[seqObj->seqCfg->jobList[jobIdx]]);
+
+        if ((boolean)TRUE == jobObj->jobCfg->jobDmaEnable)
+        {
+            ownerId = jobObj->hwUnitObj->hwUnitCfg->hwUnitId;
+
+            retVal = Spi_DmaChannelTake(jobObj->hwUnitObj->hwUnitCfg->dmaTxChannelId, ownerId);
+            if ((Std_ReturnType)E_OK == retVal)
+            {
+                retVal = Spi_DmaChannelTake(jobObj->hwUnitObj->hwUnitCfg->dmaRxChannelId, ownerId);
+                if ((Std_ReturnType)E_NOT_OK == retVal)
+                {
+                    /* Rx channel is held by another HW unit: give back the Tx channel taken for this job */
+                    Spi_DmaChannelGive(jobObj->hwUnitObj->hwUnitCfg->dmaTxChannelId);
+                }
+            }
+
+            if ((Std_ReturnType)E_NOT_OK == retVal)
+            {
+                /* Conflict with another HW unit, undo the reservations of the jobs handled so far. */
+                Spi_DmaSeqReleaseJobs(drvObj, seqObj, jobIdx);
+                break;
+            }
+        }
+    }
+
+    return retVal;
+}
+
+FUNC(void, SPI_CODE)
+Spi_DmaSeqRelease(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
+                  P2VAR(Spi_SeqObjType, AUTOMATIC, SPI_CODE) seqObj)
+{
+    Spi_DmaSeqReleaseJobs(drvObj, seqObj, seqObj->seqCfg->jobPerSeq);
+
+    return;
+}
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
+
 /* Design : MCAL-24865, MCAL-24862, MCAL-28330 */
 static FUNC(void, SPI_CODE)
     Spi_Start(P2CONST(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
               P2CONST(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj, P2VAR(Spi_ChannelObjType, AUTOMATIC, SPI_CODE) chObj,
-              VAR(uint32, AUTOMATIC) isIntrMode)
+              VAR(uint32, AUTOMATIC) isIntrMode, VAR(uint32, AUTOMATIC) isSyncTransmit)
 {
     VAR(uint32, AUTOMATIC) baseAddr;
     VAR(uint16, AUTOMATIC) txIntrStatus;
+
+#if (SPI_DMA_SUPPORTED == STD_OFF)
+    /* isSyncTransmit is only consulted by the DMA-selection branch below, which is compiled
+     * out entirely when SPI_DMA_SUPPORTED == STD_OFF. Suppress the resulting unused-parameter
+     * warning here; the parameter is genuinely used when SPI_DMA_SUPPORTED == STD_ON. */
+    (void)isSyncTransmit;
+#endif /* (SPI_DMA_SUPPORTED == STD_OFF) */
 
     baseAddr = hwUnitObj->baseAddr;
 
@@ -1351,7 +1864,11 @@ static FUNC(void, SPI_CODE)
             Spi_ConfigGpioChipSelect(jobObj, TRUE);
         }
 #endif
+#if (SPI_DMA_SUPPORTED == STD_ON)
+        if ((((uint32)FALSE) == isIntrMode) || ((boolean)TRUE == jobObj->jobCfg->jobDmaEnable))
+#else
         if (((uint32)FALSE) == isIntrMode)
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
         {
             /*Disable interrupts */
             Spi_DisableInterrupt(baseAddr, hwUnitObj->hwUnitCfg->fifoModeEnable);
@@ -1363,19 +1880,43 @@ static FUNC(void, SPI_CODE)
 
         if ((boolean)TRUE == hwUnitObj->hwUnitCfg->fifoModeEnable)
         {
-            txIntrStatus = McalLib_RegReadRaw16(baseAddr + SPI_O_FFTX);
-            if (chObj->numWordsTxRx <= SPI_FIFO_RX_INTERRUPT_LEVEL)
+#if (SPI_DMA_SUPPORTED == STD_ON)
+            if (((boolean)TRUE == jobObj->jobCfg->jobDmaEnable) && (((uint32)FALSE) == isSyncTransmit))
             {
+                /* SPI peripheral asserts its DMA peripheral-event-trigger whenever at least one TX FIFO slot is
+                 * free */
+                McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFTX, SPI_FFTX_TXFFIL_M, SPI_FFTX_TXFFIL_S,
+                                        (uint16)SPI_FIFO_DMA_TX_INTERRUPT_LEVEL);
+
+                /* SPI peripheral asserts its DMA peripheral-event-trigger whenever at least one RX FIFO slot is
+                 * full */
                 McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
-                                        chObj->numWordsTxRx);
+                                        ((uint16)SPI_FIFO_DMA_RX_INTERRUPT_LEVEL));
+
+                /* Offload TX/RX FIFO register accesses to DMA instead of the software
+                 * Spi_PrivProcessTxEvent()/Spi_WriteTxBufferNonFifo() path */
+                Spi_DmaStartChannelTransfer((Spi_HwUnitObjType *)hwUnitObj, chObj);
             }
             else
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
             {
-                McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
-                                        SPI_FIFO_RX_INTERRUPT_LEVEL);
+                /* Program the configured TX FIFO interrupt level */
+                McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFTX, SPI_FFTX_TXFFIL_M, SPI_FFTX_TXFFIL_S,
+                                        (uint16)SPI_FIFO_TX_INTERRUPT_LEVEL);
+                txIntrStatus = McalLib_RegReadRaw16(baseAddr + SPI_O_FFTX);
+                if (chObj->numWordsTxRx <= SPI_FIFO_RX_INTERRUPT_LEVEL)
+                {
+                    McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
+                                            chObj->numWordsTxRx);
+                }
+                else
+                {
+                    McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
+                                            SPI_FIFO_RX_INTERRUPT_LEVEL);
+                }
+                /* Transmit next words */
+                Spi_PrivProcessTxEvent(baseAddr, chObj, txIntrStatus);
             }
-            /* Transmit next words */
-            Spi_PrivProcessTxEvent(baseAddr, chObj, txIntrStatus);
         }
         else
         {
@@ -1414,25 +1955,51 @@ static FUNC(void, SPI_CODE) Spi_StartNextChannel(P2CONST(Spi_HwUnitObjType, AUTO
     {
         if (chObj->numWordsTxRx > chObj->curTxWords)
         {
-            if (chObj->numWordsTxRx <= SPI_FIFO_RX_INTERRUPT_LEVEL)
+#if (SPI_DMA_SUPPORTED == STD_ON)
+            if ((boolean)TRUE == hwUnitObj->curJobObj->jobCfg->jobDmaEnable)
             {
+                /*Disable interrupts */
+                Spi_DisableInterrupt(baseAddr, hwUnitObj->hwUnitCfg->fifoModeEnable);
+                /* SPI peripheral asserts its DMA peripheral-event-trigger whenever at least one TX FIFO slot is
+                 * free */
+                McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFTX, SPI_FFTX_TXFFIL_M, SPI_FFTX_TXFFIL_S,
+                                        (uint16)SPI_FIFO_DMA_TX_INTERRUPT_LEVEL);
+                /* SPI peripheral asserts its DMA peripheral-event-trigger whenever at least one RX FIFO slot is
+                 * full */
                 McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
-                                        chObj->numWordsTxRx);
+                                        ((uint16)SPI_FIFO_DMA_RX_INTERRUPT_LEVEL));
+
+                /* Offload TX/RX FIFO register accesses to DMA instead of the software
+                 * Spi_PrivProcessTxEvent()/Spi_WriteTxBufferNonFifo() path */
+                Spi_DmaStartChannelTransfer((Spi_HwUnitObjType *)hwUnitObj, chObj);
             }
             else
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
             {
-                McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
-                                        SPI_FIFO_RX_INTERRUPT_LEVEL);
-            }
+                /* Program the configured TX FIFO interrupt level */
+                McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFTX, SPI_FFTX_TXFFIL_M, SPI_FFTX_TXFFIL_S,
+                                        (uint16)SPI_FIFO_TX_INTERRUPT_LEVEL);
 
-            /*Enable FIFO Interrupt if configured */
-            if (SPI_INTERRUPT_MODE == Spi_DrvObj->asyncMode)
-            {
-                McalLib_RegBitSet16(baseAddr + SPI_O_FFTX, SPI_FFTX_TXFFIENA);
-            }
+                if (chObj->numWordsTxRx <= SPI_FIFO_RX_INTERRUPT_LEVEL)
+                {
+                    McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
+                                            chObj->numWordsTxRx);
+                }
+                else
+                {
+                    McalLib_RegMFWriteRaw16(baseAddr + SPI_O_FFRX, SPI_FFRX_RXFFIL_M, SPI_FFRX_RXFFIL_S,
+                                            SPI_FIFO_RX_INTERRUPT_LEVEL);
+                }
 
-            txIntrStatus = McalLib_RegReadRaw16(baseAddr + SPI_O_FFTX);
-            Spi_PrivProcessTxEvent(baseAddr, chObj, txIntrStatus);
+                /*Enable FIFO Interrupt if configured */
+                if (SPI_INTERRUPT_MODE == Spi_DrvObj->asyncMode)
+                {
+                    McalLib_RegBitSet16(baseAddr + SPI_O_FFTX, SPI_FFTX_TXFFIENA);
+                }
+
+                txIntrStatus = McalLib_RegReadRaw16(baseAddr + SPI_O_FFTX);
+                Spi_PrivProcessTxEvent(baseAddr, chObj, txIntrStatus);
+            }
         }
     }
     else
@@ -1502,7 +2069,7 @@ static FUNC(Spi_JobResultType, SPI_CODE) Spi_TransferJob(P2VAR(Spi_HwUnitObjType
         /* Configure and start the channel */
         Spi_ConfigChannel(hwUnitObj, chObj);
 
-        Spi_Start(hwUnitObj, jobObj, chObj, (uint32)FALSE);
+        Spi_Start(hwUnitObj, jobObj, chObj, (uint32)FALSE, (uint32)TRUE);
 
         McalLib_GetCounterValue(&startCount);
         /* Busy loop till channel transfer is completed */
@@ -1811,6 +2378,14 @@ static FUNC(void, SPI_CODE) Spi_ProcessJobCompletion(P2VAR(Spi_HwUnitObjType, AU
     }
     jobEndNotification = jobObj->jobCfg->Spi_JobEndNotification;
 
+    /* If the sequence has failed, cancel the remaining queued jobs first so that numJobsPending reflects them
+     * before the sequence completion check below (sequence end notification must be invoked for
+     * SPI_SEQ_FAILED as well). */
+    if (SPI_SEQ_FAILED == seqObj->seqResult)
+    {
+        Spi_PrivProcessJobCompletion(seqObj, Spi_DrvObj);
+    }
+
     /* Check if sequence is complete */
     if (0U == seqObj->numJobsPending)
     {
@@ -1823,15 +2398,21 @@ static FUNC(void, SPI_CODE) Spi_ProcessJobCompletion(P2VAR(Spi_HwUnitObjType, AU
             seqObj->seqResult = SPI_SEQ_OK;
         }
         seqEndNotification = seqObj->seqCfg->Spi_SequenceEndNotification;
-    }
-    if (SPI_SEQ_FAILED == seqObj->seqResult)
-    {
-        Spi_PrivProcessJobCompletion(seqObj, Spi_DrvObj);
+
+#if (SPI_DMA_SUPPORTED == STD_ON)
+        /* Release the DMA channel reservations of the completed sequence before invoking the sequence end
+         * notification below, so that any new sequence started from within the notification callback sees the DMA
+         * channels as free. */
+        Spi_DmaSeqRelease(Spi_DrvObj, seqObj);
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
     }
     /* Check if any new job is pending */
     headNodeObj = Spi_UtilsGetHeadNode(&hwUnitObj->jobList);
     if (headNodeObj != NULL_PTR)
     {
+        /* Notify Job/Sequence end before scheduling the next job */
+        Spi_PrivEndNotification(seqEndNotification, jobEndNotification);
+
         Spi_JobObjType *nextJobObj;
         /* Some job pending - schedule it */
         nextJobObj = (Spi_JobObjType *)headNodeObj->params.data;
@@ -1851,12 +2432,14 @@ static FUNC(void, SPI_CODE) Spi_ProcessJobCompletion(P2VAR(Spi_HwUnitObjType, AU
          * put in idle state
          */
         Spi_CheckAndSetDrvState(Spi_DrvObj);
-    }
 
-    Spi_PrivEndNotification(seqEndNotification, jobEndNotification);
+        /* Notify Job/Sequence end after driver/HW idle state is finalized */
+        Spi_PrivEndNotification(seqEndNotification, jobEndNotification);
+    }
 
     return;
 }
+
 /* Design: MCAL-28341 */
 static FUNC(void, SPI_CODE) Spi_StopJob(P2CONST(Spi_HwUnitObjType, AUTOMATIC, SPI_CODE) hwUnitObj,
                                         P2CONST(Spi_JobObjType, AUTOMATIC, SPI_CODE) jobObj)
@@ -1957,6 +2540,13 @@ Spi_CancelSequence(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
                 SchM_Enter_Spi_SPI_EXCLUSIVE_AREA_0();
             }
         }
+#if (SPI_DMA_SUPPORTED == STD_ON)
+        /* Release the DMA channel reservations if the sequence was cancelled before any job started. */
+        if ((0U == seqObj->numJobsPending))
+        {
+            Spi_DmaSeqRelease(drvObj, seqObj);
+        }
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
         SchM_Exit_Spi_SPI_EXCLUSIVE_AREA_0();
 
         /* If all jobs of the sequence are removed, then notify sequence end
@@ -2513,13 +3103,13 @@ Spi_PrivInit(P2VAR(Spi_DriverObjType, AUTOMATIC, SPI_CODE) drvObj,
 static FUNC(void, SPI_CODE)
     Spi_PrivEndNotification(Spi_SeqEndNotifyType seqEndNotification, Spi_JobEndNotifyType jobEndNotification)
 {
-    /* Notify Job end - should be done after scheduling */
+    /* Notify Job end */
     if (NULL_PTR != jobEndNotification)
     {
         jobEndNotification();
     }
 
-    /* Notify Sequence end - should be done after scheduling */
+    /* Notify Sequence end */
     if (NULL_PTR != seqEndNotification)
     {
         seqEndNotification();

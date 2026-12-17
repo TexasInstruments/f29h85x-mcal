@@ -283,7 +283,7 @@ void sequence0_endNotification(void)
 
 void job0_endNotification(void)
 {
-    AppUtils_Printf("Called Sequence end notification function\n");
+    AppUtils_Printf("Called Job 0 end notification function\n");
 }
 /*********************************************************************************************************************
  *  End of File: Spi_Example_AsyncTransfer_Interrupt.c

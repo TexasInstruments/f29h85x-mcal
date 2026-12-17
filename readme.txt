@@ -6,8 +6,8 @@ Documentation
 
 Steps to build
 ==============
-1. Configure CMake with your choice of Generator (Refer Chapter 3.11 in User Guide for more details)
-2. Build using CMake (Refer Chapter 3.11 in User Guide for more details)
+1. Configure CMake with your choice of Generator (Refer User Guide chapter: Getting Started With F29x MCAL > CMake (Cross-Platform Make) for more details)
+2. Build using CMake (Refer User Guide chapter: Getting Started With F29x MCAL > CMake (Cross-Platform Make) for more details)
 
 Notes
 ==============

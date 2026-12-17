@@ -7,7 +7,7 @@
  *
  *   Copyright (c) 2026 Texas Instruments Incorporated
  *
- *   All rights not granted herein.
+ *   All rights reserved not granted herein.
  *
  *   Limited License.
  *
@@ -407,7 +407,6 @@ int main(void)
          * McalLib_DelayUsec() loop can produce -- so no burst timing could show a loose-vs-strict
          * contrast at that rate; the sample clock must stay slow enough for the two filters' trip
          * times to remain distinguishable at the microsecond-scale burst widths used below. */
-        filt_cfg.Enable      = TRUE;
         filt_cfg.FiltInSel   = 0U;
         filt_cfg.SampWin     = 3U;
         filt_cfg.Thresh      = 2U;

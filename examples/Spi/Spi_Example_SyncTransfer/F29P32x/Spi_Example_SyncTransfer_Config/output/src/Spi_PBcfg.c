@@ -83,11 +83,11 @@
  * Version Check (if required)
  * AUTOSAR version information check has to match definition in header file.
  *********************************************************************************************************************/
-#if ((SPI_SW_MAJOR_VERSION != (3U)) || (SPI_SW_MINOR_VERSION != (1U)))
+#if ((SPI_SW_MAJOR_VERSION != (3U)) || (SPI_SW_MINOR_VERSION != (2U)))
   #error "Version numbers of Spi_PBcfg.c and Spi.h are inconsistent!"
 #endif
 
-#if ((SPI_CFG_MAJOR_VERSION != (3U)) || (SPI_CFG_MINOR_VERSION != (1U)))
+#if ((SPI_CFG_MAJOR_VERSION != (3U)) || (SPI_CFG_MINOR_VERSION != (2U)))
   #error "Version numbers of Spi_PBcfg.c and Spi_Cfg.h are inconsistent!"
 #endif
 /*********************************************************************************************************************
@@ -173,6 +173,7 @@ CONST(struct Spi_ConfigType_s, SPI_CONFIG_DATA) Spi_Config =
                 .jobId = SpiConf_SpiJob_SpiJob_0,
                 .jobPriority = SPI_JOB_PRIORITY_1,
                 .Spi_JobEndNotification = NULL_PTR,
+                .jobDmaEnable = (boolean) FALSE,
                 .externalDeviceCfgId = (uint8)0,
                 .csSelect = CS_VIA_PERIPHERAL_ENGINE,
                 .csGpioId = SpiConf_SpiExternalDevice_SpiExternalDevice_0_CS,
@@ -189,6 +190,7 @@ CONST(struct Spi_ConfigType_s, SPI_CONFIG_DATA) Spi_Config =
                 .jobId = SpiConf_SpiJob_SpiJob_1,
                 .jobPriority = SPI_JOB_PRIORITY_2,
                 .Spi_JobEndNotification = NULL_PTR,
+                .jobDmaEnable = (boolean) FALSE,
                 .externalDeviceCfgId = (uint8)0,
                 .csSelect = CS_VIA_PERIPHERAL_ENGINE,
                 .csGpioId = SpiConf_SpiExternalDevice_SpiExternalDevice_0_CS,
@@ -225,6 +227,12 @@ CONST(struct Spi_ConfigType_s, SPI_CONFIG_DATA) Spi_Config =
                 .fifoModeEnable = (boolean) TRUE,
                 .loopBackEnable = (boolean) TRUE,
                 .RxPIPEVectorID = INT_SPIA_RX,
+#if (SPI_DMA_SUPPORTED == STD_ON)
+                .dmaTxChannelId = SPI_DMA_CHANNEL_INVALID,
+                .dmaRxChannelId = SPI_DMA_CHANNEL_INVALID,
+                .dmaTxPeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType) CDD_DMA_TRIGGER_SOFTWARE,
+                .dmaRxPeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType) CDD_DMA_TRIGGER_SOFTWARE,
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
             },
         },
     .extDevCfg =

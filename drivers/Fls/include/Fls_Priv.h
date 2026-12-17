@@ -239,13 +239,9 @@ typedef struct
     volatile uint16        writePostCheck;
     /** \brief Write post-check sub-state FSM counter. Reset to FLS_WRITE_FSM_READY_CHECK
      *         when a new write job is accepted. */
-#if (FLS_TIMEOUT_SUPERVISION_ENABLED == STD_ON)
-    McalLib_TickType jobStartCount;
-    /** \brief Counter value captured when the job was accepted, for cumulative timeout tracking */
-#endif
-    uint32 cmdWeProtAMask;
+    uint32                 cmdWeProtAMask;
     /** \brief Write/erase protection mask for flash sectors 0-31 (CMDWEPROTA), captured at init */
-    uint32 cmdWeProtBMask;
+    uint32                 cmdWeProtBMask;
     /** \brief Write/erase protection mask for flash sectors 32-255 (CMDWEPROTB), captured at init */
 } Fls_DriverObjType;
 

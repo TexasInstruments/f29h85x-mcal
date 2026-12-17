@@ -49,7 +49,7 @@
             <a href="../index.html" class="icon icon-home"> F29H85x MCAL User Guide
           </a>
               <div class="version">
-                26.01.00
+                26.02.00
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -61,7 +61,7 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.01.00 Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcal_release_notes.html">1. F29H85x-MCAL-SDK 26.02.00 Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Overview_of_MCAL.html">2. Overview of MCAL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MCAL_Configuration_and_EB_Tresos.html">3. MCAL Configurator And EB Tresos User Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Getting_Started.html">4. Getting Started With F29x MCAL</a></li>
@@ -425,52 +425,64 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 <tr class="row-odd"><th class="head"><p>TI Diagnostic Unique Identifier</p></th>
 <th class="head"><p>Summary</p></th>
 <th class="head"><p>Description</p></th>
+<th class="head"><p>Recommended actions for user</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>SENT4</p></td>
 <td><p>FIFO Data Overflow Detection</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that overflow can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-odd"><td><p>SENT5</p></td>
 <td><p>FIFO Data Underflow Detection</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that underflow can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-even"><td><p>SENT6</p></td>
 <td><p>SENT CRC Framing Checks</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that CRC errors can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-odd"><td><p>SENT7</p></td>
 <td><p>SENT Fast Channel Framing Checks</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that fast frame errors can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-even"><td><p>SENT8</p></td>
 <td><p>SENT Slow Channel Framing Checks</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that slow channel format error can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-odd"><td><p>SENT9</p></td>
 <td><p>SENT Standard Frame Watchdog</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that timeout errors can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-even"><td><p>SENT10</p></td>
 <td><p>SENT Synchronous Frame Watchdog</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that timeout errors can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-odd"><td><p>SENT11</p></td>
 <td><p>SENT Synchronization Pulse Length Error Detection</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that SyncPulseError can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-even"><td><p>SENT12</p></td>
 <td><p>SENT Frequency Drift Error Detection</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that frequency drift error can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-odd"><td><p>SENT13</p></td>
 <td><p>SENT Synchronous Channel Overflow Trigger Detection</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>Configure the DEM error <code class="docutils literal notranslate"><span class="pre">CDD_SENT_E_HARDWARE_ERROR</span></code> in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in <code class="docutils literal notranslate"><span class="pre">CddSentInterruptSources</span></code> to ensure that synchronous channel overflow can be detected, and configure the <code class="docutils literal notranslate"><span class="pre">CddSentUserErrorCallbackFunction</span></code> parameter in configurator to receive notification when an error occurs.</p></td>
 </tr>
 <tr class="row-even"><td><p>SENT15</p></td>
 <td><p>SENT Frame Glitch Filter</p></td>
 <td><p>Error detection are notified to user and Reported to DEM</p></td>
+<td><p>User can configure <code class="docutils literal notranslate"><span class="pre">CddSentGlitchFilter</span></code> to filter every change on the receive input that is less than or equal to the GFILT value</p></td>
 </tr>
 </tbody>
 </table>
@@ -712,8 +724,8 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </tbody>
 </table>
 </section>
-<section id="cddsentclocktick">
-<h5><span class="section-number">5.18.10.1.1.4. </span>CddSentClockTick<a class="headerlink" href="#cddsentclocktick" title="Link to this heading"></a></h5>
+<section id="cddsentticktimeus">
+<h5><span class="section-number">5.18.10.1.1.4. </span>CddSentTickTimeUs<a class="headerlink" href="#cddsentticktimeus" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -722,10 +734,10 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>Name</strong></p></td>
-<td><p>CddSentClockTick</p></td>
+<td><p>CddSentTickTimeUs</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Description</strong></p></td>
-<td><p>This parameter is for setting the clock tick for the CddSent in Use</p></td>
+<td><p>SENT tick time for the sensor (microseconds).</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Origin</strong></p></td>
 <td><p>Texas Instruments</p></td>
@@ -740,19 +752,58 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 <td><p>VARIANT-PRE-COMPILE</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Default-value</strong></p></td>
-<td><p>0</p></td>
+<td><p>3.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
-<td><p>600</p></td>
+<td><p>INF</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Min-value</strong></p></td>
-<td><p>0</p></td>
+<td><p>0.0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cddsentclocktick">
+<h5><span class="section-number">5.18.10.1.1.5. </span>CddSentClockTick<a class="headerlink" href="#cddsentclocktick" title="Link to this heading"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Item</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Name</strong></p></td>
+<td><p>CddSentClockTick</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Description</strong></p></td>
+<td><p>Number of clock cycles per SENT tick (Clock in MHz x CddSentTickTimeUs).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Origin</strong></p></td>
+<td><p>Texas Instruments</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Post-Build-Variant-Value</strong></p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Value-Configuration-Class</strong></p></td>
+<td><p>–</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pre-Compile-Time</p></td>
+<td><p>VARIANT-PRE-COMPILE</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Default-value</strong></p></td>
+<td><p>600</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Max-value</strong></p></td>
+<td><p>65535</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Min-value</strong></p></td>
+<td><p>1</p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="cddsentinterrupttype">
-<h5><span class="section-number">5.18.10.1.1.5. </span>CddSentInterruptType<a class="headerlink" href="#cddsentinterrupttype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.6. </span>CddSentInterruptType<a class="headerlink" href="#cddsentinterrupttype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -788,7 +839,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcrctype">
-<h5><span class="section-number">5.18.10.1.1.6. </span>CddSentCRCType<a class="headerlink" href="#cddsentcrctype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.7. </span>CddSentCRCType<a class="headerlink" href="#cddsentcrctype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -824,7 +875,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcrcwidth">
-<h5><span class="section-number">5.18.10.1.1.7. </span>CddSentCRCWidth<a class="headerlink" href="#cddsentcrcwidth" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.8. </span>CddSentCRCWidth<a class="headerlink" href="#cddsentcrcwidth" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -860,7 +911,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcrcwithstatus">
-<h5><span class="section-number">5.18.10.1.1.8. </span>CddSentCRCWithStatus<a class="headerlink" href="#cddsentcrcwithstatus" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.9. </span>CddSentCRCWithStatus<a class="headerlink" href="#cddsentcrcwithstatus" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -896,7 +947,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentdatanibblescount">
-<h5><span class="section-number">5.18.10.1.1.9. </span>CddSentDataNibblesCount<a class="headerlink" href="#cddsentdatanibblescount" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.10. </span>CddSentDataNibblesCount<a class="headerlink" href="#cddsentdatanibblescount" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -932,7 +983,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfifotriggerlevel">
-<h5><span class="section-number">5.18.10.1.1.10. </span>CddSentFIFOTriggerLevel<a class="headerlink" href="#cddsentfifotriggerlevel" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.11. </span>CddSentFIFOTriggerLevel<a class="headerlink" href="#cddsentfifotriggerlevel" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -977,7 +1028,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentusercallbackfunction">
-<h5><span class="section-number">5.18.10.1.1.11. </span>CddSentUserCallbackFunction<a class="headerlink" href="#cddsentusercallbackfunction" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.12. </span>CddSentUserCallbackFunction<a class="headerlink" href="#cddsentusercallbackfunction" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1010,7 +1061,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentusererrorcallbackfunction">
-<h5><span class="section-number">5.18.10.1.1.12. </span>CddSentUserErrorCallbackFunction<a class="headerlink" href="#cddsentusererrorcallbackfunction" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.13. </span>CddSentUserErrorCallbackFunction<a class="headerlink" href="#cddsentusererrorcallbackfunction" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1043,7 +1094,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentsynctimeout">
-<h5><span class="section-number">5.18.10.1.1.13. </span>CddSentSyncTimeout<a class="headerlink" href="#cddsentsynctimeout" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.14. </span>CddSentSyncTimeout<a class="headerlink" href="#cddsentsynctimeout" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1082,7 +1133,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentglitchfilter">
-<h5><span class="section-number">5.18.10.1.1.14. </span>CddSentGlitchFilter<a class="headerlink" href="#cddsentglitchfilter" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.15. </span>CddSentGlitchFilter<a class="headerlink" href="#cddsentglitchfilter" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1121,7 +1172,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtp">
-<h5><span class="section-number">5.18.10.1.1.15. </span>CddSentMTP<a class="headerlink" href="#cddsentmtp" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.16. </span>CddSentMTP<a class="headerlink" href="#cddsentmtp" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1154,7 +1205,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentglobalwaittime">
-<h5><span class="section-number">5.18.10.1.1.16. </span>CddSentGlobalWaitTime<a class="headerlink" href="#cddsentglobalwaittime" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.17. </span>CddSentGlobalWaitTime<a class="headerlink" href="#cddsentglobalwaittime" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1202,7 +1253,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentaccepterrordata">
-<h5><span class="section-number">5.18.10.1.1.17. </span>CddSentAcceptErrorData<a class="headerlink" href="#cddsentaccepterrordata" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.18. </span>CddSentAcceptErrorData<a class="headerlink" href="#cddsentaccepterrordata" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1235,7 +1286,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentenabletimestamp">
-<h5><span class="section-number">5.18.10.1.1.18. </span>CddSentEnableTimeStamp<a class="headerlink" href="#cddsentenabletimestamp" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.19. </span>CddSentEnableTimeStamp<a class="headerlink" href="#cddsentenabletimestamp" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1268,7 +1319,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentinstanceref">
-<h5><span class="section-number">5.18.10.1.1.19. </span>CddSentInstanceRef<a class="headerlink" href="#cddsentinstanceref" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.20. </span>CddSentInstanceRef<a class="headerlink" href="#cddsentinstanceref" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1298,7 +1349,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentcpuclockref">
-<h5><span class="section-number">5.18.10.1.1.20. </span>CddSentCpuClockRef<a class="headerlink" href="#cddsentcpuclockref" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.21. </span>CddSentCpuClockRef<a class="headerlink" href="#cddsentcpuclockref" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1328,11 +1379,11 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentchannelobject">
-<h5><span class="section-number">5.18.10.1.1.21. </span>CddSentChannelObject<a class="headerlink" href="#cddsentchannelobject" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.22. </span>CddSentChannelObject<a class="headerlink" href="#cddsentchannelobject" title="Link to this heading"></a></h5>
 <p>This container contains the configuration parameters of the CddSent channel object</p>
 </section>
 <section id="cddsentsensortype">
-<h5><span class="section-number">5.18.10.1.1.22. </span>CddSentSensorType<a class="headerlink" href="#cddsentsensortype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.23. </span>CddSentSensorType<a class="headerlink" href="#cddsentsensortype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1368,7 +1419,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentchanneltype">
-<h5><span class="section-number">5.18.10.1.1.23. </span>CddSentChannelType<a class="headerlink" href="#cddsentchanneltype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.24. </span>CddSentChannelType<a class="headerlink" href="#cddsentchanneltype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1404,7 +1455,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentchannelobjectid">
-<h5><span class="section-number">5.18.10.1.1.24. </span>CddSentChannelObjectID<a class="headerlink" href="#cddsentchannelobjectid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.25. </span>CddSentChannelObjectID<a class="headerlink" href="#cddsentchannelobjectid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1443,7 +1494,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmessageid">
-<h5><span class="section-number">5.18.10.1.1.25. </span>CddSentMessageID<a class="headerlink" href="#cddsentmessageid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.26. </span>CddSentMessageID<a class="headerlink" href="#cddsentmessageid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1491,7 +1542,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentpduid">
-<h5><span class="section-number">5.18.10.1.1.26. </span>CddSentPduID<a class="headerlink" href="#cddsentpduid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.27. </span>CddSentPduID<a class="headerlink" href="#cddsentpduid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1530,11 +1581,11 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentexternaldeviceconfig">
-<h5><span class="section-number">5.18.10.1.1.27. </span>CddSentExternalDeviceConfig<a class="headerlink" href="#cddsentexternaldeviceconfig" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.28. </span>CddSentExternalDeviceConfig<a class="headerlink" href="#cddsentexternaldeviceconfig" title="Link to this heading"></a></h5>
 <p>This container contains the configuration parameters of the CddSent MTP triggers.</p>
 </section>
 <section id="cddsentmtpsensortype">
-<h5><span class="section-number">5.18.10.1.1.28. </span>CddSentMTPSensorType<a class="headerlink" href="#cddsentmtpsensortype" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.29. </span>CddSentMTPSensorType<a class="headerlink" href="#cddsentmtpsensortype" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1570,7 +1621,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentsensortriggersource">
-<h5><span class="section-number">5.18.10.1.1.29. </span>CddSentSensorTriggerSource<a class="headerlink" href="#cddsentsensortriggersource" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.30. </span>CddSentSensorTriggerSource<a class="headerlink" href="#cddsentsensortriggersource" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1606,7 +1657,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorenable">
-<h5><span class="section-number">5.18.10.1.1.30. </span>CddSentMTPSensorEnable<a class="headerlink" href="#cddsentmtpsensorenable" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.31. </span>CddSentMTPSensorEnable<a class="headerlink" href="#cddsentmtpsensorenable" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1639,7 +1690,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare1">
-<h5><span class="section-number">5.18.10.1.1.31. </span>CddSentMTPSensorCompare1<a class="headerlink" href="#cddsentmtpsensorcompare1" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.32. </span>CddSentMTPSensorCompare1<a class="headerlink" href="#cddsentmtpsensorcompare1" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1678,7 +1729,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare2">
-<h5><span class="section-number">5.18.10.1.1.32. </span>CddSentMTPSensorCompare2<a class="headerlink" href="#cddsentmtpsensorcompare2" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.33. </span>CddSentMTPSensorCompare2<a class="headerlink" href="#cddsentmtpsensorcompare2" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1717,7 +1768,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare3">
-<h5><span class="section-number">5.18.10.1.1.33. </span>CddSentMTPSensorCompare3<a class="headerlink" href="#cddsentmtpsensorcompare3" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.34. </span>CddSentMTPSensorCompare3<a class="headerlink" href="#cddsentmtpsensorcompare3" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1756,7 +1807,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare4">
-<h5><span class="section-number">5.18.10.1.1.34. </span>CddSentMTPSensorCompare4<a class="headerlink" href="#cddsentmtpsensorcompare4" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.35. </span>CddSentMTPSensorCompare4<a class="headerlink" href="#cddsentmtpsensorcompare4" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1795,7 +1846,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare5">
-<h5><span class="section-number">5.18.10.1.1.35. </span>CddSentMTPSensorCompare5<a class="headerlink" href="#cddsentmtpsensorcompare5" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.36. </span>CddSentMTPSensorCompare5<a class="headerlink" href="#cddsentmtpsensorcompare5" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1834,7 +1885,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare6">
-<h5><span class="section-number">5.18.10.1.1.36. </span>CddSentMTPSensorCompare6<a class="headerlink" href="#cddsentmtpsensorcompare6" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.37. </span>CddSentMTPSensorCompare6<a class="headerlink" href="#cddsentmtpsensorcompare6" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1873,7 +1924,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare7">
-<h5><span class="section-number">5.18.10.1.1.37. </span>CddSentMTPSensorCompare7<a class="headerlink" href="#cddsentmtpsensorcompare7" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.38. </span>CddSentMTPSensorCompare7<a class="headerlink" href="#cddsentmtpsensorcompare7" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1912,7 +1963,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare8">
-<h5><span class="section-number">5.18.10.1.1.38. </span>CddSentMTPSensorCompare8<a class="headerlink" href="#cddsentmtpsensorcompare8" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.39. </span>CddSentMTPSensorCompare8<a class="headerlink" href="#cddsentmtpsensorcompare8" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1951,7 +2002,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare9">
-<h5><span class="section-number">5.18.10.1.1.39. </span>CddSentMTPSensorCompare9<a class="headerlink" href="#cddsentmtpsensorcompare9" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.40. </span>CddSentMTPSensorCompare9<a class="headerlink" href="#cddsentmtpsensorcompare9" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -1990,7 +2041,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorcompare10">
-<h5><span class="section-number">5.18.10.1.1.40. </span>CddSentMTPSensorCompare10<a class="headerlink" href="#cddsentmtpsensorcompare10" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.41. </span>CddSentMTPSensorCompare10<a class="headerlink" href="#cddsentmtpsensorcompare10" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2038,7 +2089,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorperiod">
-<h5><span class="section-number">5.18.10.1.1.41. </span>CddSentMTPSensorPeriod<a class="headerlink" href="#cddsentmtpsensorperiod" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.42. </span>CddSentMTPSensorPeriod<a class="headerlink" href="#cddsentmtpsensorperiod" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2077,7 +2128,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensortimeout">
-<h5><span class="section-number">5.18.10.1.1.42. </span>CddSentMTPSensorTimeout<a class="headerlink" href="#cddsentmtpsensortimeout" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.43. </span>CddSentMTPSensorTimeout<a class="headerlink" href="#cddsentmtpsensortimeout" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2125,7 +2176,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentexternaldeviceid">
-<h5><span class="section-number">5.18.10.1.1.43. </span>CddSentExternalDeviceID<a class="headerlink" href="#cddsentexternaldeviceid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.44. </span>CddSentExternalDeviceID<a class="headerlink" href="#cddsentexternaldeviceid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2173,7 +2224,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentmtpsensorpduid">
-<h5><span class="section-number">5.18.10.1.1.44. </span>CddSentMTPSensorPduID<a class="headerlink" href="#cddsentmtpsensorpduid" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.45. </span>CddSentMTPSensorPduID<a class="headerlink" href="#cddsentmtpsensorpduid" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2212,7 +2263,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfifointerrupts">
-<h5><span class="section-number">5.18.10.1.1.45. </span>CddSentFIFOInterrupts<a class="headerlink" href="#cddsentfifointerrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.46. </span>CddSentFIFOInterrupts<a class="headerlink" href="#cddsentfifointerrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2254,7 +2305,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentslowchannelinterrupts">
-<h5><span class="section-number">5.18.10.1.1.46. </span>CddSentSlowChannelInterrupts<a class="headerlink" href="#cddsentslowchannelinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.47. </span>CddSentSlowChannelInterrupts<a class="headerlink" href="#cddsentslowchannelinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2290,7 +2341,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfastchannelcrcerrorinterrupts">
-<h5><span class="section-number">5.18.10.1.1.47. </span>CddSentFastChannelCRCErrorInterrupts<a class="headerlink" href="#cddsentfastchannelcrcerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.48. </span>CddSentFastChannelCRCErrorInterrupts<a class="headerlink" href="#cddsentfastchannelcrcerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2323,7 +2374,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentfastchannelframeerrorinterrupts">
-<h5><span class="section-number">5.18.10.1.1.48. </span>CddSentFastChannelFrameErrorInterrupts<a class="headerlink" href="#cddsentfastchannelframeerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.49. </span>CddSentFastChannelFrameErrorInterrupts<a class="headerlink" href="#cddsentfastchannelframeerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2356,7 +2407,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsenttimeouterrorinterrupts">
-<h5><span class="section-number">5.18.10.1.1.49. </span>CddSentTimeoutErrorInterrupts<a class="headerlink" href="#cddsenttimeouterrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.50. </span>CddSentTimeoutErrorInterrupts<a class="headerlink" href="#cddsenttimeouterrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2389,7 +2440,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentoverflowerrorinterrupts">
-<h5><span class="section-number">5.18.10.1.1.50. </span>CddSentOverflowErrorInterrupts<a class="headerlink" href="#cddsentoverflowerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.51. </span>CddSentOverflowErrorInterrupts<a class="headerlink" href="#cddsentoverflowerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -2422,7 +2473,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
 </table>
 </section>
 <section id="cddsentsyncerrorinterrupts">
-<h5><span class="section-number">5.18.10.1.1.51. </span>CddSentSyncErrorInterrupts<a class="headerlink" href="#cddsentsyncerrorinterrupts" title="Link to this heading"></a></h5>
+<h5><span class="section-number">5.18.10.1.1.52. </span>CddSentSyncErrorInterrupts<a class="headerlink" href="#cddsentsyncerrorinterrupts" title="Link to this heading"></a></h5>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Item</p></th>
@@ -3278,7 +3329,7 @@ The associated Cdd_Sent driver configuration generated source files are Cdd_Sent
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
       <span class="fa fa-book"></span>
-       Current Version: 26.01.00
+       Current Version: 26.02.00
       <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">

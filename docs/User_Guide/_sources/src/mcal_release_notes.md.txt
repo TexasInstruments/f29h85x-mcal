@@ -1,4 +1,4 @@
-# F29H85x-MCAL-SDK 26.01.00 Release Notes
+# F29H85x-MCAL-SDK 26.02.00 Release Notes
 
 - [Introduction](#introduction)
 - [Quick Start](#quick-start)
@@ -26,7 +26,7 @@
 
 F29x MCAL is a cohesive set of tools for AUTOSAR based development on C2000 real-time controllers. It includes device-specific drivers (MCALs), EB Tresos Plugins for configuration, Bare-metal Examples for each driver.
 
-This release is a [LTS (Long Term Support)](#lts-long-term-support) release targeted for F29H85x.
+This release is a [STS (Short Term Support)](#sts-short-term-support) release targeted for F29H85x.
 
 ## Quick Start
 
@@ -39,8 +39,8 @@ This release is a [LTS (Long Term Support)](#lts-long-term-support) release targ
    - Install all tools listed in the [Dependencies](#dependencies) section.
 
 3. **Get Started:**
-   - Refer to the User Guide at `Installer:\docs\User_Guide` (local copy) or [online version](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.01.00/index.html)
-   - Refer to the [Migration Guide](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.01.00/src/MigrationGuide_list.html) for upgrading from previous versions
+   - Refer to the User Guide at `Installer:\docs\User_Guide` (local copy) or [online version](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.02.00/index.html)
+   - Refer to the [Migration Guide](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.02.00/src/MigrationGuide_list.html) for upgrading from previous versions
    - Try the bare-metal examples in the `examples/` directory
 
 4. **Get Help:**
@@ -131,42 +131,29 @@ Example:
 -->
 
 - MCAL / CDD:
-  - New modules added:
-    1. **CDD CMPSS:**
-       - Added Baseline Quality (BQ) CMPSS driver with up to twelve independent instances, each providing High and Low comparators backed by independent 12-bit reference DACs.
-       - Added programmable hysteresis and dual digital majority-vote filters per instance for trip-signal conditioning.
-       - Added High/Low ramp generators with EPWM-synchronized reload and configurable cross-triggering to maintain a fixed phase relationship between the two ramps.
-       - Added Diode Emulation (DE) mode and EPWM-synchronized blanking window support for synchronous-rectifier power stage applications.
-       - Added a permanent configuration lock (`Cdd_Cmpss_ApplyLock()`) to freeze comparator, hysteresis, DAC/ramp, and filter/trip register groups against further runtime changes.
   - Existing modules with enhancements:
-    1. **CDD DMA:**
-       - Segregated privileged (link2-only) DMA APIs from common DMA APIs by introducing a dedicated `CDD_DMA_PRIVILEGED_CODE` memory section. Privileged-only APIs — `Cdd_Dma_Init()`, `Cdd_Dma_DeInit()`, `Cdd_Dma_SetChannelPriority()`, `Cdd_Dma_SetDmaCfgCommit()`, `Cdd_Dma_SetMpuCfgCommit()`, `Cdd_Dma_SetMpuRegionCommit()`, and related low-level register-access helpers — are now placed in this new section, separate from the common `CDD_DMA_CODE` section, enabling correct link/privilege placement when the System Security Unit (SSU) is enabled.
-    2. **Os (BSW Stub):**
-       - Added support for configuring the link owner for each ISR via the new `OsIsrLinkOwner` parameter, allowing individual interrupts to be assigned to any of the available link owners instead of a fixed link owner.
-       - Added an optional NMI (Non-Maskable Interrupt) callback (`OsNmiCallbackFunction`) that applications can configure to be notified after the default NMI handler clears the NMI flag.
-    3. **BSW Stubs (CanIf, Dem, Det, EcuM, LinIf, Os, PduR, SchM):**
-       - Added complete MemMap section markers (`START_SEC`/`STOP_SEC` code and data sections) to all BSW stub sources, including a new `CanIf_MemMap.h` and expanded `Can_MemMap.h`, `Dem_MemMap.h`, `Det_MemMap.h`, `EcuM_MemMap.h`, `LinIf_MemMap.h`, `Os_MemMap.h`, `PduR_MemMap.h`, and `SchM_MemMap.h`, so that stub code and data are correctly placed into their intended memory sections.
-       - Fixed: `EcuM.c` used `ECUM_STOP_SEC_CODE` instead of `ECUM_START_SEC_CODE` to open its code section MemMap block.
-    4. **Mcal_Lib:**
-       - Changed `McalLib_GetTimerTickFromUs()` to return a new `McalLib_TickResultType` structure (containing the status and computed tick count) by value, instead of writing the tick count through an output pointer parameter. This removes the need for callers to perform a `NULL_PTR` check. **Note:** This is a breaking API change; existing callers must be updated to use the new by-value return type.
-    5. **Resource Allocator:**
-       - The Resource Allocator ARXML (AUTOSAR XML) exporter is now available in SysConfig as part of the F29H85x SDK. When a System Architect runs SysConfig in Resource Allocator SETUP mode (`--enableResourceAllocationSetup`) on a Q1-variant device configured as an AUTOSAR core, the tool exports the peripheral allocation as three ARXML files — `ResourceAllocatorModuleExport.arxml`, `PortModuleExport.arxml`, and `McuModuleExport.arxml` — along with a `resourceAllocation.json` file. These artifacts give EB Tresos (on one CPU) and SysConfig CONFIGURE mode (via `--resourceAllocation`, on another CPU) a single, common source of truth for the peripheral allocation, removing the need to manually keep multi-CPU peripheral assignments in sync across tools. **Note:** This feature requires F29H85X-SDK v26.01.00 or later to be installed.
-
-- Examples:
-  - Added `DeviceSupport_ClearEsmEaFlags()` to the DeviceSupport reference code. This API captures the CPU1 Error Status Manager (ESM) status for all groups and the Error Aggregator (EA) status for CPU1/CPU2/CPU3, RTDMA1/RTDMA2, SSU, and EtherCAT sources when an NMI occurs, then clears the corresponding status flags, giving applications visibility into the diagnostic status that triggered the NMI.
-  - Added a new example, `RA_Example_SysCfgToEbIntegration` (under `examples/RA/`), demonstrating the end-to-end, two-persona Resource Allocator workflow: a System Architect allocates peripherals to CPU1 and CPU3 using SysConfig Resource Allocator SETUP mode, after which the CPU1 developer consumes that allocation via EB Tresos and the CPU3 developer independently consumes it via SysConfig CONFIGURE mode; the two resulting images are then merged into a single output binary using the `PREBUILD()`/`POSTBUILD()` build-system macros. This is a compile-only example (no hardware/runtime validation) intended purely to illustrate the Resource Allocator hand-off and multi-tool integration path.
-
-- Build System:
-  - Added a centralized tool/dependency detection framework (`build/toolchain/tool-detection.cmake`) that automatically locates Code Composer Studio (CCS), SysConfig, and the F29H85x SDK installations, checking them against required minimum or recommended versions and reporting a clear status summary during CMake configuration. If a tool is not installed in its default directory, its path can be provided explicitly via `-DCCS_PATH=<path>`, `-DSYSCFG_PATH=<path>`, or `-DF29H85X_SDK_PATH=<path>`.
-  - Introduced a new `target_requires(...)` declaration that examples and tests can use to specify which of these tools/dependencies they need. Examples or tests with an unmet dependency are now automatically skipped during configuration (with a clear status message).
-  - Refactored the post-build signing flow into a single, centralized `postBuild.py` script that supports both single-core and multi-core (CPU2/CPU3) images, with automatic detection of the certificate and CPU2/CPU3 application sections. The previous `CPU3MERGE()` and `SIGNING()` CMake macros have been replaced with `PREBUILD()` and `POSTBUILD()`: `PREBUILD()` generates the CPU2/CPU3 application-size source files needed before the build, and `POSTBUILD()` signs the `.out` file and, if requested, merges the CPU2/CPU3 application binaries into it. CCS `.projectspec` post-build steps for examples and tests were updated to invoke the new `postBuild.py` script as well.
-  - Added a new `DUMMY_CERT` CMake build option (enabled by default) that embeds a pre-built dummy certificate instead of performing full signing.
-  - Added a new `GENERATE_SYSCFG(...)` CMake macro that generates code from a TI SysConfig (`.syscfg`) file as a pre-build step, supporting both plain and Resource-Allocation (RA) based SysConfig generation modes. Generation is automatically skipped (with a clear status message) if SysConfig and the F29H85x SDK are not detected.
-  - Added support for the CMake "RAW" `LINK_LIBRARY` feature in the c29clang toolchain file, allowing SysConfig-generated linker command files to be linked in without CMake's default library-flag decoration.
-  - Overrode the compiled object file extension to `.o` for the c29clang toolchain (new `build/toolchain/ti-cgt-c29-object-extension.cmake`) so generated object file names match the naming convention expected by SysConfig-generated linker command files.
+    1. **CDD CMPSS:**
+       - Removed the unused `Enable` member from `Cdd_Cmpss_RampCfgType` and `Cdd_Cmpss_FilterCfgType`. The member had no effect: the ramp is selected through `DacSource`, and the filter is bypassed when `SampWin`, `Thresh` and `ClkPrescale` are all 0.
+    2. **SPI:**
+       - Added DMA-based transfer support for SPI jobs in asynchronous interrupt mode with 16-bit datawidth. DMA can be enabled per SPI job to offload CPU from servicing the FIFO during data transfers, improving throughput and reducing CPU intervention.
+    3. **CDD UART:**
+       - Added DMA-based transfer support for CDD UART in interrupt mode. DMA can be enabled individually for write and read operations to offload CPU from servicing the UART FIFO, enabling efficient data transmission and reception with minimal CPU intervention.
 
 - Silicon Errata Impact Analysis:
-  - Completed analysis of F29H85x, F29P58x, and F29P32x Real-Time MCUs Silicon Errata (Silicon Revisions C, B, A, 0) for document version SPRZ569E – NOVEMBER 2024 – REVISED JULY 2026. Compared to the previously analyzed document version (SPRZ569D), this revision introduces no new advisories requiring action from MCAL users. As always, recommended actions for MCAL users (where applicable) are documented in the Silicon Errata Workarounds and Recommendations chapter of each Module User Guide.
+  - Completed analysis of F29H85x, F29P58x, and F29P32x Real-Time MCUs Silicon Errata (Silicon Revisions C, B, A, 0) for document version SPRZ569F – NOVEMBER 2024 – REVISED AUGUST 2026. Compared to the previously analyzed document version (SPRZ569E), this revision adds two new advisories. However, these advisories do not require any changes in the MCAL driver. Recommended actions for MCAL users (where applicable) are documented in the Silicon Errata Workarounds and Recommendations chapter of each Module User Guide.
+
+- Examples:
+  - New examples added:
+    1. **MCAL plus SDK Empty Template Examples:**
+       - Added an empty multi-core example template for MCAL plus SDK development to serve as a starting point for customers developing their own MCAL plus SDK applications
+
+- Demos:
+  - New demo added:
+    1. **Mcal_Cpu1_Driverlib_Cpu3_Example:** A multi-core demo showcasing MCAL plus SDK integration.
+       - CPU1 runs AUTOSAR MCAL (CAN driver via CanIf, Cdd_Ipc for inter-core communication).
+       - CPU3 runs Driverlib SDK (ePWM, eCAP, IPC HAL).
+       - Demonstrates end-to-end multi-core data flow: an external PCAN tool sends a PWM configuration (period and duty cycle as big-endian 16-bit values) over CAN to CPU1. CPU1 relays the configuration to CPU3 over Cdd_Ipc. CPU3 applies the settings to all three ePWM modules, then measures the resulting PWM waveform using eCAP and echoes the measured values back to CPU1 over IPC for verification.
+       - Serves as a reference for integrating MCAL drivers on one core with Driverlib SDK peripherals on another core using IPC.
 
 ## Module Version Number
 
@@ -186,26 +173,26 @@ Format: XX.YY.ZZ where:
 
 | Module | Version |
 | --- | --- |
-| MCU | 02.03.01 |
+| MCU | 02.03.02 |
 | PORT | 04.01.00 |
 | DIO | 01.01.00 |
-| GPT | 02.00.04 |
-| CAN | 04.01.01 |
-| WDG | 02.00.02 |
-| LIN | 03.01.03 |
-| SPI | 03.01.03 |
-| FLS | 03.03.01 |
-| CDD ADC | 05.00.01 |
+| GPT | 02.00.05 |
+| CAN | 04.01.02 |
+| WDG | 02.00.03 |
+| LIN | 03.01.04 |
+| SPI | 03.02.00 |
+| FLS | 03.03.02 |
+| CDD ADC | 05.00.02 |
 | CDD XBAR | 03.02.00 |
-| CDD SENT | 03.03.00 |
-| CDD PWM | 03.01.03 |
+| CDD SENT | 03.03.01 |
+| CDD PWM | 03.01.04 |
 | CDD ECAP | 03.02.01 |
-| CDD IPC | 02.02.00 |
-| CDD UART | 03.02.00 |
+| CDD IPC | 02.02.01 |
+| CDD UART | 03.03.00 |
 | CDD I2C | 01.04.01 |
-| CDD DMA | 01.02.00 |
-| CDD CMPSS | 01.00.00 |
-| Resource Allocator | 01.02.01 |
+| CDD DMA | 01.01.02 |
+| CDD CMPSS | 01.00.01 |
+| Resource Allocator | 01.02.02 |
 
 ### Note
 
@@ -239,13 +226,23 @@ Example:
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Fix Description |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| MCAL-40500 | Spi | S3-Minor | SPI: `Spi_SyncTransmit()` fails at 20 MHz and above when chip select is configured as SPIX_PTE (hardware peripheral CS) | C29xMCAL_26.00.01 | `Spi_SyncTransmit()` fails when operating at 20 MHz and above with hardware peripheral chip select (SPIX_PTE). | 1. Configure SPI with hardware peripheral CS (SPIX_PTE). 2. Set the SPI clock to 20 MHz or above. 3. Call `Spi_SyncTransmit()`. 4. Observe that the transmission fails. | Test infrastructure fix only — no SPI driver changes were made. Root cause analysis confirmed this is not a driver defect. At high baud rates, the tester (slave) application could not execute fast enough to prepare response data before the SPI master clocked out the next word. The test infrastructure was updated by configuring a word delay in the test application's SPI external device configuration, providing the tester slave sufficient processing time between consecutive word transfers. The SPI driver operates correctly at 20 MHz and above with SPIX_PTE hardware CS; there is no impact to end users of the driver. |
-| MCAL-40515 | Cdd_Uart | S3-Minor | CDD UART: Configured parity type (ODD/EVEN) not applied correctly | C29xMCAL_26.00.00 | When parity is enabled, the hardware always used odd parity regardless of the configured parity type. Applications configured for even parity silently communicated with the wrong parity, causing frame errors on the receiving peer. | 1. Configure UART with parity enabled and parity type set to EVEN. 2. Connect to a peer configured for even parity. 3. Observe parity errors on the peer. | Fixed the driver initialization to correctly apply the configured parity type (ODD or EVEN) to the hardware. |
-| MCAL-40842 | CDD SENT | S3-Minor | Cdd_Sent: MTP fast-channel ISR always reads MDATA[0] slot, ignoring Channel_id TPRAM offset | C29xMCAL_26.00.01 | Data from fast channels S2-S4 is not read correctly, leading to incorrect sensor data or data loss. | 1. Configure SENT with MTP fast channels. 2. Trigger interrupts on fast channels S2, S3, or S4. 3. Observe that only MDATA[0] is accessed regardless of which channel raised the interrupt. | Use the Channel_id to calculate the correct TPRAM offset in the ISR instead of using a fixed offset of SENT_O_MDATA(0U). |
-| MCAL-40422 | Fls | S3-Minor | Failure to claim flash semaphore should not trigger job failure | C29xMCAL_26.00.01 | Erase or Write job fails if Flash semaphore acquisition fails | Run Fls with the semaphore already owned by CPU3 or another LINK on CPU1 | Fixed the Fls driver so that a failure to acquire the flash semaphore no longer results in the Erase/Write job being reported as failed; the driver now retries semaphore acquisition and only fails the job for genuine flash hardware errors. |
-| MCAL-40841 | Resource Allocator | S3-Minor | Resource Allocator: Modules could reference CPU3 instances when no instance was allocated on CPU1 | C29xMCAL_26.00.01 | When a module had no instance allocated on CPU1 but did have an instance allocated on CPU3, the CPU3 instance was incorrectly selectable when configuring that module on CPU1, allowing an invalid cross-core instance reference. | 1. In the Resource Allocator, allocate an instance of a module (e.g. MCAN) to CPU3 only, with no instance of that module allocated to CPU1. 2. Open the configuration for that module on CPU1. 3. Observe that the CPU3 instance is selectable as a reference within the module's configuration. | Fixed the Resource Allocator XPath used for module instance reference parameters so that when no matching instance is allocated in the current CPU context, the picker no longer falls back to showing instances allocated to other CPU contexts. |
-| MCAL-41325 | Mcu | S3-Minor | Mcu: McuClockSettingId is neither auto-calculated nor has duplicate check implemented in plugin | C29xMCAL_26.00.01 | This could lead to incorrect index mapping in the generated code, potentially causing the wrong MCU clock setting to be referenced at runtime | 1. In Mcu add a new McuClockSettingConfig; keep the value same as any other McuClockSettingConfig or give a random value 2. Check the generated code and observe that the generated value for the symbolic name matches the index and not the value in the field | Fixed the McuClockSettingId validation in xdm by adding checks to detect duplicate or non-sequential Id's and report an appropriate error during configuartion. This ensures that each McuClockSettingId is unique.|
-| MCAL-41733 | Resource Allocator | S3-Minor | Resource Allocator: Device, Variant, and Package selections fail to resolve when only a minimal set of plugins is loaded | C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01 | If an EB Tresos project loaded only a small subset of MCAL plugins (for example, only Mcu and Can) together with Resource Allocator, the Device, Variant, and Package parameters in the Resource Allocator configuration could not calculate their available values or defaults. This happened because Resource Allocator relied on another, unrelated plugin to be loaded in order to supply a required ECU Resource Finder. | 1. Create an EB Tresos configuration project that includes only the Mcu, Can, and Resource Allocator plugins. 2. Open the Resource Allocator module configuration. 3. Observe that the Device, Variant, and Package fields cannot resolve their available values or default selection. | Resource Allocator now registers its own ECU Resource Finder so that its Device, Variant, and Package parameters resolve correctly on their own, regardless of which other plugins are loaded. |
+| MCAL-42238 | Os, Resource Allocator | S3-Minor | Os: OsIsrLinkOwner parameter shared duplicate UUID with Resource Allocator's Cdd_Cmpss container | C29xMCAL_26.01.00 | The OsIsrLinkOwner parameter in Os.xdm shared the same UUID as the Cdd_Cmpss container in the Resource Allocator plugin. | 1. Load the Os and Resource Allocator plugins together in EB Tresos. 2. Inspect the UUID of the OsIsrLinkOwner parameter in Os.xdm. 3. Inspect the UUID of the Cdd_Cmpss container in the Resource Allocator plugin. 4. Observe that both UUIDs are identical. | Updated the UUID of OsIsrLinkOwner in Os.xdm to ensure it no longer collides with Resource Allocator's Cdd_Cmpss UUID. |
+| MCAL-41902 | Wdg | S3-Minor | Wdg: WDCNTR not reset during Wdg_Init causing unpredictable first timeout | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When WdgDefaultMode is FAST or SLOW mode, the first timeout period is shorter/unpredictable because WDCNTR is not cleared during init. | 1. Configure Wdg with FAST or SLOW default mode. 2. Call Wdg_Init. 3. Observe the value of WDCNTR register. | Added Wdg service api to reset WDCNTR during initialization. |
+| MCAL-41903 | Wdg | S3-Minor | Wdg: Wdg remains disabled when switched to SLOW/FAST mode after being initialized in OFF mode | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When the watchdog default mode is OFF, switching the watchdog to FAST or SLOW mode using set mode was skipped, leaving the watchdog in the OFF state. | 1. Configure Wdg with default mode set to Off mode. 2. Initialize the Wdg driver. 3. Call Wdg_SetMode with SLOW or FAST mode. 4. Observe that the mode switch is skipped and the watchdog remains OFF. | Updated the Wdg_Init api to properly initialize the structure even when the default mode is OFF. This ensures Wdg_SetMode() processes correctly after an OFF mode init. |
+| MCAL-41914 | Gpt | S3-Minor | Gpt: SchM_Gpt.h included in the public header Gpt.h instead of Gpt.c | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | SchM_Gpt.h was included in Gpt.h, exposing the Gpt exclusive-area interface to every file that includes the public header instead of only the Gpt driver source. | 1. Open Gpt.h. 2. Observe the #include "SchM_Gpt.h" directive. | Moved the SchM_Gpt.h inclusion from Gpt.h to Gpt.c. SchM_Gpt.h is now included explicitly in the Gpt test application, which previously relied on the header. |
+| MCAL-41921 | Wdg | S3-Minor | Wdg: Sync busy polling missing after WDCR register writes | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The MCAL Wdg driver did not perform polling the synchronization register after every write to the WDCR register, which could lead to incomplete write operations. | Observe that sync busy polling was not performed after the writes. | Added Wdg_PollSyncBusy function to poll the synchronization register (SYSCTL_SYNCBUSYWD_WDCR) after every write to the WDCR register, ensuring write operations complete before subsequent operations. |
+| MCAL-41928 | Cdd Adc, Cdd Ipc, Cdd Pwm | S3-Minor | Missing memmap sections for MCAL modules | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | Several local (static) helper functions in Cdd_Adc.c, Cdd_Ipc.c and Cdd_Pwm.c, mainly the DET check helpers, were defined outside the CDD_<MODULE>_START_SEC_CODE / CDD_<MODULE>_STOP_SEC_CODE MemMap sections, so they could not be placed in the memory section configured for the module code. | 1. Open Cdd_Adc.c, Cdd_Ipc.c and Cdd_Pwm.c. 2. Observe that the local DET check helper functions are not enclosed by the module MemMap code section. | Moved the local function definitions inside the module START_SEC_CODE / STOP_SEC_CODE MemMap sections in Cdd_Adc, Cdd_Ipc and Cdd_Pwm, so all functions are placed in the module code section. |
+| MCAL-41944 | Mcu | S3-Minor | Mcu: SYNCBUSY polling missing after TMR2CLKCTL register writes | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The Mcu driver did not poll the synchronization register after writes to the TMR2CLKCTL register, so later operations could proceed before the write completed. | 1. Initialize Mcu with a CPU Timer 2 clock configuration. 2. Observe that SYNCBUSY is not polled after the TMR2CLKCTL writes. | Added Mcu_PollSyncBusy(SYSCTL_SYNCBUSY_CPU2TMR2CTL) around the CPU Timer 2 clock source and clock divider writes to TMR2CLKCTL in Mcu_SetCpuTimerClock(), so each write completes before the driver continues. |
+| MCAL-42507 | Cdd Cmpss, Resource Allocator | S3-Minor | CMPSS negative mux should include internal DAC routing option | C29xMCAL_26.01.00 | On variants/packages where the pins for CMPSS negative inputs (HN/LN) are not bonded, no valid negative mux selection existed and the internal DAC could not be selected as the negative source, resulting in a validation error. Resource Allocator also listed CMPSS instances that are not present on the selected part. | 1. Open the F29H859TU-Q1 176-pin package in EB Tresos. 2. Configure CMPSS5 with the negative input from the internal DAC. 3. Observe the validation error as no negative mux option is available. | Added CMPSS_NEG_INPUT_NA option to the HN/LN negative mux in Cdd_Cmpss.xdm, which enforces the internal DAC as the comparator source. Resource Allocator CMPSS mux lists are now generated only for instances present on the part and for pins bonded in the package. |
+| MCAL-42649 | Spi | S3-Minor | Spi: Job end notification invoked after the next job was started | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | In Spi_ProcessJobCompletion(), the next pending job was started before the end notification of the completed job was invoked, so the notification could not be used to insert a delay between chip select assertion and data transfer of the next job. | 1. Configure two jobs on the same hardware unit with a job end notification. 2. Start the sequence. 3. Observe that the next job is started before the end notification of the previous job runs. | Spi_PrivEndNotification() is invoked before the next pending job is started. When no job is pending, it is invoked after the driver and hardware unit idle state is finalized. |
+| MCAL-43188 | Can | S3-Minor | Can: Rx FIFO acknowledge bug causing message loss on FIFO wraparound | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | CAN Rx FIFO messages were lost when the FIFO wrapped around due to incorrect getIdx handling and an off-by-one error in the acknowledge function. | 1. Configure CAN Rx FIFO. 2. Send messages until the FIFO wraps around. 3. Observe that messages are lost or not acknowledged correctly. | Fixed getIdx wrap-around in Can_ReadRxFIFOPriv() by re-reading getIdx from the hardware register after acknowledge. Fixed off-by-one error in Can_WriteRxFIFOAckPriv(). |
+| MCAL-43527 | Lin | S3-Minor | Lin: Lin_GetStatus() and Lin_CheckWakeup() API DET check will skip case when Channel is LIN_MAX_CHANNEL | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | Calling Lin_GetStatus(LIN_MAX_CHANNEL) or Lin_CheckWakeup(LIN_MAX_CHANNEL) bypasses the LIN_E_INVALID_CHANNEL DET error | 1. Call Lin_GetStatus() with channel ID as LIN_MAX_CHANNEL 2. Observe that no DET error is reported with LIN_E_INVALID_CHANNEL | Fixed off-by-one error in Lin_GetStatus() and Lin_CheckWakeup() by changing invalid-channel comparison from < to <=, so LIN_MAX_CHANNEL itself is correctly rejected. |
+| MCAL-44905 | Lin | S3-Minor | Lin: Go-to-sleep frame transmission failure does not trigger sleep state transition | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When go-to-sleep frame transmission fails (Lin_SendGoToSleepSignal returns E_NOT_OK), the channel does not transition to sleep state (POWERDOWN not set, transmission not aborted, state remains operational instead of SLEEP_PENDING then LIN_CH_SLEEP) | 1. Initialize Lin driver and a channel. 2. Cause the go-to-sleep frame transmission to fail (Lin_SendGoToSleepSignal returns E_NOT_OK, e.g. timeout). 3. Call Lin_GoToSleep(Channel), then Lin_GetStatus(Channel). 4. Observe that POWERDOWN is not set, transmission is not aborted, and channel stays operational instead of transitioning to SLEEP_PENDING then LIN_CH_SLEEP. | Fixed Lin_GoToSleepInternal() to properly handle transmission failure by setting POWERDOWN, aborting transmission, and transitioning channel state to SLEEP_PENDING then LIN_CH_SLEEP when Lin_SendGoToSleepSignal returns E_NOT_OK. |
+| MCAL-44959 | Spi | S3-Minor | SPI: Spi_SequenceEndNotification not invoked when a job failure cancels other still-queued jobs in the same sequence | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When a job fails in an async SPI sequence while another job is still queued, the sequence end notification is not invoked, even though per-job notifications are fired. | 1. Configure an async SPI sequence with 2+ jobs where Spi_SequenceEndNotification is set. 2. Submit the sequence. 3. Trigger a job failure while another job in the sequence is still queued. 4. Observe that Spi_SequenceEndNotification is not invoked. | Ensured Spi_SequenceEndNotification is fired when a job failure cancels sibling jobs and drives the sequence to completion. |
+| MCAL-44960 | Spi | S3-Minor | Spi: SPI_FIFO_TX_INTERRUPT_LEVEL is defined but never used to configure the TX FIFO interrupt level | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The configured SPI_FIFO_TX_INTERRUPT_LEVEL value in Spi_Cfg.h was not applied to the TX FIFO interrupt level field (TXFFIL). The TX FIFO interrupt threshold stayed at its previous or reset value instead of the configured value. | 1. Observe that SPI_FIFO_TX_INTERRUPT_LEVEL is defined in the generated Spi_Cfg.h. 2. Search the driver source for any write to the TX FIFO interrupt level field. 3. Observe that only SPI_FIFO_RX_INTERRUPT_LEVEL is used (for the RX FIFO) and the TX FIFO interrupt level is never programmed with SPI_FIFO_TX_INTERRUPT_LEVEL. | The driver now programs the TX FIFO interrupt level (TXFFIL) with SPI_FIFO_TX_INTERRUPT_LEVEL at the start of each non-DMA FIFO-mode transfer, in the first-channel start path and in Spi_StartNextChannel(). |
+| MCAL-43191 | Fls | S3-Minor | Fls: FLS Timeout Verification Implementation is not correct | C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | Fls Timeout Verification needs to be implemented using hardware counter mechanism | Delay write or erase configurations for multiple iterations of the main function. | Removed the job-level timeout supervision from the Fls driver. FLS_TIMEOUT_SUPERVISION_ENABLED is always STD_OFF and the parameter is disabled in the configurator. |
+| MCAL-43199 | Spi | S3-Minor | Spi_SyncTransmit reports SPI_E_SEQ_PENDING instead of SPI_E_SEQ_IN_PROCESS when rejecting a request for an already-pending sequence | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When Spi_SyncTransmit() was called for a sequence that was already pending, the request was correctly rejected with E_NOT_OK, but the DET runtime error reported was SPI_E_SEQ_PENDING instead of SPI_E_SEQ_IN_PROCESS. | 1. Initialize the Spi driver. 2. Start a sequence so it is pending. 3. While the sequence is pending, call Spi_SyncTransmit() again for the same sequence. 4. Check the DET error reported. | Spi_SyncTransmit() now reports SPI_E_SEQ_IN_PROCESS when the requested sequence is already pending. Spi_AsyncTransmit() continues to report SPI_E_SEQ_PENDING. |
+| MCAL-43528 | Cdd Sent | S2-Major | Cdd Sent: CddSentClockTick is not editable in the EB Tresos configuration GUI | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The SENT tick clock (TTCLK) was calculated from the SENT clock using a fixed 3 us tick time, and CddSentClockTick was read-only. The tick time could not be configured to match the sensor. | 1. Open the Cdd_Sent configuration and check CddSentClockTick in a CddSentHWUnit container. 2. Observe that the parameter is read-only and calculation always uses a 3 us tick time. | Added the CddSentTickTimeUs parameter (float, default 3.0 us) to Cdd_Sent plugin. CddSentClockTick is now calculated as the clock frequency in MHz multiplied by CddSentTickTimeUs.|
 
 ## Known Issues And Limitations
 
@@ -280,7 +277,7 @@ Example:
     - Nibble Count 1,2,3,4,5.
     - MTP Mode with all 4 sensors connected.
   - **CDD IPC:** IPC is validated between CPU1 and CPU3. Since, CPU2 is configured in lockstep in our framework; IPC between CPU1 and CPU2 or CPU2 and CPU3 is not validated.
-  - **Fls:** Timeout tests are not performed as FLASH characterization data is not yet available for this device.
+  - **Fls:** Timeout verification is deprecated. The feature has been removed and the FLS_TIMEOUT_SUPERVISION_ENABLED parameter is always disabled.
   - **Spi:** Board to board Spi communication validated upto 40MHz. 50MHz have been only tested in loopback mode. High-speed mode (HS Mode) has not been tested in board-to-board configuration.
 
 ### New Known Issues
@@ -302,7 +299,7 @@ Example:
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Workaround |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [EXT_EP-13552](https://sir.ext.ti.com/jira/browse/EXT_EP-13552) | C/C++ Compiler (cl) | S3-Minor | C29Clang Compiler: Incorrect results from left-shift paired with right-shift-by-16-or-24 expressions at -Os/-Oz/-O2/-O3 | C29Clang 1.0.2.LTS, C29Clang 2.1.1.LTS | This is a compiler defect, not an MCAL defect. At -Os/-Oz/-O2/-O3, an expression of the form `(x << N) >> 16` or `(x << N) >> 24` (32-bit `x`, immediate `N` between 0-31) may be miscompiled and produce an incorrect result. | Compile such a shift expression at -Os/-Oz/-O2/-O3 and compare the result against the expected value. | MCAL has verified that none of its drivers use this shift pattern, so MCAL is not impacted. MCAL is delivered and tested with C29Clang 2.2.1 LTS; a future release will migrate to a compiler version with the issue resolved. Customers with application code using this pattern should migrate to one of the following compiler versions: C29_2.2.2.LTS, C29_1.0.3.LTS*, or C29_3.0.0.LTS*. |
+| MCAL-44904 | Lin | S3-Minor | Lin: Lin_GoToSleep() is a blocking call, whereas the AUTOSAR LIN Driver specification defines it as asynchronous | All Previous Versions | The LIN IP cannot send the go-to-sleep frame asynchronously, so Lin_GoToSleep() waits until the frame has been transmitted or LinTimeoutDuration expires. Because LIN is a slow bus, this wait can be long and can delay time-sensitive tasks on the master. | 1. Initialize the Lin driver. 2. Call Lin_GoToSleep(Channel). 3. Observe that the call returns only after the frame is transmitted or LinTimeoutDuration expires. | For masters that cannot wait for the go-to-sleep frame to finish transmitting: set LinTimeoutDuration (0 to 65535) to a small value. Lin_GoToSleep() then returns quickly with E_OK, and the frame may not be transmitted. Slave nodes must then go to sleep by detecting bus inactivity, not from the master's go-to-sleep command. |
 
 ### Existing Known Issues
 
@@ -321,28 +318,28 @@ Move issues to "Fixed In This Release" section when resolved.
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Workaround |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| - | - | - | - | - | - | - | - |
+| [EXT_EP-13552](https://sir.ext.ti.com/jira/browse/EXT_EP-13552) | C/C++ Compiler (cl) | S3-Minor | C29Clang Compiler: Incorrect results from left-shift paired with right-shift-by-16-or-24 expressions at -Os/-Oz/-O2/-O3 | C29Clang 1.0.2.LTS, C29Clang 2.1.1.LTS | This is a compiler defect, not an MCAL defect. At -Os/-Oz/-O2/-O3, an expression of the form `(x << N) >> 16` or `(x << N) >> 24` (32-bit `x`, immediate `N` between 0-31) may be miscompiled and produce an incorrect result. | Compile such a shift expression at -Os/-Oz/-O2/-O3 and compare the result against the expected value. | MCAL has verified that none of its drivers use this shift pattern, so MCAL is not impacted. MCAL is delivered and tested with C29Clang 2.2.1 LTS; a future release will migrate to a compiler version with the issue resolved. Customers with application code using this pattern should migrate to one of the following compiler versions: C29_2.2.2.LTS, C29_1.0.3.LTS*, or C29_3.0.0.LTS*. |
 
 ## Quality Status
 
 | Sr. No. | Work Product | Availability | Where to find Artifacts | Current Quality Status |
 | --- | --- | --- | --- | --- |
-| 1 | Dynamic Analysis Report<br>1. MCDC<br>2. Branch<br>3. Region<br>4. Line<br>5. Function | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 2 | Static Analysis Report<br>1. Static<br>2. HIS<br>3. MISRA-C | Yes | Installer:\*\docs\Static_Analysis | All Mandatory & Critical warnings and errors are resolved. Required and Advisory warnings will be fixed in future releases. |
-| 3 | Test Reports: Test Cases and Test Results | Yes | Installer:\*\docs\Test_Report | All test reports are present in installer. |
-| 4 | Bi-directional Traceability Report<br>1. MRD↔SPS<br>2. SPS↔SW Arch↔SWDesign Doc↔SW Units (Code)<br>3. MRD↔SPS↔Test Case<br>4. Test Case↔Arch Test Case↔Design | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
+| 1 | Dynamic Analysis Report<br>1. MCDC<br>2. Branch<br>3. Region<br>4. Line<br>5. Function | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 2 | Static Analysis Report<br>1. Static<br>2. HIS<br>3. MISRA-C | Yes | Installer:\*\docs\Static_Analysis | Static Code Analysis Report is present in installer. |
+| 3 | Test Reports: Test Cases and Test Results | Yes | Installer:\*\docs\Test_Report | Test reports is present in installer. |
+| 4 | Bi-directional Traceability Report<br>1. MRD↔SPS<br>2. SPS↔SW Arch↔SWDesign Doc↔SW Units (Code)<br>3. MRD↔SPS↔Test Case<br>4. Test Case↔Arch Test Case↔Design | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
 | 5 | Customer Docs: User Guide | Yes | Installer:\*\docs\User_Guide | User Guide is present in installer as well as softwaredl |
-| 6 | SW FMEA | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 7 | Detailed Design Document | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
+| 6 | SW FMEA | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 7 | Detailed Design Document | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
 | 8 | SW Manifest | Yes | Installer:\*\mcal_manifest | SW manifest is present in installer |
-| 9 | Software Product Specification: List of functional, safety requirements for SW components | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 10 | Architecture Document | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 11 | SW Safety Manual | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 12 | Safety Assessment | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
+| 9 | Software Product Specification: List of functional, safety requirements for SW components | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 10 | Architecture Document | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 11 | SW Safety Manual | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 12 | Safety Assessment | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
 
 **Note:** CSP = Compliance Support Package
 
-**Note:** As part of this LTS release, FSQ (Functional Safety Quality) collaterals have been prepared and are currently progressing through functional safety certification. These collaterals will be made available to customers upon successful completion of certification.
+**Note:** Functional Safety Quality (FSQ) collaterals have been prepared for the 26.01.00.LTS release and are currently going through functional safety certification. They will be made available to customers in the CSP once certification is complete. All STS releases are baseline quality and do not include a CSP.
 
 ## Release Types
 
@@ -397,7 +394,7 @@ Long Term Support releases are production-ready releases that provide the highes
 | Safety Certification | NA | NA | Yes (Internal / External) |
 | Maintenance | No | No | Will maintain until next LTS release |
 | Bug Fix / Patch Release | No | Bugs that are prioritized will be fixed in the next release; no backporting to STS releases | Bug fixes on the LTS maintenance branch will be prioritized based on the severity of the bug |
-| Feature Addition | Yes | Yes | New features will be added in an LTS release, but post LTS release, new features will not be backported to the LTS maintenance branch |
+| Feature Addition | Yes | Yes | No new features will be added to the LTS maintenance branch |
 | Production Ready | No | Not recommended for Production | Recommended for Production |
 
 ## Software Bill of Materials
@@ -406,17 +403,17 @@ Long Term Support releases are production-ready releases that provide the highes
 | --- | --- | --- | --- | --- | --- | --- |
 | Tools | ${MCAL_INSTALL_PATH}/build/toolchain/* | Reference | Demo Quality | No | ti.com | |
 | Documentation | ${MCAL_INSTALL_PATH}/docs/* | Reference | Not Applicable | Yes | ti.com |  |
-| Drivers | ${MCAL_INSTALL_PATH}/drivers/* | Reference | Baseline Quality | Yes | ti.com | Functional Safety Quality and Certification will be available in future releases. Please refer to device roadmap for details. |
+| Drivers | ${MCAL_INSTALL_PATH}/drivers/* | Reference | Functional Safety Quality | Yes | ti.com | The MCAL drivers are functional safety compliant. Safety certification is currently in progress, and the CSP will be made available upon its successful completion. |
 | Stubs | ${MCAL_INSTALL_PATH}/drivers/BSW_Stubs | Reference | Demo Quality | No | ti.com | BSW Stubs are provided as reference only. |
 | Examples | ${MCAL_INSTALL_PATH}/examples/* | Reference | Demo Quality | No | ti.com | |
-| Tools | ${MCAL_INSTALL_PATH}/plugins/* | Reference | Baseline Quality | Yes | ti.com | Functional Safety Quality and Certification will be available in future releases. Please refer to device roadmap for details. |
+| Tools | ${MCAL_INSTALL_PATH}/plugins/* | Reference | Functional Safety Quality | Yes | ti.com | The MCAL plugins are functional safety compliant. Safety certification is currently in progress, and the CSP will be made available upon its successful completion. |
 
 ## Dependencies
 
 This release has dependency on the following tools:
 
-- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.0.1 or above version.
-- [C29Clang Compiler](https://www.ti.com/tool/C2000-CGT) 2.2.1 LTS.
+- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.1.0 or above version.
+- [C29Clang Compiler](https://www.ti.com/tool/C2000-CGT) 2.2.2 LTS.
 - [EB Tresos](https://www.ti.com/drr/opn/PROCESSOR-SDK-MCAL-EB-TRESOS) (ACG 8.8.12)
 - [OpenSSL](https://slproweb.com/products/Win32OpenSSL.html) v3.x.x
 - [LIEF](https://pypi.org/project/lief/) v1.0.0

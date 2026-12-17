@@ -229,11 +229,12 @@ extern "C" {
  */
 #define FLS_SETMODE_API                 ([!IF "FlsGeneral/FlsSetModeApi = 'true'"!]STD_ON[!ELSE!]STD_OFF[!ENDIF!])
 
-/** \brief Enable/disable FlsTimeoutSupervisionEnabled */
+/** \brief Enable/disable FlsTimeoutSupervisionEnabled.
+ *         Flash timeout supervision is not supported and is always disabled. */
 /*
  * Design: MCAL-31061
  */
-#define FLS_TIMEOUT_SUPERVISION_ENABLED   ([!IF "FlsGeneral/FlsTimeoutSupervisionEnabled = 'true'"!]STD_ON[!ELSE!]STD_OFF[!ENDIF!])
+#define FLS_TIMEOUT_SUPERVISION_ENABLED   (STD_OFF)
 
 /** \brief Enable/disable FLS get version info API */
 /*

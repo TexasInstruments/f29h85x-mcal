@@ -4,7 +4,7 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_DeModeCfgType
-summary: Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but — like DacRef/SwLoadSel/FreeSoft — it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
+summary: Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but - like DacRef/SwLoadSel/FreeSoft - it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
 
 ---
 
@@ -12,7 +12,7 @@ summary: Diode Emulation (DE) mode configuration. Physically implemented as DEEN
 
 
 
-Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but — like DacRef/SwLoadSel/FreeSoft — it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
+Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but - like DacRef/SwLoadSel/FreeSoft - it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
 
 
 `#include <Cdd_Cmpss.h>`
@@ -21,7 +21,7 @@ Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEAC
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | Enable |  |
-|  Cdd_Cmpss_EpwmSourceType | ActiveSel |  |
+|  boolean | Enable |  TRUE: enable DE mode for BOTH DAC channels (module-level, not per-side)  |
+|  Cdd_Cmpss_EpwmSourceType | ActiveSel |  EPWM whose DEACTIVE signal trips DE mode, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h; shared by both channels.  |
 
 

@@ -11,45 +11,45 @@ title: Cdd_Cmpss API GUIDE Header file
 
 |  Base type   | Type Name  | Brief |
 | -------------| -----------| ----- |
-|enum| **[Cdd_Cmpss_LockMaskType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_lockmasktype)** | Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). Values mirror hw_cmpss.h's CMPSS_COMPLOCK_* register bit positions — this public header cannot include the device-specific hw_cmpss.h, so the match is verified at compile time in Cdd_Cmpss.c instead of aliasing the register header directly.  | 
+|enum| **[Cdd_Cmpss_LockMaskType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_lockmasktype)** | Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). When DET is enabled, Cdd_Cmpss_ApplyLock() rejects a zero mask and any bit outside the four lock values below.  | 
 |enum| **[Cdd_Cmpss_HysLevelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_hysleveltype)** | Hysteresis level applied to both High and Low comparators.  | 
 |enum| **[Cdd_Cmpss_CompSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsourcetype)** | Comparator input source selection.  | 
 |enum| **[Cdd_Cmpss_TripSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_tripseltype)** | Trip output signal source (applies to CTRIPHSEL, CTRIPOUTHSEL, CTRIPLSEL, CTRIPOUTLSEL)  | 
-|enum| **[Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype)** | DAC source — selects whether the DAC drives a static value or a ramp generator value.  | 
-|enum| **[Cdd_Cmpss_DacRefType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacreftype)** | DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC — there is no independent per-side reference select; the Low DAC has no reference-select bit of its own.  | 
-|enum| **[Cdd_Cmpss_DacLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacloadseltype)** | Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers — there is no independent per-side load trigger.  | 
+|enum| **[Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype)** | DAC source - selects whether the DAC drives a static value or a ramp generator value.  | 
+|enum| **[Cdd_Cmpss_DacRefType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacreftype)** | DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC - there is no independent per-side reference select; the Low DAC has no reference-select bit of its own.  | 
+|enum| **[Cdd_Cmpss_DacLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacloadseltype)** | Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers - there is no independent per-side load trigger.  | 
 |enum| **[Cdd_Cmpss_RampDirType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_rampdirtype)** | Ramp generator counting direction.  | 
 |enum| **[Cdd_Cmpss_RampLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_ramploadseltype)** | Ramp reference reload source, selected on a comparator trip event (RAMPLOADSEL)  | 
 |enum| **[Cdd_Cmpss_XtrigCfgType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_xtrigcfgtype)** | Ramp cross-trigger configuration (XTRIGCFG in COMPDACHCTL2)  | 
-|enum| **[Cdd_Cmpss_FreeSoftType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_freesofttype)** | Ramp emulation control (FREESOFT in COMPDACHCTL) — behaviour when emulation halts.  | 
-|enum| **[Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype)** | Comparator side selector — used by SetRampShadow to distinguish High from Low.  | 
+|enum| **[Cdd_Cmpss_FreeSoftType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_freesofttype)** | Ramp emulation control (FREESOFT in COMPDACHCTL) - behaviour when emulation halts.  | 
+|enum| **[Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype)** | Comparator side selector - used by SetRampShadow to distinguish High from Low.  | 
 
 
 
 ### enum Cdd_Cmpss_LockMaskType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_LOCK_COMPCTL | 0x01U|  Lock mask for COMPCTL register group  |
-| CDD_CMPSS_LOCK_COMPHYSCTL | 0x02U|  Lock mask for COMPHYSCTL register group Lock mask for DAC control registers (COMPDACHCTL, COMPDACHCTL2, COMPDACLCTL, COMPDACLCTL2). Covers only the COMPDACxCTL control register(s) — does NOT lock the DAC or ramp shadow VALUE registers (DACHVALS/DACHVALS2/DACLVALS/DACLVALS2, RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS), which remain writable regardless of this bit.  |
+| CDD_CMPSS_LOCK_COMPCTL | 0x01U| Lock mask for COMPCTL register group.   |
+| CDD_CMPSS_LOCK_COMPHYSCTL | 0x02U| Lock mask for COMPHYSCTL register group.  Lock mask for DAC control registers (COMPDACHCTL, COMPDACHCTL2, COMPDACLCTL, COMPDACLCTL2). Covers only the COMPDACxCTL control register(s) - does NOT lock the DAC or ramp shadow VALUE registers (DACHVALS/DACHVALS2/DACLVALS/DACLVALS2, RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS), which remain writable regardless of this bit.  |
 | CDD_CMPSS_LOCK_DACCTL | 0x04U|   |
-| CDD_CMPSS_LOCK_CTRIP | 0x08U|  Lock mask for filter/trip control registers  |
+| CDD_CMPSS_LOCK_CTRIP | 0x08U| Lock mask for filter/trip control registers.   |
 
 
 
 
 **Brief**: 
-Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). Values mirror hw_cmpss.h's CMPSS_COMPLOCK_* register bit positions — this public header cannot include the device-specific hw_cmpss.h, so the match is verified at compile time in Cdd_Cmpss.c instead of aliasing the register header directly. 
+Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). When DET is enabled, Cdd_Cmpss_ApplyLock() rejects a zero mask and any bit outside the four lock values below. 
 
 
 
 ### enum Cdd_Cmpss_HysLevelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_HYS_NONE | 0U|  No hysteresis  |
-| CDD_CMPSS_HYS_1X | 1U|  12 LSB typical (1 LSB = VDAC_REF/4096; scales with DAC reference)  |
-| CDD_CMPSS_HYS_2X | 2U|  24 LSB typical  |
-| CDD_CMPSS_HYS_3X | 3U|  36 LSB typical  |
-| CDD_CMPSS_HYS_4X | 4U|  48 LSB typical  |
+| CDD_CMPSS_HYS_NONE | 0U| No hysteresis.   |
+| CDD_CMPSS_HYS_1X | 1U| 12 LSB typical (1 LSB = VDAC_REF/4096; scales with DAC reference)   |
+| CDD_CMPSS_HYS_2X | 2U| 24 LSB typical   |
+| CDD_CMPSS_HYS_3X | 3U| 36 LSB typical   |
+| CDD_CMPSS_HYS_4X | 4U| 48 LSB typical   |
 
 
 
@@ -62,8 +62,8 @@ Hysteresis level applied to both High and Low comparators.
 ### enum Cdd_Cmpss_CompSourceType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_COMP_SOURCE_DAC | 0U|  Internal 12-bit DAC drives the negative comparator input  |
-| CDD_CMPSS_COMP_SOURCE_PIN | 1U|  External pin (CMPIN1H/CMPIN1L) drives the input  |
+| CDD_CMPSS_COMP_SOURCE_DAC | 0U| Internal 12-bit DAC drives the negative comparator input.   |
+| CDD_CMPSS_COMP_SOURCE_PIN | 1U| External pin (CMPIN1H/CMPIN1L) drives the input.   |
 
 
 
@@ -76,10 +76,10 @@ Comparator input source selection.
 ### enum Cdd_Cmpss_TripSelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_TRIP_SEL_ASYNC | 0U|  Asynchronous comparator output — lowest latency  |
-| CDD_CMPSS_TRIP_SEL_SYNC | 1U|  Synchronous output — latched to SYSCLK edge  |
-| CDD_CMPSS_TRIP_SEL_FILTER | 2U|  Digital filter output  |
-| CDD_CMPSS_TRIP_SEL_LATCHED | 3U|  Latched filter output — held until cleared via COMPSTSCLR  |
+| CDD_CMPSS_TRIP_SEL_ASYNC | 0U| Asynchronous comparator output - lowest latency.   |
+| CDD_CMPSS_TRIP_SEL_SYNC | 1U| Synchronous output - latched to SYSCLK edge.   |
+| CDD_CMPSS_TRIP_SEL_FILTER | 2U| Digital filter output.   |
+| CDD_CMPSS_TRIP_SEL_LATCHED | 3U| Latched filter output - held until cleared via COMPSTSCLR.   |
 
 
 
@@ -92,52 +92,52 @@ Trip output signal source (applies to CTRIPHSEL, CTRIPOUTHSEL, CTRIPLSEL, CTRIPO
 ### enum Cdd_Cmpss_DacSourceType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_DAC_SOURCE_SHADOW | 0U|  DAC value from shadow register (DACHVALS/DACLVALS)  |
-| CDD_CMPSS_DAC_SOURCE_RAMP | 1U|  DAC value from ramp generator output  |
+| CDD_CMPSS_DAC_SOURCE_SHADOW | 0U| DAC value from shadow register (DACHVALS/DACLVALS)   |
+| CDD_CMPSS_DAC_SOURCE_RAMP | 1U| DAC value from ramp generator output.   |
 
 
 
 
 **Brief**: 
-DAC source — selects whether the DAC drives a static value or a ramp generator value. 
+DAC source - selects whether the DAC drives a static value or a ramp generator value. 
 
 
 
 ### enum Cdd_Cmpss_DacRefType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_DAC_REF_VDDA | 0U|  Internal analog supply VDDA  |
-| CDD_CMPSS_DAC_REF_VDAC_EXT | 1U|  External VDAC_REF pin  |
+| CDD_CMPSS_DAC_REF_VDDA | 0U| Internal analog supply VDDA.   |
+| CDD_CMPSS_DAC_REF_VDAC_EXT | 1U| External VDAC_REF pin.   |
 
 
 
 
 **Brief**: 
-DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC — there is no independent per-side reference select; the Low DAC has no reference-select bit of its own. 
+DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC - there is no independent per-side reference select; the Low DAC has no reference-select bit of its own. 
 
 
 
 ### enum Cdd_Cmpss_DacLoadSelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_DAC_LOAD_SYSCLK | 0U|  Load from shadow on next SYSCLK cycle  |
-| CDD_CMPSS_DAC_LOAD_SYNCPER | 1U|  Load from shadow on EPWMnSYNCPER event  |
+| CDD_CMPSS_DAC_LOAD_SYSCLK | 0U| Load from shadow on next SYSCLK cycle.   |
+| CDD_CMPSS_DAC_LOAD_SYNCPER | 1U| Load from shadow on EPWMnSYNCPER event.   |
 
 
 
 
 **Brief**: 
-Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers — there is no independent per-side load trigger. 
+Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers - there is no independent per-side load trigger. 
 
-**Note**: CDD_CMPSS_DAC_LOAD_SYNCPER depends on the ramp-source EPWM instance (HighRampCfg.Source) already having a non-zero TBPRD. If that EPWM's period has not yet been configured (via Cdd_Pwm) when this load trigger takes effect, EPWMSYNCPER is held level-high and the DAC shadow register loads immediately on every write regardless of this setting — silently behaving as CDD_CMPSS_DAC_LOAD_SYSCLK until the EPWM is configured. Configure the referenced EPWM's period via Cdd_Pwm before Cdd_Cmpss_Init() when using SYNCPER mode. 
+**Note**: CDD_CMPSS_DAC_LOAD_SYNCPER depends on the ramp-source EPWM instance (HighRampCfg.Source) already having a non-zero TBPRD. If that EPWM's period has not yet been configured (via Cdd_Pwm) when this load trigger takes effect, EPWMSYNCPER is held level-high and the DAC shadow register loads immediately on every write regardless of this setting - silently behaving as CDD_CMPSS_DAC_LOAD_SYSCLK until the EPWM is configured. Configure the referenced EPWM's period via Cdd_Pwm before Cdd_Cmpss_Init() when using SYNCPER mode. 
 
 
 
 ### enum Cdd_Cmpss_RampDirType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_RAMP_DIR_DECREMENT | 0U|  Ramp decrements from reference value toward zero  |
-| CDD_CMPSS_RAMP_DIR_INCREMENT | 1U|  Ramp increments from zero toward reference value  |
+| CDD_CMPSS_RAMP_DIR_DECREMENT | 0U| Ramp decrements from reference value toward zero.   |
+| CDD_CMPSS_RAMP_DIR_INCREMENT | 1U| Ramp increments from zero toward reference value.   |
 
 
 
@@ -150,8 +150,8 @@ Ramp generator counting direction.
 ### enum Cdd_Cmpss_RampLoadSelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE | 0U|  Reload ramp reference from active register (RAMPHREFA) on trip  |
-| CDD_CMPSS_RAMP_LOAD_FROM_SHADOW | 1U|  Reload ramp reference from shadow register (RAMPHREFS) on trip  |
+| CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE | 0U| Reload ramp reference from active register (RAMPHREFA) on trip.   |
+| CDD_CMPSS_RAMP_LOAD_FROM_SHADOW | 1U| Reload ramp reference from shadow register (RAMPHREFS) on trip.   |
 
 
 
@@ -164,10 +164,10 @@ Ramp reference reload source, selected on a comparator trip event (RAMPLOADSEL)
 ### enum Cdd_Cmpss_XtrigCfgType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_XTRIG_INDEPENDENT | 0U|  High ramp and Low ramp operate independently  |
-| CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH | 1U|  Low ramp triggered by High ramp end-of-ramp  |
-| CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL | 2U|  High ramp triggered by Low ramp end-of-ramp  |
-| CDD_CMPSS_XTRIG_INVALID | 3U|  Sentinel for range validation — not a valid operational value  |
+| CDD_CMPSS_XTRIG_INDEPENDENT | 0U| High ramp and Low ramp operate independently.   |
+| CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH | 1U| Low ramp triggered by High ramp end-of-ramp.   |
+| CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL | 2U| High ramp triggered by Low ramp end-of-ramp.   |
+| CDD_CMPSS_XTRIG_INVALID | 3U| Sentinel for range validation - not a valid operational value.   |
 
 
 
@@ -180,30 +180,30 @@ Ramp cross-trigger configuration (XTRIGCFG in COMPDACHCTL2)
 ### enum Cdd_Cmpss_FreeSoftType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_FREESOFT_STOP | 0U|  Ramp stops immediately on emulation halt  |
-| CDD_CMPSS_FREESOFT_RUN_TO_ZERO | 1U|  Ramp completes current cycle then stops  |
-| CDD_CMPSS_FREESOFT_FREE_RUN | 2U|  Ramp continues free-running during emulation halt  |
+| CDD_CMPSS_FREESOFT_STOP | 0U| Ramp stops immediately on emulation halt.   |
+| CDD_CMPSS_FREESOFT_RUN_TO_ZERO | 1U| Ramp completes current cycle then stops.   |
+| CDD_CMPSS_FREESOFT_FREE_RUN | 2U| Ramp continues free-running during emulation halt.   |
 
 
 
 
 **Brief**: 
-Ramp emulation control (FREESOFT in COMPDACHCTL) — behaviour when emulation halts. 
+Ramp emulation control (FREESOFT in COMPDACHCTL) - behaviour when emulation halts. 
 
 
 
 ### enum Cdd_Cmpss_CompSideType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_SIDE_HIGH | 0U|  High comparator / High ramp side  |
-| CDD_CMPSS_SIDE_LOW | 1U|  Low comparator / Low ramp side  |
-| CDD_CMPSS_SIDE_INVALID | 2U|  Sentinel for range validation — not a valid operational value  |
+| CDD_CMPSS_SIDE_HIGH | 0U| High comparator / High ramp side.   |
+| CDD_CMPSS_SIDE_LOW | 1U| Low comparator / Low ramp side.   |
+| CDD_CMPSS_SIDE_INVALID | 2U| Sentinel for range validation - not a valid operational value.   |
 
 
 
 
 **Brief**: 
-Comparator side selector — used by SetRampShadow to distinguish High from Low. 
+Comparator side selector - used by SetRampShadow to distinguish High from Low. 
 
 
 
@@ -211,17 +211,17 @@ Comparator side selector — used by SetRampShadow to distinguish High from Low.
 ## Structures
 |   Name         | Brief          |
 | -------------- | -------------- |
-| **[Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md)** | Single-side comparator configuration — maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType.  |
-| **[Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md)** | Trip output routing configuration — maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL)  |
-| **[Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md)** | Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType.  |
-| **[Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md)** | Single-side blanking configuration — maps to BLANKEN/BLANKSOURCE fields.  |
-| **[Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md)** | Ramp generator configuration — used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType.  |
-| **[Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md)** | Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.  |
-| **[Cdd_Cmpss_DeModeCfgType](../Classes/structCdd__Cmpss__DeModeCfgType.md)** | Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but — like DacRef/SwLoadSel/FreeSoft — it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted.  |
-| **[Cdd_Cmpss_HwInstanceCfgType](../Classes/structCdd__Cmpss__HwInstanceCfgType.md)** | Per-instance hardware configuration — one entry per configured CMPSS instance.  |
-| **[Cdd_Cmpss_ConfigType](../Classes/structCdd__Cmpss__ConfigType.md)** | Top-level driver configuration structure — passed to Cdd_Cmpss_Init()  |
+| **[Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md)** | Single-side comparator configuration - maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType.  |
+| **[Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md)** | Trip output routing configuration - maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL)  |
+| **[Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md)** | Single-side DAC configuration - maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType.  |
+| **[Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md)** | Single-side blanking configuration - maps to BLANKEN/BLANKSOURCE fields.  |
+| **[Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md)** | Ramp generator configuration - used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType.  |
+| **[Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md)** | Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.  |
+| **[Cdd_Cmpss_DeModeCfgType](../Classes/structCdd__Cmpss__DeModeCfgType.md)** | Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but - like DacRef/SwLoadSel/FreeSoft - it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted.  |
+| **[Cdd_Cmpss_HwInstanceCfgType](../Classes/structCdd__Cmpss__HwInstanceCfgType.md)** | Per-instance hardware configuration - one entry per configured CMPSS instance.  |
+| **[Cdd_Cmpss_ConfigType](../Classes/structCdd__Cmpss__ConfigType.md)** | Top-level driver configuration structure - passed to Cdd_Cmpss_Init()  |
 | **[Cdd_Cmpss_StatusType](../Classes/structCdd__Cmpss__StatusType.md)** | Status information read from the COMPSTS register.  |
-| **[Cdd_Cmpss_RampShadowParamsType](../Classes/structCdd__Cmpss__RampShadowParamsType.md)** | Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().  |
+| **[Cdd_Cmpss_RampShadowParamsType](../Classes/structCdd__Cmpss__RampShadowParamsType.md)** | Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow().  |
 | **[Cdd_Cmpss_RampActiveParamsType](../Classes/structCdd__Cmpss__RampActiveParamsType.md)** | Ramp active parameter readback. All fields reflect what the hardware is using in the CURRENT ramp cycle (loaded from shadow at last EPWMnSYNCPER). Use to verify that a shadow update was correctly loaded before enabling PWM switching.  |
 
 
@@ -299,9 +299,9 @@ Comparator side selector — used by SetRampShadow to distinguish High from Low.
 | Std_ReturnType | **[Cdd_Cmpss_ConfigSyncClear](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configsyncclear)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, boolean Enable)| Enable or disable automatic latch clear on EPWMnSYNCPER for one side.  |
 | Std_ReturnType | **[Cdd_Cmpss_ConfigBlankingSource](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configblankingsource)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, Cdd_Cmpss_EpwmSourceType Source)| Configure which EPWM blanks one comparator side.  |
 | Std_ReturnType | **[Cdd_Cmpss_SetBlankingEnable](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_setblankingenable)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, boolean Enable)| Enable or disable blanking for one comparator side.  |
-| Std_ReturnType | **[Cdd_Cmpss_ConfigDEActiveSource](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configdeactivesource)**(uint8 InstanceId, Cdd_Cmpss_EpwmSourceType Source)| Configure the Diode Emulation active source — module-level, applies to BOTH DAC channels.  |
-| Std_ReturnType | **[Cdd_Cmpss_SetDEModeEnable](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_setdemodeenable)**(uint8 InstanceId, boolean Enable)| Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC channels.  |
-| Std_ReturnType | **[Cdd_Cmpss_ApplyLock](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_applylock)**(uint8 InstanceId, uint8 LockMask)| Apply write-protection locks to the CMPSS instance's configuration registers (write-once — cannot be cleared until device reset).  |
+| Std_ReturnType | **[Cdd_Cmpss_ConfigDEActiveSource](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configdeactivesource)**(uint8 InstanceId, Cdd_Cmpss_EpwmSourceType Source)| Configure the Diode Emulation active source - module-level, applies to BOTH DAC channels.  |
+| Std_ReturnType | **[Cdd_Cmpss_SetDEModeEnable](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_setdemodeenable)**(uint8 InstanceId, boolean Enable)| Enable or disable Diode Emulation mode - module-level, applies to BOTH DAC channels.  |
+| Std_ReturnType | **[Cdd_Cmpss_ApplyLock](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_applylock)**(uint8 InstanceId, uint8 LockMask)| Apply write-protection locks to the CMPSS instance's configuration registers (write-once - cannot be cleared until device reset).  |
 | Std_ReturnType | **[Cdd_Cmpss_ConfigOutputs](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configoutputs)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, const [Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md) * CompOutputCfg)| Configure trip output routing for one comparator side.  |
 | Std_ReturnType | **[Cdd_Cmpss_InitFilter](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_initfilter)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side)| Initialize the digital filter for one side and clear the associated latch.  |
 
@@ -359,10 +359,12 @@ Initialize all configured CMPSS instances.
 * **ConfigPtr** Pointer to the top-level driver configuration. 
 
 
+**Return**: None 
+
 **Precondition**: 
 
   * Module must be in UNINIT state. 
-  * If any instance's SwLoadSel is CDD_CMPSS_DAC_LOAD_SYNCPER, the EPWM referenced by that instance's HighRampCfg.Source must already have a non-zero period configured via Cdd_Pwm — otherwise EPWMSYNCPER is held level-high and the DAC shadow value loads immediately on every write regardless of SwLoadSel (see Cdd_Cmpss_DacLoadSelType). 
+  * If any instance's SwLoadSel is CDD_CMPSS_DAC_LOAD_SYNCPER, the EPWM referenced by that instance's HighRampCfg.Source must already have a non-zero period configured via Cdd_Pwm - otherwise EPWMSYNCPER is held level-high and the DAC shadow value loads immediately on every write regardless of SwLoadSel (see Cdd_Cmpss_DacLoadSelType). 
 
 
 **Postcondition**: Module transitions to INIT state. 
@@ -381,6 +383,8 @@ Deinitialize all configured CMPSS instances.
 
 Disables all CMPSS module instances and returns the driver to the uninitialized state. 
 
+
+**Return**: None 
 
 **Precondition**: Module must be in INIT state. 
 
@@ -409,6 +413,10 @@ Read the current comparator output and latched-output status for both sides.
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_SetModuleEnable
 
 ```
@@ -433,6 +441,10 @@ Enable or disable the CMPSS module at runtime.
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigComparator
 
@@ -463,8 +475,12 @@ Reconfigure comparator source, inversion, and async settings for one side at run
 **Note**: 
 
   * If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return. 
-  * If CompCfg->AsyncEn is TRUE, this side's CURRENT CtripSel/CtripoutSel (as last set by Cdd_Cmpss_ConfigOutputs(), or CDD_CMPSS_TRIP_SEL_ASYNC if never set) must already select CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE — AsyncEn is a hardware no-op otherwise. Call Cdd_Cmpss_ConfigOutputs() with LATCHED routing first if the async path is required.
+  * If CompCfg->AsyncEn is TRUE, this side's CURRENT CtripSel/CtripoutSel (as last set by Cdd_Cmpss_ConfigOutputs(), or CDD_CMPSS_TRIP_SEL_ASYNC if never set) must already select CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE - AsyncEn is a hardware no-op otherwise. Call Cdd_Cmpss_ConfigOutputs() with LATCHED routing first if the async path is required.
 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetHysteresis
 
@@ -493,6 +509,10 @@ Applies the selected hysteresis window symmetrically to both the High and Low co
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.COMPHYSCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigDac
 
@@ -523,7 +543,11 @@ Updates this side's DAC source selection and both threshold shadow values in a s
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only — if that bit is set, the DACSOURCE write is hardware-ignored, but the shadow register write (InitValue/InitValueDE) is NOT covered by this lock and always takes effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only - if that bit is set, the DACSOURCE write is hardware-ignored, but the shadow register write (InitValue/InitValueDE) is NOT covered by this lock and always takes effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetDacValue
 
@@ -546,12 +570,16 @@ Write the DAC threshold value for one side.
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **Value** 12-bit DAC value (0–CDD_CMPSS_DAC_VALUE_MAX). 
+* **Value** 12-bit DAC value (0-CDD_CMPSS_DAC_VALUE_MAX). 
 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: DACHVALS/DACLVALS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+**Note**: DACHVALS/DACLVALS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) - it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_GetDacActiveValue
 
@@ -574,10 +602,14 @@ Read the current active DAC value for one side.
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **ValuePtr** Pointer to receive the active DAC value (0–CDD_CMPSS_DAC_VALUE_MAX). 
+* **ValuePtr** Pointer to receive the active DAC value (0-CDD_CMPSS_DAC_VALUE_MAX). 
 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetDacValueDE
 
@@ -600,12 +632,16 @@ Write the DE-mode secondary DAC threshold value for one side.
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **Value** 12-bit DAC value (0–CDD_CMPSS_DAC_VALUE_MAX). 
+* **Value** 12-bit DAC value (0-CDD_CMPSS_DAC_VALUE_MAX). 
 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: DACHVALS2/DACLVALS2 are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+**Note**: DACHVALS2/DACLVALS2 are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) - it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigRamp
 
@@ -636,7 +672,11 @@ Updates this side's ramp direction, trigger source, and reload behavior together
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only — if that bit is set, the control-field write is hardware-ignored, but the shadow register writes are NOT covered by this lock and always take effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only - if that bit is set, the control-field write is hardware-ignored, but the shadow register writes are NOT covered by this lock and always take effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetRampShadow
 
@@ -664,7 +704,11 @@ Update the ramp generator's reference, step, delay, and clock-divider values for
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover these registers, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+**Note**: RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) - it does not cover these registers, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_GetRampActiveParams
 
@@ -692,6 +736,10 @@ Read the ramp generator's currently active reference, step, delay, and clock-div
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_GetRampStatus
 
 ```
@@ -718,6 +766,10 @@ Read the current ramp counter value for one side.
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigRampXTrigger
 
 ```
@@ -743,6 +795,10 @@ Configure the ramp cross-trigger configuration.
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigFilter
 
 ```
@@ -757,7 +813,7 @@ Std_ReturnType Cdd_Cmpss_ConfigFilter(
 **Brief**: 
 Reconfigure the digital filter parameters for one side. 
 
-Updates this side's filter input selection, sample window, and majority threshold. Does not restart the filter — call Cdd_Cmpss_InitFilter() afterward to complete initialization.
+Updates this side's filter input selection, sample window, majority threshold, and clock prescale. All three numeric fields (SampWin, Thresh, ClkPrescale) are raw register values (0-indexed): the hardware adds 1 to each internally. The all-zero setting (SampWin=0, Thresh=0, ClkPrescale=0) is the filter bypass. Does not restart the filter - call Cdd_Cmpss_InitFilter() afterward to complete initialization.
 
 
 **Parameters**: 
@@ -773,6 +829,10 @@ Updates this side's filter input selection, sample window, and majority threshol
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.CTRIP is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetFilterInput
 
@@ -802,6 +862,10 @@ Set the filter input source for one side.
 
 **Note**: If COMPLOCK.CTRIP is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ClearLatch
 
 ```
@@ -824,6 +888,10 @@ Clear the comparator filter latch for one side.
 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigSyncClear
 
@@ -856,6 +924,10 @@ Selects whether this side's output latch is cleared automatically on every EPWMn
 
 **Note**: None of the four COMPLOCK bits (COMPCTL, COMPHYSCTL, DACCTL, CTRIP) cover this setting; it is therefore never blocked by any COMPLOCK bit. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigBlankingSource
 
 ```
@@ -870,7 +942,7 @@ Std_ReturnType Cdd_Cmpss_ConfigBlankingSource(
 **Brief**: 
 Configure which EPWM blanks one comparator side. 
 
-Selects which EPWM instance's SYNCPER signal blanks this comparator side's output.
+Selects which EPWM instance's EPWMxBLANK signal this side uses. When blanking is enabled (BLANKEN), EPWMxBLANK, ANDed with BLANKEN, is ORed with EPWMxSYNCPER (sync-clear) to drive the latch/filter clear, extending it.
 
 
 **Parameters**: 
@@ -880,12 +952,16 @@ Selects which EPWM instance's SYNCPER signal blanks this comparator side's outpu
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **Source** EPWM whose SYNCPER blanks this comparator output, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h. 
+* **Source** EPWM whose EPWMxBLANK (blanking window) signal is selected via BLANKSOURCE/BLANKSOURCEUSEL, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h. 
 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetBlankingEnable
 
@@ -901,7 +977,7 @@ Std_ReturnType Cdd_Cmpss_SetBlankingEnable(
 **Brief**: 
 Enable or disable blanking for one comparator side. 
 
-Enables or disables output blanking for this comparator side.
+Enables or disables the EPWMxBLANK input for this side (BLANKEN in COMPDACHCTL/COMPDACLCTL).
 
 
 **Parameters**: 
@@ -918,6 +994,10 @@ Enables or disables output blanking for this comparator side.
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigDEActiveSource
 
 ```
@@ -929,7 +1009,7 @@ Std_ReturnType Cdd_Cmpss_ConfigDEActiveSource(
 
 
 **Brief**: 
-Configure the Diode Emulation active source — module-level, applies to BOTH DAC channels. 
+Configure the Diode Emulation active source - module-level, applies to BOTH DAC channels. 
 
 **Parameters**: 
 
@@ -943,6 +1023,10 @@ Configure the Diode Emulation active source — module-level, applies to BOTH DA
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_SetDEModeEnable
 
 ```
@@ -954,7 +1038,7 @@ Std_ReturnType Cdd_Cmpss_SetDEModeEnable(
 
 
 **Brief**: 
-Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC channels. 
+Enable or disable Diode Emulation mode - module-level, applies to BOTH DAC channels. 
 
 **Parameters**: 
 
@@ -968,6 +1052,10 @@ Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC cha
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ApplyLock
 
 ```
@@ -979,7 +1067,7 @@ Std_ReturnType Cdd_Cmpss_ApplyLock(
 
 
 **Brief**: 
-Apply write-protection locks to the CMPSS instance's configuration registers (write-once — cannot be cleared until device reset). 
+Apply write-protection locks to the CMPSS instance's configuration registers (write-once - cannot be cleared until device reset). 
 
 **Parameters**: 
 
@@ -990,6 +1078,10 @@ Apply write-protection locks to the CMPSS instance's configuration registers (wr
 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigOutputs
 
@@ -1023,8 +1115,12 @@ Must be called after the filter has been initialized via Cdd_Cmpss_InitFilter().
 **Note**: 
 
   * If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return. 
-  * If this side's async bypass (AsyncEn, see Cdd_Cmpss_ConfigComparator()) is CURRENTLY enabled, CompOutputCfg must set CtripSel or CtripoutSel to CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE — leaving AsyncEn enabled with neither field LATCHED would make it a hardware no-op. Call Cdd_Cmpss_ConfigComparator() with AsyncEn=FALSE first if non-latched routing is required.
+  * If this side's async bypass (AsyncEn, see Cdd_Cmpss_ConfigComparator()) is CURRENTLY enabled, CompOutputCfg must set CtripSel or CtripoutSel to CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE - leaving AsyncEn enabled with neither field LATCHED would make it a hardware no-op. Call Cdd_Cmpss_ConfigComparator() with AsyncEn=FALSE first if non-latched routing is required.
 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_InitFilter
 
@@ -1052,7 +1148,11 @@ Must be called after Cdd_Cmpss_ConfigFilter() to complete the filter initializat
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: COMPLOCK.CTRIP locks write-access to CTRIPxFILTCTL/CTRIPxFILCLKCTLx only — if that bit is set, the FILINIT write is hardware-ignored, but COMPSTSCLR is not covered by any COMPLOCK bit, so the latch-clear write always takes effect regardless of lock state. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+**Note**: COMPLOCK.CTRIP locks write-access to CTRIPxFILTCTL/CTRIPxFILCLKCTLx only - if that bit is set, the FILINIT write is hardware-ignored, but COMPSTSCLR is not covered by any COMPLOCK bit, so the latch-clear write always takes effect regardless of lock state. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 
 

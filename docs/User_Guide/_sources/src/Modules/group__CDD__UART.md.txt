@@ -326,7 +326,13 @@ Service to transmit data.
   
 * **SrcBufferPtr** - Pointer to source data buffer 
   
-* **Count** - number of data elements to be transmitted from SrcBufferPtr 
+* **Count** - number of data elements (bytes) to be transmitted from SrcBufferPtr. If DMA is enabled for the write direction of the HW unit, the maximum Count depends on the "Write FIFO Trigger Level" configured for the HW unit:
+
+* CDD_UART_FIFO_LEVEL_1_8: 917517
+* CDD_UART_FIFO_LEVEL_1_4: 786443
+* CDD_UART_FIFO_LEVEL_1_2: 524295
+* CDD_UART_FIFO_LEVEL_3_4: 262147
+* CDD_UART_FIFO_LEVEL_7_8: 131073 Without DMA there is no such limit. 
 
 
 **Returns**: 
@@ -366,7 +372,13 @@ Service to reception of data.
   
 * **DestBufferPtr** - Pointer to dest data buffer 
   
-* **Count** - number of data elements to be read into DestBufferPtr 
+* **Count** - number of data elements (bytes) to be read into DestBufferPtr. If DMA is enabled for the read direction of the HW unit, the maximum Count depends on the "Read FIFO Trigger Level" configured for the HW unit:
+
+* CDD_UART_FIFO_LEVEL_1_8: 131073
+* CDD_UART_FIFO_LEVEL_1_4: 262147
+* CDD_UART_FIFO_LEVEL_1_2: 524295
+* CDD_UART_FIFO_LEVEL_3_4: 786443
+* CDD_UART_FIFO_LEVEL_7_8: 917517 Without DMA there is no such limit. 
 
 
 **Returns**: 

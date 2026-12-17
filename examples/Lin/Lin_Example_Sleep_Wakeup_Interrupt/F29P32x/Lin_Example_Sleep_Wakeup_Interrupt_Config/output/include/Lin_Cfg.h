@@ -108,7 +108,7 @@ extern "C" {
 /** \brief Lin configuration Minor Version. */
 #define LIN_CFG_MINOR_VERSION    (1U)
 /** \brief Lin configuration Patch Version. */
-#define LIN_CFG_PATCH_VERSION    (3U)
+#define LIN_CFG_PATCH_VERSION    (4U)
 
 
 /*****************************************************************************
@@ -119,24 +119,7 @@ extern "C" {
  *****************************************************************************/
 #define LIN_PRE_COMPILE_VARIANT          (STD_OFF)
 
-
-/*********************************************************************************************************************
- * \brief Enable/Disable DEM.
- *********************************************************************************************************************/
-/*
- * Design: MCAL-25661, MCAL-25662
- */
-#define LIN_DEM_ENABLE    (STD_ON)
-
-/*
- * Design: MCAL-25586, MCAL-25588, MCAL-25589
- */
-/** \brief LIN DEM Event Configuration: LIN Timeout */
-#define LIN_E_TIMEOUT  					(DemConf_DemEventParameter_LIN_E_TIMEOUT)
-
-
-
-/** \brief LIN DEM Event Configuration: LIN Timeout Duration*/
+/** \brief LIN Timeout Duration*/
 #define LIN_TIMEOUT_DURATION            65535U
 
 /** \brief LIN ID used to transmit a header instead of a wakeup signal. 

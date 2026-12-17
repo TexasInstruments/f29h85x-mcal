@@ -78,13 +78,13 @@ endif()
 # version is rejected (treated unavailable); an explicit user-provided path
 # below this version only warns and is still accepted.
 set(CCS_MIN_VERSION
-    "21.0.1"
+    "21.1.0"
     CACHE
         STRING
         "Minimum required Code Composer Studio (CCS) version for auto-detected installs.\n"
 )
 set(SYSCFG_MIN_VERSION
-    "1.28.0"
+    "1.29.1"
     CACHE
         STRING
         "Minimum required SysConfig (SysCfg) version for auto-detected installs.\n"
@@ -110,7 +110,7 @@ set(F29H85X_SDK_RECOMMENDED_VERSION
 # still accepted (never rejected), but a WARNING is emitted asking the user to
 # verify compatibility in the MCAL User Guide.
 set(C29CLANG_RECOMMENDED_VERSION
-    "2.2.1.LTS"
+    "2.2.2.LTS"
     CACHE
         STRING
         "Recommended TI CGT C29 Clang compiler (c29clang) version. Other versions (lower or higher) are accepted but may not be compatible; verify in the MCAL User Guide.\n"
@@ -255,8 +255,15 @@ macro(POSTBUILD PROJECT_NAME PROJECT_BIN_PATH)
 endmacro()
 
 # Macro to generate code from a SysConfig (.syscfg) file as a pre-build step for
-# a given target. Usage: GENERATE_SYSCFG(<PROJECT_NAME> <SYSCFG_FILE>
-# <CODEGEN_OUTPUT_DIR> [RA_SETUP_SYSCFG_FILE <path>])
+# a given target, and optionally open it in the SysConfig GUI. Usage:
+# GENERATE_SYSCFG(<PROJECT_NAME> <SYSCFG_FILE> <CODEGEN_OUTPUT_DIR>
+# [RA_SETUP_SYSCFG_FILE <path>])
+#
+# Creates two custom targets when SysConfig and the F29H85x SDK are available:
+# <PROJECT_NAME>_syscfg_gen   - regenerates code from the .syscfg file
+# <PROJECT_NAME>_syscfg_open  - opens the .syscfg file in the SysConfig GUI
+# (only created when sysconfig_gui.bat/.sh exists, i.e. a standalone SysConfig
+# install; the CCS-bundled SysConfig has no GUI launcher).
 macro(GENERATE_SYSCFG PROJECT_NAME SYSCFG_FILE CODEGEN_OUTPUT_DIR)
     if(NOT SYSCFG_FOUND OR NOT F29H85X_SDK_FOUND)
         message(
@@ -319,6 +326,41 @@ macro(GENERATE_SYSCFG PROJECT_NAME SYSCFG_FILE CODEGEN_OUTPUT_DIR)
         # begins compilation, on all generators/platforms.
         add_dependencies(${PROJECT_NAME} ${_syscfg_gen_target})
 
+        # ------------------------------------------------------------------
+        # Optional GUI-open target: only created when SYSCFG_GUI_FOUND is TRUE
+        # (set in tool-detection.cmake). The CCS-bundled SysConfig ships only
+        # sysconfig_cli (no GUI), so a standalone SysConfig install is required
+        # to open .syscfg files in the GUI.
+        # ------------------------------------------------------------------
+        if(SYSCFG_GUI_FOUND)
+            # GUI mode requires --output; reuse the same CODEGEN_OUTPUT_DIR as
+            # the gen command so GUI edits land alongside the generated code.
+            set(_open_output_dir "${CODEGEN_OUTPUT_DIR}")
+
+            if(CMAKE_HOST_WIN32)
+                set(_syscfg_gui "${SYSCFG_PATH}/sysconfig_gui.bat")
+            else()
+                set(_syscfg_gui "${SYSCFG_PATH}/sysconfig_gui.sh")
+            endif()
+
+            set(_open_command
+                "${_syscfg_gui}" -s "${_syscfg_sdk_json}" --script
+                "${SYSCFG_FILE}" --output "${_open_output_dir}")
+
+            if(_GENSYSCFG_RA_SETUP_SYSCFG_FILE)
+                list(APPEND _open_command --resourceAllocation
+                     "${_GENSYSCFG_RA_SETUP_SYSCFG_FILE}")
+            endif()
+
+            set(_syscfg_open_target "${PROJECT_NAME}_syscfg_open")
+            add_custom_target(
+                ${_syscfg_open_target}
+                COMMAND ${CMAKE_COMMAND} -E make_directory "${_open_output_dir}"
+                COMMAND ${_open_command}
+                COMMENT "Opening ${SYSCFG_FILE} in SysConfig GUI"
+                VERBATIM)
+        endif()
+
         # Clean up scoped locals so they do not leak into the caller's scope on
         # subsequent macro invocations.
         unset(_syscfg_cli)
@@ -326,6 +368,10 @@ macro(GENERATE_SYSCFG PROJECT_NAME SYSCFG_FILE CODEGEN_OUTPUT_DIR)
         unset(_syscfg_gen_command)
         unset(_syscfg_known_outputs)
         unset(_syscfg_gen_target)
+        unset(_syscfg_gui)
+        unset(_syscfg_open_target)
+        unset(_open_output_dir)
+        unset(_open_command)
         unset(_GENSYSCFG_RA_SETUP_SYSCFG_FILE)
     endif()
 endmacro()
@@ -335,6 +381,16 @@ if(BUILD_CONFIGURATION MATCHES "FLASH")
     # Define "_FLASH" compiler option only for C and CXX files
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-D_FLASH>)
 endif()
+
+# Target to generate build/toolchain/mcal_checksums.md, the per-module MD5
+# checksum report for drivers/. Run with: cmake --build <build-dir> --target
+# mcal_checksums
+add_custom_target(
+    mcal_checksums
+    COMMAND ${python_tool}
+            ${PROJECT_ROOT_DIRECTORY}/build/toolchain/generate_mcal_checksums.py
+    WORKING_DIRECTORY ${PROJECT_ROOT_DIRECTORY}
+    COMMENT "Generating MCAL module checksums")
 
 # Build driver examples
 message(STATUS "Configuring CMake to build examples\n")

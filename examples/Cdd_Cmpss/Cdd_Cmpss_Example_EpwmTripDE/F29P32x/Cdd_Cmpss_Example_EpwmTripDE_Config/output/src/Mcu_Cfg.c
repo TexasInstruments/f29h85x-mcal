@@ -1616,7 +1616,7 @@ static CONST(Mcu_PeripheralConfigType, MCU_CONFIG_DATA) Mcu_PeripheralConfig =
     .PeripheralConfigEntries = Mcu_PeripheralConfigSet,
     .PeripheralConfigCount   = 3U
 };
-                                                            
+
 /*********************************************************************************************************************
  *  CMPSS ASysCtl Configuration Structure
  *

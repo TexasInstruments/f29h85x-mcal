@@ -68,7 +68,7 @@
  *  Description:  Private header for the CDD CMPSS driver.
  *                Contains hardware-layer constants derived from hw_cmpss.h bitmasks,
  *                and prototypes for all Priv_ functions implemented in Cdd_Cmpss_Priv.c.
- *                Not part of the public API — included only by Cdd_Cmpss.c and Cdd_Cmpss_Priv.c.
+ *                Not part of the public API - included only by Cdd_Cmpss.c and Cdd_Cmpss_Priv.c.
  *********************************************************************************************************************/
 
 #ifndef CDD_CMPSS_PRIV_H
@@ -113,9 +113,11 @@ extern "C" {
 #define CDD_CMPSS_FILTER_THRESH_MAX ((uint8)((uint8)(CMPSS_CTRIPHFILCTL_THRESH_M >> CMPSS_CTRIPHFILCTL_THRESH_S)))
 
 /** \brief Scaling factor that converts the majority-vote requirement Thresh > SampWin/2 into the
- *   equivalent integer comparison (Thresh * CDD_CMPSS_FILTER_THRESH_MULTIPLIER) < SampWin, avoiding
- *   a division. The filter output is only a valid majority vote when more than half of the
- *   sampled bits within the window agree. */
+ *   integer comparison (Thresh * CDD_CMPSS_FILTER_THRESH_MULTIPLIER) > SampWin, avoiding a division.
+ *   When DET is enabled, a configuration is rejected when (Thresh * CDD_CMPSS_FILTER_THRESH_MULTIPLIER)
+ *   <= SampWin (equality is also invalid because the TRM requires a strict inequality) or when
+ *   Thresh > SampWin.
+ *   The all-zero setting (Thresh == 0 and SampWin == 0) is the filter bypass and is accepted. */
 #define CDD_CMPSS_FILTER_THRESH_MULTIPLIER (2U)
 
 /** \brief Maximum 8-bit upper filter prescale value (from CTRIPHFILCLKCTL2) */
@@ -173,7 +175,7 @@ extern "C" {
 /** \brief Perform the complete hardware initialisation sequence for one CMPSS instance.
  *
  *  Order of operations: clear COMPDACE, configure comp/hys/DAC/ramp shadows, initialise
- *  filters, then write CTRIP routing.  Does NOT call WriteLock — caller does that via
+ *  filters, then write CTRIP routing.  Does NOT call WriteLock - caller does that via
  *  ApplyLock().
  *
  *  \param[in] InstCfg  Pointer to the per-instance configuration.
@@ -296,7 +298,7 @@ Cdd_Cmpss_Priv_WriteRampShadow(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_Co
 
 /** \brief Write filter FILTINSEL, SAMPWIN, THRESH and clock prescale registers (no FILINIT).
  *
- *  Does NOT set FILINIT — caller must call Cdd_Cmpss_Priv_TriggerFilterInit() after this function.
+ *  Does NOT set FILINIT - caller must call Cdd_Cmpss_Priv_TriggerFilterInit() after this function.
  *
  *  \param[in] BaseAddr   CMPSS instance base address.
  *  \param[in] Side       CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.
@@ -325,7 +327,8 @@ Cdd_Cmpss_Priv_TriggerFilterInit(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_
 /** \brief Validate filter configuration parameters.
  *
  *  Checks: FiltInSel <= CDD_CMPSS_FILTER_INPUT_SUPPORTED_MAX, SampWin <= CDD_CMPSS_FILTER_SAMPWIN_MAX,
- *          Thresh <= CDD_CMPSS_FILTER_THRESH_MAX, Thresh > SampWin/2,
+ *          Thresh <= CDD_CMPSS_FILTER_THRESH_MAX, SampWin/2 < Thresh <= SampWin (Thresh == SampWin == 0
+ *          is the filter bypass and is accepted),
  *          ClkPrescale <= CDD_CMPSS_FILTER_CLK_PRESCALE_MAX.
  *
  *  \param[in] FilterCfg  Pointer to filter configuration to validate.
@@ -341,7 +344,7 @@ Cdd_Cmpss_Priv_ValidateFilterCfg(P2CONST(Cdd_Cmpss_FilterCfgType, AUTOMATIC, CDD
 /** \brief Validate ramp configuration parameters.
  *
  *  Checks: Delay <= CDD_CMPSS_RAMP_DELAY_MAX, ClkDiv <= CDD_CMPSS_RAMP_CLKDIV_MAX. Source is not
- *          checked here — it is a device-scoped Cdd_Cmpss_EpwmSourceType enum, same as Dir.
+ *          checked here - it is a device-scoped Cdd_Cmpss_EpwmSourceType enum, same as Dir.
  *
  *  \param[in] RampCfg    Pointer to ramp configuration to validate.
  *  \pre None
@@ -375,7 +378,7 @@ Cdd_Cmpss_Priv_ValidateDacCfg(P2CONST(Cdd_Cmpss_SingleDacCfgType, AUTOMATIC, CDD
  *  enforced in software via a DET cross-check; the driver does not auto-set COMPXINV.
  *
  *  Called from Cdd_Cmpss_ConfigRamp() (Cdd_Cmpss.c), where Invert is read from the live
- *  COMPCTL register via Cdd_Cmpss_Priv_ReadCompInvert() — nothing has been written yet by
+ *  COMPCTL register via Cdd_Cmpss_Priv_ReadCompInvert() - nothing has been written yet by
  *  that call.
  *
  *  \param[in] Dir        Requested/configured ramp direction for this side.
@@ -393,7 +396,7 @@ Cdd_Cmpss_Priv_CheckRampDirInvert(VAR(Cdd_Cmpss_RampDirType, AUTOMATIC) Dir, VAR
  *  (CTRIPxSEL/CTRIPOUTxSEL) for one side.
  *
  *  The async bit only has an observable effect when CTRIPxSEL or CTRIPOUTxSEL selects the
- *  latched digital filter path (CDD_CMPSS_TRIP_SEL_LATCHED) — it
+ *  latched digital filter path (CDD_CMPSS_TRIP_SEL_LATCHED) - it
  *  ORs the raw async comparator output into that latched-filter OR-gate. If AsyncEn is TRUE
  *  while neither routing field is LATCHED, the bit is a silent hardware no-op with no error
  *  indication, so this is enforced in software via a DET cross-check; the driver does not
@@ -401,7 +404,7 @@ Cdd_Cmpss_Priv_CheckRampDirInvert(VAR(Cdd_Cmpss_RampDirType, AUTOMATIC) Dir, VAR
  *
  *  Called from both Cdd_Cmpss_ConfigComparator() and Cdd_Cmpss_ConfigOutputs() (Cdd_Cmpss.c),
  *  where the field not being written by that call is read from the live COMPCTL register via
- *  Cdd_Cmpss_Priv_ReadAsyncEn() / Cdd_Cmpss_Priv_ReadCompOutputSel() — nothing has been written
+ *  Cdd_Cmpss_Priv_ReadAsyncEn() / Cdd_Cmpss_Priv_ReadCompOutputSel() - nothing has been written
  *  yet by that call.
  *
  *  \param[in] AsyncEn     Requested/configured async bypass enable for this side.
@@ -417,7 +420,7 @@ FUNC(Std_ReturnType, CDD_CMPSS_CODE)
 Cdd_Cmpss_Priv_CheckAsyncEnCtripSel(VAR(boolean, AUTOMATIC) AsyncEn, VAR(Cdd_Cmpss_TripSelType, AUTOMATIC) CtripSel,
                                     VAR(Cdd_Cmpss_TripSelType, AUTOMATIC) CtripoutSel);
 
-/** \brief RMW COMPDACE bit in COMPCTL — enables/disables the CMPSS module.
+/** \brief RMW COMPDACE bit in COMPCTL - enables/disables the CMPSS module.
  *
  *  \param[in] BaseAddr  CMPSS instance base address.
  *  \param[in] Enable    TRUE to set COMPDACE, FALSE to clear it.
@@ -617,7 +620,7 @@ Cdd_Cmpss_Priv_RMWDeModeEnable(VAR(uint32, AUTOMATIC) BaseAddr, VAR(boolean, AUT
 
 /** \brief Write the COMPLOCK register with the requested lock bits, masked against the valid
  *  COMPLOCK_* bit positions. A zero (or, with DET disabled, an out-of-range) LockMask resolves to
- *  a zero hardware mask and is treated as a no-op — the register is not written, since COMPLOCK
+ *  a zero hardware mask and is treated as a no-op - the register is not written, since COMPLOCK
  *  is write-once and a zero write would not clear an already-set lock bit anyway.
  *
  *  \param[in] BaseAddr  CMPSS instance base address.
@@ -630,7 +633,7 @@ Cdd_Cmpss_Priv_RMWDeModeEnable(VAR(uint32, AUTOMATIC) BaseAddr, VAR(boolean, AUT
 FUNC(void, CDD_CMPSS_CODE)
 Cdd_Cmpss_Priv_WriteLock(VAR(uint32, AUTOMATIC) BaseAddr, VAR(uint8, AUTOMATIC) LockMask);
 
-/** \brief Clear COMPCTL to 0 (clears COMPDACE and all routing fields) — used by DeInit.
+/** \brief Clear COMPCTL to 0 (clears COMPDACE and all routing fields) - used by DeInit.
  *
  *  \param[in] BaseAddr  CMPSS instance base address.
  *  \pre None
@@ -643,7 +646,7 @@ FUNC(void, CDD_CMPSS_CODE) Cdd_Cmpss_Priv_ClearCompCtl(VAR(uint32, AUTOMATIC) Ba
 /** \brief Read the COMPXINV bit (COMPHINV or COMPLINV) from COMPCTL for one side.
  *
  *  Used by Cdd_Cmpss_ConfigRamp() to feed Cdd_Cmpss_Priv_CheckRampDirInvert() with the current
- *  comparator invert state — no register write is performed here.
+ *  comparator invert state - no register write is performed here.
  *
  *  \param[in] BaseAddr  CMPSS instance base address.
  *  \param[in] Side      CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.
@@ -659,7 +662,7 @@ Cdd_Cmpss_Priv_ReadCompInvert(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_Com
 /** \brief Read the ASYNCLEN/ASYNCHEN bit from COMPCTL for one side.
  *
  *  Used by Cdd_Cmpss_ConfigOutputs() to feed Cdd_Cmpss_Priv_CheckAsyncEnCtripSel() with the
- *  current async bypass enable state — no register write is performed here.
+ *  current async bypass enable state - no register write is performed here.
  *
  *  \param[in] BaseAddr  CMPSS instance base address.
  *  \param[in] Side      CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.
@@ -675,7 +678,7 @@ Cdd_Cmpss_Priv_ReadAsyncEn(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_CompSi
 /** \brief Read the CTRIPxSEL/CTRIPOUTxSEL routing fields from COMPCTL for one side.
  *
  *  Used by Cdd_Cmpss_ConfigComparator() to feed Cdd_Cmpss_Priv_CheckAsyncEnCtripSel() with the
- *  current trip routing state — no register write is performed here.
+ *  current trip routing state - no register write is performed here.
  *
  *  \param[in] BaseAddr  CMPSS instance base address.
  *  \param[in] Side      CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW.

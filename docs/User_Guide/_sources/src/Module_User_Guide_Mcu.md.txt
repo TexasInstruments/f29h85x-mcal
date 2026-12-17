@@ -363,13 +363,13 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|RST2|Reset Cause Information|  Reset cause information is provided by API Mcu_GetResetReason and Error detection are Reported to DET |
-|RST9|Peripheral Soft Reset |  Peripheral soft resets are performed by API Mcu_InitClock and Error detection are Reported to DET  |
-|SYS2|Lock Mechanism for Control Registers|  Lock mechanism for clock & peripheral config critical registers is provided in driver code with enable/disable option  |
-|CLK5|External monitoring of clock via XCLKOUT| External monitoring of clock is provided by API Mcu_InitClock in driver code with enable/disable option  |
-|CLK14|Peripheral Clock Gating |  Peripheral soft resets are performed by API Mcu_InitClock and Error detection are Reported to DET |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|----------------|
+|RST2|Reset Cause Information|  Reset cause information is provided by API Mcu_GetResetReason | User can call `Mcu_GetResetReason` to identify the cause of reset |
+|RST9|Peripheral Soft Reset |  Peripheral soft resets are performed by API Mcu_InitClock | User can enable the required peripherals in `McuPeripheralClkConfig` in the configurator |
+|SYS2|Lock Mechanism for Control Registers|  Lock mechanism for clock & peripheral config critical registers is provided in driver code with enable/disable option  | User can enable `McuClockConfigLockCriticalRegisters`, `McuCpuSystemLockCriticalRegisters`,`McuCpuPeripheralConfigLockCriticalRegisters` in the configurator to lock control registers from any further unwanted write operations|
+|CLK5|External monitoring of clock via XCLKOUT| External monitoring of clock is provided by API Mcu_InitClock in driver code with enable/disable option  | User can enable `McuExternalClockOut` and configure `McuExternalClkOutConfig` in the configurator |
+|CLK14|Peripheral Clock Gating |  Peripheral soft resets are performed by API Mcu_InitClock | User can enable the required peripherals in `McuPeripheralClkConfig` in the configurator |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.

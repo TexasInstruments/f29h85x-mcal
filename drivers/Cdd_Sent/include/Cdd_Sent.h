@@ -109,7 +109,7 @@ extern "C" {
 /** \brief Driver Implementation Minor Version. */
 #define CDD_SENT_SW_MINOR_VERSION (3U)
 /** \brief Driver Implementation Patch Version. */
-#define CDD_SENT_SW_PATCH_VERSION (0U)
+#define CDD_SENT_SW_PATCH_VERSION (1U)
 
 /** \brief AUTOSAR major version specification implemented by Cdd_Sent Driver. */
 #define CDD_SENT_AR_RELEASE_MAJOR_VERSION (4U)
@@ -548,7 +548,7 @@ typedef struct Cdd_Sent_HWUnitType_s
     Cdd_SentInstance                         CddSentInstance;
     /** \brief Cdd_Sent HW unit Base Address */
     uint32                                   CddSentBaseAddress;
-    /** \brief Clock tick time for the Cdd_Sent data range 3usec -10 usec*/
+    /** \brief Clock cycles per Cdd_Sent tick*/
     uint32                                   CddSentClockTick;
     /** \brief Cdd_Sent CRC type */
     Cdd_SentCRCType                          CddSentCRCType;

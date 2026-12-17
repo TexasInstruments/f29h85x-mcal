@@ -4,7 +4,7 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_CompCfgType
-summary: Single-side comparator configuration — maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
+summary: Single-side comparator configuration - maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
 
 ---
 
@@ -12,7 +12,7 @@ summary: Single-side comparator configuration — maps to COMPCTL source/invert/
 
 
 
-Single-side comparator configuration — maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
+Single-side comparator configuration - maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
 
 
 `#include <Cdd_Cmpss.h>`
@@ -21,8 +21,8 @@ Single-side comparator configuration — maps to COMPCTL source/invert/async fie
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  [Cdd_Cmpss_CompSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsourcetype) | Source |  |
-|  boolean | Invert |  |
-|  boolean | AsyncEn |  |
+|  [Cdd_Cmpss_CompSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsourcetype) | Source |  Comparator input source (DAC or external pin)  |
+|  boolean | Invert |  TRUE: invert comparator output before routing.  |
+|  boolean | AsyncEn |  TRUE: OR the raw async comparator output into the latched-filter path. Only has an observable effect if this side's CtripSel or CtripoutSel (see Cdd_Cmpss_CompOutputCfgType) is set to CDD_CMPSS_TRIP_SEL_LATCHED - otherwise it is a hardware no-op. Cdd_Cmpss_ConfigComparator() and Cdd_Cmpss_ConfigOutputs() DET-reject a combination that would leave this precondition unmet.  |
 
 

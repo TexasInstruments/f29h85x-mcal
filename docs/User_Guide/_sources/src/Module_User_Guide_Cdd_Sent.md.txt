@@ -184,19 +184,19 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|SENT4|FIFO Data Overflow Detection| Error detection are notified to user and Reported to DEM |
-|SENT5|FIFO Data Underflow Detection| Error detection are notified to user and Reported to DEM |
-|SENT6|SENT CRC Framing Checks|Error detection are notified to user and Reported to DEM |
-|SENT7|SENT Fast Channel Framing Checks|Error detection are notified to user and Reported to DEM |
-|SENT8|SENT Slow Channel Framing Checks|Error detection are notified to user and Reported to DEM |
-|SENT9|SENT Standard Frame Watchdog|Error detection are notified to user and Reported to DEM |
-|SENT10|SENT Synchronous Frame Watchdog|Error detection are notified to user and Reported to DEM |
-|SENT11|SENT Synchronization Pulse Length Error Detection|Error detection are notified to user and Reported to DEM |
-|SENT12|SENT Frequency Drift Error Detection|Error detection are notified to user and Reported to DEM |
-|SENT13|SENT Synchronous Channel Overflow Trigger Detection|Error detection are notified to user and Reported to DEM |
-|SENT15|SENT Frame Glitch Filter|Error detection are notified to user and Reported to DEM |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|-------------|
+|SENT4|FIFO Data Overflow Detection| Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that overflow can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT5|FIFO Data Underflow Detection| Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that underflow can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT6|SENT CRC Framing Checks|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that CRC errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT7|SENT Fast Channel Framing Checks|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that fast frame errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT8|SENT Slow Channel Framing Checks|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that slow channel format error can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT9|SENT Standard Frame Watchdog|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that timeout errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT10|SENT Synchronous Frame Watchdog|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that timeout errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT11|SENT Synchronization Pulse Length Error Detection|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that SyncPulseError can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT12|SENT Frequency Drift Error Detection|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that frequency drift error can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT13|SENT Synchronous Channel Overflow Trigger Detection|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that synchronous channel overflow can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT15|SENT Frame Glitch Filter|Error detection are notified to user and Reported to DEM |User can configure `CddSentGlitchFilter` to filter every change on the receive input that is less than or equal to the GFILT value |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -349,19 +349,33 @@ This container contains the configuration parameters of the CddSent HW units.
 | **Max-value** | 5 |
 | **Min-value** | 0 |
 
+###### CddSentTickTimeUs
+
+| Item ||
+|--------|---------------|
+| **Name** | CddSentTickTimeUs |
+| **Description** | SENT tick time for the sensor (microseconds). |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | 3.0 |
+| **Max-value** | INF |
+| **Min-value** | 0.0 |
+
 ###### CddSentClockTick
 
 | Item ||
 |--------|---------------|
 | **Name** | CddSentClockTick |
-| **Description** | This parameter is for setting the clock tick for the CddSent in Use |
+| **Description** | Number of clock cycles per SENT tick (Clock in MHz x CddSentTickTimeUs). |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | 0 |
-| **Max-value** | 600 |
-| **Min-value** | 0 |
+| **Default-value** | 600 |
+| **Max-value** | 65535 |
+| **Min-value** | 1 |
 
 ###### CddSentInterruptType
 

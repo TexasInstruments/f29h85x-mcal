@@ -377,6 +377,23 @@
                           <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
                           <DEFAULT-VALUE>false</DEFAULT-VALUE>
                         </ECUC-BOOLEAN-PARAM-DEF>
+                        <ECUC-BOOLEAN-PARAM-DEF UUID="6b1d0a9e-3c7f-4a52-9d6b-8e1f0c2a4b7d">
+                          <SHORT-NAME>CddUartHwUnitDma</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">Enables DMA based data transfer support for this CddUart HW unit. Requires CddUartFIFOModeEnable=true and CddUartProcessingMode=CDD_UART_MODE_INTERRUPT. The bulk portion of a Write/Read transaction (the largest multiple of the configured FIFO trigger threshold) is transferred via RTDMA; any sub-threshold remainder continues to be serviced via the existing interrupt-driven path.</L-2>
+                          </DESC>
+                          <SCOPE>LOCAL</SCOPE>
+                          <ORIGIN>Texas Instruments</ORIGIN>
+                          <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                          <VALUE-CONFIG-CLASSES>
+                            <ECUC-VALUE-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-VALUE-CONFIGURATION-CLASS>
+                          </VALUE-CONFIG-CLASSES>
+                          <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
+                          <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                        </ECUC-BOOLEAN-PARAM-DEF>
                       </PARAMETERS>
                       <REFERENCES>
                         <ECUC-REFERENCE-DEF UUID="a171b726-5ef4-4522-b230-a70056ed9368">
@@ -640,6 +657,113 @@
                               </LITERALS>
                             </ECUC-ENUMERATION-PARAM-DEF>
                           </PARAMETERS>
+                        </ECUC-PARAM-CONF-CONTAINER-DEF>
+                        <ECUC-PARAM-CONF-CONTAINER-DEF UUID="1f4b7c6a-9d3e-4f8a-b2c5-7a0e9d1f3c6b">
+                          <SHORT-NAME>CddUartDmaConfig</SHORT-NAME>
+                          <DESC>
+                            <L-2 L="EN">DMA configuration parameters (Write/Read DMA enable selections and channel references) for this CddUart HW unit. This container is enabled only when CddUartHwUnitDma is set to true.</L-2>
+                          </DESC>
+                          <!-- @Calculated /TI_F29H85x/Cdd_Uart/Cdd/CddUartConfigSet/CddUartConfig/CddUartDmaConfig: ENABLE(XPath: ../CddUartHwUnitDma = &apos;true&apos;)-->
+                          <LOWER-MULTIPLICITY>0</LOWER-MULTIPLICITY>
+                          <!-- @CalculatedEnd -->
+                          <UPPER-MULTIPLICITY>1</UPPER-MULTIPLICITY>
+                          <MULTIPLICITY-CONFIG-CLASSES>
+                            <ECUC-MULTIPLICITY-CONFIGURATION-CLASS>
+                              <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                              <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                            </ECUC-MULTIPLICITY-CONFIGURATION-CLASS>
+                          </MULTIPLICITY-CONFIG-CLASSES>
+                          <POST-BUILD-VARIANT-MULTIPLICITY>false</POST-BUILD-VARIANT-MULTIPLICITY>
+                          <PARAMETERS>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="4a7e1b2c-9f3d-4e6a-8b0c-1d2f3a4b5c6d">
+                              <SHORT-NAME>CddUartWriteDmaEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects whether the Write direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Write is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Read only).</L-2>
+                              </DESC>
+                              <!-- @Calculated /TI_F29H85x/Cdd_Uart/Cdd/CddUartConfigSet/CddUartConfig/CddUartDmaConfig/CddUartWriteDmaEnable: ENABLE(XPath: (../../CddUartHwUnitDma = &apos;true&apos;) and (../../CddUartEnableWrite = &apos;true&apos;))-->
+                              <LOWER-MULTIPLICITY>0</LOWER-MULTIPLICITY>
+                              <!-- @CalculatedEnd -->
+                              <UPPER-MULTIPLICITY>1</UPPER-MULTIPLICITY>
+                              <SCOPE>LOCAL</SCOPE>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-MULTIPLICITY>false</POST-BUILD-VARIANT-MULTIPLICITY>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                            <ECUC-BOOLEAN-PARAM-DEF UUID="5b8f2c3d-0a4e-4f7b-9c1d-2e3f4b5c6d7e">
+                              <SHORT-NAME>CddUartReadDmaEnable</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Selects whether the Read direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Read is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Write only).</L-2>
+                              </DESC>
+                              <!-- @Calculated /TI_F29H85x/Cdd_Uart/Cdd/CddUartConfigSet/CddUartConfig/CddUartDmaConfig/CddUartReadDmaEnable: ENABLE(XPath: (../../CddUartHwUnitDma = &apos;true&apos;) and (../../CddUartEnableRead = &apos;true&apos;))-->
+                              <LOWER-MULTIPLICITY>0</LOWER-MULTIPLICITY>
+                              <!-- @CalculatedEnd -->
+                              <UPPER-MULTIPLICITY>1</UPPER-MULTIPLICITY>
+                              <SCOPE>LOCAL</SCOPE>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-MULTIPLICITY>false</POST-BUILD-VARIANT-MULTIPLICITY>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <SYMBOLIC-NAME-VALUE>false</SYMBOLIC-NAME-VALUE>
+                              <DEFAULT-VALUE>false</DEFAULT-VALUE>
+                            </ECUC-BOOLEAN-PARAM-DEF>
+                          </PARAMETERS>
+                          <REFERENCES>
+                            <ECUC-REFERENCE-DEF UUID="2e5c8d7b-0a4f-4e9c-a3d6-8b1f0e2a5c7d">
+                              <SHORT-NAME>CddUartWriteDmaChannelRef</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Reference to the Cdd_Dma channel configuration used for CddUart Write bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartWriteDmaEnable and CddUartEnableWrite are all true.</L-2>
+                              </DESC>
+                              <!-- @Calculated /TI_F29H85x/Cdd_Uart/Cdd/CddUartConfigSet/CddUartConfig/CddUartDmaConfig/CddUartWriteDmaChannelRef: ENABLE(XPath: (../../CddUartHwUnitDma = &apos;true&apos;) and (../CddUartWriteDmaEnable = &apos;true&apos;) and (../../CddUartEnableWrite = &apos;true&apos;))-->
+                              <LOWER-MULTIPLICITY>0</LOWER-MULTIPLICITY>
+                              <!-- @CalculatedEnd -->
+                              <UPPER-MULTIPLICITY>1</UPPER-MULTIPLICITY>
+                              <SCOPE>LOCAL</SCOPE>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-MULTIPLICITY>false</POST-BUILD-VARIANT-MULTIPLICITY>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DESTINATION-REF DEST="ECUC-PARAM-CONF-CONTAINER-DEF">/TI_F29H85x/Cdd_Dma/Cdd/CddDmaConfig/CddDmaChannel</DESTINATION-REF>
+                            </ECUC-REFERENCE-DEF>
+                            <ECUC-REFERENCE-DEF UUID="3f6d9e8c-1b5a-4f0d-b4e7-9c2a1f3b6d8e">
+                              <SHORT-NAME>CddUartReadDmaChannelRef</SHORT-NAME>
+                              <DESC>
+                                <L-2 L="EN">Reference to the Cdd_Dma channel configuration used for CddUart Read bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartReadDmaEnable and CddUartEnableRead are all true.</L-2>
+                              </DESC>
+                              <!-- @Calculated /TI_F29H85x/Cdd_Uart/Cdd/CddUartConfigSet/CddUartConfig/CddUartDmaConfig/CddUartReadDmaChannelRef: ENABLE(XPath: (../../CddUartHwUnitDma = &apos;true&apos;) and (../CddUartReadDmaEnable = &apos;true&apos;) and (../../CddUartEnableRead = &apos;true&apos;))-->
+                              <LOWER-MULTIPLICITY>0</LOWER-MULTIPLICITY>
+                              <!-- @CalculatedEnd -->
+                              <UPPER-MULTIPLICITY>1</UPPER-MULTIPLICITY>
+                              <SCOPE>LOCAL</SCOPE>
+                              <ORIGIN>Texas Instruments</ORIGIN>
+                              <POST-BUILD-VARIANT-MULTIPLICITY>false</POST-BUILD-VARIANT-MULTIPLICITY>
+                              <POST-BUILD-VARIANT-VALUE>false</POST-BUILD-VARIANT-VALUE>
+                              <VALUE-CONFIG-CLASSES>
+                                <ECUC-VALUE-CONFIGURATION-CLASS>
+                                  <CONFIG-CLASS>PRE-COMPILE</CONFIG-CLASS>
+                                  <CONFIG-VARIANT>VARIANT-PRE-COMPILE</CONFIG-VARIANT>
+                                </ECUC-VALUE-CONFIGURATION-CLASS>
+                              </VALUE-CONFIG-CLASSES>
+                              <DESTINATION-REF DEST="ECUC-PARAM-CONF-CONTAINER-DEF">/TI_F29H85x/Cdd_Dma/Cdd/CddDmaConfig/CddDmaChannel</DESTINATION-REF>
+                            </ECUC-REFERENCE-DEF>
+                          </REFERENCES>
                         </ECUC-PARAM-CONF-CONTAINER-DEF>
                       </SUB-CONTAINERS>
                     </ECUC-PARAM-CONF-CONTAINER-DEF>

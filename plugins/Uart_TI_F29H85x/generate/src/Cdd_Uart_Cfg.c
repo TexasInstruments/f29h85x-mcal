@@ -131,6 +131,7 @@
 #define CDD_UART_START_SEC_CONFIG_DATA
 #include "Cdd_Uart_MemMap.h"
 [!SELECT "as:modconf('Cdd_Uart/Cdd')[as:path(node:dtos(.))='/TI_F29H85x/Cdd_Uart/Cdd']"!]
+[!VAR "CddUartDmaHwUnitConfigured" = "num:i(count(CddUartConfigSet/CddUartConfig/*[CddUartHwUnitDma = 'true']))"!][!//
 /* Generation of configuration */
 [!LOOP "CddUartConfigSet"!][!//
 CONST(Cdd_Uart_ConfigType, CDD_UART_CONFIG_DATA) Cdd_Uart_Config =
@@ -178,7 +179,44 @@ CONST(Cdd_Uart_ConfigType, CDD_UART_CONFIG_DATA) Cdd_Uart_Config =
 [!ENDIF!][!//
             .Cdd_Uart_ReadCompleteCb = (Cdd_Uart_CallbackType)[!IF "(node:empty(CddUartReadConfig/CddUartReadNotificationHandler))"!]NULL_PTR[!ELSE!][!"(node:value(CddUartReadConfig/CddUartReadNotificationHandler))"!][!ENDIF!],
             .Cdd_Uart_ErrorCb = (Cdd_Uart_CallbackType)[!IF "(node:empty(CddUartReadConfig/CddUartErrorNotificationHandler))"!]NULL_PTR[!ELSE!][!"(node:value(CddUartReadConfig/CddUartErrorNotificationHandler))"!][!ENDIF!],
-[!ENDIF!]
+[!ENDIF!][!//
+[!IF "$CddUartDmaHwUnitConfigured > 0"!][!//
+            .Cdd_Uart_WriteDmaEnable = (boolean)[!IF "(CddUartHwUnitDma = 'true') and (node:value(CddUartDmaConfig/CddUartWriteDmaEnable) = 'true')"!]TRUE[!ELSE!]FALSE[!ENDIF!],
+            .Cdd_Uart_ReadDmaEnable = (boolean)[!IF "(CddUartHwUnitDma = 'true') and (node:value(CddUartDmaConfig/CddUartReadDmaEnable) = 'true')"!]TRUE[!ELSE!]FALSE[!ENDIF!],
+[!IF "(CddUartHwUnitDma = 'true') and (node:value(CddUartDmaConfig/CddUartWriteDmaEnable)='true') and (node:value(CddUartEnableWrite)='true') and node:refexists(CddUartDmaConfig/CddUartWriteDmaChannelRef)"!][!//
+[!VAR "CddUartWrLvl" = "node:value(CddUartWriteConfig/CddUartTriggerLevelWriteFIFO)"!][!//
+[!IF "$CddUartWrLvl = 'CDD_UART_FIFO_LEVEL_1_8'"!][!VAR "CddUartWrThBytes" = "16 - 2"!][!//
+[!ELSEIF "$CddUartWrLvl = 'CDD_UART_FIFO_LEVEL_1_4'"!][!VAR "CddUartWrThBytes" = "16 - 4"!][!//
+[!ELSEIF "$CddUartWrLvl = 'CDD_UART_FIFO_LEVEL_1_2'"!][!VAR "CddUartWrThBytes" = "16 - 8"!][!//
+[!ELSEIF "$CddUartWrLvl = 'CDD_UART_FIFO_LEVEL_3_4'"!][!VAR "CddUartWrThBytes" = "16 - 12"!][!//
+[!ELSE!][!VAR "CddUartWrThBytes" = "16 - 14"!][!//
+[!ENDIF!][!//
+            .Cdd_Uart_DmaWriteChannelId = (uint8)Cdd_DmaConf_CddDmaChannel_[!"node:name(node:ref(CddUartDmaConfig/CddUartWriteDmaChannelRef))"!],
+            .Cdd_Uart_DmaWritePeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType)CDD_DMA_TRIGGER_[!"(node:ref(CddUartInstance)/InstanceName)"!]TX,
+            .Cdd_Uart_DmaWriteThresholdBytes = (uint8)[!"num:i($CddUartWrThBytes)"!]U,
+[!ELSE!][!//
+            .Cdd_Uart_DmaWriteChannelId = (uint8)CDD_UART_DMA_CHANNEL_INVALID,
+            .Cdd_Uart_DmaWritePeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType)CDD_DMA_TRIGGER_SOFTWARE,
+            .Cdd_Uart_DmaWriteThresholdBytes = (uint8)0U,
+[!ENDIF!][!//
+[!IF "(CddUartHwUnitDma = 'true') and (node:value(CddUartDmaConfig/CddUartReadDmaEnable)='true') and (node:value(CddUartEnableRead)='true') and node:refexists(CddUartDmaConfig/CddUartReadDmaChannelRef)"!][!//
+[!VAR "CddUartRdLvl" = "node:value(CddUartReadConfig/CddUartTriggerLevelReadFIFO)"!][!//
+[!IF "$CddUartRdLvl = 'CDD_UART_FIFO_LEVEL_1_8'"!][!VAR "CddUartRdThBytes" = "2"!][!//
+[!ELSEIF "$CddUartRdLvl = 'CDD_UART_FIFO_LEVEL_1_4'"!][!VAR "CddUartRdThBytes" = "4"!][!//
+[!ELSEIF "$CddUartRdLvl = 'CDD_UART_FIFO_LEVEL_1_2'"!][!VAR "CddUartRdThBytes" = "8"!][!//
+[!ELSEIF "$CddUartRdLvl = 'CDD_UART_FIFO_LEVEL_3_4'"!][!VAR "CddUartRdThBytes" = "12"!][!//
+[!ELSE!][!VAR "CddUartRdThBytes" = "14"!][!//
+[!ENDIF!][!//
+            .Cdd_Uart_DmaReadChannelId = (uint8)Cdd_DmaConf_CddDmaChannel_[!"node:name(node:ref(CddUartDmaConfig/CddUartReadDmaChannelRef))"!],
+            .Cdd_Uart_DmaReadPeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType)CDD_DMA_TRIGGER_[!"(node:ref(CddUartInstance)/InstanceName)"!]RX,
+            .Cdd_Uart_DmaReadThresholdBytes = (uint8)[!"num:i($CddUartRdThBytes)"!]U,
+[!ELSE!][!//
+            .Cdd_Uart_DmaReadChannelId = (uint8)CDD_UART_DMA_CHANNEL_INVALID,
+            .Cdd_Uart_DmaReadPeriEvtTriggerSrc = (Cdd_Dma_PeriEvtTriggerSrcType)CDD_DMA_TRIGGER_SOFTWARE,
+            .Cdd_Uart_DmaReadThresholdBytes = (uint8)0U,
+[!ENDIF!][!//
+[!ENDIF!][!//
+
         }[!IF "not(node:islast())"!],[!ENDIF!]
         [!ENDLOOP!]
     }

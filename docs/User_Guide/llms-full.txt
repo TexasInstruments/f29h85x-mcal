@@ -1,4 +1,4 @@
-# F29H85x-MCAL-SDK 26.01.00 Release Notes
+# F29H85x-MCAL-SDK 26.02.00 Release Notes
 
 - [Introduction](#introduction)
 - [Quick Start](#quick-start)
@@ -26,7 +26,7 @@
 
 F29x MCAL is a cohesive set of tools for AUTOSAR based development on C2000 real-time controllers. It includes device-specific drivers (MCALs), EB Tresos Plugins for configuration, Bare-metal Examples for each driver.
 
-This release is a [LTS (Long Term Support)](#lts-long-term-support) release targeted for F29H85x.
+This release is a [STS (Short Term Support)](#sts-short-term-support) release targeted for F29H85x.
 
 ## Quick Start
 
@@ -39,8 +39,8 @@ This release is a [LTS (Long Term Support)](#lts-long-term-support) release targ
    - Install all tools listed in the [Dependencies](#dependencies) section.
 
 3. **Get Started:**
-   - Refer to the User Guide at `Installer:\docs\User_Guide` (local copy) or [online version](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.01.00/index.html)
-   - Refer to the [Migration Guide](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.01.00/src/MigrationGuide_list.html) for upgrading from previous versions
+   - Refer to the User Guide at `Installer:\docs\User_Guide` (local copy) or [online version](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.02.00/index.html)
+   - Refer to the [Migration Guide](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.02.00/src/MigrationGuide_list.html) for upgrading from previous versions
    - Try the bare-metal examples in the `examples/` directory
 
 4. **Get Help:**
@@ -131,42 +131,29 @@ Example:
 -->
 
 - MCAL / CDD:
-  - New modules added:
-    1. **CDD CMPSS:**
-       - Added Baseline Quality (BQ) CMPSS driver with up to twelve independent instances, each providing High and Low comparators backed by independent 12-bit reference DACs.
-       - Added programmable hysteresis and dual digital majority-vote filters per instance for trip-signal conditioning.
-       - Added High/Low ramp generators with EPWM-synchronized reload and configurable cross-triggering to maintain a fixed phase relationship between the two ramps.
-       - Added Diode Emulation (DE) mode and EPWM-synchronized blanking window support for synchronous-rectifier power stage applications.
-       - Added a permanent configuration lock (`Cdd_Cmpss_ApplyLock()`) to freeze comparator, hysteresis, DAC/ramp, and filter/trip register groups against further runtime changes.
   - Existing modules with enhancements:
-    1. **CDD DMA:**
-       - Segregated privileged (link2-only) DMA APIs from common DMA APIs by introducing a dedicated `CDD_DMA_PRIVILEGED_CODE` memory section. Privileged-only APIs — `Cdd_Dma_Init()`, `Cdd_Dma_DeInit()`, `Cdd_Dma_SetChannelPriority()`, `Cdd_Dma_SetDmaCfgCommit()`, `Cdd_Dma_SetMpuCfgCommit()`, `Cdd_Dma_SetMpuRegionCommit()`, and related low-level register-access helpers — are now placed in this new section, separate from the common `CDD_DMA_CODE` section, enabling correct link/privilege placement when the System Security Unit (SSU) is enabled.
-    2. **Os (BSW Stub):**
-       - Added support for configuring the link owner for each ISR via the new `OsIsrLinkOwner` parameter, allowing individual interrupts to be assigned to any of the available link owners instead of a fixed link owner.
-       - Added an optional NMI (Non-Maskable Interrupt) callback (`OsNmiCallbackFunction`) that applications can configure to be notified after the default NMI handler clears the NMI flag.
-    3. **BSW Stubs (CanIf, Dem, Det, EcuM, LinIf, Os, PduR, SchM):**
-       - Added complete MemMap section markers (`START_SEC`/`STOP_SEC` code and data sections) to all BSW stub sources, including a new `CanIf_MemMap.h` and expanded `Can_MemMap.h`, `Dem_MemMap.h`, `Det_MemMap.h`, `EcuM_MemMap.h`, `LinIf_MemMap.h`, `Os_MemMap.h`, `PduR_MemMap.h`, and `SchM_MemMap.h`, so that stub code and data are correctly placed into their intended memory sections.
-       - Fixed: `EcuM.c` used `ECUM_STOP_SEC_CODE` instead of `ECUM_START_SEC_CODE` to open its code section MemMap block.
-    4. **Mcal_Lib:**
-       - Changed `McalLib_GetTimerTickFromUs()` to return a new `McalLib_TickResultType` structure (containing the status and computed tick count) by value, instead of writing the tick count through an output pointer parameter. This removes the need for callers to perform a `NULL_PTR` check. **Note:** This is a breaking API change; existing callers must be updated to use the new by-value return type.
-    5. **Resource Allocator:**
-       - The Resource Allocator ARXML (AUTOSAR XML) exporter is now available in SysConfig as part of the F29H85x SDK. When a System Architect runs SysConfig in Resource Allocator SETUP mode (`--enableResourceAllocationSetup`) on a Q1-variant device configured as an AUTOSAR core, the tool exports the peripheral allocation as three ARXML files — `ResourceAllocatorModuleExport.arxml`, `PortModuleExport.arxml`, and `McuModuleExport.arxml` — along with a `resourceAllocation.json` file. These artifacts give EB Tresos (on one CPU) and SysConfig CONFIGURE mode (via `--resourceAllocation`, on another CPU) a single, common source of truth for the peripheral allocation, removing the need to manually keep multi-CPU peripheral assignments in sync across tools. **Note:** This feature requires F29H85X-SDK v26.01.00 or later to be installed.
-
-- Examples:
-  - Added `DeviceSupport_ClearEsmEaFlags()` to the DeviceSupport reference code. This API captures the CPU1 Error Status Manager (ESM) status for all groups and the Error Aggregator (EA) status for CPU1/CPU2/CPU3, RTDMA1/RTDMA2, SSU, and EtherCAT sources when an NMI occurs, then clears the corresponding status flags, giving applications visibility into the diagnostic status that triggered the NMI.
-  - Added a new example, `RA_Example_SysCfgToEbIntegration` (under `examples/RA/`), demonstrating the end-to-end, two-persona Resource Allocator workflow: a System Architect allocates peripherals to CPU1 and CPU3 using SysConfig Resource Allocator SETUP mode, after which the CPU1 developer consumes that allocation via EB Tresos and the CPU3 developer independently consumes it via SysConfig CONFIGURE mode; the two resulting images are then merged into a single output binary using the `PREBUILD()`/`POSTBUILD()` build-system macros. This is a compile-only example (no hardware/runtime validation) intended purely to illustrate the Resource Allocator hand-off and multi-tool integration path.
-
-- Build System:
-  - Added a centralized tool/dependency detection framework (`build/toolchain/tool-detection.cmake`) that automatically locates Code Composer Studio (CCS), SysConfig, and the F29H85x SDK installations, checking them against required minimum or recommended versions and reporting a clear status summary during CMake configuration. If a tool is not installed in its default directory, its path can be provided explicitly via `-DCCS_PATH=<path>`, `-DSYSCFG_PATH=<path>`, or `-DF29H85X_SDK_PATH=<path>`.
-  - Introduced a new `target_requires(...)` declaration that examples and tests can use to specify which of these tools/dependencies they need. Examples or tests with an unmet dependency are now automatically skipped during configuration (with a clear status message).
-  - Refactored the post-build signing flow into a single, centralized `postBuild.py` script that supports both single-core and multi-core (CPU2/CPU3) images, with automatic detection of the certificate and CPU2/CPU3 application sections. The previous `CPU3MERGE()` and `SIGNING()` CMake macros have been replaced with `PREBUILD()` and `POSTBUILD()`: `PREBUILD()` generates the CPU2/CPU3 application-size source files needed before the build, and `POSTBUILD()` signs the `.out` file and, if requested, merges the CPU2/CPU3 application binaries into it. CCS `.projectspec` post-build steps for examples and tests were updated to invoke the new `postBuild.py` script as well.
-  - Added a new `DUMMY_CERT` CMake build option (enabled by default) that embeds a pre-built dummy certificate instead of performing full signing.
-  - Added a new `GENERATE_SYSCFG(...)` CMake macro that generates code from a TI SysConfig (`.syscfg`) file as a pre-build step, supporting both plain and Resource-Allocation (RA) based SysConfig generation modes. Generation is automatically skipped (with a clear status message) if SysConfig and the F29H85x SDK are not detected.
-  - Added support for the CMake "RAW" `LINK_LIBRARY` feature in the c29clang toolchain file, allowing SysConfig-generated linker command files to be linked in without CMake's default library-flag decoration.
-  - Overrode the compiled object file extension to `.o` for the c29clang toolchain (new `build/toolchain/ti-cgt-c29-object-extension.cmake`) so generated object file names match the naming convention expected by SysConfig-generated linker command files.
+    1. **CDD CMPSS:**
+       - Removed the unused `Enable` member from `Cdd_Cmpss_RampCfgType` and `Cdd_Cmpss_FilterCfgType`. The member had no effect: the ramp is selected through `DacSource`, and the filter is bypassed when `SampWin`, `Thresh` and `ClkPrescale` are all 0.
+    2. **SPI:**
+       - Added DMA-based transfer support for SPI jobs in asynchronous interrupt mode with 16-bit datawidth. DMA can be enabled per SPI job to offload CPU from servicing the FIFO during data transfers, improving throughput and reducing CPU intervention.
+    3. **CDD UART:**
+       - Added DMA-based transfer support for CDD UART in interrupt mode. DMA can be enabled individually for write and read operations to offload CPU from servicing the UART FIFO, enabling efficient data transmission and reception with minimal CPU intervention.
 
 - Silicon Errata Impact Analysis:
-  - Completed analysis of F29H85x, F29P58x, and F29P32x Real-Time MCUs Silicon Errata (Silicon Revisions C, B, A, 0) for document version SPRZ569E – NOVEMBER 2024 – REVISED JULY 2026. Compared to the previously analyzed document version (SPRZ569D), this revision introduces no new advisories requiring action from MCAL users. As always, recommended actions for MCAL users (where applicable) are documented in the Silicon Errata Workarounds and Recommendations chapter of each Module User Guide.
+  - Completed analysis of F29H85x, F29P58x, and F29P32x Real-Time MCUs Silicon Errata (Silicon Revisions C, B, A, 0) for document version SPRZ569F – NOVEMBER 2024 – REVISED AUGUST 2026. Compared to the previously analyzed document version (SPRZ569E), this revision adds two new advisories. However, these advisories do not require any changes in the MCAL driver. Recommended actions for MCAL users (where applicable) are documented in the Silicon Errata Workarounds and Recommendations chapter of each Module User Guide.
+
+- Examples:
+  - New examples added:
+    1. **MCAL plus SDK Empty Template Examples:**
+       - Added an empty multi-core example template for MCAL plus SDK development to serve as a starting point for customers developing their own MCAL plus SDK applications
+
+- Demos:
+  - New demo added:
+    1. **Mcal_Cpu1_Driverlib_Cpu3_Example:** A multi-core demo showcasing MCAL plus SDK integration.
+       - CPU1 runs AUTOSAR MCAL (CAN driver via CanIf, Cdd_Ipc for inter-core communication).
+       - CPU3 runs Driverlib SDK (ePWM, eCAP, IPC HAL).
+       - Demonstrates end-to-end multi-core data flow: an external PCAN tool sends a PWM configuration (period and duty cycle as big-endian 16-bit values) over CAN to CPU1. CPU1 relays the configuration to CPU3 over Cdd_Ipc. CPU3 applies the settings to all three ePWM modules, then measures the resulting PWM waveform using eCAP and echoes the measured values back to CPU1 over IPC for verification.
+       - Serves as a reference for integrating MCAL drivers on one core with Driverlib SDK peripherals on another core using IPC.
 
 ## Module Version Number
 
@@ -186,26 +173,26 @@ Format: XX.YY.ZZ where:
 
 | Module | Version |
 | --- | --- |
-| MCU | 02.03.01 |
+| MCU | 02.03.02 |
 | PORT | 04.01.00 |
 | DIO | 01.01.00 |
-| GPT | 02.00.04 |
-| CAN | 04.01.01 |
-| WDG | 02.00.02 |
-| LIN | 03.01.03 |
-| SPI | 03.01.03 |
-| FLS | 03.03.01 |
-| CDD ADC | 05.00.01 |
+| GPT | 02.00.05 |
+| CAN | 04.01.02 |
+| WDG | 02.00.03 |
+| LIN | 03.01.04 |
+| SPI | 03.02.00 |
+| FLS | 03.03.02 |
+| CDD ADC | 05.00.02 |
 | CDD XBAR | 03.02.00 |
-| CDD SENT | 03.03.00 |
-| CDD PWM | 03.01.03 |
+| CDD SENT | 03.03.01 |
+| CDD PWM | 03.01.04 |
 | CDD ECAP | 03.02.01 |
-| CDD IPC | 02.02.00 |
-| CDD UART | 03.02.00 |
+| CDD IPC | 02.02.01 |
+| CDD UART | 03.03.00 |
 | CDD I2C | 01.04.01 |
-| CDD DMA | 01.02.00 |
-| CDD CMPSS | 01.00.00 |
-| Resource Allocator | 01.02.01 |
+| CDD DMA | 01.01.02 |
+| CDD CMPSS | 01.00.01 |
+| Resource Allocator | 01.02.02 |
 
 ### Note
 
@@ -239,13 +226,23 @@ Example:
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Fix Description |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| MCAL-40500 | Spi | S3-Minor | SPI: `Spi_SyncTransmit()` fails at 20 MHz and above when chip select is configured as SPIX_PTE (hardware peripheral CS) | C29xMCAL_26.00.01 | `Spi_SyncTransmit()` fails when operating at 20 MHz and above with hardware peripheral chip select (SPIX_PTE). | 1. Configure SPI with hardware peripheral CS (SPIX_PTE). 2. Set the SPI clock to 20 MHz or above. 3. Call `Spi_SyncTransmit()`. 4. Observe that the transmission fails. | Test infrastructure fix only — no SPI driver changes were made. Root cause analysis confirmed this is not a driver defect. At high baud rates, the tester (slave) application could not execute fast enough to prepare response data before the SPI master clocked out the next word. The test infrastructure was updated by configuring a word delay in the test application's SPI external device configuration, providing the tester slave sufficient processing time between consecutive word transfers. The SPI driver operates correctly at 20 MHz and above with SPIX_PTE hardware CS; there is no impact to end users of the driver. |
-| MCAL-40515 | Cdd_Uart | S3-Minor | CDD UART: Configured parity type (ODD/EVEN) not applied correctly | C29xMCAL_26.00.00 | When parity is enabled, the hardware always used odd parity regardless of the configured parity type. Applications configured for even parity silently communicated with the wrong parity, causing frame errors on the receiving peer. | 1. Configure UART with parity enabled and parity type set to EVEN. 2. Connect to a peer configured for even parity. 3. Observe parity errors on the peer. | Fixed the driver initialization to correctly apply the configured parity type (ODD or EVEN) to the hardware. |
-| MCAL-40842 | CDD SENT | S3-Minor | Cdd_Sent: MTP fast-channel ISR always reads MDATA[0] slot, ignoring Channel_id TPRAM offset | C29xMCAL_26.00.01 | Data from fast channels S2-S4 is not read correctly, leading to incorrect sensor data or data loss. | 1. Configure SENT with MTP fast channels. 2. Trigger interrupts on fast channels S2, S3, or S4. 3. Observe that only MDATA[0] is accessed regardless of which channel raised the interrupt. | Use the Channel_id to calculate the correct TPRAM offset in the ISR instead of using a fixed offset of SENT_O_MDATA(0U). |
-| MCAL-40422 | Fls | S3-Minor | Failure to claim flash semaphore should not trigger job failure | C29xMCAL_26.00.01 | Erase or Write job fails if Flash semaphore acquisition fails | Run Fls with the semaphore already owned by CPU3 or another LINK on CPU1 | Fixed the Fls driver so that a failure to acquire the flash semaphore no longer results in the Erase/Write job being reported as failed; the driver now retries semaphore acquisition and only fails the job for genuine flash hardware errors. |
-| MCAL-40841 | Resource Allocator | S3-Minor | Resource Allocator: Modules could reference CPU3 instances when no instance was allocated on CPU1 | C29xMCAL_26.00.01 | When a module had no instance allocated on CPU1 but did have an instance allocated on CPU3, the CPU3 instance was incorrectly selectable when configuring that module on CPU1, allowing an invalid cross-core instance reference. | 1. In the Resource Allocator, allocate an instance of a module (e.g. MCAN) to CPU3 only, with no instance of that module allocated to CPU1. 2. Open the configuration for that module on CPU1. 3. Observe that the CPU3 instance is selectable as a reference within the module's configuration. | Fixed the Resource Allocator XPath used for module instance reference parameters so that when no matching instance is allocated in the current CPU context, the picker no longer falls back to showing instances allocated to other CPU contexts. |
-| MCAL-41325 | Mcu | S3-Minor | Mcu: McuClockSettingId is neither auto-calculated nor has duplicate check implemented in plugin | C29xMCAL_26.00.01 | This could lead to incorrect index mapping in the generated code, potentially causing the wrong MCU clock setting to be referenced at runtime | 1. In Mcu add a new McuClockSettingConfig; keep the value same as any other McuClockSettingConfig or give a random value 2. Check the generated code and observe that the generated value for the symbolic name matches the index and not the value in the field | Fixed the McuClockSettingId validation in xdm by adding checks to detect duplicate or non-sequential Id's and report an appropriate error during configuartion. This ensures that each McuClockSettingId is unique.|
-| MCAL-41733 | Resource Allocator | S3-Minor | Resource Allocator: Device, Variant, and Package selections fail to resolve when only a minimal set of plugins is loaded | C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01 | If an EB Tresos project loaded only a small subset of MCAL plugins (for example, only Mcu and Can) together with Resource Allocator, the Device, Variant, and Package parameters in the Resource Allocator configuration could not calculate their available values or defaults. This happened because Resource Allocator relied on another, unrelated plugin to be loaded in order to supply a required ECU Resource Finder. | 1. Create an EB Tresos configuration project that includes only the Mcu, Can, and Resource Allocator plugins. 2. Open the Resource Allocator module configuration. 3. Observe that the Device, Variant, and Package fields cannot resolve their available values or default selection. | Resource Allocator now registers its own ECU Resource Finder so that its Device, Variant, and Package parameters resolve correctly on their own, regardless of which other plugins are loaded. |
+| MCAL-42238 | Os, Resource Allocator | S3-Minor | Os: OsIsrLinkOwner parameter shared duplicate UUID with Resource Allocator's Cdd_Cmpss container | C29xMCAL_26.01.00 | The OsIsrLinkOwner parameter in Os.xdm shared the same UUID as the Cdd_Cmpss container in the Resource Allocator plugin. | 1. Load the Os and Resource Allocator plugins together in EB Tresos. 2. Inspect the UUID of the OsIsrLinkOwner parameter in Os.xdm. 3. Inspect the UUID of the Cdd_Cmpss container in the Resource Allocator plugin. 4. Observe that both UUIDs are identical. | Updated the UUID of OsIsrLinkOwner in Os.xdm to ensure it no longer collides with Resource Allocator's Cdd_Cmpss UUID. |
+| MCAL-41902 | Wdg | S3-Minor | Wdg: WDCNTR not reset during Wdg_Init causing unpredictable first timeout | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When WdgDefaultMode is FAST or SLOW mode, the first timeout period is shorter/unpredictable because WDCNTR is not cleared during init. | 1. Configure Wdg with FAST or SLOW default mode. 2. Call Wdg_Init. 3. Observe the value of WDCNTR register. | Added Wdg service api to reset WDCNTR during initialization. |
+| MCAL-41903 | Wdg | S3-Minor | Wdg: Wdg remains disabled when switched to SLOW/FAST mode after being initialized in OFF mode | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When the watchdog default mode is OFF, switching the watchdog to FAST or SLOW mode using set mode was skipped, leaving the watchdog in the OFF state. | 1. Configure Wdg with default mode set to Off mode. 2. Initialize the Wdg driver. 3. Call Wdg_SetMode with SLOW or FAST mode. 4. Observe that the mode switch is skipped and the watchdog remains OFF. | Updated the Wdg_Init api to properly initialize the structure even when the default mode is OFF. This ensures Wdg_SetMode() processes correctly after an OFF mode init. |
+| MCAL-41914 | Gpt | S3-Minor | Gpt: SchM_Gpt.h included in the public header Gpt.h instead of Gpt.c | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | SchM_Gpt.h was included in Gpt.h, exposing the Gpt exclusive-area interface to every file that includes the public header instead of only the Gpt driver source. | 1. Open Gpt.h. 2. Observe the #include "SchM_Gpt.h" directive. | Moved the SchM_Gpt.h inclusion from Gpt.h to Gpt.c. SchM_Gpt.h is now included explicitly in the Gpt test application, which previously relied on the header. |
+| MCAL-41921 | Wdg | S3-Minor | Wdg: Sync busy polling missing after WDCR register writes | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The MCAL Wdg driver did not perform polling the synchronization register after every write to the WDCR register, which could lead to incomplete write operations. | Observe that sync busy polling was not performed after the writes. | Added Wdg_PollSyncBusy function to poll the synchronization register (SYSCTL_SYNCBUSYWD_WDCR) after every write to the WDCR register, ensuring write operations complete before subsequent operations. |
+| MCAL-41928 | Cdd Adc, Cdd Ipc, Cdd Pwm | S3-Minor | Missing memmap sections for MCAL modules | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | Several local (static) helper functions in Cdd_Adc.c, Cdd_Ipc.c and Cdd_Pwm.c, mainly the DET check helpers, were defined outside the CDD_<MODULE>_START_SEC_CODE / CDD_<MODULE>_STOP_SEC_CODE MemMap sections, so they could not be placed in the memory section configured for the module code. | 1. Open Cdd_Adc.c, Cdd_Ipc.c and Cdd_Pwm.c. 2. Observe that the local DET check helper functions are not enclosed by the module MemMap code section. | Moved the local function definitions inside the module START_SEC_CODE / STOP_SEC_CODE MemMap sections in Cdd_Adc, Cdd_Ipc and Cdd_Pwm, so all functions are placed in the module code section. |
+| MCAL-41944 | Mcu | S3-Minor | Mcu: SYNCBUSY polling missing after TMR2CLKCTL register writes | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The Mcu driver did not poll the synchronization register after writes to the TMR2CLKCTL register, so later operations could proceed before the write completed. | 1. Initialize Mcu with a CPU Timer 2 clock configuration. 2. Observe that SYNCBUSY is not polled after the TMR2CLKCTL writes. | Added Mcu_PollSyncBusy(SYSCTL_SYNCBUSY_CPU2TMR2CTL) around the CPU Timer 2 clock source and clock divider writes to TMR2CLKCTL in Mcu_SetCpuTimerClock(), so each write completes before the driver continues. |
+| MCAL-42507 | Cdd Cmpss, Resource Allocator | S3-Minor | CMPSS negative mux should include internal DAC routing option | C29xMCAL_26.01.00 | On variants/packages where the pins for CMPSS negative inputs (HN/LN) are not bonded, no valid negative mux selection existed and the internal DAC could not be selected as the negative source, resulting in a validation error. Resource Allocator also listed CMPSS instances that are not present on the selected part. | 1. Open the F29H859TU-Q1 176-pin package in EB Tresos. 2. Configure CMPSS5 with the negative input from the internal DAC. 3. Observe the validation error as no negative mux option is available. | Added CMPSS_NEG_INPUT_NA option to the HN/LN negative mux in Cdd_Cmpss.xdm, which enforces the internal DAC as the comparator source. Resource Allocator CMPSS mux lists are now generated only for instances present on the part and for pins bonded in the package. |
+| MCAL-42649 | Spi | S3-Minor | Spi: Job end notification invoked after the next job was started | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | In Spi_ProcessJobCompletion(), the next pending job was started before the end notification of the completed job was invoked, so the notification could not be used to insert a delay between chip select assertion and data transfer of the next job. | 1. Configure two jobs on the same hardware unit with a job end notification. 2. Start the sequence. 3. Observe that the next job is started before the end notification of the previous job runs. | Spi_PrivEndNotification() is invoked before the next pending job is started. When no job is pending, it is invoked after the driver and hardware unit idle state is finalized. |
+| MCAL-43188 | Can | S3-Minor | Can: Rx FIFO acknowledge bug causing message loss on FIFO wraparound | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | CAN Rx FIFO messages were lost when the FIFO wrapped around due to incorrect getIdx handling and an off-by-one error in the acknowledge function. | 1. Configure CAN Rx FIFO. 2. Send messages until the FIFO wraps around. 3. Observe that messages are lost or not acknowledged correctly. | Fixed getIdx wrap-around in Can_ReadRxFIFOPriv() by re-reading getIdx from the hardware register after acknowledge. Fixed off-by-one error in Can_WriteRxFIFOAckPriv(). |
+| MCAL-43527 | Lin | S3-Minor | Lin: Lin_GetStatus() and Lin_CheckWakeup() API DET check will skip case when Channel is LIN_MAX_CHANNEL | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | Calling Lin_GetStatus(LIN_MAX_CHANNEL) or Lin_CheckWakeup(LIN_MAX_CHANNEL) bypasses the LIN_E_INVALID_CHANNEL DET error | 1. Call Lin_GetStatus() with channel ID as LIN_MAX_CHANNEL 2. Observe that no DET error is reported with LIN_E_INVALID_CHANNEL | Fixed off-by-one error in Lin_GetStatus() and Lin_CheckWakeup() by changing invalid-channel comparison from < to <=, so LIN_MAX_CHANNEL itself is correctly rejected. |
+| MCAL-44905 | Lin | S3-Minor | Lin: Go-to-sleep frame transmission failure does not trigger sleep state transition | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When go-to-sleep frame transmission fails (Lin_SendGoToSleepSignal returns E_NOT_OK), the channel does not transition to sleep state (POWERDOWN not set, transmission not aborted, state remains operational instead of SLEEP_PENDING then LIN_CH_SLEEP) | 1. Initialize Lin driver and a channel. 2. Cause the go-to-sleep frame transmission to fail (Lin_SendGoToSleepSignal returns E_NOT_OK, e.g. timeout). 3. Call Lin_GoToSleep(Channel), then Lin_GetStatus(Channel). 4. Observe that POWERDOWN is not set, transmission is not aborted, and channel stays operational instead of transitioning to SLEEP_PENDING then LIN_CH_SLEEP. | Fixed Lin_GoToSleepInternal() to properly handle transmission failure by setting POWERDOWN, aborting transmission, and transitioning channel state to SLEEP_PENDING then LIN_CH_SLEEP when Lin_SendGoToSleepSignal returns E_NOT_OK. |
+| MCAL-44959 | Spi | S3-Minor | SPI: Spi_SequenceEndNotification not invoked when a job failure cancels other still-queued jobs in the same sequence | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When a job fails in an async SPI sequence while another job is still queued, the sequence end notification is not invoked, even though per-job notifications are fired. | 1. Configure an async SPI sequence with 2+ jobs where Spi_SequenceEndNotification is set. 2. Submit the sequence. 3. Trigger a job failure while another job in the sequence is still queued. 4. Observe that Spi_SequenceEndNotification is not invoked. | Ensured Spi_SequenceEndNotification is fired when a job failure cancels sibling jobs and drives the sequence to completion. |
+| MCAL-44960 | Spi | S3-Minor | Spi: SPI_FIFO_TX_INTERRUPT_LEVEL is defined but never used to configure the TX FIFO interrupt level | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The configured SPI_FIFO_TX_INTERRUPT_LEVEL value in Spi_Cfg.h was not applied to the TX FIFO interrupt level field (TXFFIL). The TX FIFO interrupt threshold stayed at its previous or reset value instead of the configured value. | 1. Observe that SPI_FIFO_TX_INTERRUPT_LEVEL is defined in the generated Spi_Cfg.h. 2. Search the driver source for any write to the TX FIFO interrupt level field. 3. Observe that only SPI_FIFO_RX_INTERRUPT_LEVEL is used (for the RX FIFO) and the TX FIFO interrupt level is never programmed with SPI_FIFO_TX_INTERRUPT_LEVEL. | The driver now programs the TX FIFO interrupt level (TXFFIL) with SPI_FIFO_TX_INTERRUPT_LEVEL at the start of each non-DMA FIFO-mode transfer, in the first-channel start path and in Spi_StartNextChannel(). |
+| MCAL-43191 | Fls | S3-Minor | Fls: FLS Timeout Verification Implementation is not correct | C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | Fls Timeout Verification needs to be implemented using hardware counter mechanism | Delay write or erase configurations for multiple iterations of the main function. | Removed the job-level timeout supervision from the Fls driver. FLS_TIMEOUT_SUPERVISION_ENABLED is always STD_OFF and the parameter is disabled in the configurator. |
+| MCAL-43199 | Spi | S3-Minor | Spi_SyncTransmit reports SPI_E_SEQ_PENDING instead of SPI_E_SEQ_IN_PROCESS when rejecting a request for an already-pending sequence | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | When Spi_SyncTransmit() was called for a sequence that was already pending, the request was correctly rejected with E_NOT_OK, but the DET runtime error reported was SPI_E_SEQ_PENDING instead of SPI_E_SEQ_IN_PROCESS. | 1. Initialize the Spi driver. 2. Start a sequence so it is pending. 3. While the sequence is pending, call Spi_SyncTransmit() again for the same sequence. 4. Check the DET error reported. | Spi_SyncTransmit() now reports SPI_E_SEQ_IN_PROCESS when the requested sequence is already pending. Spi_AsyncTransmit() continues to report SPI_E_SEQ_PENDING. |
+| MCAL-43528 | Cdd Sent | S2-Major | Cdd Sent: CddSentClockTick is not editable in the EB Tresos configuration GUI | C29xMCAL_01.01.00, C29xMCAL_01.02.00, C29xMCAL_01.03.00, C29xMCAL_01.04.00, C29xMCAL_01.04.01, C29xMCAL_26.00.00, C29xMCAL_26.00.01, C29xMCAL_26.01.00 | The SENT tick clock (TTCLK) was calculated from the SENT clock using a fixed 3 us tick time, and CddSentClockTick was read-only. The tick time could not be configured to match the sensor. | 1. Open the Cdd_Sent configuration and check CddSentClockTick in a CddSentHWUnit container. 2. Observe that the parameter is read-only and calculation always uses a 3 us tick time. | Added the CddSentTickTimeUs parameter (float, default 3.0 us) to Cdd_Sent plugin. CddSentClockTick is now calculated as the clock frequency in MHz multiplied by CddSentTickTimeUs.|
 
 ## Known Issues And Limitations
 
@@ -280,7 +277,7 @@ Example:
     - Nibble Count 1,2,3,4,5.
     - MTP Mode with all 4 sensors connected.
   - **CDD IPC:** IPC is validated between CPU1 and CPU3. Since, CPU2 is configured in lockstep in our framework; IPC between CPU1 and CPU2 or CPU2 and CPU3 is not validated.
-  - **Fls:** Timeout tests are not performed as FLASH characterization data is not yet available for this device.
+  - **Fls:** Timeout verification is deprecated. The feature has been removed and the FLS_TIMEOUT_SUPERVISION_ENABLED parameter is always disabled.
   - **Spi:** Board to board Spi communication validated upto 40MHz. 50MHz have been only tested in loopback mode. High-speed mode (HS Mode) has not been tested in board-to-board configuration.
 
 ### New Known Issues
@@ -302,7 +299,7 @@ Example:
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Workaround |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [EXT_EP-13552](https://sir.ext.ti.com/jira/browse/EXT_EP-13552) | C/C++ Compiler (cl) | S3-Minor | C29Clang Compiler: Incorrect results from left-shift paired with right-shift-by-16-or-24 expressions at -Os/-Oz/-O2/-O3 | C29Clang 1.0.2.LTS, C29Clang 2.1.1.LTS | This is a compiler defect, not an MCAL defect. At -Os/-Oz/-O2/-O3, an expression of the form `(x << N) >> 16` or `(x << N) >> 24` (32-bit `x`, immediate `N` between 0-31) may be miscompiled and produce an incorrect result. | Compile such a shift expression at -Os/-Oz/-O2/-O3 and compare the result against the expected value. | MCAL has verified that none of its drivers use this shift pattern, so MCAL is not impacted. MCAL is delivered and tested with C29Clang 2.2.1 LTS; a future release will migrate to a compiler version with the issue resolved. Customers with application code using this pattern should migrate to one of the following compiler versions: C29_2.2.2.LTS, C29_1.0.3.LTS*, or C29_3.0.0.LTS*. |
+| MCAL-44904 | Lin | S3-Minor | Lin: Lin_GoToSleep() is a blocking call, whereas the AUTOSAR LIN Driver specification defines it as asynchronous | All Previous Versions | The LIN IP cannot send the go-to-sleep frame asynchronously, so Lin_GoToSleep() waits until the frame has been transmitted or LinTimeoutDuration expires. Because LIN is a slow bus, this wait can be long and can delay time-sensitive tasks on the master. | 1. Initialize the Lin driver. 2. Call Lin_GoToSleep(Channel). 3. Observe that the call returns only after the frame is transmitted or LinTimeoutDuration expires. | For masters that cannot wait for the go-to-sleep frame to finish transmitting: set LinTimeoutDuration (0 to 65535) to a small value. Lin_GoToSleep() then returns quickly with E_OK, and the frame may not be transmitted. Slave nodes must then go to sleep by detecting bus inactivity, not from the master's go-to-sleep command. |
 
 ### Existing Known Issues
 
@@ -321,28 +318,28 @@ Move issues to "Fixed In This Release" section when resolved.
 
 | Key | Component/s | Severity | Summary | Affected Version | Impact | Steps to Reproduce | Workaround |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| - | - | - | - | - | - | - | - |
+| [EXT_EP-13552](https://sir.ext.ti.com/jira/browse/EXT_EP-13552) | C/C++ Compiler (cl) | S3-Minor | C29Clang Compiler: Incorrect results from left-shift paired with right-shift-by-16-or-24 expressions at -Os/-Oz/-O2/-O3 | C29Clang 1.0.2.LTS, C29Clang 2.1.1.LTS | This is a compiler defect, not an MCAL defect. At -Os/-Oz/-O2/-O3, an expression of the form `(x << N) >> 16` or `(x << N) >> 24` (32-bit `x`, immediate `N` between 0-31) may be miscompiled and produce an incorrect result. | Compile such a shift expression at -Os/-Oz/-O2/-O3 and compare the result against the expected value. | MCAL has verified that none of its drivers use this shift pattern, so MCAL is not impacted. MCAL is delivered and tested with C29Clang 2.2.1 LTS; a future release will migrate to a compiler version with the issue resolved. Customers with application code using this pattern should migrate to one of the following compiler versions: C29_2.2.2.LTS, C29_1.0.3.LTS*, or C29_3.0.0.LTS*. |
 
 ## Quality Status
 
 | Sr. No. | Work Product | Availability | Where to find Artifacts | Current Quality Status |
 | --- | --- | --- | --- | --- |
-| 1 | Dynamic Analysis Report<br>1. MCDC<br>2. Branch<br>3. Region<br>4. Line<br>5. Function | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 2 | Static Analysis Report<br>1. Static<br>2. HIS<br>3. MISRA-C | Yes | Installer:\*\docs\Static_Analysis | All Mandatory & Critical warnings and errors are resolved. Required and Advisory warnings will be fixed in future releases. |
-| 3 | Test Reports: Test Cases and Test Results | Yes | Installer:\*\docs\Test_Report | All test reports are present in installer. |
-| 4 | Bi-directional Traceability Report<br>1. MRD↔SPS<br>2. SPS↔SW Arch↔SWDesign Doc↔SW Units (Code)<br>3. MRD↔SPS↔Test Case<br>4. Test Case↔Arch Test Case↔Design | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
+| 1 | Dynamic Analysis Report<br>1. MCDC<br>2. Branch<br>3. Region<br>4. Line<br>5. Function | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 2 | Static Analysis Report<br>1. Static<br>2. HIS<br>3. MISRA-C | Yes | Installer:\*\docs\Static_Analysis | Static Code Analysis Report is present in installer. |
+| 3 | Test Reports: Test Cases and Test Results | Yes | Installer:\*\docs\Test_Report | Test reports is present in installer. |
+| 4 | Bi-directional Traceability Report<br>1. MRD↔SPS<br>2. SPS↔SW Arch↔SWDesign Doc↔SW Units (Code)<br>3. MRD↔SPS↔Test Case<br>4. Test Case↔Arch Test Case↔Design | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
 | 5 | Customer Docs: User Guide | Yes | Installer:\*\docs\User_Guide | User Guide is present in installer as well as softwaredl |
-| 6 | SW FMEA | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 7 | Detailed Design Document | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
+| 6 | SW FMEA | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 7 | Detailed Design Document | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
 | 8 | SW Manifest | Yes | Installer:\*\mcal_manifest | SW manifest is present in installer |
-| 9 | Software Product Specification: List of functional, safety requirements for SW components | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 10 | Architecture Document | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 11 | SW Safety Manual | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
-| 12 | Safety Assessment | No | CSP | Will be available in future releases. Please refer to device roadmap for details. |
+| 9 | Software Product Specification: List of functional, safety requirements for SW components | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 10 | Architecture Document | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 11 | SW Safety Manual | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
+| 12 | Safety Assessment | No | CSP (Will be available post certification) | The MCAL drivers delivered in 26.01.00.LTS are Functional Safety Compliant. Safety certification for 26.01.00.LTS is in progress, and the CSP will be made available upon its successful completion. |
 
 **Note:** CSP = Compliance Support Package
 
-**Note:** As part of this LTS release, FSQ (Functional Safety Quality) collaterals have been prepared and are currently progressing through functional safety certification. These collaterals will be made available to customers upon successful completion of certification.
+**Note:** Functional Safety Quality (FSQ) collaterals have been prepared for the 26.01.00.LTS release and are currently going through functional safety certification. They will be made available to customers in the CSP once certification is complete. All STS releases are baseline quality and do not include a CSP.
 
 ## Release Types
 
@@ -397,7 +394,7 @@ Long Term Support releases are production-ready releases that provide the highes
 | Safety Certification | NA | NA | Yes (Internal / External) |
 | Maintenance | No | No | Will maintain until next LTS release |
 | Bug Fix / Patch Release | No | Bugs that are prioritized will be fixed in the next release; no backporting to STS releases | Bug fixes on the LTS maintenance branch will be prioritized based on the severity of the bug |
-| Feature Addition | Yes | Yes | New features will be added in an LTS release, but post LTS release, new features will not be backported to the LTS maintenance branch |
+| Feature Addition | Yes | Yes | No new features will be added to the LTS maintenance branch |
 | Production Ready | No | Not recommended for Production | Recommended for Production |
 
 ## Software Bill of Materials
@@ -406,17 +403,17 @@ Long Term Support releases are production-ready releases that provide the highes
 | --- | --- | --- | --- | --- | --- | --- |
 | Tools | ${MCAL_INSTALL_PATH}/build/toolchain/* | Reference | Demo Quality | No | ti.com | |
 | Documentation | ${MCAL_INSTALL_PATH}/docs/* | Reference | Not Applicable | Yes | ti.com |  |
-| Drivers | ${MCAL_INSTALL_PATH}/drivers/* | Reference | Baseline Quality | Yes | ti.com | Functional Safety Quality and Certification will be available in future releases. Please refer to device roadmap for details. |
+| Drivers | ${MCAL_INSTALL_PATH}/drivers/* | Reference | Functional Safety Quality | Yes | ti.com | The MCAL drivers are functional safety compliant. Safety certification is currently in progress, and the CSP will be made available upon its successful completion. |
 | Stubs | ${MCAL_INSTALL_PATH}/drivers/BSW_Stubs | Reference | Demo Quality | No | ti.com | BSW Stubs are provided as reference only. |
 | Examples | ${MCAL_INSTALL_PATH}/examples/* | Reference | Demo Quality | No | ti.com | |
-| Tools | ${MCAL_INSTALL_PATH}/plugins/* | Reference | Baseline Quality | Yes | ti.com | Functional Safety Quality and Certification will be available in future releases. Please refer to device roadmap for details. |
+| Tools | ${MCAL_INSTALL_PATH}/plugins/* | Reference | Functional Safety Quality | Yes | ti.com | The MCAL plugins are functional safety compliant. Safety certification is currently in progress, and the CSP will be made available upon its successful completion. |
 
 ## Dependencies
 
 This release has dependency on the following tools:
 
-- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.0.1 or above version.
-- [C29Clang Compiler](https://www.ti.com/tool/C2000-CGT) 2.2.1 LTS.
+- [CCS](https://www.ti.com/tool/CCSTUDIO) v21.1.0 or above version.
+- [C29Clang Compiler](https://www.ti.com/tool/C2000-CGT) 2.2.2 LTS.
 - [EB Tresos](https://www.ti.com/drr/opn/PROCESSOR-SDK-MCAL-EB-TRESOS) (ACG 8.8.12)
 - [OpenSSL](https://slproweb.com/products/Win32OpenSSL.html) v3.x.x
 - [LIEF](https://pypi.org/project/lief/) v1.0.0
@@ -1805,13 +1802,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_CompCfgType
-summary: Single-side comparator configuration — maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
+summary: Single-side comparator configuration - maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
 
 ---
 
 # Cdd_Cmpss_CompCfgType
 
-Single-side comparator configuration — maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
+Single-side comparator configuration - maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType. 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -1819,9 +1816,9 @@ Single-side comparator configuration — maps to COMPCTL source/invert/async fie
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  [Cdd_Cmpss_CompSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsourcetype) | Source |  |
-|  boolean | Invert |  |
-|  boolean | AsyncEn |  |
+|  [Cdd_Cmpss_CompSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsourcetype) | Source |  Comparator input source (DAC or external pin)  |
+|  boolean | Invert |  TRUE: invert comparator output before routing.  |
+|  boolean | AsyncEn |  TRUE: OR the raw async comparator output into the latched-filter path. Only has an observable effect if this side's CtripSel or CtripoutSel (see Cdd_Cmpss_CompOutputCfgType) is set to CDD_CMPSS_TRIP_SEL_LATCHED - otherwise it is a hardware no-op. Cdd_Cmpss_ConfigComparator() and Cdd_Cmpss_ConfigOutputs() DET-reject a combination that would leave this precondition unmet.  |
 
 
 
@@ -1831,13 +1828,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_CompOutputCfgType
-summary: Trip output routing configuration — maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL) 
+summary: Trip output routing configuration - maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL) 
 
 ---
 
 # Cdd_Cmpss_CompOutputCfgType
 
-Trip output routing configuration — maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL) 
+Trip output routing configuration - maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL) 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -1845,8 +1842,8 @@ Trip output routing configuration — maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLS
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  [Cdd_Cmpss_TripSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_tripseltype) | CtripSel |  |
-|  [Cdd_Cmpss_TripSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_tripseltype) | CtripoutSel |  |
+|  [Cdd_Cmpss_TripSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_tripseltype) | CtripSel |  CTRIPH/CTRIPL signal source selection.  |
+|  [Cdd_Cmpss_TripSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_tripseltype) | CtripoutSel |  CTRIPOUTH/CTRIPOUTL signal source selection.  |
 
 
 
@@ -1856,13 +1853,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_ConfigType
-summary: Top-level driver configuration structure — passed to Cdd_Cmpss_Init() 
+summary: Top-level driver configuration structure - passed to Cdd_Cmpss_Init() 
 
 ---
 
 # Cdd_Cmpss_ConfigType
 
-Top-level driver configuration structure — passed to Cdd_Cmpss_Init() 
+Top-level driver configuration structure - passed to Cdd_Cmpss_Init() 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -1870,8 +1867,8 @@ Top-level driver configuration structure — passed to Cdd_Cmpss_Init()
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  uint8 | InstanceCount |  |
-|  const [Cdd_Cmpss_HwInstanceCfgType](../Classes/structCdd__Cmpss__HwInstanceCfgType.md) * | InstCfg |  |
+|  uint8 | InstanceCount |  Number of entries in InstCfg[] array.  |
+|  const [Cdd_Cmpss_HwInstanceCfgType](../Classes/structCdd__Cmpss__HwInstanceCfgType.md) * | InstCfg |  Pointer to per-instance config array.  |
 
 
 
@@ -1881,13 +1878,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_DeModeCfgType
-summary: Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but — like DacRef/SwLoadSel/FreeSoft — it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
+summary: Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but - like DacRef/SwLoadSel/FreeSoft - it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
 
 ---
 
 # Cdd_Cmpss_DeModeCfgType
 
-Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but — like DacRef/SwLoadSel/FreeSoft — it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
+Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but - like DacRef/SwLoadSel/FreeSoft - it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted. 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -1895,8 +1892,8 @@ Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEAC
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | Enable |  |
-|  Cdd_Cmpss_EpwmSourceType | ActiveSel |  |
+|  boolean | Enable |  TRUE: enable DE mode for BOTH DAC channels (module-level, not per-side)  |
+|  Cdd_Cmpss_EpwmSourceType | ActiveSel |  EPWM whose DEACTIVE signal trips DE mode, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h; shared by both channels.  |
 
 
 
@@ -1906,13 +1903,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_FilterCfgType
-summary: Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
+summary: Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
 
 ---
 
 # Cdd_Cmpss_FilterCfgType
 
-Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
+Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers. 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -1920,11 +1917,10 @@ Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock r
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | Enable |  |
-|  uint8 | FiltInSel |  |
-|  uint8 | SampWin |  |
-|  uint8 | Thresh |  |
-|  uint32 | ClkPrescale |  |
+|  uint8 | FiltInSel |  Filter input select (0=comparator output, 1=EXT_FILTIN_H/L signal via Input Xbar - the only value with a confirmed physical route on this device family; see CDD_CMPSS_FILTER_INPUT_SUPPORTED_MAX)  |
+|  uint8 | SampWin |  Sample window - REGISTER VALUE 0-CDD_CMPSS_FILTER_SAMPWIN_MAX (0-indexed); actual samples = SampWin+1.  |
+|  uint8 | Thresh |  Majority threshold - REGISTER VALUE 0-CDD_CMPSS_FILTER_THRESH_MAX (0-indexed); actual threshold = Thresh+1. The TRM requires SampWin/2 < Thresh <= SampWin (register values); Thresh == 0 with SampWin == 0 is the filter bypass and is accepted. Cdd_Cmpss_Init() does not validate this (the configuration tool does); Cdd_Cmpss_ConfigFilter() rejects a violating value when DET is enabled.  |
+|  uint32 | ClkPrescale |  Divides SYSCLK down to set the filter's internal sample-clock rate - REGISTER VALUE 0-CDD_CMPSS_FILTER_CLK_PRESCALE_MAX (0-indexed); actual prescale = ClkPrescale+1 (i.e. SYSCLK / (ClkPrescale+1)). (24-bit combined value; stored internally as two register halves)  |
 
 
 
@@ -1934,13 +1930,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_HwInstanceCfgType
-summary: Per-instance hardware configuration — one entry per configured CMPSS instance. 
+summary: Per-instance hardware configuration - one entry per configured CMPSS instance. 
 
 ---
 
 # Cdd_Cmpss_HwInstanceCfgType
 
-Per-instance hardware configuration — one entry per configured CMPSS instance.  [More...](#detailed-description)
+Per-instance hardware configuration - one entry per configured CMPSS instance.  [More...](#detailed-description)
 
 `#include <Cdd_Cmpss.h>`
 
@@ -1948,25 +1944,25 @@ Per-instance hardware configuration — one entry per configured CMPSS instance.
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  uint32 | BaseAddress |  |
-|  [Cdd_Cmpss_HysLevelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_hysleveltype) | HysLevel |  |
-|  [Cdd_Cmpss_XtrigCfgType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_xtrigcfgtype) | XtrigCfg |  |
-|  [Cdd_Cmpss_DacRefType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacreftype) | DacRef |  |
-|  [Cdd_Cmpss_DacLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacloadseltype) | SwLoadSel |  |
-|  [Cdd_Cmpss_FreeSoftType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_freesofttype) | FreeSoft |  |
-|  [Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md) | HighCompCfg |  |
-|  [Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md) | LowCompCfg |  |
-|  [Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md) | HighOutputCfg |  |
-|  [Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md) | LowOutputCfg |  |
-|  [Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md) | HighDacCfg |  |
-|  [Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md) | LowDacCfg |  |
-|  [Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md) | HighRampCfg |  |
-|  [Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md) | LowRampCfg |  |
-|  [Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md) | HighFilterCfg |  |
-|  [Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md) | LowFilterCfg |  |
-|  [Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md) | HighBlankCfg |  |
-|  [Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md) | LowBlankCfg |  |
-|  [Cdd_Cmpss_DeModeCfgType](../Classes/structCdd__Cmpss__DeModeCfgType.md) | DeModeCfg |  |
+|  uint32 | BaseAddress |  Hardware base address (populated from RA ref)  |
+|  [Cdd_Cmpss_HysLevelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_hysleveltype) | HysLevel |  Hysteresis level for both comparators.  |
+|  [Cdd_Cmpss_XtrigCfgType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_xtrigcfgtype) | XtrigCfg |  Ramp cross-trigger configuration.  |
+|  [Cdd_Cmpss_DacRefType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacreftype) | DacRef |  Voltage reference for BOTH DACs (see Cdd_Cmpss_DacRefType)  |
+|  [Cdd_Cmpss_DacLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacloadseltype) | SwLoadSel |  Shadow-to-active load trigger for BOTH DACs.  |
+|  [Cdd_Cmpss_FreeSoftType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_freesofttype) | FreeSoft |  Emulation-halt behavior for BOTH ramp generators.  |
+|  [Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md) | HighCompCfg |  High comparator source/invert/async fields.  |
+|  [Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md) | LowCompCfg |  Low comparator source/invert/async fields.  |
+|  [Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md) | HighOutputCfg |  High comparator trip routing (written after filter init)  |
+|  [Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md) | LowOutputCfg |  Low comparator trip routing (written after filter init)  |
+|  [Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md) | HighDacCfg |  High DAC value and source.  |
+|  [Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md) | LowDacCfg |  Low DAC value and source.  |
+|  [Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md) | HighRampCfg |  High ramp generator configuration.  |
+|  [Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md) | LowRampCfg |  Low ramp generator configuration.  |
+|  [Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md) | HighFilterCfg |  High digital filter configuration.  |
+|  [Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md) | LowFilterCfg |  Low digital filter configuration.  |
+|  [Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md) | HighBlankCfg |  High comparator blanking configuration.  |
+|  [Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md) | LowBlankCfg |  Low comparator blanking configuration.  |
+|  [Cdd_Cmpss_DeModeCfgType](../Classes/structCdd__Cmpss__DeModeCfgType.md) | DeModeCfg |  Diode Emulation mode configuration.  |
 
 ## Detailed Description
 
@@ -1975,9 +1971,9 @@ struct Cdd_Cmpss_HwInstanceCfgType;
 ```
 
 **Brief**: 
-Per-instance hardware configuration — one entry per configured CMPSS instance. 
+Per-instance hardware configuration - one entry per configured CMPSS instance. 
 
-BaseAddress is populated from the ResourceAllocator reference in Cfg.c and is not user-configurable. Register locking is not part of this structure — call Cdd_Cmpss_ApplyLock() explicitly after Init() if locking is required. DacRef, SwLoadSel and FreeSoft are module-level controls that apply to both comparator sides, not per-side settings. 
+BaseAddress is populated from the ResourceAllocator reference in Cfg.c and is not user-configurable. Register locking is not part of this structure - call Cdd_Cmpss_ApplyLock() explicitly after Init() if locking is required. DacRef, SwLoadSel and FreeSoft are module-level controls that apply to both comparator sides, not per-side settings. 
 
 
 
@@ -2001,10 +1997,10 @@ Ramp active parameter readback. All fields reflect what the hardware is using in
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  uint16 | RefVal |  |
-|  uint16 | StepVal |  |
-|  uint16 | Delay |  |
-|  uint8 | ClkDiv |  |
+|  uint16 | RefVal |  Active reference value (RAMPHREFA / RAMPLREFA offset 0x10/0x50)  |
+|  uint16 | StepVal |  Active step value (RAMPHSTEPVALA / RAMPLSTEPVALA)  |
+|  uint16 | Delay |  Active start delay in RAMPCLK cycles (RAMPHDLYA / RAMPLDLYA)  |
+|  uint8 | ClkDiv |  Active clock divider (RAMPHCTLA / RAMPLCTLA bits [3:0])  |
 
 
 
@@ -2014,13 +2010,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_RampCfgType
-summary: Ramp generator configuration — used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
+summary: Ramp generator configuration - used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
 
 ---
 
 # Cdd_Cmpss_RampCfgType
 
-Ramp generator configuration — used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
+Ramp generator configuration - used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType. 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -2028,14 +2024,13 @@ Ramp generator configuration — used for both High and Low ramps. FreeSoft is n
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | Enable |  |
-|  [Cdd_Cmpss_RampDirType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_rampdirtype) | Dir |  |
-|  Cdd_Cmpss_EpwmSourceType | Source |  |
-|  uint16 | RefVal |  |
-|  uint16 | StepVal |  |
-|  uint8 | ClkDiv |  |
-|  uint16 | Delay |  |
-|  [Cdd_Cmpss_RampLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_ramploadseltype) | LoadSel |  |
+|  [Cdd_Cmpss_RampDirType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_rampdirtype) | Dir |  Ramp direction: decrement or increment.  |
+|  Cdd_Cmpss_EpwmSourceType | Source |  EPWM whose SYNCPER triggers this ramp, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h.  |
+|  uint16 | RefVal |  Ramp reference/start value (shadow register)  |
+|  uint16 | StepVal |  Ramp step value per RAMPCLK tick (shadow register)  |
+|  uint8 | ClkDiv |  Ramp clock divider (0-CDD_CMPSS_RAMP_CLKDIV_MAX; RAMPCLK = SYSCLK / (ClkDiv + 1))  |
+|  uint16 | Delay |  Ramp start delay in RAMPCLK cycles (0-CDD_CMPSS_RAMP_DELAY_MAX, 13-bit)  |
+|  [Cdd_Cmpss_RampLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_ramploadseltype) | LoadSel |  Ramp reload trigger: from active or shadow reference on trip.  |
 
 
 
@@ -2045,13 +2040,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_RampShadowParamsType
-summary: Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow(). 
+summary: Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow(). 
 
 ---
 
 # Cdd_Cmpss_RampShadowParamsType
 
-Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().  [More...](#detailed-description)
+Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow().  [More...](#detailed-description)
 
 `#include <Cdd_Cmpss.h>`
 
@@ -2059,10 +2054,10 @@ Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().  [M
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  uint16 | RefVal |  |
-|  uint16 | StepVal |  |
-|  uint16 | Delay |  |
-|  uint8 | ClkDiv |  |
+|  uint16 | RefVal |  Ramp reference (start) value shadow (RAMPHREFS / RAMPLREFS, 0-65535)  |
+|  uint16 | StepVal |  Ramp step value shadow (RAMPHSTEPVALS / RAMPLSTEPVALS, 0-65535)  |
+|  uint16 | Delay |  Ramp start delay shadow in RAMPCLK cycles (RAMPHDLYS / RAMPLDLYS, 0-CDD_CMPSS_RAMP_DELAY_MAX)  |
+|  uint8 | ClkDiv |  Ramp clock divider shadow (RAMPHCTLS / RAMPLCTLS bits [3:0], 0-CDD_CMPSS_RAMP_CLKDIV_MAX). RAMPCLK = SYSCLK / (ClkDiv + 1)  |
 
 ## Detailed Description
 
@@ -2071,7 +2066,7 @@ struct Cdd_Cmpss_RampShadowParamsType;
 ```
 
 **Brief**: 
-Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow(). 
+Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow(). 
 
 All four fields map to shadow registers loaded atomically into their ACTIVE counterparts on the next EPWMnSYNCPER event. The four shadow registers are written as separate, unprotected register writes; if a SYNCPER event can occur between them, the ACTIVE registers could load a partial mix of old and new values. Callers for whom that partial-update behaviour is unacceptable are responsible for ensuring all four writes complete before the next SYNCPER. 
 
@@ -2083,13 +2078,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_SingleBlankCfgType
-summary: Single-side blanking configuration — maps to BLANKEN/BLANKSOURCE fields. 
+summary: Single-side blanking configuration - maps to BLANKEN/BLANKSOURCE fields. 
 
 ---
 
 # Cdd_Cmpss_SingleBlankCfgType
 
-Single-side blanking configuration — maps to BLANKEN/BLANKSOURCE fields. 
+Single-side blanking configuration - maps to BLANKEN/BLANKSOURCE fields. 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -2097,8 +2092,8 @@ Single-side blanking configuration — maps to BLANKEN/BLANKSOURCE fields.
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | Enable |  |
-|  Cdd_Cmpss_EpwmSourceType | Source |  |
+|  boolean | Enable |  TRUE: enable blanking on this comparator output.  |
+|  Cdd_Cmpss_EpwmSourceType | Source |  EPWM whose EPWMxBLANK (blanking window) signal is selected via BLANKSOURCE/BLANKSOURCEUSEL, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h.  |
 
 
 
@@ -2108,13 +2103,13 @@ orphan: true
 
 ---
 title: Cdd_Cmpss_SingleDacCfgType
-summary: Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
+summary: Single-side DAC configuration - maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
 
 ---
 
 # Cdd_Cmpss_SingleDacCfgType
 
-Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
+Single-side DAC configuration - maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType. 
 
 `#include <Cdd_Cmpss.h>`
 
@@ -2122,9 +2117,9 @@ Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACL
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  uint16 | InitValue |  |
-|  [Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype) | DacSource |  |
-|  uint16 | InitValueDE |  |
+|  uint16 | InitValue |  DAC threshold shadow value (0-CDD_CMPSS_DAC_VALUE_MAX, 12-bit)  |
+|  [Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype) | DacSource |  DAC source: static shadow or ramp output.  |
+|  uint16 | InitValueDE |  DE-mode secondary shadow value (0-CDD_CMPSS_DAC_VALUE_MAX). Swapped in on both the High and Low DAC simultaneously when DeModeCfg.Enable is set and the selected DEACTIVE signal asserts - DE mode is module-level, not per-side.  |
 
 
 
@@ -2148,10 +2143,10 @@ Status information read from the COMPSTS register.
 
 |  Member Type   | Member name    | Brief |
 | -------------- | -------------- | ----- |
-|  boolean | HighCompStatus |  |
-|  boolean | HighLatchStatus |  |
-|  boolean | LowCompStatus |  |
-|  boolean | LowLatchStatus |  |
+|  boolean | HighCompStatus |  Current High filter output state (COMPHSTS bit)  |
+|  boolean | HighLatchStatus |  Latched High filter output (COMPHLATCH bit)  |
+|  boolean | LowCompStatus |  Current Low filter output state (COMPLSTS bit)  |
+|  boolean | LowLatchStatus |  Latched Low filter output (COMPLLATCH bit)  |
 
 
 
@@ -3217,7 +3212,7 @@ Configuration per HW unit.
 |  uint8 | CddSentHWUnitId |  Cdd_Sent HW unit ID.  |
 |  [Cdd_SentInstance](../Modules/group__CDD__SENT.md#enum-cdd_sentinstance) | CddSentInstance |  Cdd_Sent HW unit Instance.  |
 |  uint32 | CddSentBaseAddress |  Cdd_Sent HW unit Base Address.  |
-|  uint32 | CddSentClockTick |  Clock tick time for the Cdd_Sent data range 3usec -10 usec.  |
+|  uint32 | CddSentClockTick |  Clock cycles per Cdd_Sent tick.  |
 |  [Cdd_SentCRCType](../Modules/group__CDD__SENT.md#enum-cdd_sentcrctype) | CddSentCRCType |  Cdd_Sent CRC type.  |
 |  [Cdd_SentCRCWidth](../Modules/group__CDD__SENT.md#enum-cdd_sentcrcwidth) | CddSentCRCWidth |  Cdd_Sent CRC Width.  |
 |  [Cdd_SentCRCWithStatus](../Modules/group__CDD__SENT.md#enum-cdd_sentcrcwithstatus) | CddSentCRCWithStatus |  Cdd_Sent CRC status.  |
@@ -4942,6 +4937,7 @@ SPI Job configuration structure.
 |  [Spi_JobType](../Modules/group__SPI.md#typedef-spi_jobtype) | jobId |  Job ID.  |
 |  [Spi_JobPriorityType](../Modules/group__SPI.md#enum-spi_jobprioritytype) | jobPriority |  Job priority.  |
 |  [Spi_JobEndNotifyType](../Modules/group__SPI.md#typedef-spi_jobendnotifytype) | Spi_JobEndNotification |  Job end notification callback fxn pointer.  |
+|  boolean | jobDmaEnable |  Enables DMA based data transfer for this SPI Job.  |
 |  uint8 | externalDeviceCfgId |  index into SpiConfig.extDevCfg[] indicating the devCfg associated with the job  |
 |  [Spi_CsSelection](../Modules/group__SPI.md#enum-spi_csselection) | csSelect |  Chip select pin to use.  |
 |  [Spi_CsGpioType](../Modules/group__SPI.md#typedef-spi_csgpiotype) | csGpioId |  if csSelect is GPIO then which GPIO to select as CS  |
@@ -6432,8 +6428,8 @@ As with any AI-based tooling, results may vary. The `AGENTS.md` file will be upd
 
 The following files are provided to give AI language models structured context about the F29x MCAL project:
 
-* [llms.txt](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.01.00/llms.txt) — A concise summary of the project structure and APIs, following the [llms.txt standard](https://llmstxt.org/)
-* [llms-full.txt](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.01.00/llms-full.txt) — A comprehensive version with full project context for AI tools
+* [llms.txt](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.02.00/llms.txt) — A concise summary of the project structure and APIs, following the [llms.txt standard](https://llmstxt.org/)
+* [llms-full.txt](https://software-dl.ti.com/C2000/docs/mcal/F29H85x/26.02.00/llms-full.txt) — A comprehensive version with full project context for AI tools
 
 These files help AI tools better understand the F29x MCAL project structure and APIs, enabling more accurate code suggestions and project generation.
 
@@ -6588,10 +6584,10 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Can_Example_Classic_FD   | 16572    | 0    | 3668    | 220    |
- | Can_Example_Icom   | 18006    | 0    | 3996    | 556    |
- | Can_Example_loopback   | 16540    | 0    | 3668    | 220    |
- | Can_Example_Wakeup   | 16572    | 0    | 3668    | 220    |
+| Can_Example_Classic_FD   | 16764    | 0    | 3668    | 220    |
+ | Can_Example_Icom   | 18214    | 0    | 3996    | 556    |
+ | Can_Example_loopback   | 16732    | 0    | 3668    | 220    |
+ | Can_Example_Wakeup   | 16764    | 0    | 3668    | 220    |
  
 ### DIO
 
@@ -6603,7 +6599,7 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Fls_App_Example   | 7582    | 0    | 168    | 76    |
+| Fls_App_Example   | 7112    | 0    | 160    | 76    |
  
 ### GPT
 
@@ -6619,18 +6615,18 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Lin_Example_Init_Sleep_Wakeup   | 5434    | 0    | 28    | 32    |
- | Lin_Example_SendData   | 5434    | 0    | 28    | 32    |
- | Lin_Example_Sleep_Wakeup_Interrupt   | 5434    | 0    | 28    | 32    |
+| Lin_Example_Init_Sleep_Wakeup   | 5316    | 0    | 28    | 32    |
+ | Lin_Example_SendData   | 5316    | 0    | 28    | 32    |
+ | Lin_Example_Sleep_Wakeup_Interrupt   | 5316    | 0    | 28    | 32    |
  
 ### MCU
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Mcu_Example_Clock   | 8542    | 0    | 34    | 936    |
- | Mcu_Example_PowerMode   | 8542    | 0    | 34    | 936    |
- | Mcu_Example_Ram   | 8542    | 0    | 34    | 948    |
- | Mcu_Example_Reset   | 8542    | 0    | 34    | 936    |
+| Mcu_Example_Clock   | 8816    | 0    | 34    | 936    |
+ | Mcu_Example_PowerMode   | 8816    | 0    | 34    | 936    |
+ | Mcu_Example_Ram   | 8816    | 0    | 34    | 948    |
+ | Mcu_Example_Reset   | 8816    | 0    | 34    | 936    |
  
 ### PORT
 
@@ -6642,17 +6638,18 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Spi_Example_Sync_AsyncTransfer   | 15960    | 0    | 948    | 260    |
- | Spi_Example_AsyncTransfer_Interrupt   | 15974    | 0    | 836    | 284    |
- | Spi_Example_SyncTransfer   | 15626    | 0    | 676    | 164    |
+| Spi_Example_Sync_AsyncTransfer   | 16088    | 0    | 948    | 260    |
+ | Spi_Example_AsyncTransfer_Dma   | 19162    | 0    | 744    | 220    |
+ | Spi_Example_AsyncTransfer_Interrupt   | 16086    | 0    | 836    | 284    |
+ | Spi_Example_SyncTransfer   | 15690    | 0    | 676    | 164    |
  
 ### WDG
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Wdg_Example_Interrupt   | 1706    | 0    | 40    | 44    |
- | Wdg_Example_Service   | 1706    | 0    | 40    | 44    |
- | Wdg_Example_Reset   | 1674    | 0    | 40    | 44    |
+| Wdg_Example_Interrupt   | 2160    | 0    | 40    | 44    |
+ | Wdg_Example_Service   | 2160    | 0    | 40    | 44    |
+ | Wdg_Example_Reset   | 2224    | 0    | 40    | 44    |
  
 ### CDD ADC
 
@@ -6668,10 +6665,10 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Cmpss_Example_Calibration   | 8740    | 0    | 5    | 176    |
- | Cdd_Cmpss_Example_EpwmTripDE   | 8740    | 0    | 5    | 176    |
- | Cdd_Cmpss_Example_RampGenerator   | 8740    | 0    | 5    | 176    |
- | Cdd_Cmpss_Example_RuntimeConfig   | 8740    | 0    | 5    | 176    |
+| Cdd_Cmpss_Example_Calibration   | 8752    | 0    | 5    | 168    |
+ | Cdd_Cmpss_Example_EpwmTripDE   | 8752    | 0    | 5    | 168    |
+ | Cdd_Cmpss_Example_RampGenerator   | 8752    | 0    | 5    | 168    |
+ | Cdd_Cmpss_Example_RuntimeConfig   | 8752    | 0    | 5    | 168    |
  
 ### CDD ECAP
 
@@ -6684,10 +6681,10 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Dma_Example_Adc_Data_Binning   | 8834    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Gpt_Ping_Pong_Buffer   | 8834    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Mem_Transfer   | 9492    | 0    | 29    | 56    |
- | Cdd_Dma_Example_Mem_Transfer_Mpu   | 9482    | 0    | 29    | 76    |
+| Cdd_Dma_Example_Adc_Data_Binning   | 8754    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Gpt_Ping_Pong_Buffer   | 8754    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Mem_Transfer   | 9412    | 0    | 29    | 56    |
+ | Cdd_Dma_Example_Mem_Transfer_Mpu   | 9402    | 0    | 29    | 76    |
  
 ### CDD I2C
 
@@ -6731,10 +6728,11 @@ The memory footprint values represent only the module-specific driver sections f
 
 | Examples   | .text  |  .data  |  .bss  |  .rodata  |
 | ------------ | ----------| -------- | ---------- | ---------- |
-| Cdd_Uart_Example_Loopback   | 5180    | 0    | 37    | 68    |
- | Cdd_Uart_Example_Read_Interrupt   | 5180    | 0    | 37    | 68    |
- | Cdd_Uart_Example_Write_Interrupt   | 5180    | 0    | 37    | 68    |
- | Cdd_Uart_Example_Write_Polling   | 4966    | 0    | 37    | 68    |
+| Cdd_Uart_Example_Loopback   | 5064    | 0    | 37    | 68    |
+ | Cdd_Uart_Example_Loopback_Dma   | 8804    | 0    | 55    | 84    |
+ | Cdd_Uart_Example_Read_Interrupt   | 5064    | 0    | 37    | 68    |
+ | Cdd_Uart_Example_Write_Interrupt   | 5064    | 0    | 37    | 68    |
+ | Cdd_Uart_Example_Write_Polling   | 4850    | 0    | 37    | 68    |
  
 ### CDD XBAR
 
@@ -10981,7 +10979,7 @@ At a very high level, the RA flow is a **producer / two-consumer** pipeline. The
 Resource Allocator - Architectural Overview
 ```
 
-The two consumers never need to be open at the same time. Each consumer works from files committed by the System Integrator: EB Tresos on CPU1 imports the three ARXMLs; SysConfig CONFIGURE mode on CPU2 / CPU3 re-opens the SETUP `.syscfg` in a locked-down view.
+The two consumers never need to be open at the same time. Each consumer works from files committed by the System Integrator: EB Tresos on CPU1 imports the three ARXMLs; SysConfig CONFIGURE mode on CPU2 / CPU3 opens a per-CPU `.syscfg` that consumes the SETUP `.syscfg` (supplied via `--resourceAllocation`), presenting the SoC-wide settings in a locked-down view.
 
 #### Hardware Features Configured by the Resource Allocator
 
@@ -11183,13 +11181,13 @@ Configuring clock settings in the Clock Tree window
 Allocating modules, assigning CPU ownership, and configuring pin mux settings
 ```
 
-5. Save the `.syscfg` file, then open the same file with **Mode** set to **Configure using Predefined Resource Allocations** to configure the allocated modules.
+5. Save the `.syscfg` file, then start a new SysConfig instance with **Mode** set to **Configure using Predefined Resource Allocations** and the **Allocation File** field pointing to the `.syscfg` file just saved, to configure the allocated modules.
 
 ```{figure} Assets/images/RA_SysConfig_ConfigureUsingPredefinedResourceAllocations.png
 :alt: SysConfig - Configure using Predefined Resource Allocations
 :align: center
 
-Opening the SETUP .syscfg with Mode set to Configure using Predefined Resource Allocations
+Starting a new SysConfig design with Mode set to Configure using Predefined Resource Allocations and the SETUP .syscfg as the Allocation File
 ```
 
 6. In the opened `.syscfg` file, you can find the modules allocated to the picked CPU and further configure them.
@@ -12051,8 +12049,8 @@ Configuration container for Context specific settings for the Cdd_Cmpss module.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161 |
-| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
+| **Default-value** | CMPSS_NEG_INPUT_NA |
+| **Range** | CMPSS_NEG_INPUT_NA<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
 
 ###### Eqep
 Configuration container for Context specific settings for the Eqep module.
@@ -12722,18 +12720,18 @@ Development errors are reported to the DET using the service Det_ReportError(),w
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|MCAN3|Periodic Software Read Back of Static Configuration Registers|  API is provided for the reading the static configuration registers |
-|MCAN8|SRAM ECC |  Provided the enable/disable the ECC mechanism through configuration  |
-|MCAN10|MCAN Stuff Error Detection|  Errors will be reported to DEM module  |
-|MCAN11|MCAN Form Error Detection|  Errors will be reported to DEM module  |
-|MCAN12|MCAN Acknowledge Error Detection|  Errors will be reported to DEM module  |
-|MCAN13|Bit Error Detection|  Errors will be reported to DEM module  |
-|MCAN14|CRC in Message|  Errors will be reported to DEM module  |
-|MCAN16|Timeout on FIFO activity|  Errors will be reported to DEM module  |
-|MCAN19|Interrupt on Message RAM Access Failure|  Errors will be reported to DEM module  |
-|MCAN21|Test of FEVT using ESM| Provided selection of filter event pin via configuration |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|----------------|
+|MCAN3|Periodic Software Read Back of Static Configuration Registers|  API is provided for the reading the static configuration registers | User can call `Can_PeriodicReadback` API to  read back configuration registers and diagnose any unintended changes to their values. |
+|MCAN8|SRAM ECC |  Provided the enable/disable the ECC mechanism through configuration  | User can enable `CanECCSupport` in the configurator to enable SRAM ECC configuration |
+|MCAN10|MCAN Stuff Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN11|MCAN Form Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN12|MCAN Acknowledge Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN13|Bit Error Detection|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN14|CRC in Message|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN16|Timeout on FIFO activity|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_HARDWARE_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN19|Interrupt on Message RAM Access Failure|  Errors will be reported to DEM module  | Configure the DEM error `CAN_E_SAFTEY_BEU_ERROR` in both CAN and diagnostic stack to capture errors from CAN module. |
+|MCAN21|Test of FEVT using ESM| Provided selection of filter event pin via configuration | User can configure `CanEventPin` in the configurator to select the filter event pin |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -12932,7 +12930,7 @@ This container contains the configuration parameters of the CAN controller(s).
 | Post-Build-Time | VARIANT-POST-BUILD |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | 0 |
-| **Max-value** | 255 |
+| **Max-value** | 5 |
 | **Min-value** | 0 |
 
 ###### CanRxProcessing
@@ -15149,8 +15147,7 @@ The features of data flash include:
 10. **Automatic arbitration of data accesses between multiple initiators (CPUs, HSM, RTDMA and debugger accesses)**
 
 ##### Hardware Features Not Supported
-
-None
+1. Hardware-based timeout is not supported for Flash operations, as the underlying Flash controller hardware does not incorporate an internal timer or counter mechanism to measure elapsed execution duration.
 
 #### Non compliance
 
@@ -15163,6 +15160,12 @@ Below AUTOSAR requirements are not supported for Mcu Driver :\
 
 **SWS_Fls_00187** : *The function Fls_SetMode shall be pre-compile time configurable On/Off by the configuration parameter FlsSetModeApi.*
 >Rejection Reason : No SPI interface/ No external flash
+
+**SWS_Fls_00359** : *If timeout supervision is enabled (compile switch FlsTimeoutSupervisionEnabled set to TRUE): the function Fls_MainFunction shall  check, whether the configured maximum erase time has been exceeded. If this is the case, the function  Fls_MainFunction shall raise the runtime error FLS_E_TIMEOUT.*
+>Rejection Reason : No hardware mechanism to measure erase time
+
+**SWS_Fls_00360** : *If timeout supervision is enabled (compile switch  FlsTimeoutSupervisionEnabled set to TRUE): the function Fls_MainFunction shall check, whether the expected maximum write time has been exceeded. If this is the case, the function Fls_MainFunction shall raise the runtime error FLS_E_TIMEOUT.*
+>Rejection Reason : No hardware mechanism to measure write time
 
 ### Source files
 
@@ -15260,7 +15263,6 @@ The run time errors reported to DET module are described in the following table:
 |----|-------|-----|
 |Erase verification (blank check) failed|FLS_E_VERIFY_ERASE_FAILED|0x07|
 |Write verification (compare) failed|FLS_E_VERIFY_WRITE_FAILED|0x08|
-|Timeout supervision (flash erase/write timeout check with published max times)|FLS_E_TIMEOUT|0x09|
 
 AUTOSAR requires that API functions check the validity of their
 parameters. The check in the below table shows the various Development
@@ -15379,6 +15381,10 @@ The following table represents the service IDs:
 #### Multi-core and Resource allocator
 
 The FLS module is not managed by the Resource Allocator. The Flash controller on F29H85x is a system-level peripheral that is not represented in the Resource Allocator configuration. The FLS MCAL driver can access Data Flash only from CPU1. No Resource Allocator instance allocation is needed for the FLS module.
+
+#### Timeout Monitoring
+
+Due to hardware limitations, the FLS driver does not support internal timeout supervision. Upper-layer modules are expected to determine hardware availability by polling the MemIf status (MEMIF_BUSY). Any required timeout monitoring must be implemented at the upper-layer or application level based on the duration of the busy state.
 
 ### Configuration
 
@@ -15879,7 +15885,7 @@ Container for general parameters of the flash driver. These parameters are alway
 | Item ||
 |--------|---------------|
 | **Name** | FlsTimeoutSupervisionEnabled |
-| **Description** | Compile switch to enable timeout supervision. |
+| **Description** | Compile switch to enable timeout supervision. This feature is not supported and is always disabled. |
 | **Origin** | AUTOSAR_ECUC |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -17261,16 +17267,16 @@ code. Development errors are reported to the DET using the service Det_ReportErr
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|LIN6|Data Parity Error Detection|Data Parity error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN7|Overrun Error Detection|Overrun Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN8|Frame Error Detection|Frame Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN9|LIN Physical Bus Error Detection|Physical Bus Error should be detected while transmission of data and LIN_TX_HEADER_ERROR will be returned by Lin_GetStatus API|
-|LIN10|LIN No-Response Error Detection|No-Response Error should be detected while reception of data and LIN_RX_NO_RESPONSE will be returned by Lin_GetStatus API|
-|LIN11|Bit Error Detection|Bit Error error should be detected while transmission of data and LIN_TX_ERROR will be returned by Lin_GetStatus API|
-|LIN12|LIN Checksum Error Detection|Checksum Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
-|LIN13|LIN ID Parity Error Detection|LIN ID Parity Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|-------|
+|LIN6|Data Parity Error Detection|Data Parity error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN7|Overrun Error Detection|Overrun Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN8|Frame Error Detection|Frame Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN9|LIN Physical Bus Error Detection|Physical Bus Error should be detected while transmission of data and LIN_TX_HEADER_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN10|LIN No-Response Error Detection|No-Response Error should be detected while reception of data and LIN_RX_NO_RESPONSE will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN11|Bit Error Detection|Bit Error error should be detected while transmission of data and LIN_TX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN12|LIN Checksum Error Detection|Checksum Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
+|LIN13|LIN ID Parity Error Detection|LIN ID Parity Error should be detected while reception of data and LIN_RX_ERROR will be returned by Lin_GetStatus API|User can call `Lin_GetStatus` to check the status|
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -17422,11 +17428,11 @@ More details related to Configuration precautions can be found in Safety Manual.
 |--------|---------------|
 | **Name** | LinDemEventParameterRefs |
 | **Description** | Container for the references to DemEventParameter elements which shall be invoked using the API Dem_SetEventStatus in case the corresponding error occurs. The EventId is taken from the referenced DemEventParameter's DemEventId symbolic value. The standardized errors are provided in this container and can be extended by vendor-specific error references. |
-| **Post-build-variant-multiplicity** | false |
 | **Multiplicity-Configuration-Class** | -- |
 | Post-Build Time | VARIANT-POST-BUILD |
 | Pre-Compile Time | VARIANT-PRE-COMPILE |
 | **Origin** | AUTOSAR_ECUC |
+| **Post-build-variant-multiplicity** | false |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Post-Build-Time | VARIANT-POST-BUILD |
@@ -18269,13 +18275,13 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|RST2|Reset Cause Information|  Reset cause information is provided by API Mcu_GetResetReason and Error detection are Reported to DET |
-|RST9|Peripheral Soft Reset |  Peripheral soft resets are performed by API Mcu_InitClock and Error detection are Reported to DET  |
-|SYS2|Lock Mechanism for Control Registers|  Lock mechanism for clock & peripheral config critical registers is provided in driver code with enable/disable option  |
-|CLK5|External monitoring of clock via XCLKOUT| External monitoring of clock is provided by API Mcu_InitClock in driver code with enable/disable option  |
-|CLK14|Peripheral Clock Gating |  Peripheral soft resets are performed by API Mcu_InitClock and Error detection are Reported to DET |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|----------------|
+|RST2|Reset Cause Information|  Reset cause information is provided by API Mcu_GetResetReason | User can call `Mcu_GetResetReason` to identify the cause of reset |
+|RST9|Peripheral Soft Reset |  Peripheral soft resets are performed by API Mcu_InitClock | User can enable the required peripherals in `McuPeripheralClkConfig` in the configurator |
+|SYS2|Lock Mechanism for Control Registers|  Lock mechanism for clock & peripheral config critical registers is provided in driver code with enable/disable option  | User can enable `McuClockConfigLockCriticalRegisters`, `McuCpuSystemLockCriticalRegisters`,`McuCpuPeripheralConfigLockCriticalRegisters` in the configurator to lock control registers from any further unwanted write operations|
+|CLK5|External monitoring of clock via XCLKOUT| External monitoring of clock is provided by API Mcu_InitClock in driver code with enable/disable option  | User can enable `McuExternalClockOut` and configure `McuExternalClkOutConfig` in the configurator |
+|CLK14|Peripheral Clock Gating |  Peripheral soft resets are performed by API Mcu_InitClock | User can enable the required peripherals in `McuPeripheralClkConfig` in the configurator |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -19738,9 +19744,9 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|GPIO1|Lock Mechanism for Control Registers|Port Pins Pad control register configuration can be locked and locked configurations can be committed. If user calls Port_Init or Port_SetPinMode APIs after committing the locked configuration, it will result in DET error PORT_E_INIT_FAILED or PORT_PIN_MODE_UNCHANGEABLE respectively|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|-------|
+|GPIO1|Lock Mechanism for Control Registers|Port Pins Pad control register configuration can be locked and locked configurations can be committed. If user calls Port_Init or Port_SetPinMode APIs after committing the locked configuration, it will result in DET error PORT_E_INIT_FAILED or PORT_PIN_MODE_UNCHANGEABLE respectively| User can enable the `PortLockConfiguration` to lock the control registers from any further unwanted write operations  |
 
 ```{NOTE}
 Locked Configurations can be committed by user during runtime. After committing the configurations, user won't be able to change the configurations during runtime. To change the configuration after committing, hard reset will be required.
@@ -20516,9 +20522,9 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|SPI6|SPI Data Overrun Detection|Error detection are notified to user and Reported to DEM|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|--------|
+|SPI6|SPI Data Overrun Detection|Error detection are notified to user and Reported to DEM|Configure the DEM error `SPI_E_HARDWARE_ERROR` in both SPI and diagnostic stack to capture errors from SPI module.|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -20931,6 +20937,20 @@ All data needed to configure one SPI-Job, amongst others the connection between 
 | **Max-value** | 3 |
 | **Min-value** | 0 |
 
+###### SpiJobDmaEnable
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiJobDmaEnable |
+| **Description** | Enables DMA based data transfer for this SPI Job. When set to true, the DMA channels referenced in SpiTxDmaChannelRef and SpiRxDmaChannelRef are used for the data transfer of this Job. |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | true |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
 ###### SpiDeviceAssignment
 
 | Item ||
@@ -21259,6 +21279,20 @@ SPI Baudrate field in the configurator is implemented as float due to AUTOSAR re
 ###### SpiHwUnitConfig
 HW Unit configurations
 
+###### SpiHwUnitDma
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiHwUnitDma |
+| **Description** | Enables DMA based data transfer support for this SPI Hardware Unit. |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
 ###### SpiHighSpeedMode
 
 | Item ||
@@ -21323,6 +21357,37 @@ HW Unit configurations
 | **Name** | SpiHwUnitType |
 | **Description** | Reference to the SPI Instance. |
 | **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+
+###### SpiDmaConfig
+DMA configuration parameters (Tx/Rx DMA channel references and identifiers) for this SPI Hardware Unit. This container is enabled only when SpiHwUnitDma is set to true.
+
+###### SpiTxDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiTxDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for SPI transmit (Tx) data transfer. If not configured, DMA is not used for Tx. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Link-Time | VARIANT-LINK-TIME |
+| Post-Build-Time | VARIANT-POST-BUILD |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+
+###### SpiRxDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | SpiRxDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for SPI receive (Rx) data transfer. If not configured, DMA is not used for Rx. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Link-Time | VARIANT-LINK-TIME |
@@ -21894,9 +21959,9 @@ Extended production errors are reported to the DEM using the service Dem_SetEven
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|CLK6| Internal Watchdog | Error detection are notified to user and Reported to DET & DEM  |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|----------------|
+|CLK6| Internal Watchdog | Internal watchdog can be used as a safety mechanism to detect system faults | User can ensure periodic watchdog servicing with correct WDKEY sequence by calling `Wdg_SetTriggerCondition`. User can configure `WdgReaction` to issue a system reset or a CPU maskable interrupt when timeout counter expires. |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -22491,11 +22556,11 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|ADC8|ADC Input Signal Integrity Check| ADC input signal integrity is verified using the Post Processing Block (PPB), which performs plausibility checks by comparing converted results against configurable high and low threshold values |
-|ADC11|Disabling Unused Sources of SOC Inputs to ADC| Only the required SOC trigger sources are configured to prevent faults from unused peripherals from cascading into ADC conversions |
-|ADC13|Hardware Redundancy with ADC Safety Checker| Hardware redundancy of ADC can be checked using the ADC safety checker units, which automatically compare results from multiple ADC instances and generate an ESM event if the delta exceeds the configured tolerance |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|----------------|
+|ADC8|ADC Input Signal Integrity Check| ADC input signal integrity is verified using the Post Processing Block (PPB), which performs plausibility checks by comparing converted results against configurable high and low threshold values |User can enable `CddAdcPpbEnable` and configure the  `CddAdcPpbConfig` in the configurator with high and low threshold values based on the ideal input value to verify if the output is within the limit|
+|ADC11|Disabling Unused Sources of SOC Inputs to ADC| Only the required SOC trigger sources are configured to prevent faults from unused peripherals from cascading into ADC conversions |No action is required for User|
+|ADC13|Hardware Redundancy with ADC Safety Checker| Hardware redundancy of ADC can be checked using the ADC safety checker units, which automatically compare results from multiple ADC instances and generate an ESM event if the delta exceeds the configured tolerance |User can configure `CddAdcResultCheckerUnit` and `CddAdcCheckerIntEvtConfig` in the configurator and call safety checker APIs ( eg: `Cdd_Adc_StartResultChecker` to start the requested safety result checker unit,  `Cdd_Adc_ReadCheckerStatus` to verify the status) to compare results from multiple ADC instances |
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -22508,6 +22573,7 @@ For detailed silicon errata, please check the latest Errata at [https://www.ti.c
 | Advisory | Revisions Affected | Workaround in MCAL driver | Recommended actions for user |
 |----------|--------------------|--------------------------|-------------------------------|
 | ADC: Interrupts may stop if INTxCONT (Continue-to-Interrupt Mode) is not set | 0, A, B, C | 1. Use Continue-to-Interrupt Mode to prevent the ADCINTFLG from blocking additional ADC interrupts (enable `CddAdcContinueToInterruptMode` for the specified interrupt in EB Tresos to use ContinueToInterrupt mode). <br>2. Check for an overflow condition(ADCINTOVF flag status) in the ISR when clearing the ADCINTFLG: check ADCINTOVF immediately after writing to ADCINTFLGCLR; if it is set, clear ADCINTOVF and write ADCINTFLGCLR a second time to ensure the ADCINTFLG is cleared. The ADCINTOVF register will be set, indicating an ADC conversion interrupt was lost.| Ensure there is always sufficient time to service the ADC ISR and clear the ADCINTFLG before the next ADC interrupt occurs to avoid this condition.|
+| ADC: Peak Code Jumps in 16-bit Conversion Mode with Internal VREF | 0, A, B, C | No workaround is implemented in the ADC driver.| Perform oversampling conversion or apply averaging to minimize the impact of code jumps if application allows when 16-bit ADC internal VREF mode is selected. Another option is to use external VREF.|
 
 ### Used resources
 
@@ -22615,6 +22681,20 @@ To integrate ADC with DMA:
 
 ```{note}
 Early ADC interrupt trigger to DMA is not supported by the ADC driver.
+```
+
+#### ADC Calibration Trim Data (M0 RAM) Integration Guide
+
+During device boot, the BootROM copies device-specific ADC INL (Integral Non-Linearity) calibration trim data from OTP into a fixed region of M0 RAM. `Cdd_Adc_Init()` reads these trim values from M0 RAM and applies them to the ADC hardware trim registers. If any software component writes to this M0 RAM region before ADC calibration initialization reads the trim values, the calibration data will be corrupted, causing analog conversion results to be systematically offset or non-linear with no error indication to the application.
+
+```{note}
+Although the calibration data is accessed through a read-only (`const`) qualified pointer at the C language level - preventing accidental writes through the declared pointer - the underlying M0 RAM address is physically writable and can be overwritten by any software that accesses the address directly (e.g., via a linker section placed over this region, DMA, or an errant pointer).
+```
+
+System integrators must exclude this M0 RAM region from application code and data placement by configuring the linker command file `MEMORY` map so that no software component writes to this region after BootROM initialization and before ADC initialization.
+
+```{note}
+No runtime detection of calibration data corruption is implemented by the ADC driver. The ADC driver reads the trim values from M0 RAM and writes them directly to the ADC hardware trim registers without validating that the values fall within expected ranges, and no checksum or CRC protection exists on the calibration data in M0 RAM. Detecting such corruption requires the system integrator to independently verify ADC measurement accuracy at the application level (e.g., by converting a known reference voltage and comparing the result against expected values).
 ```
 
 #### Dependent modules
@@ -24743,13 +24823,21 @@ Unlike some other CDD modules on this device, CMPSS instance allocation is a sin
 
 ### Safety Mechanism
 
-| TI Diagnostic Unique Identifier | Summary | Description |
-|----------------------------------|---------|-------------|
-| CMPSS2 | LOCK Mechanism for Control Registers | `Cdd_Cmpss_ApplyLock()` writes the COMPLOCK register for one or more of four independent register groups (comparator control, hysteresis control, DAC/ramp control, filter/trip control). Once a group's lock bit is set it cannot be cleared by software until the next device reset; a subsequent write to a locked group is silently discarded by hardware, with no readback verification or DET error raised by the driver |
+| TI Diagnostic Unique Identifier | Summary | Description | Recommended actions for user |
+|----------------------------------|---------|-------------|----------------|
+| CMPSS6 | LOCK Mechanism for Control Registers | `Cdd_Cmpss_ApplyLock()` writes the COMPLOCK register for one or more of four independent register groups (comparator control, hysteresis control, DAC/ramp control, filter/trip control). Once a group's lock bit is set it cannot be cleared by software until the next device reset; a subsequent write to a locked group is silently discarded by hardware, with no readback verification or DET error raised by the driver | Once all control registers are configured, User can call `Cdd_Cmpss_ApplyLock()` API to lock control registers from any further unwanted write operations |
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
 ```
+
+### Silicon errata workarounds and recommendation
+
+For detailed silicon errata, please check the latest Errata at [https://www.ti.com/product/F29H859TU-Q1](https://www.ti.com/product/F29H859TU-Q1).
+
+| Advisory | Revisions Affected | Workaround in MCAL driver | Recommended actions for user |
+|----------|--------------------|--------------------------|-------------------------------|
+| CMPSS: A CMPSS Glitch can Occur if Comparator Input Pin has AGPIO Functionality and ADC is Sampling the Input Pin | 0, A, B, C | No workaround is implemented in the CMPSS driver. It is caused by a hardware interaction that can occur when a CMPSS input pin also has AGPIO functionality and the corresponding Adc channel is being sampled. | 1. Use a different pin (AIO pin type) for analog channels that need both ADC and CMPSS together. <br>2. Use the CMPSS Digital Filter with a setting of 50ns or greater, which will filter the temporary disturbance. <br>3. Precondition the sample-and-hold capacitor of the ADC so that the disturbance will not cause a false trip. For example, perform a dummy read of a 3.3V connection from a different channel on the ADC immediately before the impacted channel is read, so the disturbance is in the positive direction, away from the false trip. The opposite dummy read of a 0V signal would be used if the false trip is inverted in polarity.|
 
 ### Configuration
 
@@ -24846,8 +24934,8 @@ Per-instance CMPSS hardware configuration.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161 |
-| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
+| **Default-value** | CMPSS_NEG_INPUT_NA |
+| **Range** | CMPSS_NEG_INPUT_NA<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
 
 ###### CddCmpssLNMuxSelect
 
@@ -24859,15 +24947,15 @@ Per-instance CMPSS hardware configuration.
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161 |
-| **Range** | CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
+| **Default-value** | CMPSS_NEG_INPUT_NA |
+| **Range** | CMPSS_NEG_INPUT_NA<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO161<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO162<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO165<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO173<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO194<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO199<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_AIO206<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO224<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO225<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO230<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO240<br>CMPSS_NEG_INPUT_SIGNAL_MUX0_GPIO245<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO163<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO164<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO171<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO174<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO175<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO182<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO198<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO207<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_AIO213<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO241<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO246<br>CMPSS_NEG_INPUT_SIGNAL_MUX1_GPIO248 |
 
 ###### CddCmpssHysteresis
 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHysteresis |
-| **Description** | Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.<ul><li><b>NONE</b> ? no hysteresis; the comparator trips and releases at the same threshold.</li><li><b>1X?4X</b> ? each step widens the dead-band by ~12 LSB of DAC code (so 4X ? 48 LSB).</li></ul> |
+| **Description** | Dead-band around the DAC threshold to prevent chatter when the input signal is noisy near the trip point. Applies to both comparators.<ul><li><b>NONE</b> - no hysteresis; the comparator trips and releases at the same threshold.</li><li><b>1X-4X</b> - each step widens the dead-band by ~12 LSB of DAC code (so 4X - 48 LSB).</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -24880,7 +24968,7 @@ Per-instance CMPSS hardware configuration.
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssXtrigCfg |
-| **Description** | Cross-trigger coupling between the High-side and Low-side ramp generators.<ul><li><b>INDEPENDENT</b> ? each ramp restarts on its own configured EPWM trigger.</li><li><b>RAMPL_BY_RAMPH</b> ? Low ramp starts automatically each time the High ramp completes a cycle.</li><li><b>RAMPH_BY_RAMPL</b> ? High ramp starts automatically each time the Low ramp completes a cycle.</li></ul>Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring. |
+| **Description** | Cross-trigger coupling between the High-side and Low-side ramp generators.<ul><li><b>INDEPENDENT</b> - each ramp restarts on its own configured EPWM trigger.</li><li><b>RAMPL_BY_RAMPH</b> - Low ramp starts automatically each time the High ramp completes a cycle.</li><li><b>RAMPH_BY_RAMPL</b> - High ramp starts automatically each time the Low ramp completes a cycle.</li></ul>Use the cross-trigger options to keep both ramps phase-locked without extra EPWM wiring. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -24987,7 +25075,7 @@ Selects which processed version of the High comparator's output is presented as 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripSel |
-| **Description** | Signal stage that feeds the High comparator's internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> ? raw comparator output; lowest latency.</li><li><b>SYNC</b> ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
+| **Description** | Signal stage that feeds the High comparator's internal trip output (CTRIPH), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> - raw comparator output; lowest latency.</li><li><b>SYNC</b> - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25000,7 +25088,7 @@ Selects which processed version of the High comparator's output is presented as 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripoutSel |
-| **Description** | Signal stage that feeds the High comparator's output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
+| **Description** | Signal stage that feeds the High comparator's output-crossbar trip signal (CTRIPOUTH), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25016,7 +25104,7 @@ Selects which processed version of the Low comparator's output is presented as i
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripSel |
-| **Description** | Signal stage that feeds the Low comparator's internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> ? raw comparator output; lowest latency.</li><li><b>SYNC</b> ? comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> ? digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> ? filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
+| **Description** | Signal stage that feeds the Low comparator's internal trip output (CTRIPL), used by on-chip peripherals such as EPWM trip zones.<ul><li><b>ASYNC</b> - raw comparator output; lowest latency.</li><li><b>SYNC</b> - comparator output synchronized to the system clock; removes metastability at the cost of one clock cycle.</li><li><b>FILTER</b> - digital majority-vote filter output; removes noise-induced false trips at the cost of the filter's sample window.</li><li><b>LATCHED</b> - filtered trip held until explicitly cleared; ensures a momentary trip is not missed when polling less often than the trip pulse width.</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25029,7 +25117,7 @@ Selects which processed version of the Low comparator's output is presented as i
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssCtripoutSel |
-| **Description** | Signal stage that feeds the Low comparator's output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel ? ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
+| **Description** | Signal stage that feeds the Low comparator's output-crossbar trip signal (CTRIPOUTL), used to route the trip to other peripherals or an output pin through the X-BAR. Same four choices as CtripSel - ASYNC, SYNC, FILTER, LATCHED (see CtripSel for definitions). CtripSel and CtripoutSel are independent, e.g. ASYNC internally for lowest latency while FILTER is exposed externally. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25162,7 +25250,7 @@ Ramp behavior when the CPU halts at a debugger breakpoint (emulation halt). Even
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssFreesoft |
-| **Description** | Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.<ul><li><b>STOP</b> ? ramp freezes immediately; useful for inspecting its exact value at the halt point.</li><li><b>RUN_TO_ZERO</b> ? ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.</li><li><b>FREE_RUN</b> ? ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.</li></ul> |
+| **Description** | Behavior of both ramp generators when the CPU halts at a debugger breakpoint. Applies module-level to both ramps.<ul><li><b>STOP</b> - ramp freezes immediately; useful for inspecting its exact value at the halt point.</li><li><b>RUN_TO_ZERO</b> - ramp finishes its current cycle then stops; avoids a discontinuous jump when execution resumes.</li><li><b>FREE_RUN</b> - ramp keeps running unaffected by the halt; use when downstream hardware (e.g. EPWM) must keep seeing a live threshold during debug.</li></ul> |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25398,19 +25486,19 @@ High-side digital majority-vote filter configuration. After changing these setti
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighFilterEnable |
-| **Description** | TRUE: digital filter is active and initialised. |
+| **Description** | Enables (TRUE) or greys out (FALSE) the filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | true |
+| **Default-value** | false |
 
 ###### CddCmpssHighFiltInSel
 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighFiltInSel |
-| **Description** | Signal source for the High comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> ? internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_H</b> ? EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
+| **Description** | Signal source for the High comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> - internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_H</b> - EXT_FILTIN_H routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25437,7 +25525,7 @@ High-side digital majority-vote filter configuration. After changing these setti
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighThresh |
-| **Description** | Majority threshold register value (0-63). Actual = Thresh+1. Must be > SampWin/2. |
+| **Description** | Majority threshold register value (0-63). Actual = Thresh+1. Must satisfy SampWin/2 < Thresh <= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25451,7 +25539,7 @@ High-side digital majority-vote filter configuration. After changing these setti
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssHighClkPrescale |
-| **Description** | Divides SYSCLK down to set the rate at which the digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner. |
+| **Description** | Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25468,19 +25556,19 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowFilterEnable |
-| **Description** | TRUE: Low digital filter is active and initialised. |
+| **Description** | Enables (TRUE) or greys out (FALSE) the Low filter parameters of this container in the configuration GUI. The driver does not read this setting: the filter is always programmed from the parameters below, so leave the filter at its bypass values (SampWin = 0, Thresh = 0) when it is not needed. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | true |
+| **Default-value** | false |
 
 ###### CddCmpssLowFiltInSel
 
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowFiltInSel |
-| **Description** | Signal source for the Low comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> ? internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_L</b> ? EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
+| **Description** | Signal source for the Low comparator's digital filter.<ul><li><b>CDD_CMPSS_FILTIN_COMPARATOR_OUTPUT</b> - internal comparator output; available on all CMPSS instances.</li><li><b>CDD_CMPSS_FILTIN_EXT_FILTIN_L</b> - EXT_FILTIN_L routed through the Input X-BAR; only available on CMPSS1-4 (no crossbar route exists on CMPSS5-12 on this device family).</li></ul>FILTINSEL values 2-7 are defined in the hardware IP but have no routed signal on F29H85x/F29P58x/F29P32x. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25493,7 +25581,7 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowSampWin |
-| **Description** | Low filter sample window (0-63, actual = +1). |
+| **Description** | Low filter sample window register value (0-63). Actual window = SampWin+1 samples. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25507,7 +25595,7 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowThresh |
-| **Description** | Low filter majority threshold (0-63, actual = +1). Must be > SampWin/2. |
+| **Description** | Low filter majority threshold (0-63, actual = +1). Must satisfy SampWin/2 < Thresh <= SampWin (register values); Thresh = 0 with SampWin = 0 is the filter bypass and is also valid. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -25521,7 +25609,7 @@ Low-side digital majority-vote filter configuration. After changing these settin
 | Item ||
 |--------|---------------|
 | **Name** | CddCmpssLowClkPrescale |
-| **Description** | Divides SYSCLK down to set the rate at which the Low-side digital filter samples its input (24-bit). A larger prescale means slower sampling and a filter that responds over a longer time window; a smaller prescale samples faster and reacts sooner. |
+| **Description** | Register value (0-indexed, 24-bit) that divides SYSCLK to set the rate at which the Low-side digital filter samples its input. Actual prescale = ClkPrescale+1, so sample clock = SYSCLK / (ClkPrescale+1). A larger value means slower sampling and a filter that responds over a longer time window; a smaller value samples faster and reacts sooner. Set to 0 (bypass) when the filter is disabled. |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
@@ -26397,13 +26485,13 @@ ResourceAllocatorGeneral
 
 ### Safety Mechanism
 
-| TI Diagnostic Unique Identifier | Summary | Description |
-|----------------------------------|---------|-------------|
-| RTDMA1 | Periodic Software Read Back of Static Configuration Registers | API is provided to read back the static configuration registers |
-| RTDMA2 | Software readback of written configuration | API is provided to read back the configured values after configuration |
-| RTDMA3 | LOCK Mechanism for Control Registers | RTDMA control register locking is configurable. When enabled, the driver automatically unlocks the registers before each write operation and re-locks them afterwards, ensuring registers are protected all the time except during intentional updates |
-| RTDMA5 | Access Protection Mechanism for Memories | The MPU is configurable and can be enabled via `CddDmaMpuEnable`. When enabled, it monitors all DMA read/write bus accesses and reports violations to the Error Signaling Module (ESM) |
-| RTDMA6 | DMA Overflow Interrupt | The overflow interrupt is configurable during run time and can be enabled per channel. When enabled, an overflow notification callback is also configurable via `CddDmaOverflowIntNotification` |
+| TI Diagnostic Unique Identifier | Summary | Description | Recommended actions for user |
+|----------------------------------|---------|-------------|-------------|
+| RTDMA1 | Periodic Software Read Back of Static Configuration Registers | API is provided to read back the static configuration registers | User can call `Cdd_Dma_PeriodicReadback` API to read back static configuration registers and diagnose any unintended changes to their values.|
+| RTDMA2 | Software readback of written configuration | API is provided to read back the configured values after configuration | User can call `Cdd_Dma_PeriodicReadback` API to read back static configuration registers and diagnose any unintended changes to their values.|
+| RTDMA3 | LOCK Mechanism for Control Registers | RTDMA control register locking is configurable. When enabled, the driver automatically unlocks the registers before each write operation and re-locks them afterwards, ensuring registers are protected all the time except during intentional updates | User can enable `CddDmaLockConfigurations` in the configurator. |
+| RTDMA5 | Access Protection Mechanism for Memories | The MPU is configurable . When enabled, it monitors all DMA read/write bus accesses and reports violations to the Error Signaling Module (ESM) | User can enable the `CddDmaMpuEnable` in the configurator. User can also configure the MPU regions in `CddDmaMpuRegion` in the ResourceAllocator plugin.|
+| RTDMA6 | DMA Overflow Interrupt | The overflow interrupt is configurable during run time and can be enabled per channel. | User can enable `CddDmaOverflowIntNotification`, and can configure an overflow notification callback. If required, user can clear the overflow flag using `Cdd_Dma_ClearErrorFlag` when the DMA Overflow Interrupt occurs|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -27267,10 +27355,10 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|CAP4|Periodic software readback of software configuration registers| An API is provided to periodically to check the static configuration registers.|
-|CAP10|HRCAL calibration logic test feature|The test feature is already provided in the driver and example where scalefactor is calculated. The driver calculates the scalefactor based on the HRCLK and the PVT(Process, Voltage and Temperature) conditions, no action is required from the user.|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|-------------|-------------|
+|CAP4|Periodic software readback of software configuration registers| An API is provided to periodically to check the static configuration registers.|User can call `Cdd_Ecap_PeriodicReadback` API to read back software configuration registers and diagnose any unintended changes to their values.|
+|CAP10|HRCAL calibration logic test feature|The test feature is already provided in the driver and example where scalefactor is calculated. The driver calculates the scalefactor based on the HRCLK and the PVT(Process, Voltage and Temperature) conditions| No action is required from the user.|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -28944,9 +29032,9 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|IPC4|Event Timestamping Using IPC Counter|The Cdd_Ipc_GetCounter API supports reading timestamp value. This value can be used by the application layer to embed with the IPC payload.|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|-------------|
+|IPC4|Event Timestamping Using IPC Counter|The Cdd_Ipc_GetCounter API supports reading timestamp value.|User can call `Cdd_Ipc_GetCounter` to get the timestamp value and can be embedded with the IPC payload if required.|
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -30091,15 +30179,15 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|PWM6|Lock Mechanism for Control Registers| Critical ePWM control registers are protected using a lock mechanism. Once the LOCK register bits are set, write access is blocked until a reset occurs |
-|PWM16|Fault Avoidance using Minimum Dead Band Logic| Minimum Dead Band logic can be configured to guarantee a minimum inactive gap between the active pulse phases of PWM channels, preventing crossover faults caused by faults in the preceding digital logic |
-|PWM17|Fault Avoidance using Illegal Combo Logic| Illegal Combination Logic can be configured to guarantee safe PWM output values for illegal input signal combinations, making the PWM system immune to faults that could result in undesirable outputs |
-|PWM18|Diode Emulation Mode Monitoring| Diode Emulation mode monitoring can be configured to generate a TRIP event if the ePWM module remains in Diode Emulation mode longer than the configured threshold, protecting against faults in the Diode Emulation logic |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|-------------|
+|PWM6|Lock Mechanism for Control Registers| Critical ePWM control registers are protected using a lock mechanism. Once the LOCK register bits are set, write access is blocked until a reset occurs |User can call `Cdd_Pwm_LockRegisters` to lock critical ePWM control registers from any further unwanted write operations|
+|PWM16|Fault Avoidance using Minimum Dead Band Logic| Minimum Dead Band logic can be configured to guarantee a minimum inactive gap between the active pulse phases of PWM channels, preventing crossover faults caused by faults in the preceding digital logic |User can call related Minimum Dead Band (MinDB) APIs to guarantee a minimum inactive gap between active pulse phases and prevent crossover faults|
+|PWM17|Fault Avoidance using Illegal Combo Logic| Illegal Combination Logic can be configured to guarantee safe PWM output values for illegal input signal combinations, making the PWM system immune to faults that could result in undesirable outputs |User can call related Illegal Combination Logic (ICL) APIs to ensure safe PWM output values for illegal input signal combinations|
+|PWM18|Diode Emulation Mode Monitoring| Diode Emulation mode monitoring can be configured to generate a TRIP event if the ePWM module remains in Diode Emulation mode longer than the configured threshold, protecting against faults in the Diode Emulation logic |User can call related Diode Emulation (DE) APIs to generate a TRIP event if the ePWM module remains in Diode Emulation mode beyond the configured threshold|
 
 ```{note}
-The above safety mechanism (features) are available only when the PWM driver is configured in Advanced mode.
+The above safety mechanism (features) are available only when the PWM driver is configured in Advanced mode. No configuration is provided in the configurator for above safety mechanisms; user has to use the required API's for implementing the safety features.
 ```
 
 ```{note}
@@ -31630,19 +31718,19 @@ when enabled. The driver interface contains the MACRO declaration of the error c
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|SENT4|FIFO Data Overflow Detection| Error detection are notified to user and Reported to DEM |
-|SENT5|FIFO Data Underflow Detection| Error detection are notified to user and Reported to DEM |
-|SENT6|SENT CRC Framing Checks|Error detection are notified to user and Reported to DEM |
-|SENT7|SENT Fast Channel Framing Checks|Error detection are notified to user and Reported to DEM |
-|SENT8|SENT Slow Channel Framing Checks|Error detection are notified to user and Reported to DEM |
-|SENT9|SENT Standard Frame Watchdog|Error detection are notified to user and Reported to DEM |
-|SENT10|SENT Synchronous Frame Watchdog|Error detection are notified to user and Reported to DEM |
-|SENT11|SENT Synchronization Pulse Length Error Detection|Error detection are notified to user and Reported to DEM |
-|SENT12|SENT Frequency Drift Error Detection|Error detection are notified to user and Reported to DEM |
-|SENT13|SENT Synchronous Channel Overflow Trigger Detection|Error detection are notified to user and Reported to DEM |
-|SENT15|SENT Frame Glitch Filter|Error detection are notified to user and Reported to DEM |
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|-------------|
+|SENT4|FIFO Data Overflow Detection| Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that overflow can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT5|FIFO Data Underflow Detection| Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that underflow can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT6|SENT CRC Framing Checks|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that CRC errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT7|SENT Fast Channel Framing Checks|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that fast frame errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT8|SENT Slow Channel Framing Checks|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that slow channel format error can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT9|SENT Standard Frame Watchdog|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that timeout errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT10|SENT Synchronous Frame Watchdog|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that timeout errors can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT11|SENT Synchronization Pulse Length Error Detection|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that SyncPulseError can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT12|SENT Frequency Drift Error Detection|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that frequency drift error can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT13|SENT Synchronous Channel Overflow Trigger Detection|Error detection are notified to user and Reported to DEM |Configure the DEM error `CDD_SENT_E_HARDWARE_ERROR` in both SENT and diagnostic stack to capture errors from SENT module. User can also enable the relevant interrupt parameters in `CddSentInterruptSources` to ensure that synchronous channel overflow can be detected, and configure the `CddSentUserErrorCallbackFunction` parameter in configurator to receive notification when an error occurs.|
+|SENT15|SENT Frame Glitch Filter|Error detection are notified to user and Reported to DEM |User can configure `CddSentGlitchFilter` to filter every change on the receive input that is less than or equal to the GFILT value |
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -31792,19 +31880,33 @@ This container contains the configuration parameters of the CddSent HW units.
 | **Max-value** | 5 |
 | **Min-value** | 0 |
 
+###### CddSentTickTimeUs
+
+| Item ||
+|--------|---------------|
+| **Name** | CddSentTickTimeUs |
+| **Description** | SENT tick time for the sensor (microseconds). |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | 3.0 |
+| **Max-value** | INF |
+| **Min-value** | 0.0 |
+
 ###### CddSentClockTick
 
 | Item ||
 |--------|---------------|
 | **Name** | CddSentClockTick |
-| **Description** | This parameter is for setting the clock tick for the CddSent in Use |
+| **Description** | Number of clock cycles per SENT tick (Clock in MHz x CddSentTickTimeUs). |
 | **Origin** | Texas Instruments |
 | **Post-Build-Variant-Value** | false |
 | **Value-Configuration-Class** | -- |
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
-| **Default-value** | 0 |
-| **Max-value** | 600 |
-| **Min-value** | 0 |
+| **Default-value** | 600 |
+| **Max-value** | 65535 |
+| **Min-value** | 1 |
 
 ###### CddSentInterruptType
 
@@ -33084,9 +33186,9 @@ Development errors are reported to the DET using the service Det_ReportError(), 
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|------------|-----------------|----------------|
-|XBAR6|Lock Mechanism for Control Registers|The Cdd_Xbar_Lock() API sets the LOCK register bits. These bits can only be cleared by a hard reset.|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|------------|-----------------|----------------|-------------|
+|XBAR6|Lock Mechanism for Control Registers|The Cdd_Xbar_Lock() API sets the LOCK register bits. These bits can only be cleared by a hard reset.|Once all control registers are configured, user can call Cdd_Xbar_Lock() API to lock control registers from any further unwanted write operations|
 
 ```{NOTE}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -33879,7 +33981,7 @@ The example application demonstrates use of Cdd Xbar module. The examples are ex
  ┗ 📜CMakePresets.json
 
 
-## CDD UART Module
+﻿## CDD UART Module
 
 ### Acronyms and Definitions
 
@@ -34058,12 +34160,12 @@ None
 
 ### Safety Mechanism
 
-|TI Diagnostic Unique Identifier| Summary | Description |
-|----|-----|-------|
-|UART6|Parity in Message|Parity error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
-|UART7|Overrun Error Detection|Overrun error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
-|UART8|Break Error Detection|Break error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
-|UART9|Frame Error Detection|Frame error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb). The error status can also be retrieved by calling Cdd_Uart_GetErrorStatus().|
+|TI Diagnostic Unique Identifier| Summary | Description | Recommended actions for user |
+|----|-----|-------|-------|
+|UART6|Parity in Message|Parity error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status and initiate error recovery (e.g., request data retransmission).|
+|UART7|Overrun Error Detection|Overrun error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status and clear the receive FIFO if needed.|
+|UART8|Break Error Detection|Break error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status.|
+|UART9|Frame Error Detection|Frame error is notified to the user via the configured error callback (Cdd_Uart_ErrorCb).|User can call Cdd_Uart_GetErrorStatus() API to retrieve the error status.|
 
 ```{note}
 More details of Safety Mechanisms can be found in Safety Manual.
@@ -34363,6 +34465,18 @@ This container contains the configuration parameters of the CddUart HW units.
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | false |
 
+###### CddUartHwUnitDma
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartHwUnitDma |
+| **Description** | Enables DMA based data transfer support for this CddUart HW unit. Requires CddUartFIFOModeEnable=true and CddUartProcessingMode=CDD_UART_MODE_INTERRUPT. The bulk portion of a Write/Read transaction (the largest multiple of the configured FIFO trigger threshold) is transferred via RTDMA; any sub-threshold remainder continues to be serviced via the existing interrupt-driven path. |
+| **Origin** | Texas Instruments |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
 ###### CddUartInstance
 
 | Item ||
@@ -34467,6 +34581,59 @@ This container contains the configuration parameters of the CddUart Read
 | Pre-Compile-Time | VARIANT-PRE-COMPILE |
 | **Default-value** | CDD_UART_FIFO_LEVEL_1_2 |
 | **Range** | CDD_UART_FIFO_LEVEL_1_8<br>CDD_UART_FIFO_LEVEL_1_4<br>CDD_UART_FIFO_LEVEL_1_2<br>CDD_UART_FIFO_LEVEL_3_4<br>CDD_UART_FIFO_LEVEL_7_8 |
+
+###### CddUartDmaConfig
+DMA configuration parameters (Write/Read DMA enable selections and channel references) for this CddUart HW unit. This container is enabled only when CddUartHwUnitDma is set to true.
+
+###### CddUartWriteDmaEnable
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartWriteDmaEnable |
+| **Description** | Selects whether the Write direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Write is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Read only). |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
+###### CddUartReadDmaEnable
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartReadDmaEnable |
+| **Description** | Selects whether the Read direction of this CddUart HW unit uses RTDMA for its bulk transfer phase. When false, Read is always serviced via the interrupt-driven path, even though CddUartHwUnitDma is true for the HW unit (e.g. to use RTDMA on Write only). |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+| **Default-value** | false |
+
+###### CddUartWriteDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartWriteDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for CddUart Write bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartWriteDmaEnable and CddUartEnableWrite are all true. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
+
+###### CddUartReadDmaChannelRef
+
+| Item ||
+|--------|---------------|
+| **Name** | CddUartReadDmaChannelRef |
+| **Description** | Reference to the Cdd_Dma channel configuration used for CddUart Read bulk data transfer. Mandatory when CddUartHwUnitDma, CddUartReadDmaEnable and CddUartEnableRead are all true. |
+| **Origin** | Texas Instruments |
+| **Post-build-variant-multiplicity** | false |
+| **Post-Build-Variant-Value** | false |
+| **Value-Configuration-Class** | -- |
+| Pre-Compile-Time | VARIANT-PRE-COMPILE |
 
 ##### CddUartGeneral
 General CddUart` module configuration parameters.
@@ -37167,38 +37334,38 @@ title: Cdd_Cmpss API GUIDE Header file
 
 |  Base type   | Type Name  | Brief |
 | -------------| -----------| ----- |
-|enum| **[Cdd_Cmpss_LockMaskType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_lockmasktype)** | Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). Values mirror hw_cmpss.h's CMPSS_COMPLOCK_* register bit positions — this public header cannot include the device-specific hw_cmpss.h, so the match is verified at compile time in Cdd_Cmpss.c instead of aliasing the register header directly.  | 
+|enum| **[Cdd_Cmpss_LockMaskType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_lockmasktype)** | Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). When DET is enabled, Cdd_Cmpss_ApplyLock() rejects a zero mask and any bit outside the four lock values below.  | 
 |enum| **[Cdd_Cmpss_HysLevelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_hysleveltype)** | Hysteresis level applied to both High and Low comparators.  | 
 |enum| **[Cdd_Cmpss_CompSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsourcetype)** | Comparator input source selection.  | 
 |enum| **[Cdd_Cmpss_TripSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_tripseltype)** | Trip output signal source (applies to CTRIPHSEL, CTRIPOUTHSEL, CTRIPLSEL, CTRIPOUTLSEL)  | 
-|enum| **[Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype)** | DAC source — selects whether the DAC drives a static value or a ramp generator value.  | 
-|enum| **[Cdd_Cmpss_DacRefType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacreftype)** | DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC — there is no independent per-side reference select; the Low DAC has no reference-select bit of its own.  | 
-|enum| **[Cdd_Cmpss_DacLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacloadseltype)** | Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers — there is no independent per-side load trigger.  | 
+|enum| **[Cdd_Cmpss_DacSourceType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacsourcetype)** | DAC source - selects whether the DAC drives a static value or a ramp generator value.  | 
+|enum| **[Cdd_Cmpss_DacRefType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacreftype)** | DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC - there is no independent per-side reference select; the Low DAC has no reference-select bit of its own.  | 
+|enum| **[Cdd_Cmpss_DacLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_dacloadseltype)** | Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers - there is no independent per-side load trigger.  | 
 |enum| **[Cdd_Cmpss_RampDirType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_rampdirtype)** | Ramp generator counting direction.  | 
 |enum| **[Cdd_Cmpss_RampLoadSelType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_ramploadseltype)** | Ramp reference reload source, selected on a comparator trip event (RAMPLOADSEL)  | 
 |enum| **[Cdd_Cmpss_XtrigCfgType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_xtrigcfgtype)** | Ramp cross-trigger configuration (XTRIGCFG in COMPDACHCTL2)  | 
-|enum| **[Cdd_Cmpss_FreeSoftType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_freesofttype)** | Ramp emulation control (FREESOFT in COMPDACHCTL) — behaviour when emulation halts.  | 
-|enum| **[Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype)** | Comparator side selector — used by SetRampShadow to distinguish High from Low.  | 
+|enum| **[Cdd_Cmpss_FreeSoftType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_freesofttype)** | Ramp emulation control (FREESOFT in COMPDACHCTL) - behaviour when emulation halts.  | 
+|enum| **[Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype)** | Comparator side selector - used by SetRampShadow to distinguish High from Low.  | 
 
 ### enum Cdd_Cmpss_LockMaskType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_LOCK_COMPCTL | 0x01U|  Lock mask for COMPCTL register group  |
-| CDD_CMPSS_LOCK_COMPHYSCTL | 0x02U|  Lock mask for COMPHYSCTL register group Lock mask for DAC control registers (COMPDACHCTL, COMPDACHCTL2, COMPDACLCTL, COMPDACLCTL2). Covers only the COMPDACxCTL control register(s) — does NOT lock the DAC or ramp shadow VALUE registers (DACHVALS/DACHVALS2/DACLVALS/DACLVALS2, RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS), which remain writable regardless of this bit.  |
+| CDD_CMPSS_LOCK_COMPCTL | 0x01U| Lock mask for COMPCTL register group.   |
+| CDD_CMPSS_LOCK_COMPHYSCTL | 0x02U| Lock mask for COMPHYSCTL register group.  Lock mask for DAC control registers (COMPDACHCTL, COMPDACHCTL2, COMPDACLCTL, COMPDACLCTL2). Covers only the COMPDACxCTL control register(s) - does NOT lock the DAC or ramp shadow VALUE registers (DACHVALS/DACHVALS2/DACLVALS/DACLVALS2, RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS), which remain writable regardless of this bit.  |
 | CDD_CMPSS_LOCK_DACCTL | 0x04U|   |
-| CDD_CMPSS_LOCK_CTRIP | 0x08U|  Lock mask for filter/trip control registers  |
+| CDD_CMPSS_LOCK_CTRIP | 0x08U| Lock mask for filter/trip control registers.   |
 
 **Brief**: 
-Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). Values mirror hw_cmpss.h's CMPSS_COMPLOCK_* register bit positions — this public header cannot include the device-specific hw_cmpss.h, so the match is verified at compile time in Cdd_Cmpss.c instead of aliasing the register header directly. 
+Lock-mask bit values for the Cdd_Cmpss_ApplyLock() LockMask parameter (bitwise-ORable). When DET is enabled, Cdd_Cmpss_ApplyLock() rejects a zero mask and any bit outside the four lock values below. 
 
 ### enum Cdd_Cmpss_HysLevelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_HYS_NONE | 0U|  No hysteresis  |
-| CDD_CMPSS_HYS_1X | 1U|  12 LSB typical (1 LSB = VDAC_REF/4096; scales with DAC reference)  |
-| CDD_CMPSS_HYS_2X | 2U|  24 LSB typical  |
-| CDD_CMPSS_HYS_3X | 3U|  36 LSB typical  |
-| CDD_CMPSS_HYS_4X | 4U|  48 LSB typical  |
+| CDD_CMPSS_HYS_NONE | 0U| No hysteresis.   |
+| CDD_CMPSS_HYS_1X | 1U| 12 LSB typical (1 LSB = VDAC_REF/4096; scales with DAC reference)   |
+| CDD_CMPSS_HYS_2X | 2U| 24 LSB typical   |
+| CDD_CMPSS_HYS_3X | 3U| 36 LSB typical   |
+| CDD_CMPSS_HYS_4X | 4U| 48 LSB typical   |
 
 **Brief**: 
 Hysteresis level applied to both High and Low comparators. 
@@ -37206,8 +37373,8 @@ Hysteresis level applied to both High and Low comparators.
 ### enum Cdd_Cmpss_CompSourceType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_COMP_SOURCE_DAC | 0U|  Internal 12-bit DAC drives the negative comparator input  |
-| CDD_CMPSS_COMP_SOURCE_PIN | 1U|  External pin (CMPIN1H/CMPIN1L) drives the input  |
+| CDD_CMPSS_COMP_SOURCE_DAC | 0U| Internal 12-bit DAC drives the negative comparator input.   |
+| CDD_CMPSS_COMP_SOURCE_PIN | 1U| External pin (CMPIN1H/CMPIN1L) drives the input.   |
 
 **Brief**: 
 Comparator input source selection. 
@@ -37215,10 +37382,10 @@ Comparator input source selection.
 ### enum Cdd_Cmpss_TripSelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_TRIP_SEL_ASYNC | 0U|  Asynchronous comparator output — lowest latency  |
-| CDD_CMPSS_TRIP_SEL_SYNC | 1U|  Synchronous output — latched to SYSCLK edge  |
-| CDD_CMPSS_TRIP_SEL_FILTER | 2U|  Digital filter output  |
-| CDD_CMPSS_TRIP_SEL_LATCHED | 3U|  Latched filter output — held until cleared via COMPSTSCLR  |
+| CDD_CMPSS_TRIP_SEL_ASYNC | 0U| Asynchronous comparator output - lowest latency.   |
+| CDD_CMPSS_TRIP_SEL_SYNC | 1U| Synchronous output - latched to SYSCLK edge.   |
+| CDD_CMPSS_TRIP_SEL_FILTER | 2U| Digital filter output.   |
+| CDD_CMPSS_TRIP_SEL_LATCHED | 3U| Latched filter output - held until cleared via COMPSTSCLR.   |
 
 **Brief**: 
 Trip output signal source (applies to CTRIPHSEL, CTRIPOUTHSEL, CTRIPLSEL, CTRIPOUTLSEL) 
@@ -37226,37 +37393,37 @@ Trip output signal source (applies to CTRIPHSEL, CTRIPOUTHSEL, CTRIPLSEL, CTRIPO
 ### enum Cdd_Cmpss_DacSourceType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_DAC_SOURCE_SHADOW | 0U|  DAC value from shadow register (DACHVALS/DACLVALS)  |
-| CDD_CMPSS_DAC_SOURCE_RAMP | 1U|  DAC value from ramp generator output  |
+| CDD_CMPSS_DAC_SOURCE_SHADOW | 0U| DAC value from shadow register (DACHVALS/DACLVALS)   |
+| CDD_CMPSS_DAC_SOURCE_RAMP | 1U| DAC value from ramp generator output.   |
 
 **Brief**: 
-DAC source — selects whether the DAC drives a static value or a ramp generator value. 
+DAC source - selects whether the DAC drives a static value or a ramp generator value. 
 
 ### enum Cdd_Cmpss_DacRefType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_DAC_REF_VDDA | 0U|  Internal analog supply VDDA  |
-| CDD_CMPSS_DAC_REF_VDAC_EXT | 1U|  External VDAC_REF pin  |
+| CDD_CMPSS_DAC_REF_VDDA | 0U| Internal analog supply VDDA.   |
+| CDD_CMPSS_DAC_REF_VDAC_EXT | 1U| External VDAC_REF pin.   |
 
 **Brief**: 
-DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC — there is no independent per-side reference select; the Low DAC has no reference-select bit of its own. 
+DAC voltage reference selection. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC - there is no independent per-side reference select; the Low DAC has no reference-select bit of its own. 
 
 ### enum Cdd_Cmpss_DacLoadSelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_DAC_LOAD_SYSCLK | 0U|  Load from shadow on next SYSCLK cycle  |
-| CDD_CMPSS_DAC_LOAD_SYNCPER | 1U|  Load from shadow on EPWMnSYNCPER event  |
+| CDD_CMPSS_DAC_LOAD_SYSCLK | 0U| Load from shadow on next SYSCLK cycle.   |
+| CDD_CMPSS_DAC_LOAD_SYNCPER | 1U| Load from shadow on EPWMnSYNCPER event.   |
 
 **Brief**: 
-Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers — there is no independent per-side load trigger. 
+Shadow-to-active register load trigger. Physically implemented as one field in the High DAC's control register, but it applies to BOTH the High and Low DAC shadow registers - there is no independent per-side load trigger. 
 
-**Note**: CDD_CMPSS_DAC_LOAD_SYNCPER depends on the ramp-source EPWM instance (HighRampCfg.Source) already having a non-zero TBPRD. If that EPWM's period has not yet been configured (via Cdd_Pwm) when this load trigger takes effect, EPWMSYNCPER is held level-high and the DAC shadow register loads immediately on every write regardless of this setting — silently behaving as CDD_CMPSS_DAC_LOAD_SYSCLK until the EPWM is configured. Configure the referenced EPWM's period via Cdd_Pwm before Cdd_Cmpss_Init() when using SYNCPER mode. 
+**Note**: CDD_CMPSS_DAC_LOAD_SYNCPER depends on the ramp-source EPWM instance (HighRampCfg.Source) already having a non-zero TBPRD. If that EPWM's period has not yet been configured (via Cdd_Pwm) when this load trigger takes effect, EPWMSYNCPER is held level-high and the DAC shadow register loads immediately on every write regardless of this setting - silently behaving as CDD_CMPSS_DAC_LOAD_SYSCLK until the EPWM is configured. Configure the referenced EPWM's period via Cdd_Pwm before Cdd_Cmpss_Init() when using SYNCPER mode. 
 
 ### enum Cdd_Cmpss_RampDirType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_RAMP_DIR_DECREMENT | 0U|  Ramp decrements from reference value toward zero  |
-| CDD_CMPSS_RAMP_DIR_INCREMENT | 1U|  Ramp increments from zero toward reference value  |
+| CDD_CMPSS_RAMP_DIR_DECREMENT | 0U| Ramp decrements from reference value toward zero.   |
+| CDD_CMPSS_RAMP_DIR_INCREMENT | 1U| Ramp increments from zero toward reference value.   |
 
 **Brief**: 
 Ramp generator counting direction. 
@@ -37264,8 +37431,8 @@ Ramp generator counting direction.
 ### enum Cdd_Cmpss_RampLoadSelType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE | 0U|  Reload ramp reference from active register (RAMPHREFA) on trip  |
-| CDD_CMPSS_RAMP_LOAD_FROM_SHADOW | 1U|  Reload ramp reference from shadow register (RAMPHREFS) on trip  |
+| CDD_CMPSS_RAMP_LOAD_FROM_ACTIVE | 0U| Reload ramp reference from active register (RAMPHREFA) on trip.   |
+| CDD_CMPSS_RAMP_LOAD_FROM_SHADOW | 1U| Reload ramp reference from shadow register (RAMPHREFS) on trip.   |
 
 **Brief**: 
 Ramp reference reload source, selected on a comparator trip event (RAMPLOADSEL) 
@@ -37273,10 +37440,10 @@ Ramp reference reload source, selected on a comparator trip event (RAMPLOADSEL)
 ### enum Cdd_Cmpss_XtrigCfgType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_XTRIG_INDEPENDENT | 0U|  High ramp and Low ramp operate independently  |
-| CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH | 1U|  Low ramp triggered by High ramp end-of-ramp  |
-| CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL | 2U|  High ramp triggered by Low ramp end-of-ramp  |
-| CDD_CMPSS_XTRIG_INVALID | 3U|  Sentinel for range validation — not a valid operational value  |
+| CDD_CMPSS_XTRIG_INDEPENDENT | 0U| High ramp and Low ramp operate independently.   |
+| CDD_CMPSS_XTRIG_RAMPL_BY_RAMPH | 1U| Low ramp triggered by High ramp end-of-ramp.   |
+| CDD_CMPSS_XTRIG_RAMPH_BY_RAMPL | 2U| High ramp triggered by Low ramp end-of-ramp.   |
+| CDD_CMPSS_XTRIG_INVALID | 3U| Sentinel for range validation - not a valid operational value.   |
 
 **Brief**: 
 Ramp cross-trigger configuration (XTRIGCFG in COMPDACHCTL2) 
@@ -37284,37 +37451,37 @@ Ramp cross-trigger configuration (XTRIGCFG in COMPDACHCTL2)
 ### enum Cdd_Cmpss_FreeSoftType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_FREESOFT_STOP | 0U|  Ramp stops immediately on emulation halt  |
-| CDD_CMPSS_FREESOFT_RUN_TO_ZERO | 1U|  Ramp completes current cycle then stops  |
-| CDD_CMPSS_FREESOFT_FREE_RUN | 2U|  Ramp continues free-running during emulation halt  |
+| CDD_CMPSS_FREESOFT_STOP | 0U| Ramp stops immediately on emulation halt.   |
+| CDD_CMPSS_FREESOFT_RUN_TO_ZERO | 1U| Ramp completes current cycle then stops.   |
+| CDD_CMPSS_FREESOFT_FREE_RUN | 2U| Ramp continues free-running during emulation halt.   |
 
 **Brief**: 
-Ramp emulation control (FREESOFT in COMPDACHCTL) — behaviour when emulation halts. 
+Ramp emulation control (FREESOFT in COMPDACHCTL) - behaviour when emulation halts. 
 
 ### enum Cdd_Cmpss_CompSideType
 | Enumerator | Value | Description |
 | ---------- | ----- | ----------- |
-| CDD_CMPSS_SIDE_HIGH | 0U|  High comparator / High ramp side  |
-| CDD_CMPSS_SIDE_LOW | 1U|  Low comparator / Low ramp side  |
-| CDD_CMPSS_SIDE_INVALID | 2U|  Sentinel for range validation — not a valid operational value  |
+| CDD_CMPSS_SIDE_HIGH | 0U| High comparator / High ramp side.   |
+| CDD_CMPSS_SIDE_LOW | 1U| Low comparator / Low ramp side.   |
+| CDD_CMPSS_SIDE_INVALID | 2U| Sentinel for range validation - not a valid operational value.   |
 
 **Brief**: 
-Comparator side selector — used by SetRampShadow to distinguish High from Low. 
+Comparator side selector - used by SetRampShadow to distinguish High from Low. 
 
 ## Structures
 |   Name         | Brief          |
 | -------------- | -------------- |
-| **[Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md)** | Single-side comparator configuration — maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType.  |
-| **[Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md)** | Trip output routing configuration — maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL)  |
-| **[Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md)** | Single-side DAC configuration — maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType.  |
-| **[Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md)** | Single-side blanking configuration — maps to BLANKEN/BLANKSOURCE fields.  |
-| **[Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md)** | Ramp generator configuration — used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType.  |
-| **[Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md)** | Digital filter configuration — maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.  |
-| **[Cdd_Cmpss_DeModeCfgType](../Classes/structCdd__Cmpss__DeModeCfgType.md)** | Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but — like DacRef/SwLoadSel/FreeSoft — it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted.  |
-| **[Cdd_Cmpss_HwInstanceCfgType](../Classes/structCdd__Cmpss__HwInstanceCfgType.md)** | Per-instance hardware configuration — one entry per configured CMPSS instance.  |
-| **[Cdd_Cmpss_ConfigType](../Classes/structCdd__Cmpss__ConfigType.md)** | Top-level driver configuration structure — passed to Cdd_Cmpss_Init()  |
+| **[Cdd_Cmpss_CompCfgType](../Classes/structCdd__Cmpss__CompCfgType.md)** | Single-side comparator configuration - maps to COMPCTL source/invert/async fields only. Routing fields (CtripSel / CtripoutSel) are in Cdd_Cmpss_CompOutputCfgType.  |
+| **[Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md)** | Trip output routing configuration - maps to CTRIPHSEL/CTRIPOUTHSEL (or CTRIPLSEL/CTRIPOUTLSEL)  |
+| **[Cdd_Cmpss_SingleDacCfgType](../Classes/structCdd__Cmpss__SingleDacCfgType.md)** | Single-side DAC configuration - maps to COMPDACHCTL/COMPDACLCTL, DACHVALS/DACLVALS. DacRef and SwLoadSel are module-level fields in Cdd_Cmpss_HwInstanceCfgType.  |
+| **[Cdd_Cmpss_SingleBlankCfgType](../Classes/structCdd__Cmpss__SingleBlankCfgType.md)** | Single-side blanking configuration - maps to BLANKEN/BLANKSOURCE fields.  |
+| **[Cdd_Cmpss_RampCfgType](../Classes/structCdd__Cmpss__RampCfgType.md)** | Ramp generator configuration - used for both High and Low ramps. FreeSoft is now a module-level field in Cdd_Cmpss_HwInstanceCfgType.  |
+| **[Cdd_Cmpss_FilterCfgType](../Classes/structCdd__Cmpss__FilterCfgType.md)** | Digital filter configuration - maps to CTRIPHFILCTL / CTRIPLFILCTL and clock registers.  |
+| **[Cdd_Cmpss_DeModeCfgType](../Classes/structCdd__Cmpss__DeModeCfgType.md)** | Diode Emulation (DE) mode configuration. Physically implemented as DEENABLE/DEACTIVESEL fields in the High DAC's control register (COMPDACHCTL2), but - like DacRef/SwLoadSel/FreeSoft - it applies to BOTH the High and Low DAC: enabling DE mode swaps both DACHVALA and DACLVALA to their respective InitValueDE shadow value while the selected DEACTIVE signal is asserted.  |
+| **[Cdd_Cmpss_HwInstanceCfgType](../Classes/structCdd__Cmpss__HwInstanceCfgType.md)** | Per-instance hardware configuration - one entry per configured CMPSS instance.  |
+| **[Cdd_Cmpss_ConfigType](../Classes/structCdd__Cmpss__ConfigType.md)** | Top-level driver configuration structure - passed to Cdd_Cmpss_Init()  |
 | **[Cdd_Cmpss_StatusType](../Classes/structCdd__Cmpss__StatusType.md)** | Status information read from the COMPSTS register.  |
-| **[Cdd_Cmpss_RampShadowParamsType](../Classes/structCdd__Cmpss__RampShadowParamsType.md)** | Runtime ramp shadow update parameters — used by Cdd_Cmpss_SetRampShadow().  |
+| **[Cdd_Cmpss_RampShadowParamsType](../Classes/structCdd__Cmpss__RampShadowParamsType.md)** | Runtime ramp shadow update parameters - used by Cdd_Cmpss_SetRampShadow().  |
 | **[Cdd_Cmpss_RampActiveParamsType](../Classes/structCdd__Cmpss__RampActiveParamsType.md)** | Ramp active parameter readback. All fields reflect what the hardware is using in the CURRENT ramp cycle (loaded from shadow at last EPWMnSYNCPER). Use to verify that a shadow update was correctly loaded before enabling PWM switching.  |
 
 ## Defines
@@ -37389,9 +37556,9 @@ Comparator side selector — used by SetRampShadow to distinguish High from Low.
 | Std_ReturnType | **[Cdd_Cmpss_ConfigSyncClear](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configsyncclear)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, boolean Enable)| Enable or disable automatic latch clear on EPWMnSYNCPER for one side.  |
 | Std_ReturnType | **[Cdd_Cmpss_ConfigBlankingSource](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configblankingsource)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, Cdd_Cmpss_EpwmSourceType Source)| Configure which EPWM blanks one comparator side.  |
 | Std_ReturnType | **[Cdd_Cmpss_SetBlankingEnable](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_setblankingenable)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, boolean Enable)| Enable or disable blanking for one comparator side.  |
-| Std_ReturnType | **[Cdd_Cmpss_ConfigDEActiveSource](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configdeactivesource)**(uint8 InstanceId, Cdd_Cmpss_EpwmSourceType Source)| Configure the Diode Emulation active source — module-level, applies to BOTH DAC channels.  |
-| Std_ReturnType | **[Cdd_Cmpss_SetDEModeEnable](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_setdemodeenable)**(uint8 InstanceId, boolean Enable)| Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC channels.  |
-| Std_ReturnType | **[Cdd_Cmpss_ApplyLock](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_applylock)**(uint8 InstanceId, uint8 LockMask)| Apply write-protection locks to the CMPSS instance's configuration registers (write-once — cannot be cleared until device reset).  |
+| Std_ReturnType | **[Cdd_Cmpss_ConfigDEActiveSource](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configdeactivesource)**(uint8 InstanceId, Cdd_Cmpss_EpwmSourceType Source)| Configure the Diode Emulation active source - module-level, applies to BOTH DAC channels.  |
+| Std_ReturnType | **[Cdd_Cmpss_SetDEModeEnable](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_setdemodeenable)**(uint8 InstanceId, boolean Enable)| Enable or disable Diode Emulation mode - module-level, applies to BOTH DAC channels.  |
+| Std_ReturnType | **[Cdd_Cmpss_ApplyLock](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_applylock)**(uint8 InstanceId, uint8 LockMask)| Apply write-protection locks to the CMPSS instance's configuration registers (write-once - cannot be cleared until device reset).  |
 | Std_ReturnType | **[Cdd_Cmpss_ConfigOutputs](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_configoutputs)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side, const [Cdd_Cmpss_CompOutputCfgType](../Classes/structCdd__Cmpss__CompOutputCfgType.md) * CompOutputCfg)| Configure trip output routing for one comparator side.  |
 | Std_ReturnType | **[Cdd_Cmpss_InitFilter](../Modules/group__CDD__CMPSS.md#function-cdd_cmpss_initfilter)**(uint8 InstanceId, [Cdd_Cmpss_CompSideType](../Modules/group__CDD__CMPSS.md#enum-cdd_cmpss_compsidetype) Side)| Initialize the digital filter for one side and clear the associated latch.  |
 
@@ -37441,10 +37608,12 @@ Initialize all configured CMPSS instances.
   
 * **ConfigPtr** Pointer to the top-level driver configuration. 
 
+**Return**: None 
+
 **Precondition**: 
 
   * Module must be in UNINIT state. 
-  * If any instance's SwLoadSel is CDD_CMPSS_DAC_LOAD_SYNCPER, the EPWM referenced by that instance's HighRampCfg.Source must already have a non-zero period configured via Cdd_Pwm — otherwise EPWMSYNCPER is held level-high and the DAC shadow value loads immediately on every write regardless of SwLoadSel (see Cdd_Cmpss_DacLoadSelType). 
+  * If any instance's SwLoadSel is CDD_CMPSS_DAC_LOAD_SYNCPER, the EPWM referenced by that instance's HighRampCfg.Source must already have a non-zero period configured via Cdd_Pwm - otherwise EPWMSYNCPER is held level-high and the DAC shadow value loads immediately on every write regardless of SwLoadSel (see Cdd_Cmpss_DacLoadSelType). 
 
 **Postcondition**: Module transitions to INIT state. 
 
@@ -37460,6 +37629,8 @@ void Cdd_Cmpss_DeInit(
 Deinitialize all configured CMPSS instances. 
 
 Disables all CMPSS module instances and returns the driver to the uninitialized state. 
+
+**Return**: None 
 
 **Precondition**: Module must be in INIT state. 
 
@@ -37486,6 +37657,10 @@ Read the current comparator output and latched-output status for both sides.
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_SetModuleEnable
 
 ```
@@ -37508,6 +37683,10 @@ Enable or disable the CMPSS module at runtime.
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigComparator
 
@@ -37536,7 +37715,11 @@ Reconfigure comparator source, inversion, and async settings for one side at run
 **Note**: 
 
   * If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return. 
-  * If CompCfg->AsyncEn is TRUE, this side's CURRENT CtripSel/CtripoutSel (as last set by Cdd_Cmpss_ConfigOutputs(), or CDD_CMPSS_TRIP_SEL_ASYNC if never set) must already select CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE — AsyncEn is a hardware no-op otherwise. Call Cdd_Cmpss_ConfigOutputs() with LATCHED routing first if the async path is required.
+  * If CompCfg->AsyncEn is TRUE, this side's CURRENT CtripSel/CtripoutSel (as last set by Cdd_Cmpss_ConfigOutputs(), or CDD_CMPSS_TRIP_SEL_ASYNC if never set) must already select CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE - AsyncEn is a hardware no-op otherwise. Call Cdd_Cmpss_ConfigOutputs() with LATCHED routing first if the async path is required.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetHysteresis
 
@@ -37562,6 +37745,10 @@ Applies the selected hysteresis window symmetrically to both the High and Low co
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.COMPHYSCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigDac
 
@@ -37589,7 +37776,11 @@ Updates this side's DAC source selection and both threshold shadow values in a s
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only — if that bit is set, the DACSOURCE write is hardware-ignored, but the shadow register write (InitValue/InitValueDE) is NOT covered by this lock and always takes effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only - if that bit is set, the DACSOURCE write is hardware-ignored, but the shadow register write (InitValue/InitValueDE) is NOT covered by this lock and always takes effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetDacValue
 
@@ -37611,11 +37802,15 @@ Write the DAC threshold value for one side.
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **Value** 12-bit DAC value (0–CDD_CMPSS_DAC_VALUE_MAX). 
+* **Value** 12-bit DAC value (0-CDD_CMPSS_DAC_VALUE_MAX). 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: DACHVALS/DACLVALS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+**Note**: DACHVALS/DACLVALS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) - it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_GetDacActiveValue
 
@@ -37637,9 +37832,13 @@ Read the current active DAC value for one side.
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **ValuePtr** Pointer to receive the active DAC value (0–CDD_CMPSS_DAC_VALUE_MAX). 
+* **ValuePtr** Pointer to receive the active DAC value (0-CDD_CMPSS_DAC_VALUE_MAX). 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetDacValueDE
 
@@ -37661,11 +37860,15 @@ Write the DE-mode secondary DAC threshold value for one side.
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **Value** 12-bit DAC value (0–CDD_CMPSS_DAC_VALUE_MAX). 
+* **Value** 12-bit DAC value (0-CDD_CMPSS_DAC_VALUE_MAX). 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: DACHVALS2/DACLVALS2 are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+**Note**: DACHVALS2/DACLVALS2 are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) - it does not cover this register, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigRamp
 
@@ -37693,7 +37896,11 @@ Updates this side's ramp direction, trigger source, and reload behavior together
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only — if that bit is set, the control-field write is hardware-ignored, but the shadow register writes are NOT covered by this lock and always take effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+**Note**: COMPLOCK.DACCTL locks write-access to the COMPDACxCTL/COMPDACxCTL2 control register(s) only - if that bit is set, the control-field write is hardware-ignored, but the shadow register writes are NOT covered by this lock and always take effect. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetRampShadow
 
@@ -37719,7 +37926,11 @@ Update the ramp generator's reference, step, delay, and clock-divider values for
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) — it does not cover these registers, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+**Note**: RAMPxREFS/RAMPxSTEPVALS/RAMPxCTLS/RAMPxDLYS are shadow VALUE registers, not COMPDACxCTL control registers. COMPLOCK.DACCTL locks only the COMPDACxCTL/COMPDACxCTL2 control register(s) - it does not cover these registers, so this write is never blocked by that lock (or any other COMPLOCK bit). Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_GetRampActiveParams
 
@@ -37745,6 +37956,10 @@ Read the ramp generator's currently active reference, step, delay, and clock-div
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_GetRampStatus
 
 ```
@@ -37769,6 +37984,10 @@ Read the current ramp counter value for one side.
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigRampXTrigger
 
 ```
@@ -37792,6 +38011,10 @@ Configure the ramp cross-trigger configuration.
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigFilter
 
 ```
@@ -37805,7 +38028,7 @@ Std_ReturnType Cdd_Cmpss_ConfigFilter(
 **Brief**: 
 Reconfigure the digital filter parameters for one side. 
 
-Updates this side's filter input selection, sample window, and majority threshold. Does not restart the filter — call Cdd_Cmpss_InitFilter() afterward to complete initialization.
+Updates this side's filter input selection, sample window, majority threshold, and clock prescale. All three numeric fields (SampWin, Thresh, ClkPrescale) are raw register values (0-indexed): the hardware adds 1 to each internally. The all-zero setting (SampWin=0, Thresh=0, ClkPrescale=0) is the filter bypass. Does not restart the filter - call Cdd_Cmpss_InitFilter() afterward to complete initialization.
 
 **Parameters**: 
 
@@ -37819,6 +38042,10 @@ Updates this side's filter input selection, sample window, and majority threshol
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.CTRIP is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetFilterInput
 
@@ -37846,6 +38073,10 @@ Set the filter input source for one side.
 
 **Note**: If COMPLOCK.CTRIP is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ClearLatch
 
 ```
@@ -37866,6 +38097,10 @@ Clear the comparator filter latch for one side.
 * **Side** Selects which comparator side's latched output is cleared. 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigSyncClear
 
@@ -37895,6 +38130,10 @@ Selects whether this side's output latch is cleared automatically on every EPWMn
 
 **Note**: None of the four COMPLOCK bits (COMPCTL, COMPHYSCTL, DACCTL, CTRIP) cover this setting; it is therefore never blocked by any COMPLOCK bit. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigBlankingSource
 
 ```
@@ -37908,7 +38147,7 @@ Std_ReturnType Cdd_Cmpss_ConfigBlankingSource(
 **Brief**: 
 Configure which EPWM blanks one comparator side. 
 
-Selects which EPWM instance's SYNCPER signal blanks this comparator side's output.
+Selects which EPWM instance's EPWMxBLANK signal this side uses. When blanking is enabled (BLANKEN), EPWMxBLANK, ANDed with BLANKEN, is ORed with EPWMxSYNCPER (sync-clear) to drive the latch/filter clear, extending it.
 
 **Parameters**: 
 
@@ -37917,11 +38156,15 @@ Selects which EPWM instance's SYNCPER signal blanks this comparator side's outpu
   
 * **Side** CDD_CMPSS_SIDE_HIGH or CDD_CMPSS_SIDE_LOW. 
   
-* **Source** EPWM whose SYNCPER blanks this comparator output, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h. 
+* **Source** EPWM whose EPWMxBLANK (blanking window) signal is selected via BLANKSOURCE/BLANKSOURCEUSEL, from the device-scoped choices generated in Cdd_Cmpss_Cfg.h. 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_SetBlankingEnable
 
@@ -37936,7 +38179,7 @@ Std_ReturnType Cdd_Cmpss_SetBlankingEnable(
 **Brief**: 
 Enable or disable blanking for one comparator side. 
 
-Enables or disables output blanking for this comparator side.
+Enables or disables the EPWMxBLANK input for this side (BLANKEN in COMPDACHCTL/COMPDACLCTL).
 
 **Parameters**: 
 
@@ -37951,6 +38194,10 @@ Enables or disables output blanking for this comparator side.
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ConfigDEActiveSource
 
 ```
@@ -37961,7 +38208,7 @@ Std_ReturnType Cdd_Cmpss_ConfigDEActiveSource(
 ```
 
 **Brief**: 
-Configure the Diode Emulation active source — module-level, applies to BOTH DAC channels. 
+Configure the Diode Emulation active source - module-level, applies to BOTH DAC channels. 
 
 **Parameters**: 
 
@@ -37974,6 +38221,10 @@ Configure the Diode Emulation active source — module-level, applies to BOTH DA
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_SetDEModeEnable
 
 ```
@@ -37984,7 +38235,7 @@ Std_ReturnType Cdd_Cmpss_SetDEModeEnable(
 ```
 
 **Brief**: 
-Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC channels. 
+Enable or disable Diode Emulation mode - module-level, applies to BOTH DAC channels. 
 
 **Parameters**: 
 
@@ -37997,6 +38248,10 @@ Enable or disable Diode Emulation mode — module-level, applies to BOTH DAC cha
 
 **Note**: If COMPLOCK.DACCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
 
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
+
 ### function Cdd_Cmpss_ApplyLock
 
 ```
@@ -38007,7 +38262,7 @@ Std_ReturnType Cdd_Cmpss_ApplyLock(
 ```
 
 **Brief**: 
-Apply write-protection locks to the CMPSS instance's configuration registers (write-once — cannot be cleared until device reset). 
+Apply write-protection locks to the CMPSS instance's configuration registers (write-once - cannot be cleared until device reset). 
 
 **Parameters**: 
 
@@ -38017,6 +38272,10 @@ Apply write-protection locks to the CMPSS instance's configuration registers (wr
 * **LockMask** OR-combination of Cdd_Cmpss_LockMaskType values. 
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_ConfigOutputs
 
@@ -38047,7 +38306,11 @@ Must be called after the filter has been initialized via Cdd_Cmpss_InitFilter().
 **Note**: 
 
   * If COMPLOCK.COMPCTL is set, hardware silently ignores this write. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return. 
-  * If this side's async bypass (AsyncEn, see Cdd_Cmpss_ConfigComparator()) is CURRENTLY enabled, CompOutputCfg must set CtripSel or CtripoutSel to CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE — leaving AsyncEn enabled with neither field LATCHED would make it a hardware no-op. Call Cdd_Cmpss_ConfigComparator() with AsyncEn=FALSE first if non-latched routing is required.
+  * If this side's async bypass (AsyncEn, see Cdd_Cmpss_ConfigComparator()) is CURRENTLY enabled, CompOutputCfg must set CtripSel or CtripoutSel to CDD_CMPSS_TRIP_SEL_LATCHED on at least one of the two, or this call is DET-rejected with CDD_CMPSS_E_PARAM_VALUE - leaving AsyncEn enabled with neither field LATCHED would make it a hardware no-op. Call Cdd_Cmpss_ConfigComparator() with AsyncEn=FALSE first if non-latched routing is required.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 ### function Cdd_Cmpss_InitFilter
 
@@ -38072,7 +38335,11 @@ Must be called after Cdd_Cmpss_ConfigFilter() to complete the filter initializat
 
 **Return**: E_OK on success, E_NOT_OK on DET error. 
 
-**Note**: COMPLOCK.CTRIP locks write-access to CTRIPxFILTCTL/CTRIPxFILCLKCTLx only — if that bit is set, the FILINIT write is hardware-ignored, but COMPSTSCLR is not covered by any COMPLOCK bit, so the latch-clear write always takes effect regardless of lock state. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+**Note**: COMPLOCK.CTRIP locks write-access to CTRIPxFILTCTL/CTRIPxFILCLKCTLx only - if that bit is set, the FILINIT write is hardware-ignored, but COMPSTSCLR is not covered by any COMPLOCK bit, so the latch-clear write always takes effect regardless of lock state. Cdd_Cmpss_ApplyLock() is the only function that manages COMPLOCK; there is no runtime lock-check or E_LOCKED return.
+
+**Precondition**: Module must be in INIT state. 
+
+**Postcondition**: None 
 
 
 
@@ -52056,7 +52323,13 @@ Service to transmit data.
   
 * **SrcBufferPtr** - Pointer to source data buffer 
   
-* **Count** - number of data elements to be transmitted from SrcBufferPtr 
+* **Count** - number of data elements (bytes) to be transmitted from SrcBufferPtr. If DMA is enabled for the write direction of the HW unit, the maximum Count depends on the "Write FIFO Trigger Level" configured for the HW unit:
+
+* CDD_UART_FIFO_LEVEL_1_8: 917517
+* CDD_UART_FIFO_LEVEL_1_4: 786443
+* CDD_UART_FIFO_LEVEL_1_2: 524295
+* CDD_UART_FIFO_LEVEL_3_4: 262147
+* CDD_UART_FIFO_LEVEL_7_8: 131073 Without DMA there is no such limit. 
 
 **Returns**: 
 
@@ -52093,7 +52366,13 @@ Service to reception of data.
   
 * **DestBufferPtr** - Pointer to dest data buffer 
   
-* **Count** - number of data elements to be read into DestBufferPtr 
+* **Count** - number of data elements (bytes) to be read into DestBufferPtr. If DMA is enabled for the read direction of the HW unit, the maximum Count depends on the "Read FIFO Trigger Level" configured for the HW unit:
+
+* CDD_UART_FIFO_LEVEL_1_8: 131073
+* CDD_UART_FIFO_LEVEL_1_4: 262147
+* CDD_UART_FIFO_LEVEL_1_2: 524295
+* CDD_UART_FIFO_LEVEL_3_4: 786443
+* CDD_UART_FIFO_LEVEL_7_8: 917517 Without DMA there is no such limit. 
 
 **Returns**: 
 
@@ -58145,6 +58424,7 @@ Spi_DataDelayType defines the number of SPI serial clock cycles delay between ea
 | SPI_E_SEQ_IN_PROCESS   | Synchronous transmission service called at wrong time.  |
 | SPI_E_ALREADY_INITIALIZED   | API Spi_Init service called while the SPI driver has already been initialized.  |
 | SPI_E_SEQ_TIMEOUT   | sequence transmission failed with a timeout  |
+| SPI_E_PARAM_CONFIG   | Spi_AsyncTransmit() has been called with an invalid DMA configuration: either a DMA-enabled job is queued while async mode is not SPI_INTERRUPT_MODE, or a DMA-enabled job's HW unit shares a DMA Tx/Rx channel with a different HW unit that currently has an in-progress sequence (two independent HW units could otherwise trigger DMA transfers on the same channel at the same time).  |
 | SPI_SID_INIT   | Spi_Init() API Service ID.  |
 | SPI_SID_DEINIT   | Spi_DeInit() API Service ID.  |
 | SPI_SID_WRITE_IB   | Spi_WriteIB() API Service ID.  |

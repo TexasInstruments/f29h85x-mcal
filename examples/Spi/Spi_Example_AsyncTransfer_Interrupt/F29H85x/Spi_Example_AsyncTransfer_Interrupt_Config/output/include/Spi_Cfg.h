@@ -110,9 +110,9 @@ extern "C" {
 /** \brief Spi configuration Major Version */
 #define SPI_CFG_MAJOR_VERSION           (3U)
 /** \brief Spi configuration Minor Version */
-#define SPI_CFG_MINOR_VERSION           (1U)
+#define SPI_CFG_MINOR_VERSION           (2U)
 /** \brief Spi configuration Patch Version */
-#define SPI_CFG_PATCH_VERSION           (3U)
+#define SPI_CFG_PATCH_VERSION           (0U)
 
 
 /**
@@ -136,6 +136,12 @@ extern "C" {
 
 /** \brief FIFO Rx Interrupt level */
 #define SPI_FIFO_RX_INTERRUPT_LEVEL ((uint8)0xBU)
+
+/** \brief FIFO Tx Interrupt level when DMA is enabled */
+#define SPI_FIFO_DMA_TX_INTERRUPT_LEVEL ((uint8)0xFU)
+
+/** \brief FIFO Rx Interrupt level when DMA is enabled */
+#define SPI_FIFO_DMA_RX_INTERRUPT_LEVEL ((uint8)0x1U)
 
 /** \brief FIFO Tx FIFO Depth */
 #define SPI_FIFO_TX_FIFO_DEPTH ((uint8)0x10U)
@@ -264,6 +270,9 @@ extern "C" {
  */
 #define SPI_MAX_EXT_DEV             ((uint8)2U)
 
+/** \brief Switches DMA based SPI Tx/Rx transfer support ON or OFF, based on
+ *  whether any SpiHwUnitConfig has SpiHwUnitDma enabled. */
+#define SPI_DMA_SUPPORTED           (STD_OFF)
 
 /*********************************************************************************************************************
  * Exported Preprocessor #define Macros
@@ -663,6 +672,8 @@ typedef struct
     Spi_JobPriorityType    jobPriority;
     /** \brief Job end notification callback fxn pointer */
     Spi_JobEndNotifyType   Spi_JobEndNotification;
+    /** \brief Enables DMA based data transfer for this SPI Job. */
+    boolean                jobDmaEnable;
     /** \brief index into SpiConfig.extDevCfg[] indicating the devCfg associated
      *   with the job */
 	uint8                externalDeviceCfgId;
@@ -724,6 +735,18 @@ typedef struct
     boolean        loopBackEnable;
     /** \brief SPI Rx PIPE Vector number for this hardware unit */
     uint32         RxPIPEVectorID;
+#if (SPI_DMA_SUPPORTED == STD_ON)
+    /** \brief Cdd_Dma channel symbolic ID used for Tx DMA offload of this HW unit */
+    uint8          dmaTxChannelId;
+    /** \brief Cdd_Dma channel symbolic ID used for Rx DMA offload of this HW unit. */
+    uint8          dmaRxChannelId;
+    /** \brief Cdd_Dma peripheral event trigger source used to trigger the Tx
+     *  DMA channel of this HW unit */
+    Cdd_Dma_PeriEvtTriggerSrcType dmaTxPeriEvtTriggerSrc;
+    /** \brief Cdd_Dma peripheral event trigger source used to trigger the Rx
+     *  DMA channel of this HW unit */
+    Cdd_Dma_PeriEvtTriggerSrcType dmaRxPeriEvtTriggerSrc;
+#endif /* (SPI_DMA_SUPPORTED == STD_ON) */
 } Spi_HwUnitConfigType;
 
 /**

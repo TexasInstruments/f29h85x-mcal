@@ -182,7 +182,7 @@ Cdd_Cmpss_Priv_RMWCompSide(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_CompSi
 
     reg_val &= (uint16)(~clear_mask);
 
-    /* Shared per-side bit builder — also used by Priv_BuildCompCtlSourceBits() so the
+    /* Shared per-side bit builder - also used by Priv_BuildCompCtlSourceBits() so the
      * Source/Invert/AsyncEn bit logic is not duplicated between the two callers. */
     reg_val |= Cdd_Cmpss_Priv_BuildCompCtlSideBits(Side, CompCfg);
 
@@ -323,7 +323,7 @@ Cdd_Cmpss_Priv_TriggerFilterInit(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_
         latch_clr  = (uint16)CMPSS_COMPSTSCLR_LLATCHCLR;
     }
 
-    /* Set FILINIT=1 (W1S — initialises FIFO to current comparator input) */
+    /* Set FILINIT=1 (W1S - initialises FIFO to current comparator input) */
     filctl = HWREGH(BaseAddr + filctl_reg);
     if (CDD_CMPSS_SIDE_HIGH == Side)
     {
@@ -334,7 +334,7 @@ Cdd_Cmpss_Priv_TriggerFilterInit(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_
         HWREGH(BaseAddr + filctl_reg) = filctl | (uint16)CMPSS_CTRIPLFILCTL_FILINIT;
     }
 
-    /* Clear the associated latch (W1S — RMW to preserve HSYNCCLREN/LSYNCCLREN) */
+    /* Clear the associated latch (W1S - RMW to preserve HSYNCCLREN/LSYNCCLREN) */
     stsclr                                 = HWREGH(BaseAddr + CMPSS_O_COMPSTSCLR);
     stsclr                                |= latch_clr;
     HWREGH(BaseAddr + CMPSS_O_COMPSTSCLR)  = stsclr;
@@ -357,8 +357,11 @@ Cdd_Cmpss_Priv_ValidateFilterCfg(P2CONST(Cdd_Cmpss_FilterCfgType, AUTOMATIC, CDD
     {
         ret = E_NOT_OK;
     }
-    else if (((uint16)FilterCfg->Thresh * CDD_CMPSS_FILTER_THRESH_MULTIPLIER) < (uint16)FilterCfg->SampWin)
+    else if (((FilterCfg->Thresh != 0U) || (FilterCfg->SampWin != 0U)) &&
+             ((((uint16)FilterCfg->Thresh * CDD_CMPSS_FILTER_THRESH_MULTIPLIER) <= (uint16)FilterCfg->SampWin) ||
+              ((uint16)FilterCfg->Thresh > (uint16)FilterCfg->SampWin)))
     {
+        /* Not the 0/0 filter bypass: TRM requires SampWin/2 < Thresh <= SampWin (register values) */
         ret = E_NOT_OK;
     }
     else if (FilterCfg->ClkPrescale > CDD_CMPSS_FILTER_CLK_PRESCALE_MAX)
@@ -379,7 +382,7 @@ Cdd_Cmpss_Priv_ValidateRampCfg(P2CONST(Cdd_Cmpss_RampCfgType, AUTOMATIC, CDD_CMP
     Std_ReturnType ret = E_OK;
 
     /* RampCfg->Source is a device-scoped Cdd_Cmpss_EpwmSourceType enum (generated in Cdd_Cmpss_Cfg.h
-     * with exactly one member per EPWM the target device actually has) — like the Dir enum below,
+     * with exactly one member per EPWM the target device actually has) - like the Dir enum below,
      * it is not numeric-range-checked here; the enum's device-scoped member set is the guarantee. */
     if (RampCfg->Delay > (uint16)CDD_CMPSS_RAMP_DELAY_MAX)
     {
@@ -420,7 +423,7 @@ Cdd_Cmpss_Priv_CheckAsyncEnCtripSel(VAR(boolean, AUTOMATIC) AsyncEn, VAR(Cdd_Cmp
     Std_ReturnType ret = E_OK;
 
     /* ASYNCLEN/ASYNCHEN only has an observable effect when CTRIPxSEL or CTRIPOUTxSEL selects the
-     * latched digital filter path — otherwise it is a silent hardware no-op. This driver enforces
+     * latched digital filter path - otherwise it is a silent hardware no-op. This driver enforces
      * this requirement via a DET cross-check. */
     if ((TRUE == AsyncEn) && (CDD_CMPSS_TRIP_SEL_LATCHED != CtripSel) && (CDD_CMPSS_TRIP_SEL_LATCHED != CtripoutSel))
     {
@@ -545,7 +548,7 @@ Cdd_Cmpss_Priv_ReadDacActive(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss_Comp
 {
     uint32 active_reg = (CDD_CMPSS_SIDE_HIGH == Side) ? CMPSS_O_DACHVALA : CMPSS_O_DACLVALA;
 
-    return (uint16)(HWREGH(BaseAddr + active_reg) & CMPSS_DACHVALA_DACVAL_M);
+    return (uint16)(HWREGH(BaseAddr + active_reg) & (uint16)CDD_CMPSS_DAC_VALUE_MAX);
 }
 
 FUNC(void, CDD_CMPSS_CODE)
@@ -705,7 +708,7 @@ Cdd_Cmpss_Priv_RMWSyncClearEnable(VAR(uint32, AUTOMATIC) BaseAddr, VAR(Cdd_Cmpss
         reg_val &= (uint16)(~sync_bit);
     }
 
-    /* Safe RMW: W1S bits (HLATCHCLR/LLATCHCLR) read back as 0 — no accidental latch clear */
+    /* Safe RMW: W1S bits (HLATCHCLR/LLATCHCLR) read back as 0 - no accidental latch clear */
     HWREGH(BaseAddr + CMPSS_O_COMPSTSCLR) = reg_val;
 }
 
@@ -812,7 +815,7 @@ FUNC(void, CDD_CMPSS_CODE)
 Cdd_Cmpss_Priv_WriteLock(VAR(uint32, AUTOMATIC) BaseAddr, VAR(uint8, AUTOMATIC) LockMask)
 {
     /* A zero LockMask (or, with DET disabled, a mask entirely outside CDD_CMPSS_LOCK_*) resolves
-     * to hw_lock == 0 and is a legitimate no-op — skip the register write rather than clearing
+     * to hw_lock == 0 and is a legitimate no-op - skip the register write rather than clearing
      * COMPLOCK. */
     uint16 hw_lock = (uint16)LockMask & (uint16)(CMPSS_COMPLOCK_COMPCTL | CMPSS_COMPLOCK_COMPHYSCTL |
                                                  CMPSS_COMPLOCK_DACCTL | CMPSS_COMPLOCK_CTRIP);
@@ -825,7 +828,7 @@ Cdd_Cmpss_Priv_WriteLock(VAR(uint32, AUTOMATIC) BaseAddr, VAR(uint8, AUTOMATIC) 
 
 FUNC(void, CDD_CMPSS_CODE) Cdd_Cmpss_Priv_ClearCompCtl(VAR(uint32, AUTOMATIC) BaseAddr)
 {
-    /* If COMPLOCK.COMPCTL is set, hardware silently ignores this write; this is expected —
+    /* If COMPLOCK.COMPCTL is set, hardware silently ignores this write; this is expected -
      * the lock persists until device reset. */
     HWREGH(BaseAddr + CMPSS_O_COMPCTL) = 0U;
 }
@@ -911,7 +914,7 @@ static FUNC(uint16, CDD_CMPSS_CODE)
         val |= CMPSS_COMPDACHCTL_SELREF;
     }
 
-    /* Ramp shadow load select: 0=SYNCPER, 1=software */
+    /* Ramp shadow load select: 0=from active reference, 1=from shadow reference */
     if (CDD_CMPSS_RAMP_LOAD_FROM_SHADOW == InstCfg->HighRampCfg.LoadSel)
     {
         val |= CMPSS_COMPDACHCTL_RAMPLOADSEL;
@@ -957,7 +960,7 @@ static FUNC(uint16, CDD_CMPSS_CODE)
         val |= CMPSS_COMPDACHCTL2_DEENABLE;
     }
 
-    /* DE active signal select — direct 5-bit field, no upper-group split (unlike ramp/blank) */
+    /* DE active signal select - direct 5-bit field, no upper-group split (unlike ramp/blank) */
     val |= (uint16)(((uint16)InstCfg->DeModeCfg.ActiveSel << CMPSS_COMPDACHCTL2_DEACTIVESEL_S) &
                     CMPSS_COMPDACHCTL2_DEACTIVESEL_M);
 
@@ -1045,7 +1048,7 @@ static FUNC(uint16, CDD_CMPSS_CODE)
     Cdd_Cmpss_Priv_BuildCompCtlSourceBits(P2CONST(Cdd_Cmpss_CompCfgType, AUTOMATIC, CDD_CMPSS_CONST) HighCompCfg,
                                           P2CONST(Cdd_Cmpss_CompCfgType, AUTOMATIC, CDD_CMPSS_CONST) LowCompCfg)
 {
-    /* Shared per-side bit builder — also used by Priv_RMWCompSide() so the Source/Invert/AsyncEn
+    /* Shared per-side bit builder - also used by Priv_RMWCompSide() so the Source/Invert/AsyncEn
      * bit logic is not duplicated between the two callers. */
     return Cdd_Cmpss_Priv_BuildCompCtlSideBits(CDD_CMPSS_SIDE_HIGH, HighCompCfg) |
            Cdd_Cmpss_Priv_BuildCompCtlSideBits(CDD_CMPSS_SIDE_LOW, LowCompCfg);
@@ -1115,7 +1118,7 @@ static FUNC(uint16, CDD_CMPSS_CODE)
 {
     uint16 val = 0U;
 
-    /* FILTINSEL + SAMPWIN + THRESH only — FILINIT is a one-shot write triggered separately by
+    /* FILTINSEL + SAMPWIN + THRESH only - FILINIT is a one-shot write triggered separately by
      * Priv_TriggerFilterInit() and is never part of the static field-building logic. */
     if (CDD_CMPSS_SIDE_HIGH == Side)
     {

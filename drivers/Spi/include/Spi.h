@@ -100,9 +100,9 @@ extern "C" {
 /** \brief Driver Implementation Major Version. */
 #define SPI_SW_MAJOR_VERSION (3U)
 /** \brief Driver Implementation Minor Version. */
-#define SPI_SW_MINOR_VERSION (1U)
+#define SPI_SW_MINOR_VERSION (2U)
 /** \brief Driver Implementation Patch Version. */
-#define SPI_SW_PATCH_VERSION (3U)
+#define SPI_SW_PATCH_VERSION (0U)
 
 /* Defines for SPI Driver AUTOSAR version used for compatibility checks. */
 /** \brief AUTOSAR major version specification implemented by SPI Driver. */
@@ -216,6 +216,15 @@ extern "C" {
 /** \brief sequence transmission failed with a timeout  */
 
 #define SPI_E_SEQ_TIMEOUT ((uint8)0x5AU)
+#endif
+
+#ifndef SPI_E_PARAM_CONFIG
+/** \brief Spi_AsyncTransmit() has been called with an invalid DMA configuration: either a
+ *   DMA-enabled job is queued while async mode is not SPI_INTERRUPT_MODE, or a DMA-enabled
+ *   job's HW unit shares a DMA Tx/Rx channel with a different HW unit that currently has an
+ *   in-progress sequence (two independent HW units could otherwise trigger DMA transfers on
+ *   the same channel at the same time). */
+#define SPI_E_PARAM_CONFIG ((uint8)0x6AU)
 #endif
 
 /**
