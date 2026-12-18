@@ -40,30 +40,40 @@ Performance is also dependent on the overall system architecture and runtime env
 
 |Performance Test|Theoretical value in micro seconds|Measured value in micro seconds|Remarks|
 |------|------|------|-------|
-| Transmit 112000 words with 8 bit data width | 179200 |179207|BaudRate 5MHz, Sync Transmit|
+| Transmit 112000 words with 8 bit data width | 179200 |179208|BaudRate 5MHz, Sync Transmit|
 | Transmit 112000 words with 8 bit data width | 179200 |179208|BaudRate 5MHz, Async Transmit|
-| Transmit 112000 words with 16 bit data width| 358400 |358407|BaudRate 5MHz, Sync Transmit|
-| Transmit 112000 words with 16 bit data width| 358400 |358408|BaudRate 5MHz, Async Transmit|
+| Transmit 112000 words with 16 bit data width| 358400 |358408|BaudRate 5MHz, Sync Transmit|
+| Transmit 112000 words with 16 bit data width| 358400 |358409|BaudRate 5MHz, Async Transmit|
+| Transmit 112000 words with 16 bit data width| 358400 |358424|BaudRate 5MHz, Async Transmit with DMA enabled|
 | Transmit 112000 words with 8 bit data width | 89600 |89608|BaudRate 10MHz, Sync Transmit|
 | Transmit 112000 words with 8 bit data width | 89600 |89608|BaudRate 10MHz, Async Transmit|
 | Transmit 112000 words with 16 bit data width| 179200 |179207|BaudRate 10MHz, Sync Transmit|
 | Transmit 112000 words with 16 bit data width| 179200 |179208|BaudRate 10MHz, Async Transmit|
-| Transmit 112000 words with 8 bit data width| 17920 |23340|BaudRate 50MHz, Sync Transmit|
+| Transmit 112000 words with 16 bit data width| 179200 |179223|BaudRate 10MHz, Async Transmit with DMA enabled|
+| Transmit 112000 words with 8 bit data width| 17920 |23339|BaudRate 50MHz, Sync Transmit|
 | Transmit 112000 words with 8 bit data width| 17920 |26682|BaudRate 50MHz, Async Transmit|
 | Transmit 112000 words with 16 bit data width| 35840 |36017|BaudRate 50MHz, Sync Transmit|
 | Transmit 112000 words with 16 bit data width| 35840 |37363|BaudRate 50MHz, Async Transmit|
-| Transmit 56000 words with 8 bit data width | 89600 |89605|BaudRate 5MHz, Sync Transmit|
-| Transmit 56000 words with 8 bit data width | 89600 |89605|BaudRate 5MHz, Async Transmit|
+| Transmit 112000 words with 16 bit data width| 35840 |35863|BaudRate 50MHz, Async Transmit with DMA enabled|
+| Transmit 56000 words with 8 bit data width | 89600 |89604|BaudRate 5MHz, Sync Transmit|
+| Transmit 56000 words with 8 bit data width | 89600 |89606|BaudRate 5MHz, Async Transmit|
 | Transmit 56000 words with 16 bit data width| 179200 |179205|BaudRate 5MHz, Sync Transmit|
 | Transmit 56000 words with 16 bit data width| 179200 |179205|BaudRate 5MHz, Async Transmit|
-| Transmit 56000 words with 8 bit data width| 44800 |44804|BaudRate 10MHz, Sync Transmit|
-| Transmit 56000 words with 8 bit data width| 44800 |44806|BaudRate 10MHz, Async Transmit|
-| Transmit 56000 words with 16 bit data width| 89600 |89605|BaudRate 10MHz, Sync Transmit|
-| Transmit 56000 words with 16 bit data width| 89600 |89605|BaudRate 10MHz, Async Transmit|
-| Transmit 56000 words with 8 bit data width| 8960 |11671|BaudRate 50MHz, Sync Transmit|
+| Transmit 56000 words with 16 bit data width| 179200 |179211|BaudRate 5MHz, Async Transmit with DMA enabled|
+| Transmit 56000 words with 8 bit data width| 44800 |44805|BaudRate 10MHz, Sync Transmit|
+| Transmit 56000 words with 8 bit data width| 44800 |44805|BaudRate 10MHz, Async Transmit|
+| Transmit 56000 words with 16 bit data width| 89600 |89604|BaudRate 10MHz, Sync Transmit|
+| Transmit 56000 words with 16 bit data width| 89600 |89604|BaudRate 10MHz, Async Transmit|
+| Transmit 56000 words with 16 bit data width| 89600 |89611|BaudRate 10MHz, Async Transmit with DMA enabled|
+| Transmit 56000 words with 8 bit data width| 8960 |11670|BaudRate 50MHz, Sync Transmit|
 | Transmit 56000 words with 8 bit data width| 8960 |13362|BaudRate 50MHz, Async Transmit|
 | Transmit 56000 words with 16 bit data width| 17920 |18010|BaudRate 50MHz, Sync Transmit|
 | Transmit 56000 words with 16 bit data width| 17920 |18718|BaudRate 50MHz, Async Transmit|
+| Transmit 56000 words with 16 bit data width| 17920 |17936|BaudRate 50MHz, Async Transmit with DMA enabled|
+
+```{NOTE}
+These values were measured in an environment with very low CPU load, so Sync (polling), Async interrupt and Async DMA transfers deliver similar performance. In systems with higher CPU load, DMA mode offloads data movement from the CPU and sustains better performance than the sync and interrupt-based transfers, while freeing CPU cycles for the application.
+```
 
 ### FLS Driver
 
@@ -124,9 +134,14 @@ Please note that this performance result depends on, when the remote core acknow
 |Performance Test|Theoretical value|Measured value|Remarks|
 |------|------|------|-------|
 |Transmission time in polling|NA|2 us|1 byte : baudrate 115200|
-|Transmission time in Interrupt |NA|2 us|1 byte : baudrate 115200|
+|Transmission time in Interrupt |NA|1 us|1 byte : baudrate 115200|
 |Maximum bytes transmission per second in polling|11520|11500|baudrate 115200|
 |Maximum bytes transmission per second in Interrupt|10473|10400|baudrate 115200|
+|Maximum bytes transmission per second in Interrupt with DMA|11520|11520|baudrate 115200|
+
+```{NOTE}
+These values were measured in an environment with very low CPU load, so polling, interrupt and DMA modes deliver similar throughput. In systems with higher CPU load, DMA mode offloads data movement from the CPU and sustains better performance than polling and interrupt modes, while freeing CPU cycles for the application.
+```
 
 ### CDD DMA Driver
 

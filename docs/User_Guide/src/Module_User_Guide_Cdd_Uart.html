@@ -115,6 +115,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#integration-description">5.20.10. Integration description</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#dependent-modules">5.20.10.1. Dependent modules</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#resource-allocator">5.20.10.2. Resource Allocator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-dma-integration">5.20.10.3. Cdd Dma Integration</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#configuration">5.20.11. Configuration</a><ul>
@@ -124,10 +125,11 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#examples">5.20.12. Examples</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-loopback">5.20.12.1. Cdd_Uart_Example_Loopback</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-read-interrupt">5.20.12.2. Cdd_Uart_Example_Read_Interrupt</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-write-interrupt">5.20.12.3. Cdd_Uart_Example_Write_Interrupt</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-write-polling">5.20.12.4. Cdd_Uart_Example_Write_Polling</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#example-file-structure">5.20.12.5. Example File Structure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-loopback-dma">5.20.12.2. Cdd_Uart_Example_Loopback_Dma</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-read-interrupt">5.20.12.3. Cdd_Uart_Example_Read_Interrupt</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-write-interrupt">5.20.12.4. Cdd_Uart_Example_Write_Interrupt</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cdd-uart-example-write-polling">5.20.12.5. Cdd_Uart_Example_Write_Polling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example-file-structure">5.20.12.6. Example File Structure</a></li>
 </ul>
 </li>
 </ul>
@@ -326,7 +328,6 @@ loading</p></li>
 <section id="features-not-supported-by-the-driver">
 <h3><span class="section-number">5.20.4.3. </span>Features Not supported by the driver<a class="headerlink" href="#features-not-supported-by-the-driver" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>DMA</p></li>
 <li><p>9-bit mode data transfer</p></li>
 <li><p>IrDA</p></li>
 </ul>
@@ -642,6 +643,84 @@ The detection of development errors is configurable ON/OFF. The switch UART_CFG_
 │       └── StandbyModeEnabled: true
 </pre></div>
 </div>
+</section>
+</section>
+<section id="cdd-dma-integration">
+<h3><span class="section-number">5.20.10.3. </span>Cdd Dma Integration<a class="headerlink" href="#cdd-dma-integration" title="Link to this heading"></a></h3>
+<p>The Cdd_Uart driver can optionally use the Cdd Dma driver to transfer data between memory and the UART FIFOs.</p>
+<p>In the default CPU-driven operation, the CPU services the UART transmit and receive FIFOs from the UART interrupt handler. Every FIFO refill and drain is handled in software, which adds interrupt load and consumes CPU cycles for the entire duration of a transfer. For large transfers, this overhead becomes significant. When DMA is enabled, the RTDMA moves data between the user buffer and the UART FIFO without CPU intervention, and the CPU is involved only when the transfer is started and when it completes. This offloads FIFO servicing from the CPU and improves performance for large transfers.</p>
+<p>DMA is enabled at the <strong>HW unit level</strong> (<code class="docutils literal notranslate"><span class="pre">CddUartHwUnitDma</span></code>) and can then be selected independently for each direction (<code class="docutils literal notranslate"><span class="pre">CddUartWriteDmaEnable</span></code>, <code class="docutils literal notranslate"><span class="pre">CddUartReadDmaEnable</span></code>). A dedicated Cdd Dma channel is referenced for each enabled direction (<code class="docutils literal notranslate"><span class="pre">CddUartWriteDmaChannelRef</span></code>, <code class="docutils literal notranslate"><span class="pre">CddUartReadDmaChannelRef</span></code>). A direction without DMA enabled continues to be serviced by the interrupt-driven path or by polling, according to the configured processing mode of the HW unit.</p>
+<p>DMA can be used by the Cdd_Uart driver only when all of the following conditions are met:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Constraint</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Processing mode</p></td>
+<td><p>The HW unit is configured in <strong>interrupt mode</strong> (<code class="docutils literal notranslate"><span class="pre">CDD_UART_MODE_INTERRUPT</span></code>). DMA is not used in polling mode.</p></td>
+</tr>
+<tr class="row-odd"><td><p>FIFO mode</p></td>
+<td><p><strong>FIFO mode</strong> (<code class="docutils literal notranslate"><span class="pre">CddUartFIFOModeEnable</span></code>) is enabled on the HW unit. The RTDMA operation with UART does not work in non-FIFO mode.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="transfer-behaviour">
+<h4><span class="section-number">5.20.10.3.1. </span>Transfer behaviour<a class="headerlink" href="#transfer-behaviour" title="Link to this heading"></a></h4>
+<p>For a transaction on a DMA-enabled direction, the transfer is split into two phases:</p>
+<ul class="simple">
+<li><p><strong>Bulk phase (DMA)</strong>: The largest multiple of the configured FIFO trigger threshold (in bytes) that fits in the requested <code class="docutils literal notranslate"><span class="pre">Count</span></code> is transferred by the RTDMA in a single DMA transfer.</p></li>
+<li><p><strong>Remainder phase (interrupt)</strong>: Any remaining bytes (fewer than the FIFO trigger threshold) are transferred by the regular interrupt-driven path.</p></li>
+</ul>
+<p>A transaction whose <code class="docutils literal notranslate"><span class="pre">Count</span></code> is smaller than the FIFO trigger threshold therefore does not use DMA at all. The completion callback of the transaction is invoked only after both phases have finished.</p>
+</section>
+<section id="usage-constraints">
+<h4><span class="section-number">5.20.10.3.2. </span>Usage constraints<a class="headerlink" href="#usage-constraints" title="Link to this heading"></a></h4>
+<ul>
+<li><p><strong>Maximum transfer size</strong>: A single DMA transfer has a maximum size. Therefore, for a DMA-enabled direction the maximum <code class="docutils literal notranslate"><span class="pre">Count</span></code> accepted by <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_Write</span></code> / <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_Read</span></code> depends on the FIFO trigger level configured for the HW unit. A request exceeding this limit is rejected with <code class="docutils literal notranslate"><span class="pre">E_NOT_OK</span></code> and <code class="docutils literal notranslate"><span class="pre">CDD_UART_E_PARAM_VALUE</span></code> is reported to the DET when development error detection is enabled. Without DMA there is no such limit.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>FIFO trigger level</p></th>
+<th class="head"><p>Maximum Count (Write)</p></th>
+<th class="head"><p>Maximum Count (Read)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CDD_UART_FIFO_LEVEL_1_8</span></code></p></td>
+<td><p>917517</p></td>
+<td><p>131073</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CDD_UART_FIFO_LEVEL_1_4</span></code></p></td>
+<td><p>786443</p></td>
+<td><p>262147</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CDD_UART_FIFO_LEVEL_1_2</span></code></p></td>
+<td><p>524295</p></td>
+<td><p>524295</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CDD_UART_FIFO_LEVEL_3_4</span></code></p></td>
+<td><p>262147</p></td>
+<td><p>786443</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CDD_UART_FIFO_LEVEL_7_8</span></code></p></td>
+<td><p>131073</p></td>
+<td><p>917517</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li><p><strong>Completion notification</strong>: The <code class="docutils literal notranslate"><span class="pre">CddDmaChIntNotification</span></code> of each referenced Cdd Dma channel must be enabled and configured as <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_DmaWriteChannelCompleteNotify</span></code> (Write channel) or <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_DmaReadChannelCompleteNotify</span></code> (Read channel). The interrupt of the Cdd Dma channel must be registered as described in the <a class="reference internal" href="Module_User_Guide_Cdd_Dma.html"><span class="std std-doc">Cdd Dma Module User Guide</span></a>.</p></li>
+<li><p><strong>Exclusive DMA channel ownership</strong>: The Cdd Dma channels assigned to Cdd_Uart must not be used concurrently by any other module or by application code outside the Cdd_Uart driver. Concurrent use of a channel by another user can corrupt the ongoing UART transfer as well as the transfer of the other user.</p></li>
+<li><p><strong>DMA configuration commit</strong>: The application must not commit the DMA configuration (<code class="docutils literal notranslate"><span class="pre">Cdd_Dma_Set*Commit()</span></code> APIs) for the channels used by Cdd_Uart. A committed configuration is locked against further modification, which can affect UART transfer operation.</p></li>
+<li><p><strong>DMA channel sharing</strong>: It is recommended to assign a dedicated Cdd Dma channel to each direction of each HW unit. If a Cdd Dma channel is shared, the following guidelines must be followed:</p>
+<ul class="simple">
+<li><p>If the same Cdd Dma channel is referenced by more than one Write/Read channel reference, the application must ensure that <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_Write</span></code> / <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_Read</span></code> are not in progress concurrently for the HW units that use this channel.</p></li>
+<li><p>If the Write and Read channel references of the same HW unit refer to the same Cdd Dma channel, this is only safe when the HW unit is operated strictly in half-duplex, that is, <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_Write</span></code> and <code class="docutils literal notranslate"><span class="pre">Cdd_Uart_Read</span></code> are never in progress at the same time on this HW unit.</p></li>
+</ul>
+<p>In general, if a Cdd Dma channel is shared, the user must ensure that the transfers using that channel are never in progress at the same time. The driver does not arbitrate concurrent use of a shared Cdd Dma channel.</p>
+</li>
+</ul>
 </section>
 </section>
 </section>
@@ -1763,18 +1842,70 @@ The associated Cdd Uart driver configuration generated source file is <strong>Cd
 <span class="o">---------------------</span>
 <span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
 <span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="nl">Cdd_Uart_Example_Loopback</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Completes</span><span class="w"> </span><span class="n">successfully</span><span class="w"> </span><span class="o">!!!</span>
 </pre></div>
 </div>
 </section>
 </section>
+<section id="cdd-uart-example-loopback-dma">
+<h3><span class="section-number">5.20.12.2. </span>Cdd_Uart_Example_Loopback_Dma<a class="headerlink" href="#cdd-uart-example-loopback-dma" title="Link to this heading"></a></h3>
+<section id="overview-of-cdd-uart-example-loopback-dma">
+<h4><span class="section-number">5.20.12.2.1. </span>Overview of Cdd_Uart_Example_Loopback_Dma<a class="headerlink" href="#overview-of-cdd-uart-example-loopback-dma" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Cdd_Uart_Example_Loopback_Dma</p>
+<ul>
+<li><p>EcuM_Init()</p>
+<ul>
+<li><p>Initialize clock to 200 MHz using Mcu_Init()</p></li>
+<li><p>Initialize pins in analog mode with Port_Init()</p></li>
+<li><p>Initialize Cdd_Uart driver using Cdd_Uart_Init()</p></li>
+</ul>
+</li>
+<li><p>Loopback test executed on UART instance with the DMA enabled for both the write (TX) and the read (RX) direction</p></li>
+<li><p>Transmit sample string data of varying lengths through the WRITE module</p></li>
+<li><p>Read the data back through the READ module of the same instance</p></li>
+<li><p>The received data is then meticulously verified against the original transmit data to ensure accuracy and correctness.</p></li>
+<li><p>This process enables the detection of any errors or discrepancies, ensuring the reliability and functionality of the UART interface when using DMA.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="setup-required-to-run-cdd-uart-example-loopback-dma">
+<h4><span class="section-number">5.20.12.2.2. </span>Setup required to run Cdd_Uart_Example_Loopback_Dma<a class="headerlink" href="#setup-required-to-run-cdd-uart-example-loopback-dma" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Connect the hardware and power up</p></li>
+<li><p>Connect the uart set up to check the log on serial console</p></li>
+</ul>
+</section>
+<section id="how-to-run-cdd-uart-example-loopback-dma">
+<h4><span class="section-number">5.20.12.2.3. </span>How to run Cdd_Uart_Example_Loopback_Dma<a class="headerlink" href="#how-to-run-cdd-uart-example-loopback-dma" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Open CCS and Import Cdd_Uart_Example_Loopback_Dma</p></li>
+<li><p>Build project and start debug project</p></li>
+</ul>
+</section>
+<section id="sample-log-of-cdd-uart-example-loopback-dma">
+<h4><span class="section-number">5.20.12.2.4. </span>Sample Log of Cdd_Uart_Example_Loopback_Dma<a class="headerlink" href="#sample-log-of-cdd-uart-example-loopback-dma" title="Link to this heading"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="nl">Cdd_Uart_Example_Loopback_Dma</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Starts</span><span class="o">!!!</span>
+<span class="n">Cdd_Uart</span><span class="w"> </span><span class="n">MCAL</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="n">Info</span>
+<span class="o">---------------------</span>
+<span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
+<span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="nl">Cdd_Uart_Example_Loopback_Dma</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Completes</span><span class="w"> </span><span class="n">successfully</span><span class="w"> </span><span class="o">!!!</span>
+</pre></div>
+</div>
+</section>
+</section>
 <section id="cdd-uart-example-read-interrupt">
-<h3><span class="section-number">5.20.12.2. </span>Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#cdd-uart-example-read-interrupt" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.20.12.3. </span>Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#cdd-uart-example-read-interrupt" title="Link to this heading"></a></h3>
 <section id="overview-of-cdd-uart-example-read-interrupt">
-<h4><span class="section-number">5.20.12.2.1. </span>Overview of Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#overview-of-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.3.1. </span>Overview of Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#overview-of-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Cdd_Uart_Example_Read_Interrupt</p>
 <ul>
@@ -1795,7 +1926,7 @@ demonstrating the reliability and functionality of the Cdd_Uart driver in interr
 </ul>
 </section>
 <section id="setup-required-to-run-cdd-uart-example-read-interrupt">
-<h4><span class="section-number">5.20.12.2.2. </span>Setup required to run Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#setup-required-to-run-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.3.2. </span>Setup required to run Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#setup-required-to-run-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Connect the hardware and power up</p></li>
 <li><p>Connect the uart set up to check the log on serial console</p></li>
@@ -1803,41 +1934,41 @@ demonstrating the reliability and functionality of the Cdd_Uart driver in interr
 </ul>
 </section>
 <section id="how-to-run-cdd-uart-example-read-interrupt">
-<h4><span class="section-number">5.20.12.2.3. </span>How to run Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#how-to-run-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.3.3. </span>How to run Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#how-to-run-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Open CCS and Import Cdd_Uart_Example_Read_Interrupt</p></li>
 <li><p>Build project and start debug project</p></li>
 </ul>
 </section>
 <section id="sample-log-of-cdd-uart-example-read-interrupt">
-<h4><span class="section-number">5.20.12.2.4. </span>Sample Log of Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#sample-log-of-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.3.4. </span>Sample Log of Cdd_Uart_Example_Read_Interrupt<a class="headerlink" href="#sample-log-of-cdd-uart-example-read-interrupt" title="Link to this heading"></a></h4>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="nl">Cdd_Uart_Example_Read_Interrupt</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Starts</span><span class="o">!!!</span>
 <span class="n">Cdd_Uart</span><span class="w"> </span><span class="n">MCAL</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="n">Info</span>
 <span class="o">---------------------</span>
 <span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
 <span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
-<span class="n">T</span>
-<span class="n">ex</span>
-<span class="n">asI</span>
-<span class="n">nstr</span>
-<span class="n">uments</span>
-<span class="n">T</span>
-<span class="n">ex</span>
-<span class="n">asI</span>
-<span class="n">nstr</span>
-<span class="n">uments</span>
+<span class="n">a</span>
+<span class="n">aa</span>
+<span class="n">aaa</span>
+<span class="n">aaaa</span>
+<span class="n">aaaaaa</span>
+<span class="n">a</span>
+<span class="n">aa</span>
+<span class="n">aaa</span>
+<span class="n">aaaa</span>
+<span class="n">aaaaaa</span>
 <span class="nl">Cdd_Uart_Example_Read_Interrupt</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Completes</span><span class="w"> </span><span class="n">successfully</span><span class="w"> </span><span class="o">!!!</span>
 </pre></div>
 </div>
 </section>
 </section>
 <section id="cdd-uart-example-write-interrupt">
-<h3><span class="section-number">5.20.12.3. </span>Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#cdd-uart-example-write-interrupt" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.20.12.4. </span>Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#cdd-uart-example-write-interrupt" title="Link to this heading"></a></h3>
 <section id="overview-of-cdd-uart-example-write-interrupt">
-<h4><span class="section-number">5.20.12.3.1. </span>Overview of Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#overview-of-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.4.1. </span>Overview of Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#overview-of-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Cdd_Uart_Example_Write_Interrupt</p>
 <ul>
@@ -1858,7 +1989,7 @@ demonstrating the reliability and functionality of the Cdd_Uart driver in interr
 </ul>
 </section>
 <section id="setup-required-to-run-cdd-uart-example-write-interrupt">
-<h4><span class="section-number">5.20.12.3.2. </span>Setup required to run Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#setup-required-to-run-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.4.2. </span>Setup required to run Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#setup-required-to-run-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Connect the hardware and power up</p></li>
 <li><p>Connect the uart set up to check the log on serial console</p></li>
@@ -1866,31 +1997,52 @@ demonstrating the reliability and functionality of the Cdd_Uart driver in interr
 </ul>
 </section>
 <section id="how-to-run-cdd-uart-example-write-interrupt">
-<h4><span class="section-number">5.20.12.3.3. </span>How to run Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#how-to-run-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.4.3. </span>How to run Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#how-to-run-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Open CCS and Import Cdd_Uart_Example_Write_Interrupt</p></li>
 <li><p>Build project and start debug project</p></li>
 </ul>
 </section>
 <section id="sample-log-of-cdd-uart-example-write-interrupt">
-<h4><span class="section-number">5.20.12.3.4. </span>Sample Log of Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#sample-log-of-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.4.4. </span>Sample Log of Cdd_Uart_Example_Write_Interrupt<a class="headerlink" href="#sample-log-of-cdd-uart-example-write-interrupt" title="Link to this heading"></a></h4>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="nl">Cdd_Uart_Example_Write_Interrupt</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Starts</span><span class="o">!!!</span>
 <span class="n">Cdd_Uart</span><span class="w"> </span><span class="n">MCAL</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="n">Info</span>
 <span class="o">---------------------</span>
 <span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
 <span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="nl">Cdd_Uart_Example_Write_Interrupt</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Completes</span><span class="w"> </span><span class="n">successfully</span><span class="w"> </span><span class="o">!!!</span>
+</pre></div>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">HHeHelHellHelloWHelloWorHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">InsHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorldHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">InsHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
 </pre></div>
 </div>
 </section>
 </section>
 <section id="cdd-uart-example-write-polling">
-<h3><span class="section-number">5.20.12.4. </span>Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#cdd-uart-example-write-polling" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.20.12.5. </span>Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#cdd-uart-example-write-polling" title="Link to this heading"></a></h3>
 <section id="overview-of-cdd-uart-example-write-polling">
-<h4><span class="section-number">5.20.12.4.1. </span>Overview of Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#overview-of-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.5.1. </span>Overview of Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#overview-of-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Cdd_Uart_Example_Write_Polling</p>
 <ul>
@@ -1911,7 +2063,7 @@ demonstrating the reliability and functionality of the Cdd_Uart driver in pollin
 </ul>
 </section>
 <section id="setup-required-to-run-cdd-uart-example-write-polling">
-<h4><span class="section-number">5.20.12.4.2. </span>Setup required to run Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#setup-required-to-run-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.5.2. </span>Setup required to run Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#setup-required-to-run-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Connect the hardware and power up</p></li>
 <li><p>Connect the uart set up to check the log on serial console</p></li>
@@ -1919,35 +2071,50 @@ demonstrating the reliability and functionality of the Cdd_Uart driver in pollin
 </ul>
 </section>
 <section id="how-to-run-cdd-uart-example-write-polling">
-<h4><span class="section-number">5.20.12.4.3. </span>How to run Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#how-to-run-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.5.3. </span>How to run Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#how-to-run-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Open CCS and Import Cdd_Uart_Example_Write_Polling</p></li>
 <li><p>Build project and start debug project</p></li>
 </ul>
 </section>
 <section id="sample-log-of-cdd-uart-example-write-polling">
-<h4><span class="section-number">5.20.12.4.4. </span>Sample Log of Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#sample-log-of-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
+<h4><span class="section-number">5.20.12.5.4. </span>Sample Log of Cdd_Uart_Example_Write_Polling<a class="headerlink" href="#sample-log-of-cdd-uart-example-write-polling" title="Link to this heading"></a></h4>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="nl">Cdd_Uart_Example_Write_Polling</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Starts</span><span class="o">!!!</span>
 <span class="n">Cdd_Uart</span><span class="w"> </span><span class="n">MCAL</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="n">Info</span>
 <span class="o">---------------------</span>
 <span class="n">Vendor</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">44</span>
 <span class="n">Module</span><span class="w"> </span><span class="n">ID</span><span class="w">           </span><span class="o">:</span><span class="w"> </span><span class="mi">255</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">2</span>
-<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Major</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">SW</span><span class="w"> </span><span class="n">Minor</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">SW</span><span class="w"> </span><span class="n">Patch</span><span class="w"> </span><span class="n">Version</span><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="nl">Cdd_Uart_Example_Write_Polling</span><span class="p">:</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Completes</span><span class="w"> </span><span class="n">successfully</span><span class="w"> </span><span class="o">!!!</span>
 </pre></div>
 </div>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">HHeHelHellHelloWHelloWorHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span>
-<span class="w">                                                     </span><span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">InsHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span>
-<span class="w">                                                                                                      </span><span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span>
-<span class="w">                                                                                                                                   </span><span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">HHeHelHellHelloWHelloWorHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">InsHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorldHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">InsHelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
+<span class="n">HelloWorld</span><span class="w"> </span><span class="n">Texas</span><span class="w"> </span><span class="n">Instruments</span><span class="w"> </span>
 </pre></div>
 </div>
 </section>
 </section>
 <section id="example-file-structure">
-<h3><span class="section-number">5.20.12.5. </span>Example File Structure<a class="headerlink" href="#example-file-structure" title="Link to this heading"></a></h3>
+<h3><span class="section-number">5.20.12.6. </span>Example File Structure<a class="headerlink" href="#example-file-structure" title="Link to this heading"></a></h3>
 <p>📦f29h85x_mcal<br />
 ┣ 📂build<br />
 ┣ 📂docs<br />

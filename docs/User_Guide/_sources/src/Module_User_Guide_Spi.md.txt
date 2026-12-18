@@ -292,6 +292,36 @@ Resource Allocator Configuration:
 │       └── StandbyModeEnabled: true
 ```
 
+#### Cdd Dma Integration
+
+The SPI driver can optionally use the Cdd Dma driver to transfer data between memory and the SPI FIFOs.
+
+In the default CPU-driven operation, the CPU services the SPI transmit and receive FIFOs. Each FIFO refill and drain is handled in software, which adds interrupt load and consumes CPU cycles for the entire duration of a transfer. For large transfers, this overhead becomes significant. When DMA is enabled, the RTDMA moves data between the Channel buffers and the SPI FIFOs without CPU intervention, and the CPU is involved only when the transfer is started and when it completes. This offloads FIFO servicing from the CPU and improves performance for large transfers.
+
+DMA is enabled at the **Job level** (`SpiJobDmaEnable`), so DMA-based and CPU-driven Jobs can coexist within the same driver configuration. The Tx and Rx DMA channels, are allocated at the **SPI hardware unit level** (`SpiHwUnitDma`, `SpiTxDmaChannelRef` and `SpiRxDmaChannelRef`). This is possible because only one Job can be active on a SPI hardware unit at any given time, so a single Tx/Rx DMA channel pair per hardware unit is sufficient to serve all DMA-enabled Jobs mapped to that unit.
+
+DMA can be used by the SPI driver only when all of the following conditions are met:
+
+|Constraint|Description|
+|------|------|
+|Transfer mode|Asynchronous transmission in **interrupt mode**. DMA is not used for synchronous transfers or in polling mode.|
+|Data width|All Channels of the Job are configured with a **16-bit** data width.|
+|FIFO mode|**FIFO mode** (`SpiFifoModeEnable`) is enabled on the SPI hardware unit assigned to the DMA-enabled Job.|
+
+##### Transfer behaviour
+
+For a Job with `SpiJobDmaEnable` set to `true`, the Channels of the Job are transferred one after another. Each Channel is transferred completely by the RTDMA, using one Tx and one Rx DMA transfer:
+
+* **Tx DMA channel**: Moves the data from the Channel source buffer to the SPI transmit buffer register (`SPITXBUF`). If no source buffer is set up for the Channel (NULL pointer), the configured default transmit data is sent.
+* **Rx DMA channel**: Moves the received data from the SPI receive buffer register (`SPIRXBUF`) to the Channel destination buffer. If no destination buffer is set up for the Channel (NULL pointer), the received data is discarded.
+
+##### Usage constraints
+
+* **Completion notification**: The `CddDmaChIntNotification` of the Cdd Dma channel referenced by `SpiRxDmaChannelRef` must be enabled and configured as `Spi_DmaRxChannelCompleteNotify`. The SPI driver is notified of the end of a DMA transfer through the Rx channel only, so no completion notification is required for the Tx channel. The interrupt of the Cdd Dma channel must be registered as described in the [Cdd Dma Module User Guide](Module_User_Guide_Cdd_Dma.md).
+* **Exclusive DMA channel ownership**: The Cdd Dma channels assigned to SPI must not be used concurrently by any other module or by application code outside the SPI driver. Concurrent use of a channel by another user can corrupt the ongoing SPI transfer as well as the transfer of the other user.
+* **DMA configuration commit**: The application must not commit the DMA configuration (`Cdd_Dma_Set*Commit()` APIs) for the channels used by SPI. A committed configuration is locked against further modification, which can affect SPI transfer operation.
+* **DMA channel sharing across SPI hardware units**: It is recommended to assign dedicated Tx and Rx DMA channels to each SPI hardware unit. If the same Cdd Dma channel is referenced by more than one SPI hardware unit, the application must ensure that `Spi_AsyncTransmit` is not in progress concurrently for Sequences mapped to those hardware units, as simultaneous use of a single DMA channel by two hardware units results in unpredictable or corrupted transfers.
+
 ### Configuration
 
 The Spi Driver implementation supports multiple configuration variants
@@ -1301,6 +1331,36 @@ The example application demonstrates use of Spi module, the list below identifie
 ```{literalinclude} Assets/text/Spi/F29H85x/Spi_Example_AsyncTransfer_Interrupt.txt
 ```
 
+#### Spi_Example_AsyncTransfer_Dma
+
+##### Overview of Spi_Example_AsyncTransfer_Dma
+
+* Spi_Example_AsyncTransfer_Dma
+  * EcuM_Init()
+    * Initializes clock to 200 MHz using Mcu_Init()
+    * Initializes required port pins for SPI.
+  * Spi_Init()
+  * Write the data into channels if channel buffer type is IB,setup buffer if channel buffer type is EB.
+  * Transmit data asynchronously using DMA.
+  * Check for HWUnit, Job, Sequence status.
+  * Read the data from channels.
+  * Validate the received data with pre-defined transmit data.
+
+##### Setup required to run Spi_Example_AsyncTransfer_Dma
+
+* Connect the hardware and power up
+* Connect the uart set up to check the log on serial console
+
+##### How to run Spi_Example_AsyncTransfer_Dma
+
+* Open CCS and Import Spi_Example_AsyncTransfer_Dma
+* Build project and start debug project
+
+##### Sample Log of Spi_Example_AsyncTransfer_Dma
+
+```{literalinclude} Assets/text/Spi/F29H85x/Spi_Example_AsyncTransfer_Dma.txt
+```
+
 #### Spi_Example_SyncTransfer
 
 ##### Overview of Spi_Example_SyncTransfer
@@ -1434,6 +1494,7 @@ Note: To visualize the CPU3 source file (in debug mode), load the CPU3.out by cl
  ┃ ┃ ┃ ┣ 📜**Spi_Example_Sync_AsyncTransfer.c** : *Example application for Spi*\
  ┃ ┃ ┃ ┗ 📜**Spi_Example_Sync_AsyncTransfer.h** : *Example application for Spi*\
  ┃ ┃ ┣ 📂 **Spi_Example_AsyncTransfer_Interrupt**\
+ ┃ ┃ ┣ 📂 **Spi_Example_AsyncTransfer_Dma**\
  ┃ ┃ ┗ 📂 **Spi_Example_SyncTransfer**\
  ┃ ┗ 📜CMakeLists.txt\
  ┣ 📂plugins\

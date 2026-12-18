@@ -97,7 +97,7 @@ set(SYSCFG_MIN_VERSION
 # accepted (never rejected), but a WARNING is emitted asking the user to verify
 # compatibility in the MCAL User Guide.
 set(F29H85X_SDK_RECOMMENDED_VERSION
-    "26.01.00"
+    "26.01.01"
     CACHE
         STRING
         "Recommended F29H85x SDK version. Other versions (lower or higher) are accepted but may not be compatible; verify in the MCAL User Guide.\n"

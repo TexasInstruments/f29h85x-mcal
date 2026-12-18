@@ -92,7 +92,6 @@ None
 
 #### Features Not supported by the driver
 
-* DMA
 * 9-bit mode data transfer
 * IrDA
 
@@ -291,6 +290,51 @@ Resource Allocator Configuration:
 │       ├── DebugHaltEnabled: true
 │       └── StandbyModeEnabled: true
 ```
+
+#### Cdd Dma Integration
+
+The Cdd_Uart driver can optionally use the Cdd Dma driver to transfer data between memory and the UART FIFOs.
+
+In the default CPU-driven operation, the CPU services the UART transmit and receive FIFOs from the UART interrupt handler. Every FIFO refill and drain is handled in software, which adds interrupt load and consumes CPU cycles for the entire duration of a transfer. For large transfers, this overhead becomes significant. When DMA is enabled, the RTDMA moves data between the user buffer and the UART FIFO without CPU intervention, and the CPU is involved only when the transfer is started and when it completes. This offloads FIFO servicing from the CPU and improves performance for large transfers.
+
+DMA is enabled at the **HW unit level** (`CddUartHwUnitDma`) and can then be selected independently for each direction (`CddUartWriteDmaEnable`, `CddUartReadDmaEnable`). A dedicated Cdd Dma channel is referenced for each enabled direction (`CddUartWriteDmaChannelRef`, `CddUartReadDmaChannelRef`). A direction without DMA enabled continues to be serviced by the interrupt-driven path or by polling, according to the configured processing mode of the HW unit.
+
+DMA can be used by the Cdd_Uart driver only when all of the following conditions are met:
+
+|Constraint|Description|
+|------|------|
+|Processing mode|The HW unit is configured in **interrupt mode** (`CDD_UART_MODE_INTERRUPT`). DMA is not used in polling mode.|
+|FIFO mode|**FIFO mode** (`CddUartFIFOModeEnable`) is enabled on the HW unit. The RTDMA operation with UART does not work in non-FIFO mode.|
+
+##### Transfer behaviour
+
+For a transaction on a DMA-enabled direction, the transfer is split into two phases:
+
+* **Bulk phase (DMA)**: The largest multiple of the configured FIFO trigger threshold (in bytes) that fits in the requested `Count` is transferred by the RTDMA in a single DMA transfer.
+* **Remainder phase (interrupt)**: Any remaining bytes (fewer than the FIFO trigger threshold) are transferred by the regular interrupt-driven path.
+
+A transaction whose `Count` is smaller than the FIFO trigger threshold therefore does not use DMA at all. The completion callback of the transaction is invoked only after both phases have finished.
+
+##### Usage constraints
+
+* **Maximum transfer size**: A single DMA transfer has a maximum size. Therefore, for a DMA-enabled direction the maximum `Count` accepted by `Cdd_Uart_Write` / `Cdd_Uart_Read` depends on the FIFO trigger level configured for the HW unit. A request exceeding this limit is rejected with `E_NOT_OK` and `CDD_UART_E_PARAM_VALUE` is reported to the DET when development error detection is enabled. Without DMA there is no such limit.
+
+    |FIFO trigger level|Maximum Count (Write)|Maximum Count (Read)|
+    |------|------|------|
+    |`CDD_UART_FIFO_LEVEL_1_8`|917517|131073|
+    |`CDD_UART_FIFO_LEVEL_1_4`|786443|262147|
+    |`CDD_UART_FIFO_LEVEL_1_2`|524295|524295|
+    |`CDD_UART_FIFO_LEVEL_3_4`|262147|786443|
+    |`CDD_UART_FIFO_LEVEL_7_8`|131073|917517|
+
+* **Completion notification**: The `CddDmaChIntNotification` of each referenced Cdd Dma channel must be enabled and configured as `Cdd_Uart_DmaWriteChannelCompleteNotify` (Write channel) or `Cdd_Uart_DmaReadChannelCompleteNotify` (Read channel). The interrupt of the Cdd Dma channel must be registered as described in the [Cdd Dma Module User Guide](Module_User_Guide_Cdd_Dma.md).
+* **Exclusive DMA channel ownership**: The Cdd Dma channels assigned to Cdd_Uart must not be used concurrently by any other module or by application code outside the Cdd_Uart driver. Concurrent use of a channel by another user can corrupt the ongoing UART transfer as well as the transfer of the other user.
+* **DMA configuration commit**: The application must not commit the DMA configuration (`Cdd_Dma_Set*Commit()` APIs) for the channels used by Cdd_Uart. A committed configuration is locked against further modification, which can affect UART transfer operation.
+* **DMA channel sharing**: It is recommended to assign a dedicated Cdd Dma channel to each direction of each HW unit. If a Cdd Dma channel is shared, the following guidelines must be followed:
+  * If the same Cdd Dma channel is referenced by more than one Write/Read channel reference, the application must ensure that `Cdd_Uart_Write` / `Cdd_Uart_Read` are not in progress concurrently for the HW units that use this channel.
+  * If the Write and Read channel references of the same HW unit refer to the same Cdd Dma channel, this is only safe when the HW unit is operated strictly in half-duplex, that is, `Cdd_Uart_Write` and `Cdd_Uart_Read` are never in progress at the same time on this HW unit.
+
+  In general, if a Cdd Dma channel is shared, the user must ensure that the transfers using that channel are never in progress at the same time. The driver does not arbitrate concurrent use of a shared Cdd Dma channel.
 
 ### Configuration
 
@@ -732,16 +776,37 @@ The example applications demonstrates usecases of the Cdd_Uart driver APIs. The 
 
 ##### Sample Log of Cdd_Uart_Example_Loopback
 
-```{code-block}
-Cdd_Uart_Example_Loopback: Sample Application - Starts!!!
-Cdd_Uart MCAL Version Info
----------------------
-Vendor ID           : 44
-Module ID           : 255
-SW Major Version    : 2
-SW Minor Version    : 0
-SW Patch Version    : 0
-Cdd_Uart_Example_Loopback: Sample Application - Completes successfully !!!
+```{literalinclude} Assets/text/Cdd_Uart/F29H85x/Cdd_Uart_Example_Loopback.txt
+```
+
+#### Cdd_Uart_Example_Loopback_Dma
+
+##### Overview of Cdd_Uart_Example_Loopback_Dma
+
+* Cdd_Uart_Example_Loopback_Dma
+  * EcuM_Init()
+    * Initialize clock to 200 MHz using Mcu_Init()
+    * Initialize pins in analog mode with Port_Init()
+    * Initialize Cdd_Uart driver using Cdd_Uart_Init()
+  * Loopback test executed on UART instance with the DMA enabled for both the write (TX) and the read (RX) direction
+  * Transmit sample string data of varying lengths through the WRITE module
+  * Read the data back through the READ module of the same instance
+  * The received data is then meticulously verified against the original transmit data to ensure accuracy and correctness.
+  * This process enables the detection of any errors or discrepancies, ensuring the reliability and functionality of the UART interface when using DMA.
+
+##### Setup required to run Cdd_Uart_Example_Loopback_Dma
+
+* Connect the hardware and power up
+* Connect the uart set up to check the log on serial console
+
+##### How to run Cdd_Uart_Example_Loopback_Dma
+
+* Open CCS and Import Cdd_Uart_Example_Loopback_Dma
+* Build project and start debug project
+
+##### Sample Log of Cdd_Uart_Example_Loopback_Dma
+
+```{literalinclude} Assets/text/Cdd_Uart/F29H85x/Cdd_Uart_Example_Loopback_Dma.txt
 ```
 
 #### Cdd_Uart_Example_Read_Interrupt
@@ -772,26 +837,7 @@ Cdd_Uart_Example_Loopback: Sample Application - Completes successfully !!!
 
 ##### Sample Log of Cdd_Uart_Example_Read_Interrupt
 
-```{code-block}
-Cdd_Uart_Example_Read_Interrupt: Sample Application - Starts!!!
-Cdd_Uart MCAL Version Info
----------------------
-Vendor ID           : 44
-Module ID           : 255
-SW Major Version    : 2
-SW Minor Version    : 0
-SW Patch Version    : 0
-T
-ex
-asI
-nstr
-uments
-T
-ex
-asI
-nstr
-uments
-Cdd_Uart_Example_Read_Interrupt: Sample Application - Completes successfully !!!
+```{literalinclude} Assets/text/Cdd_Uart/F29H85x/Cdd_Uart_Example_Read_Interrupt.txt
 ```
 
 #### Cdd_Uart_Example_Write_Interrupt
@@ -825,6 +871,28 @@ Cdd_Uart_Example_Read_Interrupt: Sample Application - Completes successfully !!!
 ```{literalinclude} Assets/text/Cdd_Uart/F29H85x/Cdd_Uart_Example_Write_Interrupt.txt
 ```
 
+```{code-block}
+HHeHelHellHelloWHelloWorHelloWorld Texas Instruments 
+HelloWorld Texas InsHelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorldHelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas InsHelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+```
+
 #### Cdd_Uart_Example_Write_Polling
 
 ##### Overview of Cdd_Uart_Example_Write_Polling
@@ -853,23 +921,29 @@ Cdd_Uart_Example_Read_Interrupt: Sample Application - Completes successfully !!!
 
 ##### Sample Log of Cdd_Uart_Example_Write_Polling
 
-```{code-block}
-Cdd_Uart_Example_Write_Polling: Sample Application - Starts!!!
-Cdd_Uart MCAL Version Info
----------------------
-Vendor ID           : 44
-Module ID           : 255
-SW Major Version    : 2
-SW Minor Version    : 0
-SW Patch Version    : 0
-Cdd_Uart_Example_Write_Polling: Sample Application - Completes successfully !!!
+```{literalinclude} Assets/text/Cdd_Uart/F29H85x/Cdd_Uart_Example_Write_Polling.txt
 ```
 
 ```{code-block}
-HHeHelHellHelloWHelloWorHelloWorld Texas Instruments
-                                                     HelloWorld Texas InsHelloWorld Texas Instruments
-                                                                                                      HelloWorld Texas Instruments
-                                                                                                                                   HelloWorld Texas Instruments
+HHeHelHellHelloWHelloWorHelloWorld Texas Instruments 
+HelloWorld Texas InsHelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorldHelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas InsHelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
+HelloWorld Texas Instruments 
 ```
 
 #### Example File Structure
